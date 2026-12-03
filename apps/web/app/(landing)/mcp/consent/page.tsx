@@ -15,7 +15,7 @@ export default async function McpConsentPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  // The MCP flag can be enabled at runtime after a build with it disabled.
+  // MCP 开关可能在禁用状态下构建后于运行时启用。
   await connection();
   if (!isMcpServerAvailable()) notFound();
   const params = await searchParams;
@@ -31,24 +31,23 @@ export default async function McpConsentPage({
   const scopes = params.scope.split(" ").filter(Boolean);
   const allowedScopes: string[] = getMcpScopes();
   if (scopes.some((scope) => !allowedScopes.includes(scope))) notFound();
-  // Email code sessions are rejected by every authorization endpoint, so this
-  // page cannot load the client or record a decision for them.
+  // 所有授权端点都会拒绝邮件验证码会话，因此此页面无法为其加载客户端或记录决定。
   if (session.session.emailOtp === true)
     return (
       <main className="mx-auto flex min-h-screen max-w-md items-center px-4 py-12">
         <Card className="w-full">
           <CardHeader>
-            <CardTitle>Sign in with Google or Microsoft</CardTitle>
+            <CardTitle>使用 Google 或 Microsoft 登录</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Email code sign-in can't authorize apps.
+              邮件验证码登录无法授权应用。
             </p>
             <Link
               href="/settings"
               className="text-sm text-muted-foreground underline"
             >
-              Settings
+              设置
             </Link>
           </CardContent>
         </Card>
@@ -64,7 +63,7 @@ export default async function McpConsentPage({
   ]);
   return (
     <McpConsent
-      clientName={client.client_name || "MCP application"}
+      clientName={client.client_name || "MCP 应用"}
       scopes={scopes}
       enabled={access.enabled}
       mailboxTools={env.MCP_MAILBOX_TOOLS_ENABLED}

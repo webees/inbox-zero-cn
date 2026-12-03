@@ -1,62 +1,62 @@
 ---
-title: "MCP server"
-description: "Connect ChatGPT, Claude, Cursor, or another assistant to Inbox Zero mail, drafts, rules, and statistics with OAuth."
+title: "MCP 服务器"
+description: "通过 OAuth 将 ChatGPT、Claude、Cursor 或其他助手连接到 Inbox Zero 的邮件、草稿、规则和统计。"
 ---
 
-The optional MCP server lets ChatGPT, Claude, Cursor, or another assistant search and read your inbox, create mailbox drafts, manage automation rules, and read email statistics. It uses OAuth instead of API keys. It is separate from the integrations that let Inbox Zero call other services.
+可选 MCP 服务器让 ChatGPT、Claude、Cursor 或其他助手搜索和读取你的收件箱、创建邮箱草稿、管理自动化规则并读取邮件统计。它使用 OAuth 而非 API 密钥。它独立于让 Inbox Zero 调用其他服务的集成。
 
-The standard tools never send mail: drafts stay in the mailbox until you send them yourself. Sending requires the separate `mcp:send` scope, which you approve per app.
+标准工具从不会发送邮件：草稿会留在邮箱中，直到你自行发送。发送需要单独的 `mcp:send` 范围，并按应用逐一批准。
 
-## Enable the server
+## 启用服务器
 
-For a deployment you administer, apply the database migrations and set:
+对于你管理的部署，请应用数据库迁移并设置：
 
 ```bash
 MCP_SERVER_ENABLED=true
 ```
 
-The server is disabled by default. It does not require the external API (`NEXT_PUBLIC_EXTERNAL_API_ENABLED`) or API keys. Configure `NEXT_PUBLIC_BASE_URL` to your deployment's canonical public HTTPS origin. Restart the application after changing server configuration.
+服务器默认禁用。它不需要外部 API（`NEXT_PUBLIC_EXTERNAL_API_ENABLED`）或 API 密钥。将 `NEXT_PUBLIC_BASE_URL` 配置为部署的规范公共 HTTPS 源。更改服务器配置后重启应用。
 
-### Limit the tools
+### 限制工具
 
-The server follows the deployment's feature flags:
+服务器遵循部署的功能开关：
 
-- `NEXT_PUBLIC_EMAIL_SEND_ENABLED=false` removes the `mcp:send` scope from OAuth metadata, client registration, and consent, and the server rejects sending.
-- `NEXT_PUBLIC_MAIL_APP_ENABLED=false` removes the in-chat mail client tools.
-- `MCP_MAILBOX_TOOLS_ENABLED=false` limits the server to account, rule, and statistics tools. Mail search, reading, drafts, organizing, and sending tools are not registered, and `mcp:send` is not offered. Rules created through MCP still run like rules made in the app, with the actions the deployment allows; turn off sending or auto-drafting to stop rules from sending, forwarding, replying, or drafting.
+- `NEXT_PUBLIC_EMAIL_SEND_ENABLED=false` 会从 OAuth 元数据、客户端注册和同意页面移除 `mcp:send` 范围，服务器也会拒绝发送。
+- `NEXT_PUBLIC_MAIL_APP_ENABLED=false` 会移除聊天内邮件客户端工具。
+- `MCP_MAILBOX_TOOLS_ENABLED=false` 会将服务器限制为账号、规则和统计工具。邮件搜索、读取、草稿、整理和发送工具不会注册，也不会提供 `mcp:send`。通过 MCP 创建的规则仍会像应用内创建的规则一样运行，并执行部署允许的操作；关闭发送或自动草稿功能可阻止规则发送、转发、回复或创建草稿。
 
-## Connect an assistant
+## 连接助手
 
-Add a remote Streamable HTTP MCP connection:
+添加远程 Streamable HTTP MCP 连接：
 
 ```text
 https://www.getinboxzero.com/mcp
 ```
 
-Self-hosted deployments use `https://your-inbox-zero-host/mcp`. `/api/mcp-server` still accepts MCP `POST` requests as an alias; the OAuth resource identifier is always `/mcp`.
+自托管部署使用 `https://your-inbox-zero-host/mcp`。`/api/mcp-server` 仍作为别名接受 MCP `POST` 请求；OAuth 资源标识符始终为 `/mcp`。
 
-The client must support OAuth authorization-code flow with S256 PKCE, dynamic client registration, and resource indicators. Use the MCP endpoint URL as the `resource` when authorizing, exchanging an authorization code, and refreshing a token. Opaque tokens and API keys are not accepted.
+客户端必须支持带 S256 PKCE 的 OAuth 授权码流程、动态客户端注册和资源指示符。在授权、交换授权码和刷新令牌时，请将 MCP 端点 URL 用作 `resource`。不接受不透明令牌和 API 密钥。
 
-Sign in with your connected provider, then choose **Allow**. Email-code sessions cannot authorize clients or change MCP access.
+使用已连接的提供商登录，然后选择 **允许**。邮件验证码会话无法授权客户端或更改 MCP 访问权限。
 
-Refresh tokens stay valid after you log out of Inbox Zero in the browser. Disconnect the app or turn off MCP in Settings to revoke them.
+在浏览器中退出 Inbox Zero 后，刷新令牌仍然有效。断开应用或在设置中关闭 MCP 可撤销它们。
 
 <Accordion title="ChatGPT">
-    In ChatGPT, open **Settings → Apps**, turn on **Developer mode**, and create a new app or connector. Paste the MCP URL, scan tools, then sign in to Inbox Zero and choose **Allow**. Enable the app from the tools menu in a new chat.
+    在 ChatGPT 中打开 **设置 → 应用**，开启 **开发者模式**，并创建新应用或连接器。粘贴 MCP URL，扫描工具，然后登录 Inbox Zero 并选择 **允许**。在新聊天的工具菜单中启用该应用。
   </Accordion>
 
   <Accordion title="Claude">
-    In Claude, open **Customize → Connectors**, choose **Add custom connector**, and paste the MCP URL. Leave OAuth client ID and secret empty unless you registered a client yourself. Connect, choose **Allow**, then enable Inbox Zero from **+ → Connectors** in a chat.
+    在 Claude 中打开 **自定义 → 连接器**，选择 **添加自定义连接器**，并粘贴 MCP URL。除非你自行注册了客户端，否则将 OAuth 客户端 ID 和密钥留空。连接后选择 **允许**，再在聊天的 **+ → 连接器** 中启用 Inbox Zero。
 
     ```bash
     claude mcp add --transport http inbox-zero https://www.getinboxzero.com/mcp
     ```
 
-    Claude Code then runs OAuth against that URL.
+    Claude Code 随后会针对该 URL 运行 OAuth。
   </Accordion>
 
   <Accordion title="Cursor">
-    Add this to `~/.cursor/mcp.json` or `.cursor/mcp.json`:
+    将以下内容添加到 `~/.cursor/mcp.json` 或 `.cursor/mcp.json`：
 
     ```json
     {
@@ -68,23 +68,23 @@ Refresh tokens stay valid after you log out of Inbox Zero in the browser. Discon
     }
     ```
 
-    Cursor then runs OAuth. Self-hosted deployments use their own origin in place of `www.getinboxzero.com`.
+    Cursor 随后会运行 OAuth。自托管部署使用自己的源替代 `www.getinboxzero.com`。
   </Accordion>
 
-See [Connect MCP](/essentials/mcp) for ChatGPT, Claude, and Cursor steps plus the in-app toggle and per-app disconnect UI.
+有关 ChatGPT、Claude 和 Cursor 的步骤以及应用内开关和按应用断开连接的界面，请参阅 [连接 MCP](/essentials/mcp)。
 
-Permissions apply to all inboxes linked to your user, including inboxes linked later:
+权限适用于与你的用户关联的所有收件箱，包括之后关联的收件箱：
 
-| Scope | Access |
+| 范围 | 访问权限 |
 | --- | --- |
-| `mcp:read` | List inboxes, search and read email, read automation rules, and read email statistics |
-| `mcp:write` | Create mailbox drafts and create, replace, or delete automation rules. Does not send email. |
-| `mcp:send` | Send email. Granted only when a client requests it. |
-| `offline_access` | Obtain rotating refresh tokens |
+| `mcp:read` | 列出收件箱、搜索和读取邮件、读取自动化规则，以及读取邮件统计 |
+| `mcp:write` | 创建邮箱草稿，以及创建、替换或删除自动化规则。不发送邮件。 |
+| `mcp:send` | 发送邮件。仅在客户端请求时授予。 |
+| `offline_access` | 获取轮换刷新令牌 |
 
-Clients registered without explicit scopes default to read access and refresh tokens. They must request `mcp:write` to create drafts or manage rules. A write grant does not imply a read grant. Rule writes enforce the same digest-plan restrictions as the public API. On the consent screen you can deselect any requested scope except `mcp:read`.
+未指定范围注册的客户端默认获得读取权限和刷新令牌。它们必须请求 `mcp:write` 才能创建草稿或管理规则。写入授权不意味着读取授权。规则写入会执行与公共 API 相同的邮件摘要套餐限制。在同意页面上，你可以取消选择除 `mcp:read` 之外的任何请求范围。
 
-## Available tools
+## 可用工具
 
 - `list_email_accounts`
 - `search_inbox`, `read_thread`

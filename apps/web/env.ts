@@ -659,7 +659,7 @@ if (
   !process.env.UNSUBSCRIBE_WORKER_SECRET
 ) {
   throw new Error(
-    "UNSUBSCRIBE_WORKER_SECRET is required when UNSUBSCRIBE_WORKER_URL is set.",
+    "设置 UNSUBSCRIBE_WORKER_URL 时必须提供 UNSUBSCRIBE_WORKER_SECRET。",
   );
 }
 
@@ -680,7 +680,7 @@ if (
   !(acceptsLlmApiKey && process.env.LLM_API_KEY?.trim())
 ) {
   throw new Error(
-    `${decisionModelApiKeyName}${acceptsLlmApiKey ? " or LLM_API_KEY" : ""} is required for DEFAULT_DECISION_MODEL=${process.env.DEFAULT_DECISION_MODEL}.`,
+    `${decisionModelApiKeyName}${acceptsLlmApiKey ? " 或 LLM_API_KEY" : ""} 在设置 DEFAULT_DECISION_MODEL=${process.env.DEFAULT_DECISION_MODEL} 时必须提供。`,
   );
 }
 

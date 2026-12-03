@@ -54,7 +54,7 @@ export type ThreadListProps = {
   userLabels: EmailLabels;
   labelsByAccount?: Record<string, EmailLabels>;
   selectionEnabled?: boolean;
-  /** The row `J`/`K` sits on. */
+  /** `J`/`K` 键所在的会话行 */
   focusedIndex: number;
   isSelected: (threadId: string) => boolean;
   selectedCount: number;
@@ -65,18 +65,18 @@ export type ThreadListProps = {
   showLoadMore: boolean;
   isLoadingMore: boolean;
   onLoadMore: () => void;
-  /** Identity of the current view so prefetch state does not leak across splits. */
+  /** 当前视图的标识，避免预取状态在拆分视图之间泄漏 */
   listKey: string;
   showSentOpenStatus?: boolean;
   onScrolledChange?: (scrolled: boolean) => void;
-  /** Rows that stand for, or belong to, an inbox bundle, by thread key. */
+  /** 按会话键索引、代表收件箱分组的行或属于这些分组的行 */
   rowBundles?: Map<string, InboxBundleRowInfo>;
   onToggleBundle?: (bundleId: string) => void;
 };
 
 export const ThreadList = memo(function ThreadList({
   threads,
-  emptyMessage = <Trans>No emails in this view</Trans>,
+  emptyMessage = <Trans>此视图中没有邮件</Trans>,
   layout,
   expandedPreview,
   userEmail,
@@ -102,8 +102,8 @@ export const ThreadList = memo(function ThreadList({
   const { i18n } = useLingui();
   const isMobile = useIsMobile();
   const { emailAccountId } = useAccount();
-  // One subscription for the list: a reply shows as a draft from its first
-  // keystroke, not from its first provider save.
+  // 列表只订阅一次：回复从第一次按键起就显示为草稿，
+  // 而不是等到邮件服务商首次保存后才显示。
   const draftThreadKeys = useSyncExternalStore(
     subscribeToReplyDrafts,
     getReplyDraftThreadKeys,
@@ -113,8 +113,8 @@ export const ThreadList = memo(function ThreadList({
     () => new Set(draftThreadKeys.split("\n")),
     [draftThreadKeys],
   );
-  // Collapsing removes the focused header, so a keyboard user's focus moves
-  // to the collapsed row once it renders.
+  // 折叠会移除当前获得焦点的标题，因此键盘用户的光标会在折叠行渲染后
+  // 移到该行。
   const pendingFocusKeyRef = useRef<string | null>(null);
   useLayoutEffect(() => {
     const key = pendingFocusKeyRef.current;
@@ -146,7 +146,7 @@ export const ThreadList = memo(function ThreadList({
   );
   const getGroupLabel = useCallback(
     (thread: ListThread) => {
-      // An expanded bundle stays together under its newest thread's day.
+      // 展开的分组保持在一起，归入其最新会话所在的日期。
       const bundleRow = rowBundles.get(getListThreadKey(thread));
       const timestamp = getThreadTimestamp(
         bundleRow?.bundle.threads[0] ?? thread,
@@ -163,8 +163,8 @@ export const ThreadList = memo(function ThreadList({
       emptyMessage={emptyMessage}
       focusedIndex={focusedIndex}
       getGroupLabel={getGroupLabel}
-      todayGroupLabel={i18n._(msg`Today`)}
-      listLabel={i18n._(msg`Conversations`)}
+      todayGroupLabel={i18n._(msg`今天`)}
+      listLabel={i18n._(msg`会话`)}
       getKey={getListThreadKey}
       groupHeaderClassName={groupHeaderClassName}
       isLoadingMore={isLoadingMore}
@@ -173,13 +173,13 @@ export const ThreadList = memo(function ThreadList({
       listKey={listKey}
       loadMoreButton={
         <Button onClick={onLoadMore} size="sm" variant="outline">
-          <Trans>Load more</Trans>
+          <Trans>加载更多</Trans>
         </Button>
       }
       loadingMoreIndicator={
         <div className="flex items-center gap-2 text-muted-foreground text-xs">
           <LoadingMiniSpinner />
-          <Trans>Loading more</Trans>
+          <Trans>正在加载更多</Trans>
         </div>
       }
       onLoadMore={onLoadMore}

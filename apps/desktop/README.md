@@ -41,64 +41,58 @@ Help → Record Diagnostics… captures 30 seconds of performance data while the
 
 When Sentry is configured, the app offers to send both files as attachments on a `User diagnostics` event (tag `area: diagnostics`) and shows the event ID for the user to quote to support.
 
-## Package
+## 打包
 
 ```sh
 pnpm --filter @inboxzero/desktop dist:mac
 pnpm --filter @inboxzero/desktop dist:win
 ```
 
-Installers land in `apps/desktop/release/`. macOS packaging requires a Developer ID certificate and notarization credentials.
+安装程序生成在 `apps/desktop/release/` 中。macOS 打包需要 Developer ID 证书和公证凭据。
 
-### Bundle the macOS menu bar helper
+### 打包 macOS 菜单栏辅助程序
 
-Obtain a signed universal `InboxZeroMenuBar.app` from the macOS app maintainer.
-The helper is built in the separate Swift client workspace, which requires
-repository access. If you have access, use a revision that supports
-`--auth-status` and `--auth-disconnect`. From that checkout's `ios/` directory, run
+向 macOS 应用维护者获取已签名的通用 `InboxZeroMenuBar.app`。
+该辅助程序在独立的 Swift 客户端工作区中构建，需要仓库访问权限。如果你有访问权限，
+请使用支持 `--auth-status` 和 `--auth-disconnect` 的修订版本。在该检出目录的 `ios/` 目录下，运行
 `MENUBAR_PROVISIONING_PROFILE=/path/to/profile.provisionprofile scripts/build-menubar-helper.sh`
-with a Developer ID provisioning profile for the helper. The script produces
-`ios/build/menubar/InboxZeroMenuBar.app`. Stage the signed bundle in
-`apps/desktop/build/menubar/` before running the macOS packaging command. The
-packager places it in `Inbox Zero.app/Contents/Library/LoginItems/` and preserves
-the helper signature and entitlements so the outer app's notarization can cover both.
-The hosted Desktop Release workflow stages an encrypted, checksum-pinned copy of
-the signed bundle. It uses the `MENUBAR_ARTIFACT_KEY` secret in the
-`desktop-release` environment to unpack it. To update the helper, archive the new
-signed app with `ditto -c -k --keepParent` and generate a new key with
-`/usr/bin/openssl rand -hex 32`. Encrypt the archive with
-`/usr/bin/openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt` using that key.
-Upload the ciphertext under a new asset name to `desktop-updates` and save the key
-under a new secret name in the `desktop-release` environment. Update the asset name,
-SHA-256, and secret reference in the workflow together. Packaging checks the
-embedded signature and production entitlements on both Mac architectures.
+并为该辅助程序使用 Developer ID 描述文件。脚本会生成
+`ios/build/menubar/InboxZeroMenuBar.app`。在运行 macOS 打包命令之前，将已签名的包放入
+`apps/desktop/build/menubar/`。打包程序会把它放到 `Inbox Zero.app/Contents/Library/LoginItems/`，
+并保留辅助程序的签名和权限，以便外层应用的公证能覆盖两者。
+托管的 Desktop Release 工作流会准备一份加密且固定校验和的已签名包副本。
+它使用 `desktop-release` 环境中的 `MENUBAR_ARTIFACT_KEY` 密钥来解包。要更新辅助程序，
+请用 `ditto -c -k --keepParent` 归档新的已签名应用，并用
+`/usr/bin/openssl rand -hex 32` 生成新密钥。使用该密钥通过
+`/usr/bin/openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt` 加密归档。
+将密文以新的资产名称上传到 `desktop-updates`，并把密钥以新的密钥名称保存到
+`desktop-release` 环境中。同时更新工作流中的资产名称、SHA-256 和密钥引用。
+打包时会检查两种 Mac 架构上的嵌入签名和生产权限。
 
-On startup or after sign-in, the Mac desktop app checks the helper's Keychain
-session and sends it a single-use PKCE code over stdin when it needs to reconnect.
-Desktop verifies that the helper has the expected bundle identifier and a
-Developer ID signature from the desktop app's signing team. It verifies the
-running helper process again before sending the handoff through stdin.
-The helper can run after the desktop app closes. Signing out of desktop disconnects
-a session created by desktop handoff. A session created by signing in directly in
-the helper stays independent. If the backend rejects handoff for an email-code
-session, desktop offers to open the helper for Google or Microsoft sign-in.
+启动时或登录后，Mac 桌面应用会检查辅助程序的 Keychain 会话，
+并在需要重新连接时通过 stdin 向它发送一次性 PKCE 代码。
+桌面端会验证辅助程序是否具有预期的 bundle 标识符，以及是否由桌面应用的签名团队提供
+Developer ID 签名。在通过 stdin 发送交接信息之前，它会再次验证正在运行的辅助程序进程。
+辅助程序可以在桌面应用关闭后继续运行。退出桌面端登录会断开由桌面交接创建的会话。
+直接在辅助程序中登录创建的会话保持独立。如果后端拒绝电子邮件验证码会话的交接，
+桌面端会提供打开辅助程序以使用 Google 或 Microsoft 登录的选项。
 
-## Release
+## 发布
 
-Push a `desktop-v*` tag to build and publish a release, or run the [Desktop Release workflow](../../.github/workflows/desktop-release.yml) manually with optional publishing. It packages macOS (DMG/ZIP) and Windows (NSIS) for arm64 and x64.
+推送 `desktop-v*` 标签以构建并发布版本，或手动运行 [Desktop Release 工作流](../../.github/workflows/desktop-release.yml)，可选择是否发布。它会为 arm64 和 x64 打包 macOS（DMG/ZIP）和 Windows（NSIS）。
 
-The macOS release requires these GitHub secrets:
+macOS 版本需要以下 GitHub 密钥：
 
-- `MAC_CSC_LINK` / `MAC_CSC_KEY_PASSWORD` — Developer ID Application `.p12` (base64) for signed Mac builds
-- `APPLE_API_KEY_ID` / `APPLE_API_ISSUER` / `APPLE_API_KEY_P8` / `APPLE_TEAM_ID` — Apple credentials used to notarize the signed build
+- `MAC_CSC_LINK` / `MAC_CSC_KEY_PASSWORD` — 用于签名 Mac 构建的 Developer ID Application `.p12`（base64）
+- `APPLE_API_KEY_ID` / `APPLE_API_ISSUER` / `APPLE_API_KEY_P8` / `APPLE_TEAM_ID` — 用于对已签名构建进行公证的 Apple 凭据
 
-The Windows release is signed with Azure Artifact Signing and fails if signing doesn't happen. It requires:
+Windows 版本使用 Azure Artifact Signing 签名，如果未进行签名则会失败。它需要：
 
-- `AZURE_SIGNING_TENANT_ID` / `AZURE_SIGNING_CLIENT_ID` secrets: an Entra app registration with the Certificate Profile Signer role on the signing account. It has no client secret; the job logs in through GitHub OIDC, so the app needs a federated credential for subject `repo:elie222/inbox-zero:environment:desktop-release`
-- `AZURE_SIGNING_PUBLISHER_NAME` / `AZURE_SIGNING_ENDPOINT` / `AZURE_SIGNING_ACCOUNT_NAME` / `AZURE_SIGNING_CERTIFICATE_PROFILE` variables: the certificate's subject CN, the account's regional endpoint (for example `https://eus.codesigning.azure.net/`), the signing account name, and the certificate profile name
+- `AZURE_SIGNING_TENANT_ID` / `AZURE_SIGNING_CLIENT_ID` 密钥：一个在签名账户上具有 Certificate Profile Signer 角色的 Entra 应用注册。它没有客户端密钥；该作业通过 GitHub OIDC 登录，因此应用需要为 `repo:elie222/inbox-zero:environment:desktop-release` 主体配置联合凭据
+- `AZURE_SIGNING_PUBLISHER_NAME` / `AZURE_SIGNING_ENDPOINT` / `AZURE_SIGNING_ACCOUNT_NAME` / `AZURE_SIGNING_CERTIFICATE_PROFILE` 变量：证书的主体 CN、账户的区域终结点（例如 `https://eus.codesigning.azure.net/`）、签名账户名称以及证书配置文件名称
 
-Local `pnpm dist:win` builds stay unsigned.
+本地 `pnpm dist:win` 构建保持未签名。
 
-Error reporting from the main process (including renderer, GPU, and native crashes) uses the optional `DESKTOP_SENTRY_DSN` secret, injected at build time as `INBOX_ZERO_SENTRY_DSN`. Builds without it, including local development, don't report to Sentry.
+主进程的错误报告（包括渲染进程、GPU 和原生崩溃）使用可选的 `DESKTOP_SENTRY_DSN` 密钥，并在构建时注入为 `INBOX_ZERO_SENTRY_DSN`。没有该密钥的构建（包括本地开发）不会向 Sentry 报告。
 
-Auto-update metadata (`latest-mac.yml` / `latest.yml`) is published to the `desktop-updates` release; installers stay on `desktop-v*` releases.
+自动更新元数据（`latest-mac.yml` / `latest.yml`）发布到 `desktop-updates` 版本；安装程序仍保留在 `desktop-v*` 版本中。

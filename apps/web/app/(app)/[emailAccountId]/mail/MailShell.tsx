@@ -625,11 +625,11 @@ export function MailShell() {
     emptyListMessage = (
       <span className="inline-flex items-center gap-2">
         <LoadingMiniSpinner />
-        <Trans>Syncing your mail…</Trans>
+        <Trans>正在同步你的邮件…</Trans>
       </span>
     );
   } else if (searchQuery) {
-    emptyListMessage = t`No emails found`;
+    emptyListMessage = t`未找到邮件`;
   } else if (!scopeQuery) {
     emptyListMessage = (
       <InboxZeroCelebration
@@ -1047,7 +1047,7 @@ export function MailShell() {
 
   const getOpenThreadKey = useStableCallback(() => openThreadKey);
   const getFocusedIndex = useStableCallback(() => focusedIndex);
-  /** Where the reader landed: an opened row, a bundle row it closed on, or nothing. */
+  /** 阅读器落点：打开的行、关闭时所在的分组行，或空。 */
   const advanceReaderPast = useStableCallback(
     (
       currentThreadKey: string,
@@ -1063,12 +1063,12 @@ export function MailShell() {
       const nextRow = threads.find(
         (thread) => getListThreadKey(thread) === nextThread?.id,
       );
-      // A bundle row is not one email, so the reader closes on it.
+      // 分组行不是单封邮件，因此阅读器会关闭它。
       const opensRow =
         nextRow &&
         rowBundles?.get(getListThreadKey(nextRow))?.kind !== "collapsed";
-      // The removed email is leaving the list, and a failed action rolls back
-      // by replacing too, so the history never holds it twice.
+      // 被移除的邮件正在离开列表，失败的操作也会通过替换回滚，
+      // 因此历史记录中不会重复保留它。
       setOpenThread(
         opensRow ? getListThreadSelection(nextRow, emailAccountId) : null,
         { history: "replace" },
@@ -1093,8 +1093,8 @@ export function MailShell() {
       if (removedOpenThreadKey) {
         removedOpenThreadKeyRef.current = removedOpenThreadKey;
       }
-      // Advance before the list drops the row, so focus moves straight to
-      // the next row instead of briefly landing on none.
+      // 在列表移除该行之前先前进，让焦点直接移到下一行，
+      // 而不是短暂落空。
       const advancedTo =
         removedOpenThreadKey && autoAdvanceReader
           ? advanceReaderPast(removedOpenThreadKey, ids)
@@ -1103,9 +1103,9 @@ export function MailShell() {
       const queuedOpenThread =
         removedOpenThreadKey !== null &&
         queuedThreadKeys.includes(removedOpenThreadKey);
-      // If it didn't queue, go back, unless the user has since moved on.
-      // A reader closed on a bundle row has stayed put while focus has too;
-      // one closed for any other reason can't tell staying from leaving.
+      // 如果未加入队列就返回，除非用户此后已继续操作。
+      // 在分组行上关闭的阅读器保持原位，焦点也同样停留；
+      // 因其他原因关闭的阅读器则无法区分停留与离开。
       const stayedWhereAdvanced =
         advancedTo !== null &&
         ("openedKey" in advancedTo
@@ -2356,8 +2356,7 @@ export function MailShell() {
                           className="px-6 py-3 text-destructive text-sm"
                         >
                           <Trans>
-                            Couldn't refresh search results. Showing previously
-                            loaded emails.
+                            无法刷新搜索结果。正在显示之前加载的邮件。
                           </Trans>
                         </div>
                       ) : null}
@@ -2380,7 +2379,7 @@ export function MailShell() {
                                   )
                                 }
                               >
-                                <Trans>Retry search</Trans>
+                                <Trans>重试搜索</Trans>
                               </Button>
                             </div>
                           ) : undefined
@@ -2393,9 +2392,9 @@ export function MailShell() {
                             >
                               <LoadingMiniSpinner />
                               {searchQuery ? (
-                                <Trans>Searching mail…</Trans>
+                                <Trans>正在搜索邮件…</Trans>
                               ) : (
-                                <Trans>Loading mail…</Trans>
+                                <Trans>正在加载邮件…</Trans>
                               )}
                             </span>
                           </div>

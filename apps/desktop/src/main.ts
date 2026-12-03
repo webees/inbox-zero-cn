@@ -488,8 +488,8 @@ function setUpdateStatus(status: DesktopUpdateStatus) {
   }
 }
 
-// A full navigation can land on a page that never subscribes, so it drops the
-// subscription; the new page subscribes again if it shows update status.
+// 完整导航可能落在不会订阅的页面上，从而丢弃订阅；
+// 新页面若显示更新状态，会重新订阅。
 function subscribeToUpdateStatus(contents: WebContents) {
   if (updateStatusSubscribers.has(contents)) return;
   const unsubscribe = () => {
@@ -502,8 +502,8 @@ function subscribeToUpdateStatus(contents: WebContents) {
   contents.on("destroyed", unsubscribe);
 }
 
-// On macOS the last window hides instead of closing, so a toast there would
-// go unseen.
+// 在 macOS 上，最后一个窗口是隐藏而不是关闭，
+// 因此那里的 toast 不会被看到。
 function hasVisibleUpdateStatusSubscriber() {
   return [...updateStatusSubscribers.keys()].some((contents) => {
     const match = findTab((tab) => tab.contents === contents);
@@ -587,8 +587,8 @@ function createAppWindow(options?: {
   window.on("resized", schedulePersistWindows);
   window.on("maximize", schedulePersistWindows);
   window.on("unmaximize", schedulePersistWindows);
-  // Keep the last window alive on macOS so reopening from the dock is instant
-  // instead of a cold page load. Extra windows close for real.
+  // 在 macOS 上保留最后一个窗口，使从程序坞重新打开时是即时的，
+  // 而不是冷启动加载页面。额外的窗口则会真正关闭。
   window.on("close", (event) => {
     if (
       process.platform === "darwin" &&
@@ -1157,8 +1157,8 @@ function reportSignInError(error: unknown) {
 
 function showSignInError(error: unknown) {
   dialog.showErrorBox(
-    "Sign in failed",
-    error instanceof Error ? error.message : "Could not finish signing in",
+    "登录失败",
+    error instanceof Error ? error.message : "无法完成登录",
   );
 }
 
@@ -1166,10 +1166,9 @@ function offerMenuBarSignIn(bundle: string) {
   dialog
     .showMessageBox({
       type: "info",
-      message: "Connect Inbox Zero Menu Bar",
-      detail:
-        "Open the helper and sign in with Google or Microsoft to receive verification codes.",
-      buttons: ["Open Menu Bar Helper", "Later"],
+      message: "连接 Inbox Zero 菜单栏",
+      detail: "打开辅助程序并使用 Google 或 Microsoft 登录，以接收验证码。",
+      buttons: ["打开菜单栏辅助程序", "稍后"],
       cancelId: 1,
     })
     .then(async ({ response }) => {
@@ -1211,7 +1210,7 @@ function createDesktopMailProcess() {
       utilityProcess.fork(
         path.join(import.meta.dirname, "mail-engine-child.js"),
         [],
-        { serviceName: "Inbox Zero Mail Engine" },
+        { serviceName: "Inbox Zero 邮件引擎" },
       ),
     cookieHeader: async (url) => {
       const cookies = await ses.cookies.get({ url });
@@ -1253,7 +1252,7 @@ function readMailboxBytes() {
     try {
       bytes += fs.statSync(file).size;
     } catch {
-      // The WAL file only exists while the database is open.
+      // WAL 文件仅在数据库打开时存在。
     }
   }
   return bytes;

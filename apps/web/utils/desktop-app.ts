@@ -3,14 +3,13 @@ export type DesktopAuthProvider = "apple" | "google" | "microsoft";
 
 export const DESKTOP_WEB_UPDATE_CHECK_INTERVAL_MS = 15 * 60 * 1000;
 export type InboxZeroDesktopApi = {
-  /** Tells the shell this page hydrated; without it the shell reloads the page. */
+  /** 告知外壳此页面已完成水合；否则外壳会重新加载页面。 */
   signalReady?: () => void;
   setUnreadCount?: (count: number) => void;
   openWindow?: (path: string) => Promise<void>;
   /**
-   * False delegates navigation to the renderer. True means the shell is loading
-   * the inbox. "current" leaves the existing view in place, and "reused" shows
-   * an already-loaded view.
+   * false 表示导航交给渲染进程。true 表示外壳正在加载收件箱。
+   * "current" 保留现有视图，"reused" 显示已加载的视图。
    */
   switchInbox?: (path: string) => Promise<boolean | "current" | "reused">;
   signalInboxReady?: (accountId: string) => void;
@@ -32,7 +31,7 @@ export type InboxZeroDesktopApi = {
   onUpdateStatus?: (
     listener: (status: DesktopUpdateStatus) => void,
   ) => () => void;
-  /** True while the app opens the local mailbox, including any migrations. */
+  /** 应用正在打开本地邮箱（包括迁移）时为 true。 */
   onMailEngineOpening?: (listener: (opening: boolean) => void) => () => void;
   installUpdate?: () => Promise<void>;
   wipeMailbox?: () => Promise<unknown>;
@@ -61,7 +60,7 @@ type DesktopMailSyncFreshness = {
   oldestStreamCaughtUpAgeMs: number | null;
 };
 
-/** Aggregated since the previous call from any window. */
+/** 自任意窗口上次调用以来的聚合数据。 */
 export type DesktopHealth = {
   version: string;
   intervalMs: number;
@@ -74,7 +73,7 @@ export type DesktopHealth = {
       sqliteReadMs: DesktopDurationSummary | null;
       sqliteWriteMs: DesktopDurationSummary | null;
       mailCommandMs?: DesktopDurationSummary | null;
-      /** Missing from older desktop builds; one entry per local account. */
+      /** 旧版桌面端可能不包含此项；每个本地账号一条记录。 */
       mailSync?: DesktopMailSyncFreshness[] | null;
     } | null;
   } | null;
