@@ -466,7 +466,7 @@ export async function updateThreadsForMcp({
     const labels = await emailProvider.getLabels({ includeHidden: true });
     for (const labelId of uniqueAddLabels) {
       const label = labels.find(({ id }) => id === labelId);
-      if (!label) throw new Error(`Label not found: ${labelId}`);
+      if (!label) throw new Error(`未找到标签：${labelId}`);
       labelNamesById.set(labelId, label.name);
     }
   }
@@ -491,7 +491,7 @@ export async function updateThreadsForMcp({
         return {
           threadId,
           ok: false as const,
-          error: error instanceof Error ? error.message : "Update failed.",
+          error: error instanceof Error ? error.message : "更新失败。",
         };
       }
     },
@@ -954,8 +954,8 @@ function bodyToHtml(body: string) {
   return textToHtmlParagraphs(body);
 }
 
-// Provider attachment IDs are not stable across fetches (Gmail), so the type
-// comes from the bytes rather than from message metadata.
+// 提供商的附件 ID 在不同请求之间并不稳定（Gmail），因此类型
+// 来自字节内容，而不是邮件元数据。
 function detectExtractableMimeType(buffer: Buffer) {
   if (buffer.subarray(0, 5).toString("latin1") === "%PDF-") {
     return "application/pdf";
@@ -977,7 +977,7 @@ async function readStreamWithLimit(
     total += value.byteLength;
     if (total > maxBytes) {
       await reader.cancel().catch(() => undefined);
-      throw new Error(`Attachment is too large (max ${maxBytes} bytes).`);
+      throw new Error(`附件过大（最大 ${maxBytes} 字节）。`);
     }
     chunks.push(value);
   }

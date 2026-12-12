@@ -62,13 +62,13 @@ const baseClient = createSafeActionClient({
       isProviderRateLimit ||
       isGmailUnavailable
     ) {
-      logger.warn("Server action error:", {
+      logger.warn("服务器操作错误：", {
         metadata,
         bindArgsClientInputs,
         error,
       });
     } else {
-      logger.error("Server action error:", {
+      logger.error("服务器操作错误：", {
         metadata,
         bindArgsClientInputs,
         error,
@@ -84,7 +84,7 @@ const baseClient = createSafeActionClient({
 
     if (env.NODE_ENV !== "production") {
       // biome-ignore lint/suspicious/noConsole: helpful for debugging
-      console.error("Error in server action", error);
+      console.error("服务器操作出错", error);
     }
     if (isProviderRateLimit) return EMAIL_PROVIDER_RATE_LIMIT_MESSAGE;
     if (isGmailUnavailable) return GMAIL_SERVICE_UNAVAILABLE_MESSAGE;
@@ -124,7 +124,7 @@ const baseClient = createSafeActionClient({
       const result = await next({ ctx: { logger, requestId } });
 
       if (result.validationErrors) {
-        logger.warn("Action validation error", {
+        logger.warn("操作参数校验错误", {
           action: metadata.name,
           validationErrors: result.validationErrors,
         });
@@ -140,15 +140,15 @@ export const actionClient = baseClient
   .use(async ({ next, metadata, bindArgsClientInputs, ctx }) => {
     const session = await auth(undefined, { writeCookies: false });
 
-    if (!session?.user) throw new SafeError("Unauthorized");
+    if (!session?.user) throw new SafeError("未授权");
     const userEmail = session.user.email;
-    if (!userEmail) throw new SafeError("Unauthorized");
+    if (!userEmail) throw new SafeError("未授权");
 
     const userId = session.user.id;
     const emailAccountId = bindArgsClientInputs[0] as string;
     setAuditContext({ actorType: "user", userId });
 
-    // validate user owns this email
+    // 校验该邮箱是否归当前用户所有
     const emailAccount = await prisma.emailAccount.findUnique({
       where: { id: emailAccountId },
       select: {
@@ -163,8 +163,8 @@ export const actionClient = baseClient
     });
     if (!emailAccount || emailAccount?.account.userId !== userId) {
       // expected with stale client state (e.g. account removed or switched)
-      ctx.logger.warn("Unauthorized", metadata);
-      throw new SafeError("Unauthorized");
+      ctx.logger.warn("未授权", metadata);
+      throw new SafeError("未授权");
     }
 
     Sentry.setTag("emailAccountId", emailAccountId);
@@ -201,15 +201,15 @@ export const actionClient = baseClient
     });
   });
 
-// doesn't bind to a specific email
+// 不绑定到特定邮箱
 export const actionClientUser = baseClient.use(
   async ({ next, metadata, ctx }) => {
     const session = await auth(undefined, { writeCookies: false });
 
     if (!session?.user) {
-      // expected when the session has expired or the user logged out
-      ctx.logger.warn("Unauthorized", metadata);
-      throw new SafeError("Unauthorized");
+      // 会话已过期或用户已退出登录时属于预期情况
+      ctx.logger.warn("未授权", metadata);
+      throw new SafeError("未授权");
     }
 
     const userId = session.user.id;
@@ -232,9 +232,8 @@ export const actionClientUser = baseClient.use(
 export const adminActionClient = baseClient.use(
   async ({ next, metadata, ctx }) => {
     const session = await auth(undefined, { writeCookies: false });
-    if (!session?.user) throw new SafeError("Unauthorized");
-    if (!isAdmin({ email: session.user.email }))
-      throw new SafeError("Unauthorized");
+    if (!session?.user) throw new SafeError("未授权");
+    if (!isAdmin({ email: session.user.email })) throw new SafeError("未授权");
     setAuditContext({ actorType: "admin", userId: session.user.id });
 
     const logger = ctx.logger.with({ admin: true });
@@ -256,6 +255,6 @@ function runInstrumentedAction<T>({
   logger: ReturnType<typeof createScopedLogger>;
   run: () => Promise<T>;
 }) {
-  logger.info("Calling action");
+  logger.info("正在调用操作");
   return withServerActionInstrumentation(actionName, run);
 }

@@ -67,12 +67,10 @@ export async function decisionModelChooseRule<T extends RuleCandidate>({
 }): Promise<DecisionRuleSelection<T>> {
   const logger = parentLogger.with({ module: MODULE });
 
-  // Secondary rules can overlap the primary rule, and JEV did not reliably
-  // separate those from explicit negative instructions in evals.
+  // 次要规则可能与主规则重叠，而在评测中 JEV 无法可靠地将其与明确的
+  // 否定指令区分开来。
   if (shouldSelectMultipleRules({ rules, emailAccount })) {
-    throw new Error(
-      "Decision model does not support multi-rule selection; use the LLM path",
-    );
+    throw new Error("决策模型不支持多规则选择，请使用 LLM 路径");
   }
 
   const { criteria, rulesByKey } = buildCriteria(rules);
@@ -96,13 +94,13 @@ export async function decisionModelChooseRule<T extends RuleCandidate>({
         criteria,
       },
     },
-    label: "Choose rule",
+    label: "选择规则",
     logger,
   });
 
   const answer = res.answers[CHOICE_QUESTION_KEY];
   if (answer?.type !== "choice") {
-    throw new Error("Decision model response is missing the rule choice");
+    throw new Error("决策模型响应中缺少规则选择");
   }
   const { choice, probability, support, margin } = resolveChoice({
     answer,
@@ -112,16 +110,16 @@ export async function decisionModelChooseRule<T extends RuleCandidate>({
     support < MIN_CHOICE_CONFIDENCE ||
     probability < MIN_GROUP_WINNER_CONFIDENCE
   ) {
-    throw new Error("Decision model confidence is too low for rule selection");
+    throw new Error("决策模型对规则选择的置信度过低");
   }
-  logger.info("Decision model chose rule", {
+  logger.info("决策模型选择了规则", {
     choice,
     topChoice: answer.choice,
     confidence: probability,
     support,
     margin,
-    // An array, not a record: each key of a logged object becomes a permanent
-    // Axiom field, and these keys are user-named rules.
+    // 使用数组而非记录：记录的每个键都会成为 Axiom 的永久字段，
+    // 而这些键是用户自定义的规则名。
     probabilities: Object.entries(answer.probabilities)
       .sort(([, a], [, b]) => b - a)
       .map(([rule, probability]) => ({ rule, probability })),
@@ -132,17 +130,17 @@ export async function decisionModelChooseRule<T extends RuleCandidate>({
   if (margin !== null && margin < DEAD_HEAT_MARGIN) {
     return {
       type: "undecided",
-      reason: `Decision model was too close to call (margin ${margin.toFixed(2)})`,
+      reason: `决策模型的结果过于接近，无法判定（差距 ${margin.toFixed(2)}）`,
     };
   }
 
-  const reason = `Decision model chose "${choice}" (confidence ${probability.toFixed(2)})`;
+  const reason = `决策模型选择了 "${choice}"（置信度 ${probability.toFixed(2)}）`;
 
   if (choice === NONE_KEY) return { type: "rules", rules: [], reason };
 
   const primaryRule = rulesByKey.get(choice);
   if (!primaryRule) {
-    throw new Error("Decision model chose a rule that was not offered");
+    throw new Error("决策模型选择了未提供的规则");
   }
 
   return {
@@ -153,10 +151,9 @@ export async function decisionModelChooseRule<T extends RuleCandidate>({
 }
 
 /**
- * "This is bulk mail" is split across every content rule while "this is a
- * conversation" collects all of its own, so the highest single answer can lose
- * a contest it wins on the total. Only those two answers are decided this way:
- * a custom rule or "None" at the top won a different contest.
+ * “这是批量邮件”分散在每一条内容规则中，而“这是一段会话”会汇总自身的所有
+ * 结果，因此单个最高的答案可能在总和中获胜却在此判负。只有这两个
+ * 答案按此方式判定：排在最前面的自定义规则或“无”参与的是不同的比较。
  */
 function resolveChoice<T extends RuleCandidate>({
   answer,

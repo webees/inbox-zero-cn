@@ -15,8 +15,8 @@ export async function acceptOrganizationInvitation({
   invitation: Pick<Invitation, "id" | "role" | "organizationId" | "email">;
 }) {
   const startedAt = Date.now();
-  // Lock both records before checking the database clock. A rename, transfer
-  // or cancellation while waiting must invalidate the original authorization.
+  // 在检查数据库时钟前锁定两条记录。等待期间的改名、转移或取消
+  // 必须使原始授权失效。
   const [result] = await prisma.$queryRaw<{ created: boolean }[]>`
     WITH recipient AS MATERIALIZED (
       SELECT i.id, i."expiresAt"
@@ -45,7 +45,7 @@ export async function acceptOrganizationInvitation({
     )
     SELECT EXISTS (SELECT FROM joined) AS created FROM accepted
   `;
-  if (!result) throw new SafeError("This invitation is no longer valid.", 400);
+  if (!result) throw new SafeError("此邀请已失效。", 400);
   recordAdditionalWrite("Invitation", "update", startedAt);
   if (result.created) recordAdditionalWrite("Member", "create", startedAt);
   return result;

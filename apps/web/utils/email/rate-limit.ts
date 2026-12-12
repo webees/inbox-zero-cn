@@ -277,7 +277,7 @@ export async function withRateLimitRecording<T>(
           attemptNumber,
         });
       } catch (recordError) {
-        logger.warn("Failed to record provider rate-limit state", {
+        logger.warn("记录服务商限流状态失败", {
           provider: rateLimitProvider,
           source,
           error:

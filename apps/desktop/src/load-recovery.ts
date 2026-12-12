@@ -175,8 +175,8 @@ export function installDesktopLoadRecovery(
     navigationTimeout = undefined;
     if (booting) documentFinished = true;
   });
-  // A crash is not the network, so the page comes straight back where it was
-  // rather than on the connection screen.
+  // 崩溃不是网络问题，因此页面会直接回到原来的位置，
+  // 而不是停在连接页面。
   contents.on("render-process-gone", () => {
     const crashedAt = Date.now();
     const crashLoop = crashedAt - lastCrashAt < CRASH_LOOP_MS;
@@ -186,16 +186,16 @@ export function installDesktopLoadRecovery(
       return;
     }
     cancelTimers();
-    // A boot check still reading the dead page must not count against the
-    // reload.
+    // 仍在读取已失效页面的启动检查不应计入
+    // 重载。
     booting = false;
     documentGeneration++;
-    // After this crash's other listeners, which may close the page instead.
+    // 在此崩溃的其他监听器之后执行，这些监听器可能改为关闭页面。
     setImmediate(retryLoad);
   });
   contents.once("destroyed", cancelTimers);
 
-  // Reloading the local recovery page from View > Reload should retry the app.
+  // 从“视图”>“重新加载”重新加载本地恢复页面时，应重试应用。
   contents.on("did-start-navigation", ({ url, isMainFrame }) => {
     if (!showingRecovery || !isMainFrame || !url.startsWith("data:text/html"))
       return;
@@ -208,14 +208,14 @@ export function installDesktopLoadRecovery(
   });
 
   return {
-    /** For a page being closed, which may not report itself destroyed yet. */
+    /** 用于正在关闭的页面，它可能尚未报告自己已被销毁。 */
     dispose() {
       disposed = true;
       cancelTimers();
     },
     markReady() {
       if (!booting) return;
-      // Scripts can hydrate without the CSS, which still leaves the app unusable.
+      // 脚本可能在没有 CSS 的情况下完成水合，这仍会让应用无法使用。
       if (requestFailures.failedRequests.stylesheet) {
         failBoot("stylesheet-failed");
         return;
@@ -239,7 +239,7 @@ export function installDesktopLoadRecovery(
         failedPaths.push(URL.parse(details.url)?.pathname ?? "");
       }
     },
-    /** For moments the network likely came back, such as waking from sleep. */
+    /** 用于网络很可能恢复的时刻，例如从睡眠中唤醒。 */
     retryIfNotBooted() {
       if (booted || contents.isDestroyed()) return;
       if (!showingRecovery && !isAppUrl(contents.getURL(), appOrigin)) return;
@@ -264,9 +264,9 @@ main { max-width: 420px; padding: 40px; text-align: center; }
 h1 { font-size: 24px; letter-spacing: -.5px; } p { color: #52525b; line-height: 1.6; }
 a { display: inline-block; margin: 16px 0; padding: 12px 24px; background: #18181b; color: white; border-radius: 8px; text-decoration: none; }
 small { display: block; color: #71717a; }
-</style></head><body><main><h1>Connecting to Inbox Zero</h1>
-<p>We couldn't load your mailbox. Check your connection. We'll retry automatically.</p>
-<a href="${href}">Retry now</a><small>You can also use View → Reload.</small>
+</style></head><body><main><h1>正在连接 Inbox Zero</h1>
+<p>我们无法加载你的邮箱。请检查网络连接。我们将自动重试。</p>
+<a href="${href}">立即重试</a><small>你也可以使用“视图”→“重新加载”。</small>
 </main></body></html>`)}`;
 }
 

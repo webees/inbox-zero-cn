@@ -291,7 +291,7 @@ function prepareRulesWithMetaRule(rules: RuleWithActions[]): {
     const metaRule = {
       ...template,
       id: CONVERSATION_TRACKING_META_RULE_ID,
-      name: "Conversations",
+      name: "会话",
       instructions: CONVERSATION_TRACKING_INSTRUCTIONS,
       groupId: null,
       from: null,

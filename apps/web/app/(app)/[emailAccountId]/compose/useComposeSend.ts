@@ -177,7 +177,7 @@ export function useComposeSend({
       );
       if (failedAttachment) {
         toastError({
-          description: t`${failedAttachment.filename} isn't attached. Remove it or attach it again before sending.`,
+          description: t`${failedAttachment.filename} 未附加。请先移除，或重新附加后再发送。`,
         });
         return;
       }

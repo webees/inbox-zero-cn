@@ -10,7 +10,7 @@ const logger = createScopedLogger("llms");
 const MAX_RETRIES = 2;
 
 /**
- * General-purpose retry utility with custom retry condition.
+ * 带自定义重试条件的通用重试工具。
  */
 export async function withRetry<T>(
   fn: () => Promise<T>,
@@ -33,7 +33,7 @@ export async function withRetry<T>(
       lastError = error;
 
       if (retryIf(error) && attempt < maxRetries) {
-        logger.warn("Operation failed. Retrying...", {
+        logger.warn("操作失败，正在重试…", {
           attempt,
           maxRetries,
           error,
@@ -95,13 +95,12 @@ export function isTransientNetworkError(error: unknown): boolean {
 }
 
 /**
- * Escape hatch for lower-level calls that do not already go through our shared
- * `createGenerateText()` / `createGenerateObject()` wrappers. Most LLM call
- * sites should not use this directly because those wrappers already apply
- * network and provider-level retries.
+ * 供尚未经过共享 `createGenerateText()` / `createGenerateObject()` 包装器的
+ * 底层调用使用的逃生通道。大多数 LLM 调用点不应直接使用它，因为这些包装器
+ * 已经应用了网络和提供商级别的重试。
  *
- * Retries an async function on transient network errors with exponential
- * backoff. Also supports custom retry conditions (e.g., validation errors).
+ * 在瞬时网络错误时使用指数退避重试异步函数。也支持自定义重试条件
+ * （例如校验错误）。
  */
 export async function withNetworkRetry<T>(
   fn: () => Promise<T>,
@@ -123,15 +122,15 @@ export async function withNetworkRetry<T>(
 
       if (isRetryable && attempt < MAX_RETRIES) {
         const errorType = isNetworkError ? "network" : "validation";
-        logger.warn(`Retrying after ${errorType} error`, {
+        logger.warn(`由于 ${errorType} 错误正在重试`, {
           label,
           attempt,
           maxRetries: MAX_RETRIES,
           errorType,
-          error: options.redactLogs ? "[redacted]" : error,
+          error: options.redactLogs ? "[已脱敏]" : error,
         });
 
-        // Exponential backoff: 1s, 2s, 4s
+        // 指数退避：1 秒、2 秒、4 秒
         const delayMs = 1000 * 2 ** attempt;
         await sleep(delayMs);
         continue;
@@ -141,8 +140,8 @@ export async function withNetworkRetry<T>(
     }
   }
 
-  // Should never reach here, but TypeScript needs it
-  throw new Error("Unexpected: exceeded retry loop");
+  // 理论上不会到达这里，但 TypeScript 需要它
+  throw new Error("意外错误：超出重试循环");
 }
 
 interface LLMErrorInfo {
@@ -152,9 +151,9 @@ interface LLMErrorInfo {
 }
 
 /**
- * Extracts error information to detect LLM rate limits across providers.
- * Supports OpenAI, Anthropic, Google, and OpenRouter error formats.
- * Also handles p-retry's FailedAttemptError wrapper.
+ * 提取错误信息以检测不同提供商的 LLM 限流。
+ * 支持 OpenAI、Anthropic、Google 和 OpenRouter 的错误格式。
+ * 也处理 p-retry 的 FailedAttemptError 包装器。
  */
 export function extractLLMErrorInfo(error: unknown): LLMErrorInfo {
   // biome-ignore lint/suspicious/noExplicitAny: existing loose external shape
@@ -227,8 +226,8 @@ export function extractLLMErrorInfo(error: unknown): LLMErrorInfo {
 }
 
 /**
- * Retries an LLM operation with exponential backoff on rate limits.
- * Uses p-retry with custom delay calculation that honors Retry-After headers.
+ * 在触发限流时使用指数退避重试 LLM 操作。
+ * 使用 p-retry 并按 Retry-After 响应头自定义延迟计算。
  */
 export async function withLLMRetry<T>(
   operation: () => Promise<T>,
@@ -254,7 +253,7 @@ export async function withLLMRetry<T>(
       const jitter = Math.random() * 0.1 * delayMs;
       const totalDelayMs = delayMs + jitter;
 
-      logger.warn("LLM rate limit error, retrying", {
+      logger.warn("LLM 触发限流错误，正在重试", {
         label,
         attemptNumber,
         maxRetries,

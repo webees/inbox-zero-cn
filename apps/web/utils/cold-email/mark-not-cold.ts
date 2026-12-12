@@ -11,9 +11,8 @@ import { SafeError } from "@/utils/error";
 import type { Logger } from "@/utils/logger";
 
 /**
- * Stops treating a flagged sender as cold: removes the Cold Email label from
- * their threads and excludes them from the rule. Shared by the web action and
- * the REST route the mobile apps call.
+ * 将已标记的发件人不再视为冷邮件：从该发件人的会话中移除冷邮件标签，
+ * 并将其从规则中排除。网页操作和移动应用调用的 REST 路由共用此逻辑。
  */
 export async function markSenderNotCold({
   emailAccountId,
@@ -27,8 +26,7 @@ export async function markSenderNotCold({
   getEmailProvider: () => Promise<EmailProvider>;
 }): Promise<{ senderEmail: string }> {
   const coldEmailRule = await getColdEmailRule(emailAccountId);
-  if (!coldEmailRule?.groupId)
-    throw new SafeError("Cold email sender not found", 404);
+  if (!coldEmailRule?.groupId) throw new SafeError("未找到冷邮件发件人", 404);
 
   const senderScope = {
     id: senderId,
@@ -40,16 +38,16 @@ export async function markSenderNotCold({
     where: senderScope,
     select: { value: true },
   });
-  if (!item) throw new SafeError("Cold email sender not found", 404);
+  if (!item) throw new SafeError("未找到冷邮件发件人", 404);
   const sender = normalizeGroupItemValue(item.value);
   const address = sender.startsWith("@") ? `sender${sender}` : sender;
   if (!isCleanupAddress(address))
-    throw new SafeError("Cold email sender has an invalid address", 422);
+    throw new SafeError("冷邮件发件人的地址无效", 422);
 
   const emailProvider = await getEmailProvider();
 
-  // Exclusions can be saved separately from cleanup. Always check for leftover
-  // labels and only save the user exclusion after this batch succeeds.
+  // 排除项可能单独于清理保存。始终检查残留标签，
+  // 并仅在当前批次成功后保存用户排除项。
   await removeColdEmailLabelFromSender({
     emailProvider,
     sender,
