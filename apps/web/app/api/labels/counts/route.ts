@@ -26,19 +26,19 @@ export type LabelCount = {
   id: string;
   name: string;
   kind: "system" | "category" | "label" | "folder";
-  /** Conversations or folder items in this scope, unread ones included. */
+  /** 此范围内的会话或文件夹条目，包括未读项。 */
   total: number;
   unread: number;
 };
 
 export type LabelCountsResponse = {
   counts: LabelCount[];
-  /** Some counts are missing: a provider that can't report them, or a failed lookup */
+  /** 部分计数缺失：可能是服务商无法提供，或查询失败 */
   partial: boolean;
 };
 
-// `anyFailed` distinguishes "this provider can't report everything" from "a
-// lookup broke", so only the latter keeps a bad result out of the cache.
+// `anyFailed` 用于区分“该服务商无法提供全部数据”和“查询失败”，
+// 只有后者才会阻止坏结果进入缓存。
 type CountsResult = LabelCountsResponse & { anyFailed: boolean };
 
 const EMPTY_RESPONSE: CountsResult = {
@@ -47,19 +47,19 @@ const EMPTY_RESPONSE: CountsResult = {
   anyFailed: true,
 };
 
-// Gmail's system labels the sidebar shows. Archived has no label of its own.
+// 侧边栏显示的 Gmail 系统标签。归档没有独立的标签。
 const SYSTEM_LABELS = [
-  { id: GmailLabel.INBOX, name: "Inbox" },
-  { id: GmailLabel.DRAFT, name: "Drafts" },
-  { id: GmailLabel.SENT, name: "Sent" },
+  { id: GmailLabel.INBOX, name: "收件箱" },
+  { id: GmailLabel.DRAFT, name: "草稿" },
+  { id: GmailLabel.SENT, name: "已发送" },
 ];
 
 const CATEGORY_LABELS = [
-  { id: GmailLabel.PERSONAL, name: "Primary" },
-  { id: GmailLabel.SOCIAL, name: "Social" },
-  { id: GmailLabel.PROMOTIONS, name: "Promotions" },
-  { id: GmailLabel.UPDATES, name: "Updates" },
-  { id: GmailLabel.FORUMS, name: "Forums" },
+  { id: GmailLabel.PERSONAL, name: "主要" },
+  { id: GmailLabel.SOCIAL, name: "社交" },
+  { id: GmailLabel.PROMOTIONS, name: "促销" },
+  { id: GmailLabel.UPDATES, name: "更新" },
+  { id: GmailLabel.FORUMS, name: "论坛" },
 ];
 
 export const GET = withEmailProvider(
@@ -79,7 +79,7 @@ export const GET = withEmailProvider(
       emailProvider,
       logger,
     });
-    // A transient lookup failure must not be frozen in the cache for a minute.
+    // 临时查询失败不能在一分钟内被缓存固定。
     if (response.counts.length && !anyFailed) {
       await setCachedCounts(emailAccountId, response, logger);
     }

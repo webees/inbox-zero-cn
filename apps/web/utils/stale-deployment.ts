@@ -38,14 +38,13 @@ function handleStaleDeployment() {
       waitForVisibilityChange: true,
     });
   }
-  // A visible tab may hold unsaved form or reply edits when a click triggers a
-  // stale server action, so let the user reload explicitly instead of wiping
-  // the page out from under them.
-  toast.error("App updated. Reload and try again.", {
+  // 当点击触发过期的服务端操作时，可见标签页可能仍有未保存的表单或回复编辑，
+  // 因此让用户自行重新加载，而不是在他们毫无准备时清空页面。
+  toast.error("应用已更新。请重新加载后再试。", {
     id: "stale-action-error",
     duration: Number.POSITIVE_INFINITY,
     action: {
-      label: "Reload",
+      label: "重新加载",
       onClick: () => window.location.reload(),
     },
   });

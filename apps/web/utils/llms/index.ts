@@ -453,7 +453,7 @@ export function createGenerateText({
       }
     }
 
-    throw new Error("No models available for generation");
+    throw new Error("没有可用于生成的模型");
   };
 }
 
@@ -469,7 +469,7 @@ export function createGenerateObject({
   label: string;
   modelOptions: ReturnType<typeof getModel>;
   promptHardening: PromptHardening;
-  // Only set when the system prompt is stable across requests for an account.
+  // 仅在账号的系统提示词在多次请求间保持稳定时设置。
   cacheSystemPrompt?: boolean;
   onModelUsed?: (candidate: {
     provider: string;

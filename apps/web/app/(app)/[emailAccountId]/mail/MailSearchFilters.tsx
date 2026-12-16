@@ -287,7 +287,7 @@ export function MailSearchFiltersForm({
                 htmlFor={`${prefix}-has-attachment`}
                 className="font-normal text-sm"
               >
-                <Trans>Has attachment</Trans>
+                <Trans>含附件</Trans>
               </Label>
             </div>
             {searchVariant === "gmail" ? (
@@ -303,7 +303,7 @@ export function MailSearchFiltersForm({
                   htmlFor={`${prefix}-exclude-chats`}
                   className="font-normal text-sm"
                 >
-                  <Trans>Don't include chats</Trans>
+                  <Trans>不包含聊天</Trans>
                 </Label>
               </div>
             ) : null}
@@ -313,7 +313,7 @@ export function MailSearchFiltersForm({
 
       <div className="flex justify-end pt-1">
         <Button type="submit" variant="gradient" size="sm">
-          <Trans>Search</Trans>
+          <Trans>搜索</Trans>
         </Button>
       </div>
     </form>

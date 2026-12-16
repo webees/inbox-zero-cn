@@ -397,28 +397,22 @@ export async function cleanupThreadAIDrafts({
                 () =>
                   prisma.executedAction.update({
                     where: { id: action.id },
-                    // Clear the legacy flag so the deleted draft isn't taken
-                    // for an unmigrated legacy row by sent-draft tracking.
+                    // 清除旧版标记，避免已删除的草稿被已发送草稿跟踪
+                    // 误认为尚未迁移的旧数据行。
                     data: { ...statusData, wasDraftSent: null },
                   }),
                 { logger },
               );
             }
             logger.info(
-              deleted ? "Deleted unmodified draft." : "Draft was not deleted.",
+              deleted ? "已删除未修改的草稿。" : "草稿未删除。",
               actionLoggerOptions,
             );
           } else {
-            logger.info(
-              "Draft has been modified, skipping deletion.",
-              actionLoggerOptions,
-            );
+            logger.info("草稿已被修改，跳过删除。", actionLoggerOptions);
           }
         } else {
-          logger.info(
-            "Draft no longer exists, tracking cleanup status.",
-            actionLoggerOptions,
-          );
+          logger.info("草稿已不存在，正在跟踪清理状态。", actionLoggerOptions);
           const statusData = getDraftCleanupStatusData({
             draftStatus: action.draftStatus,
             status: DraftEmailStatus.MISSING_FROM_PROVIDER,
@@ -439,7 +433,7 @@ export async function cleanupThreadAIDrafts({
           logger,
           emailAccountId,
           scope: "draft-tracking",
-          message: "Error checking draft for cleanup",
+          message: "检查草稿以进行清理时出错",
           operation: "check-draft-for-cleanup",
           context: actionLoggerOptions,
           error,
@@ -447,9 +441,9 @@ export async function cleanupThreadAIDrafts({
       }
     }
 
-    // Also clean up follow-up drafts for this thread (safety net).
-    // clearFollowUpLabel already handles this synchronously, so this will
-    // typically find nothing. Kept as a fallback for non-standard code paths.
+    // 同时清理此会话的跟进草稿（安全兜底）。
+    // clearFollowUpLabel 已同步处理此事，因此这里通常找不到内容。
+    // 保留作为非标准代码路径的备用方案。
     const followUpTrackers = await prisma.threadTracker.findMany({
       where: {
         emailAccountId,
@@ -469,9 +463,9 @@ export async function cleanupThreadAIDrafts({
       logger,
     });
 
-    logger.info("Completed cleanup of AI drafts for thread");
+    logger.info("已完成此会话的 AI 草稿清理");
   } catch (error) {
-    logger.error("Error during thread draft cleanup", { error });
+    logger.error("清理会话草稿时出错", { error });
   }
 }
 

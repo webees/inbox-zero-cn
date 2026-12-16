@@ -26,7 +26,7 @@ export async function executeDurableEmailSend({
   emailAccountId: string;
   getEmailProvider: () => Promise<EmailProvider>;
   heldForUndo?: boolean;
-  // A scheduled new message has no thread until the provider accepts the send.
+  // 定时新邮件在提供商接受发送之前没有会话。
   input: Omit<DurableEmailSendBody, "threadId"> & { threadId: string | null };
   logger: Logger;
   provider: string;
@@ -45,7 +45,7 @@ export async function executeDurableEmailSend({
   if (!found && input.queuedAt < Date.now() - MAIL_MUTATION_RETRY_WINDOW_MS) {
     return {
       status: "rejected" as const,
-      error: "Queued email is too old to send safely",
+      error: "排队中的邮件过旧，无法安全发送",
     };
   }
   const existing = found
@@ -205,7 +205,7 @@ async function createEmailSendOperation({
   }
 }
 
-// The email is out; a leftover draft must not turn that into a failure.
+// 邮件已发出，残留的草稿不应让发送变成失败。
 async function removeReplacedDraft({
   emailAccountId,
   sessionId,
@@ -224,6 +224,6 @@ async function removeReplacedDraft({
       provider: await getEmailProvider(),
     });
   } catch (error) {
-    logger.warn("Could not remove the draft a send replaced", { error });
+    logger.warn("无法移除发送时被替换的草稿", { error });
   }
 }

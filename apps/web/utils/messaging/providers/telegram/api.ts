@@ -29,20 +29,18 @@ export async function callTelegramBotApi<T>({
   );
 
   if (!response.ok) {
-    throw new Error(
-      `Telegram ${apiMethod} request failed (${response.status})`,
-    );
+    throw new Error(`Telegram ${apiMethod} 请求失败（${response.status}）`);
   }
 
   const payload = (await response.json()) as TelegramBotApiResponse<T>;
   if (!payload.ok) {
     throw new Error(
-      payload.description || `Telegram ${apiMethod} returned a failed response`,
+      payload.description || `Telegram ${apiMethod} 返回了失败响应`,
     );
   }
 
   if (!("result" in payload)) {
-    throw new Error(`Telegram ${apiMethod} returned no result payload`);
+    throw new Error(`Telegram ${apiMethod} 未返回结果数据`);
   }
 
   return payload.result as T;
@@ -63,7 +61,7 @@ export async function fetchTelegramFile({
     body: new URLSearchParams({ file_id: fileId }),
     signal,
   });
-  if (!file.file_path) throw new Error("Telegram file path unavailable");
+  if (!file.file_path) throw new Error("Telegram 文件路径不可用");
   return fetch(
     `https://api.telegram.org/file/bot${botToken}/${file.file_path}`,
     { signal, redirect: "error", cache: "no-store" },

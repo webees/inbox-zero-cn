@@ -75,7 +75,7 @@ async function main() {
   await writeFile(OUTPUT_FILE, fileContents, "utf8");
 
   console.log(
-    `Generated ${Object.keys(pricingByModel).length} pricing entries at ${fileURLToPath(OUTPUT_FILE)}`,
+    `已生成 ${Object.keys(pricingByModel).length} 个定价条目，保存于 ${fileURLToPath(OUTPUT_FILE)}`,
   );
 }
 
@@ -92,12 +92,12 @@ async function fetchOpenRouterModels(headers: Record<string, string>) {
 
       const issues = parsed.error.issues
         .map((issue) => {
-          const path = issue.path.length ? issue.path.join(".") : "root";
+          const path = issue.path.length ? issue.path.join(".") : "根";
           return `${path}: ${issue.message}`;
         })
         .join("; ");
       lastError = new Error(
-        `Invalid OpenRouter models response from ${url}: ${issues}`,
+        `来自 ${url} 的 OpenRouter 模型响应无效：${issues}`,
       );
       continue;
     }
@@ -105,7 +105,7 @@ async function fetchOpenRouterModels(headers: Record<string, string>) {
     if (response.status === 404) continue;
 
     lastError = new Error(
-      `Failed to fetch OpenRouter models from ${url}: [${response.status}] ${await response.text()}`,
+      `无法从 ${url} 获取 OpenRouter 模型：[${response.status}] ${await response.text()}`,
     );
   }
 
@@ -165,7 +165,7 @@ function buildPricingMap(payload: OpenRouterModelsResponse) {
 
   if (unresolvedSupportedModels.length) {
     console.log(
-      `No OpenRouter pricing match for ${unresolvedSupportedModels.length} supported models`,
+      `${unresolvedSupportedModels.length} 个受支持模型没有匹配到 OpenRouter 定价`,
     );
   }
 

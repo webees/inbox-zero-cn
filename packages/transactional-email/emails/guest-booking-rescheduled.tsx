@@ -16,23 +16,23 @@ export default function GuestBookingRescheduledEmail(
   const { guestName, formattedTime, hostName, previousFormattedTime } = props;
   return (
     <BookingEmailLayout
-      headline={`Your meeting with ${hostName} was rescheduled`}
+      headline={`与 ${hostName} 的会议已重新安排`}
       subline={formattedTime}
     >
       <Section className="mb-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
         <Text className="m-0 text-[13px] font-medium text-amber-800">
-          Your meeting has moved. An updated calendar invite is on its way.
+          会议时间已变更，更新后的日历邀请即将发送。
         </Text>
         <Text className="m-0 mt-1 text-[12px] text-amber-700">
-          Previously: {previousFormattedTime}
+          原时间：{previousFormattedTime}
         </Text>
       </Section>
 
       <Text className="mb-1 mt-0 text-[15px] text-gray-900">
-        Hi {guestName},
+        你好，{guestName}：
       </Text>
       <Text className="m-0 mb-5 text-[15px] text-gray-900">
-        Here are the new details:
+        以下是新的详细信息：
       </Text>
 
       <GuestBookingDetails {...props} />

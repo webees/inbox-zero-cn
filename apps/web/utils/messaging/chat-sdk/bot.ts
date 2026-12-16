@@ -106,7 +106,7 @@ const SLACK_SECTION_MAX_CHARS = 3000;
 const SLACK_DRAFT_SECTIONS_PER_CARD = 47;
 const LEGACY_PENDING_EMAIL_CONFIRM_ACTION_ID =
   "assistant_confirm_pending_email";
-const TEAMS_AI_GENERATED_CONTENT_NOTICE = `AI-generated content may be inaccurate. Review before using it. Report objectionable AI-generated content to ${env.NEXT_PUBLIC_SUPPORT_EMAIL}.`;
+const TEAMS_AI_GENERATED_CONTENT_NOTICE = `AI 生成的内容可能不准确，使用前请先检查。如发现不当的 AI 生成内容，请向 ${env.NEXT_PUBLIC_SUPPORT_EMAIL} 举报。`;
 const AFFIRMATIVE_REACTION_EMOJI_TOKENS = new Set(["👍", "✅", "☑", "✔"]);
 const AFFIRMATIVE_REACTION_ALIASES = new Set([
   "+1",
@@ -126,19 +126,19 @@ const NEGATIVE_REACTION_ALIASES = new Set([
   "heavy_multiplication_x",
 ]);
 const UNSUPPORTED_MESSAGING_ATTACHMENT_MESSAGE =
-  "I can process images, but I can't access or email other file types (documents, videos, audio) sent here yet. Share the contents as text if you want me to draft an email about them.";
+  "我可以处理图片，但暂时无法访问通过此处发送的其他类型文件（文档、视频、音频），也无法通过邮件发送这些文件。如果你希望我起草相关邮件，请以文本形式分享其内容。";
 const UNSUPPORTED_MESSAGING_ATTACHMENT_MODEL_CONTEXT =
   "Hidden context: The latest messaging input included one or more unsupported non-image file attachments. Their contents are unavailable, and they cannot be attached to outgoing emails from chat.";
 
 const SLACK_ASSISTANT_SUGGESTED_PROMPTS = [
-  { title: "Inbox summary", message: "Summarize what needs attention today." },
+  { title: "收件箱摘要", message: "总结今天需要处理的事项。" },
   {
-    title: "Draft reply",
-    message: "Draft a response to my most urgent unread email.",
+    title: "起草回复",
+    message: "为我最紧急的未读邮件起草回复。",
   },
   {
-    title: "Follow-up list",
-    message: "Which emails should I follow up on this week?",
+    title: "待跟进清单",
+    message: "本周我应该跟进哪些邮件？",
   },
 ];
 
@@ -881,7 +881,7 @@ async function handlePendingEmailConfirmAction({
 }) {
   const thread = event.thread;
   if (!thread) {
-    logger.warn("Missing thread for pending email confirmation action");
+    logger.warn("待确认的邮件操作缺少会话");
     return;
   }
 
@@ -897,7 +897,7 @@ async function handlePendingEmailConfirmAction({
     await postPendingEmailActionFeedback({
       event,
       provider,
-      text: "That action is invalid or expired. Ask me to prepare the email again.",
+      text: "该操作无效或已过期，请让我重新准备邮件。",
       logger,
     });
     return;
@@ -907,18 +907,15 @@ async function handlePendingEmailConfirmAction({
     parsedAction?.kind === "legacy" &&
     parsedAction.payload.chatId !== chatId
   ) {
-    logger.warn(
-      "Messaging action chat mismatch for pending email confirmation",
-      {
-        provider,
-        expectedChatId: chatId,
-        payloadChatId: parsedAction.payload.chatId,
-      },
-    );
+    logger.warn("待确认邮件操作的会话不匹配", {
+      provider,
+      expectedChatId: chatId,
+      payloadChatId: parsedAction.payload.chatId,
+    });
     await postPendingEmailActionFeedback({
       event,
       provider,
-      text: "This action no longer matches this thread. Ask me to prepare it again.",
+      text: "该操作已不再对应当前会话，请让我重新准备。",
       logger,
     });
     return;
@@ -932,7 +929,7 @@ async function handlePendingEmailConfirmAction({
     await postPendingEmailActionFeedback({
       event,
       provider,
-      text: "I couldn't find that draft anymore. Ask me to prepare it again.",
+      text: "我找不到这份草稿了，请让我重新准备。",
       logger,
     });
     return;
@@ -953,7 +950,7 @@ async function handlePendingEmailConfirmAction({
     await postPendingEmailActionFeedback({
       event,
       provider,
-      text: "You don't have permission to confirm this draft.",
+      text: "你没有权限确认这份草稿。",
       logger,
     });
     return;
@@ -970,7 +967,7 @@ async function handlePendingEmailConfirmAction({
     await postPendingEmailActionFeedback({
       event,
       provider,
-      text: "I couldn't access this email account right now. Please try again.",
+      text: "我目前无法访问这个邮箱账号，请重试。",
       logger,
     });
     return;
@@ -993,7 +990,7 @@ async function handlePendingEmailConfirmAction({
     await postPendingEmailActionFeedback({
       event,
       provider,
-      text: "That action is invalid or expired. Ask me to prepare the email again.",
+      text: "该操作无效或已过期，请让我重新准备邮件。",
       logger,
     });
     return;
@@ -1165,7 +1162,7 @@ export function buildPendingEmailConfirmationCard({
     Actions([
       Button({
         id: PENDING_EMAIL_CONFIRM_ACTION_ID,
-        label: "Send",
+        label: "发送",
         style: "primary",
         value,
       }),
@@ -1173,7 +1170,7 @@ export function buildPendingEmailConfirmationCard({
   );
 
   return Card({
-    title: "Review draft",
+    title: "审阅草稿",
     children: cardChildren,
   });
 }
@@ -1308,34 +1305,33 @@ export function buildPendingEmailSummary({
   referenceSubject?: string;
 }) {
   if (actionType === "send_email") {
-    if (to && subject) return `New email to ${to}: "${subject}".`;
-    if (to) return `New email to ${to}.`;
-    if (subject) return `New email: "${subject}".`;
-    return "Review this email.";
+    if (to && subject) return `给 ${to} 的新邮件：“${subject}”。`;
+    if (to) return `给 ${to} 的新邮件。`;
+    if (subject) return `新邮件：“${subject}”。`;
+    return "审阅这封邮件。";
   }
 
   if (actionType === "reply_email") {
     if (referenceFrom && referenceSubject) {
-      return `Reply to ${referenceFrom} about "${referenceSubject}".`;
+      return `就“${referenceSubject}”回复 ${referenceFrom}。`;
     }
-    if (referenceFrom) return `Reply to ${referenceFrom}.`;
-    if (referenceSubject) return `Reply about "${referenceSubject}".`;
-    return "Review this reply.";
+    if (referenceFrom) return `回复 ${referenceFrom}。`;
+    if (referenceSubject) return `就“${referenceSubject}”回复。`;
+    return "审阅这封回复。";
   }
 
   if (to && referenceFrom && referenceSubject) {
-    return `Forward "${referenceSubject}" from ${referenceFrom} to ${to}.`;
+    return `将 ${referenceFrom} 的“${referenceSubject}”转发给 ${to}。`;
   }
-  if (to && referenceSubject) return `Forward "${referenceSubject}" to ${to}.`;
-  if (to && referenceFrom)
-    return `Forward email from ${referenceFrom} to ${to}.`;
-  if (to) return `Forward to ${to}.`;
+  if (to && referenceSubject) return `将“${referenceSubject}”转发给 ${to}。`;
+  if (to && referenceFrom) return `将 ${referenceFrom} 的邮件转发给 ${to}。`;
+  if (to) return `转发给 ${to}。`;
   if (referenceFrom && referenceSubject) {
-    return `Forward "${referenceSubject}" from ${referenceFrom}.`;
+    return `转发 ${referenceFrom} 的“${referenceSubject}”。`;
   }
-  if (referenceSubject) return `Forward "${referenceSubject}".`;
-  if (referenceFrom) return `Forward email from ${referenceFrom}.`;
-  return "Review this forward.";
+  if (referenceSubject) return `转发“${referenceSubject}”。`;
+  if (referenceFrom) return `转发 ${referenceFrom} 的邮件。`;
+  return "审阅这封转发。";
 }
 
 function buildPendingEmailSuccessFeedback({
@@ -1358,7 +1354,7 @@ function buildPendingEmailSuccessFeedback({
     emailAddress: accountEmail,
     provider: accountProvider || undefined,
   });
-  if (!emailUrl) return "Sent.";
+  if (!emailUrl) return "已发送。";
 
   return `Sent. Open message: ${emailUrl}`;
 }
@@ -1779,7 +1775,7 @@ async function startSlackProcessingReaction({
       try {
         await adapters.slack?.removeReaction(thread.id, message.id, "eyes");
       } catch (error) {
-        logger.warn("Failed to remove Slack processing reaction", {
+        logger.warn("移除 Slack 处理中表情回应失败", {
           error,
           threadId: thread.id,
           messageId: message.id,
@@ -1787,7 +1783,7 @@ async function startSlackProcessingReaction({
       }
     };
   } catch (error) {
-    logger.warn("Failed to add Slack processing reaction", {
+    logger.warn("添加 Slack 处理中表情回应失败", {
       error,
       threadId: thread.id,
       messageId: message.id,
@@ -1797,7 +1793,7 @@ async function startSlackProcessingReaction({
   if (!thread.isDM) return null;
 
   try {
-    const acknowledgementMessage = await thread.post("👀 Working on it...");
+    const acknowledgementMessage = await thread.post("👀 正在处理中…");
     return async () => {
       try {
         await acknowledgementMessage.delete();
@@ -1918,8 +1914,8 @@ async function handleMessagingLinkCommand({
   await postMessagingThreadMessage({
     thread,
     logger,
-    message: `Connected successfully. You can now chat with your Inbox Zero assistant in this ${provider === "teams" ? "Microsoft Teams" : "Telegram"} direct message. Type \`/help\` to see what I can do.`,
-    errorLogMessage: "Failed to send messaging link confirmation",
+    message: `连接成功。你现在可以在这个 ${provider === "teams" ? "Microsoft Teams" : "Telegram"} 私信中使用 Inbox Zero AI 助手。输入 \`/help\` 查看我可以做什么。`,
+    errorLogMessage: "发送消息平台关联确认失败",
     logMeta: {
       provider,
       emailAccountId: emailAccount.id,
@@ -2082,7 +2078,7 @@ async function handleHelpCommand({
       baseUrl: env.NEXT_PUBLIC_BASE_URL,
       supportEmail: env.NEXT_PUBLIC_SUPPORT_EMAIL,
     }),
-    errorLogMessage: `Failed to send ${provider} help command response`,
+    errorLogMessage: `发送 ${provider} 帮助命令响应失败`,
     logMeta: { provider },
   });
 
@@ -2110,9 +2106,8 @@ async function handleUnsupportedCommand({
   await postMessagingThreadMessage({
     thread,
     logger,
-    message:
-      "Sorry, I don't recognize that command. Type `/help` to see the commands I support.",
-    errorLogMessage: `Failed to send ${provider} unsupported command response`,
+    message: "抱歉，我无法识别该命令。输入 `/help` 查看我支持的命令。",
+    errorLogMessage: `发送 ${provider} 未知命令响应失败`,
     logMeta: { provider },
   });
 
@@ -2745,7 +2740,7 @@ async function sendUnauthorizedMessage({
     logMeta: { teamId },
   });
 
-  logger.info("Unauthorized messaging user attempted bot access", {
+  logger.info("未经授权的消息用户尝试访问机器人", {
     ...(teamId ? { teamId } : {}),
   });
 }
@@ -2766,17 +2761,17 @@ async function sendLinkRequiredMessage({
     thread,
     logger,
     message: [
-      `Welcome to Inbox Zero for ${providerName}. I can help you summarize, organize, and draft replies to email from this chat.`,
-      "An active Inbox Zero account is required.",
+      `欢迎使用面向 ${providerName} 的 Inbox Zero。我可以在此聊天中帮你总结、整理邮件并起草回复。`,
+      "需要有效的 Inbox Zero 账号。",
       "",
-      "To get started:",
-      `1. Sign in or create an account at ${baseUrl}.`,
-      `2. Open ${baseUrl}/channels and choose ${providerName}.`,
-      "3. Generate a connect code and send `/connect <code>` in this direct message.",
+      "开始使用：",
+      `1. 在 ${baseUrl} 登录或创建账号。`,
+      `2. 打开 ${baseUrl}/channels 并选择 ${providerName}。`,
+      "3. 生成连接码，并在此私信中发送 `/connect <code>`。",
       "",
-      `Type \`/help\` for supported commands or contact ${env.NEXT_PUBLIC_SUPPORT_EMAIL} for help.`,
+      `输入 \`/help\` 查看支持的命令，或联系 ${env.NEXT_PUBLIC_SUPPORT_EMAIL} 获取帮助。`,
     ].join("\n"),
-    errorLogMessage: "Failed to send link-required message",
+    errorLogMessage: "发送需关联账号的提示消息失败",
     logMeta: { provider },
   });
 }
@@ -2795,8 +2790,8 @@ async function sendDmRequiredMessage({
   await postMessagingThreadMessage({
     thread,
     logger,
-    message: `For privacy, ${providerName} support only works in direct messages. Open a DM with the bot and try again.`,
-    errorLogMessage: "Failed to send DM-required message",
+    message: `出于隐私考虑，${providerName} 支持功能仅可在私信中使用。请打开与机器人的私信后重试。`,
+    errorLogMessage: "发送仅限私信的提示消息失败",
     logMeta: { provider },
   });
 }
@@ -2811,9 +2806,8 @@ async function sendUnlinkedChannelMessage({
   await postMessagingThreadMessage({
     thread,
     logger,
-    message:
-      "This channel isn't linked to an email account. Set one up in your Inbox Zero settings.",
-    errorLogMessage: "Failed to send unlinked channel message",
+    message: "该频道尚未关联邮箱账号。请在 Inbox Zero 设置中完成关联。",
+    errorLogMessage: "发送未关联频道的提示消息失败",
   });
 }
 

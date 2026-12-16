@@ -62,7 +62,7 @@ export const createBookingLinkAction = actionClient
           ? { connect: { id: defaultAvailabilitySchedule.id } }
           : {
               create: {
-                name: "Default availability",
+                name: "默认可用时间",
                 isDefault: true,
                 emailAccount: { connect: { id: emailAccountId } },
                 windows: {
@@ -195,9 +195,8 @@ export const updateBookingAvailabilityAction = actionClient
     return { success: true };
   });
 
-// Edits the account's default availability schedule directly, independent of a
-// booking link. The same schedule constrains AI-suggested meeting times and any
-// booking link, so users without a booking link can still set their hours.
+// 直接编辑账号的默认可用时间安排，与预约链接无关。同一安排会约束
+// AI 建议的会议时间以及所有预约链接，因此没有预约链接的用户也能设置时间。
 export const updateDefaultAvailabilityAction = actionClient
   .metadata({ name: "updateDefaultAvailability" })
   .inputSchema(updateDefaultAvailabilityBody)
@@ -221,7 +220,7 @@ export const updateDefaultAvailabilityAction = actionClient
     } else {
       await prisma.availabilitySchedule.create({
         data: {
-          name: "Default availability",
+          name: "默认可用时间",
           isDefault: true,
           emailAccount: { connect: { id: emailAccountId } },
           windows: { create: parsedInput.windows },

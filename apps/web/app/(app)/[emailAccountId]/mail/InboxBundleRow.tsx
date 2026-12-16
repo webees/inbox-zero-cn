@@ -161,26 +161,26 @@ export const InboxBundleRow = memo(function InboxBundleRow({
       selectionEnabled={selectionEnabled}
       snippet={summary.preview}
       strings={{
-        selectConversation: (bundleName) => t`Select bundle with ${bundleName}`,
+        selectConversation: (bundleName) => t`选择包含 ${bundleName} 的分组`,
       }}
       subject={summary.headline}
     />
   );
 });
 
-/** Sits above an expanded bundle's threads so the reader can fold it back. */
+/** 位于展开分组的会话上方，方便读者将其折叠回去 */
 export function InboxBundleHeader({
   bundle,
   onCollapse,
 }: {
   bundle: InboxBundle;
-  /** Told whether the keyboard did it, so focus can follow to the row. */
+  /** 告知是否为键盘触发，以便焦点跟随到会话行 */
   onCollapse: (fromKeyboard: boolean) => void;
 }) {
   return (
     <button
       className="flex w-full items-center gap-1.5 border-border/40 border-b bg-muted/40 py-1.5 pr-5 pl-3 text-left text-muted-foreground text-xs hover:bg-muted"
-      // A keyboard activation reports no clicks.
+      // 键盘激活不会上报点击事件。
       onClick={(event) => onCollapse(event.detail === 0)}
       type="button"
     >
@@ -189,7 +189,7 @@ export function InboxBundleHeader({
       <span className="font-medium text-foreground">{bundle.name}</span>
       <span>{bundle.threads.length}</span>
       <span className="ml-auto">
-        <Trans>Collapse</Trans>
+        <Trans>折叠</Trans>
       </span>
     </button>
   );

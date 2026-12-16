@@ -17,25 +17,25 @@ export default function GuestBookingConfirmationEmail(
   const { guestName, formattedTime, hostName } = props;
   return (
     <BookingEmailLayout
-      headline={`Your meeting with ${hostName} is confirmed`}
+      headline={`与 ${hostName} 的会议已确认`}
       subline={formattedTime}
     >
       <Section className="mb-6 rounded-lg border border-green-200 bg-green-50 px-4 py-3">
         <Text className="m-0 text-[13px] font-medium text-green-800">
-          You're booked. A calendar invite has been added to your inbox.
+          预订成功。日历邀请已发送到你的收件箱。
         </Text>
       </Section>
 
       <Text className="mb-1 mt-0 text-[15px] text-gray-900">
-        Hi {guestName},
+        你好，{guestName}：
       </Text>
       <Text className="m-0 mb-5 text-[15px] text-gray-900">
-        Looking forward to our chat. Here are the details:
+        期待与你交流。以下是详细信息：
       </Text>
 
       <GuestBookingDetails {...props}>
         {props.guestNote ? (
-          <BookingNote label="Your note" note={props.guestNote} />
+          <BookingNote label="你的备注" note={props.guestNote} />
         ) : null}
       </GuestBookingDetails>
     </BookingEmailLayout>

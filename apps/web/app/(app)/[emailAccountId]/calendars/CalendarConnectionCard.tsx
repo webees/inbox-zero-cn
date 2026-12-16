@@ -53,14 +53,14 @@ interface CalendarConnectionCardProps {
 const getProviderInfo = (provider: string) => {
   const providers = {
     microsoft: {
-      name: "Microsoft Calendar",
+      name: "Microsoft 日历",
       icon: "/images/product/outlook-calendar.svg",
-      alt: "Microsoft Calendar",
+      alt: "Microsoft 日历",
     },
     google: {
-      name: "Google Calendar",
+      name: "Google 日历",
       icon: "/images/product/google-calendar.svg",
-      alt: "Google Calendar",
+      alt: "Google 日历",
     },
   };
 
@@ -84,10 +84,10 @@ export function CalendarConnectionCard({
   const enabledCount = calendars.filter(
     (calendar) => calendar.isEnabled,
   ).length;
-  // English keeps "calendars" for one too: e2e specs select "1 of 1 calendars".
+  // 英文中单个日历也使用「calendars」：e2e 测试按「1 of 1 calendars」选择。
   const selectedSummary = t`${plural(calendars.length, {
-    one: `${enabledCount} of # calendars selected for availability`,
-    other: `${enabledCount} of # calendars selected for availability`,
+    one: `已选择 # 个日历中的 ${enabledCount} 个用于可用时间`,
+    other: `已选择 # 个日历中的 ${enabledCount} 个用于可用时间`,
   })}`;
 
   const { execute: executeDisconnect, isExecuting: isDisconnecting } =
@@ -97,16 +97,12 @@ export function CalendarConnectionCard({
       },
       onError: ({ error }) => {
         toastError({
-          description: getActionErrorMessage(error, t`Failed to disconnect`),
+          description: getActionErrorMessage(error, t`断开连接失败`),
         });
       },
     });
   const handleDisconnect = () => {
-    if (
-      confirm(
-        t`Are you sure you want to disconnect this calendar? This will remove all associated calendars.`,
-      )
-    ) {
+    if (confirm(t`确定要断开此日历吗？这将移除所有关联的日历。`)) {
       executeDisconnect({ connectionId: connection.id });
     }
   };
@@ -133,7 +129,7 @@ export function CalendarConnectionCard({
                   <div className="flex shrink-0 items-center gap-1 text-red-600">
                     <XCircle className="h-3 w-3" />
                     <span className="text-xs">
-                      <Trans>Disconnected</Trans>
+                      <Trans>已断开</Trans>
                     </span>
                   </div>
                 )}
@@ -145,7 +141,7 @@ export function CalendarConnectionCard({
               <DropdownMenuTrigger asChild>
                 <Button
                   type="button"
-                  aria-label={t`Calendar options`}
+                  aria-label={t`日历选项`}
                   disabled={isDisconnecting || isToggling}
                   variant="ghostMuted"
                   size="iconSm"
@@ -162,7 +158,7 @@ export function CalendarConnectionCard({
                   className="text-destructive focus:text-destructive"
                 >
                   <Trash2Icon className="mr-2 size-4" />
-                  <Trans>Disconnect</Trans>
+                  <Trans>断开连接</Trans>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -196,9 +192,7 @@ export function CalendarConnectionCard({
           </Collapsible>
         ) : (
           <TypographyP className="text-sm">
-            <Trans>
-              No calendars found. Your calendars will be synced automatically.
-            </Trans>
+            <Trans>未找到日历。您的日历将自动同步。</Trans>
           </TypographyP>
         )}
       </CardContent>

@@ -82,12 +82,11 @@ type ChatSendError = {
 };
 
 type PendingChatRequest = {
-  // The server saved the message once it answered OK; a later failure is
-  // shown in the reply rather than reported as unsent.
+  // 服务端在返回 OK 时已保存该消息；之后的失败会显示在回复中，而不是报告为未发送。
   accepted?: boolean;
   attachmentCount: number;
   chatId: string;
-  // Set by onError when the message never reached the server.
+  // 当消息从未到达服务端时，由 onError 设置。
   sendError?: Error;
   textLength: number;
 };
@@ -602,8 +601,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    // The reply's message id is its stream id; sending it keeps a late stop
-    // from cancelling a newer reply.
+    // 回复的消息 ID 就是它的流 ID；发送它可以避免迟到的停止操作取消更新的回复。
     const lastMessage = chat.messages.at(-1);
     const activeStreamId =
       lastMessage?.role === "assistant" &&
@@ -623,9 +621,9 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
 
     try {
       const response = await stopRequest;
-      if (!response.ok) throw new Error(`Status ${response.status}`);
+      if (!response.ok) throw new Error(`状态 ${response.status}`);
     } catch (error) {
-      logger.warn("Failed to stop assistant chat run", {
+      logger.warn("停止助手聊天运行失败", {
         chatId,
         errorName: error instanceof Error ? error.name : "UnknownError",
       });
@@ -656,7 +654,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     setAttachments((current) => mergeAttachments(draft.attachments, current));
   }, []);
 
-  // Returns null when the message could not be sent at all.
+  // 当消息完全无法发送时返回 null。
   const sendDraft = useCallback(
     (draft: QueuedMessage) => {
       const text = draft.text.trim();
@@ -1019,7 +1017,7 @@ function reportChatRequestError({
   fallbackChatId: string;
   request: PendingChatRequest | null;
 }) {
-  logger.error("Assistant chat request failed", {
+  logger.error("助手聊天请求失败", {
     attachmentCount: request?.attachmentCount ?? 0,
     chatId: request?.chatId ?? fallbackChatId,
     emailAccountId,
@@ -1050,7 +1048,7 @@ function isChatAccountMismatchError(error: unknown) {
 function getChatSendErrorMessage(error: unknown, i18n: I18n) {
   const statusCode = getErrorStatusCode(error);
   const serverMessage = getChatRequestErrorBody(error)?.error;
-  // 4xx responses explain what the user can do; 5xx bodies are not for users.
+  // 4xx 响应会说明用户可以做什么；5xx 响应正文不适合展示给用户。
   if (
     statusCode !== null &&
     statusCode < 500 &&
@@ -1105,5 +1103,5 @@ function getSplitInboxChange(
 
 function getMaxTextLengthMessage(i18n: I18n) {
   const maxLength = i18n.number(ASSISTANT_CHAT_MAX_TEXT_LENGTH);
-  return i18n._(msg`Messages can be up to ${maxLength} characters.`);
+  return i18n._(msg`消息最多可包含 ${maxLength} 个字符`);
 }

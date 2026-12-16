@@ -13,9 +13,7 @@ export async function readStreamWithLimit(
     total += value.byteLength;
     if (total > maxBytes) {
       await reader.cancel().catch(() => undefined);
-      throw new AttachmentTooLargeError(
-        `Attachment is too large (max ${maxBytes} bytes).`,
-      );
+      throw new AttachmentTooLargeError(`附件过大（最大 ${maxBytes} 字节）`);
     }
     chunks.push(value);
   }

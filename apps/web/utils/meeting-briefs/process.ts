@@ -170,8 +170,8 @@ export async function runMeetingBrief({
     });
 
     if (!claimed) {
-      eventLog.info("Event already claimed by another process, skipping");
-      return { success: false, message: "Already being processed" };
+      eventLog.info("该事件已被其他进程占用，跳过");
+      return { success: false, message: "已在处理中" };
     }
   }
 
@@ -186,7 +186,7 @@ export async function runMeetingBrief({
     });
 
     if (briefingData.externalGuests.length === 0) {
-      eventLog.info("No external guests found for event, skipping");
+      eventLog.info("该事件没有外部嘉宾，跳过");
       if (!isTestSend) {
         await upsertMeetingBriefingStatus({
           emailAccountId,
@@ -198,7 +198,7 @@ export async function runMeetingBrief({
           logger: eventLog,
         });
       }
-      return { success: false, message: "No external guests found" };
+      return { success: false, message: "未找到外部嘉宾" };
     }
 
     const briefingContent = await aiGenerateMeetingBriefing({
@@ -230,15 +230,13 @@ export async function runMeetingBrief({
       });
     }
 
-    eventLog.info("Meeting briefing sent successfully");
-    return { success: true, message: "Brief sent successfully" };
+    eventLog.info("会议简报发送成功");
+    return { success: true, message: "简报发送成功" };
   } catch (error) {
     if (error instanceof SafeError && error.message === "No refresh token") {
-      eventLog.warn(
-        "Skipping meeting briefing for account without refresh token",
-      );
+      eventLog.warn("账号没有刷新令牌，跳过会议简报");
     } else {
-      eventLog.error("Failed to process meeting briefing", {
+      eventLog.error("处理会议简报失败", {
         errorType: error instanceof Error ? error.name : "unknown",
       });
     }

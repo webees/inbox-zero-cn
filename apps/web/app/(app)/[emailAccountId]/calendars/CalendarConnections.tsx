@@ -39,7 +39,7 @@ export function CalendarConnections() {
         ),
       })),
     };
-    let description = t`An error occurred. Please try again.`;
+    let description = t`发生错误，请重试。`;
     try {
       await mutate(
         async () => {
@@ -56,7 +56,7 @@ export function CalendarConnections() {
     } catch {
       toastError({ description });
     } finally {
-      // A lost response can mask a successful write. SWR refreshes calendars on both outcomes.
+      // 丢失的响应可能掩盖写入成功。无论结果如何，SWR 都会刷新日历。
       await revalidate(bookingLinksKey);
     }
   }
@@ -71,20 +71,20 @@ export function CalendarConnections() {
             <CardContent className="pt-6">
               <div className="space-y-2">
                 <TypographyP className="text-sm">
-                  <Trans>Connect your calendar to unlock:</Trans>
+                  <Trans>连接您的日历即可解锁：</Trans>
                 </TypographyP>
 
                 <TypographyP className="text-sm flex items-center gap-2">
                   <CalendarCheckIcon className="size-4 text-blue-600" />
                   <span className="min-w-0">
-                    <Trans>AI replies based on your real availability</Trans>
+                    <Trans>基于您真实可用时间的 AI 回复</Trans>
                   </span>
                 </TypographyP>
 
                 <TypographyP className="text-sm flex items-center gap-2">
                   <FileTextIcon className="size-4 text-blue-600" />
                   <span className="min-w-0">
-                    <Trans>Meeting briefs before every call</Trans>
+                    <Trans>每次通话前的会议简报</Trans>
                   </span>
                 </TypographyP>
               </div>

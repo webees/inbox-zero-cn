@@ -16,16 +16,16 @@ export default function HostBookingConfirmationEmail(
   const { guestName, formattedTime } = props;
   return (
     <BookingEmailLayout
-      headline={`New booking from ${guestName}`}
+      headline={`来自 ${guestName} 的新预订`}
       subline={formattedTime}
     >
       <HostBookingDetails {...props}>
         {props.guestNote ? (
-          <BookingNote label="Their note" note={props.guestNote} />
+          <BookingNote label="访客备注" note={props.guestNote} />
         ) : null}
       </HostBookingDetails>
       <Text className="m-0 text-[13px] text-gray-600">
-        The calendar provider will send the invite to attendees.
+        日历服务商会向参与者发送邀请。
       </Text>
     </BookingEmailLayout>
   );

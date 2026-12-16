@@ -123,8 +123,8 @@ export async function handleMcpServerRequest(
     { name: `${BRAND_NAME} MCP`, version: "1.0.0" },
     {
       instructions: env.MCP_MAILBOX_TOOLS_ENABLED
-        ? "Use list_email_accounts when targeting a specific inbox. Browse and search mail with list_threads, search_inbox, and read_thread; organize with update_threads, labels, snooze, and sender tools; manage drafts without sending unless explicitly confirmed with send_email or schedule_email. These tools accept emailAccountId or emailAddress and default to the first linked account."
-        : "Use list_email_accounts when targeting a specific inbox. Rule and stats tools accept emailAccountId or emailAddress and default to the first linked account.",
+        ? "需要定位特定收件箱时，请使用 list_email_accounts。使用 list_threads、search_inbox 和 read_thread 浏览并搜索邮件；使用 update_threads、标签、稍后提醒和发件人工具进行整理；管理草稿时不要发送，除非用户明确确认使用 send_email 或 schedule_email。这些工具接受 emailAccountId 或 emailAddress，默认使用第一个已关联的账号。"
+        : "需要定位特定收件箱时，请使用 list_email_accounts。规则和统计工具接受 emailAccountId 或 emailAddress，默认使用第一个已关联的账号。",
     },
   );
 
@@ -138,13 +138,13 @@ export async function handleMcpServerRequest(
       try {
         assertMcpScope(session.scopes, required);
         const data = await handler(args);
-        toolLogger.info("MCP tool call", {
+        toolLogger.info("MCP 工具调用", {
           tool: name,
           ...emailAccountLogFields(data),
         });
         return createToolResult(data);
       } catch (error) {
-        toolLogger.warn("MCP tool failed", {
+        toolLogger.warn("MCP 工具调用失败", {
           tool: name,
           error: error instanceof Error ? error.message : error,
         });
@@ -155,9 +155,9 @@ export async function handleMcpServerRequest(
   server.registerTool(
     "list_email_accounts",
     {
-      title: "List email accounts",
-      description: "List the inbox accounts linked to the authenticated user.",
-      annotations: { ...readOnlyAnnotations, title: "List email accounts" },
+      title: "列出邮箱账号",
+      description: "列出已关联到当前已认证用户的收件箱账号。",
+      annotations: { ...readOnlyAnnotations, title: "列出邮箱账号" },
     },
     runTool("list_email_accounts", "mcp:read", async () => ({
       accounts: await listMcpEmailAccounts(userId),
@@ -169,11 +169,11 @@ export async function handleMcpServerRequest(
     server.registerTool(
       "search_inbox",
       {
-        title: "Search inbox",
+        title: "搜索收件箱",
         description:
-          "Search one inbox and return message metadata and snippets. Does not return full message bodies, send email, or change mail.",
+          "搜索一个收件箱并返回邮件元数据和摘要片段。不会返回完整邮件正文、发送邮件或更改邮件。",
         inputSchema: searchInboxInputShape,
-        annotations: { ...mailboxReadAnnotations, title: "Search inbox" },
+        annotations: { ...mailboxReadAnnotations, title: "搜索收件箱" },
       },
       runTool("search_inbox", "mcp:read", async (args) =>
         searchInboxForMcp({
@@ -199,11 +199,11 @@ export async function handleMcpServerRequest(
     server.registerTool(
       "read_thread",
       {
-        title: "Read thread",
+        title: "读取会话",
         description:
-          "Read messages from one inbox thread by thread ID. Returns plain-text bodies truncated per message.",
+          "按会话 ID 读取一个收件箱会话中的邮件。返回按邮件截断的纯文本正文。",
         inputSchema: readThreadInputShape,
-        annotations: { ...mailboxReadAnnotations, title: "Read thread" },
+        annotations: { ...mailboxReadAnnotations, title: "读取会话" },
       },
       runTool("read_thread", "mcp:read", async (args) =>
         readThreadForMcp({
@@ -227,11 +227,11 @@ export async function handleMcpServerRequest(
     server.registerTool(
       "create_draft",
       {
-        title: "Create draft",
+        title: "创建草稿",
         description:
-          "Create a mailbox draft with a recipient, subject, and body (optionally cc, bcc, and replyToMessageId to thread a reply). Saves the draft for review without sending email.",
+          "创建包含收件人、主题和正文的邮箱草稿（可选 cc、bcc，以及用于将回复加入会话的 replyToMessageId）。保存草稿以供审核，不会发送邮件。",
         inputSchema: createDraftInputShape,
-        annotations: { ...mailboxWriteAnnotations, title: "Create draft" },
+        annotations: { ...mailboxWriteAnnotations, title: "创建草稿" },
       },
       runTool("create_draft", "mcp:write", async (args) =>
         createDraftForMcp({
@@ -254,11 +254,11 @@ export async function handleMcpServerRequest(
     server.registerTool(
       "list_threads",
       {
-        title: "List threads",
+        title: "列出会话",
         description:
-          "List paginated email threads in a system view (inbox, unread, starred, sent, draft, archive, all, spam, trash) or a provider label/folder from list_labels.",
+          "分页列出某个系统视图（收件箱、未读、已加星标、已发送、草稿、归档、全部、垃圾邮件、回收站）中的邮件会话，或列出 list_labels 返回的提供商标签/文件夹中的会话。",
         inputSchema: listThreadsInputShape,
-        annotations: { ...mailboxReadAnnotations, title: "List threads" },
+        annotations: { ...mailboxReadAnnotations, title: "列出会话" },
       },
       runTool("list_threads", "mcp:read", async (args) =>
         listThreadsForMcp({
@@ -285,14 +285,14 @@ export async function handleMcpServerRequest(
     server.registerTool(
       "update_threads",
       {
-        title: "Update threads",
+        title: "更新会话",
         description:
-          "Batch-organize one or more email threads: archive, unarchive, mark_read, mark_unread, star, unstar, trash, untrash, spam, not_spam, and/or add or remove label IDs from list_labels.",
+          "批量整理一个或多个邮件会话：archive、unarchive、mark_read、mark_unread、star、unstar、trash、untrash、spam、not_spam，和/或从 list_labels 添加或移除标签 ID。",
         inputSchema: updateThreadsInputShape,
         annotations: {
           ...mailboxWriteAnnotations,
           destructiveHint: true,
-          title: "Update threads",
+          title: "更新会话",
         },
       },
       runTool("update_threads", "mcp:write", async (args) =>
@@ -322,11 +322,10 @@ export async function handleMcpServerRequest(
     server.registerTool(
       "list_labels",
       {
-        title: "List labels",
-        description:
-          "List provider labels/folders and folder counts for one inbox account.",
+        title: "列出标签",
+        description: "列出某个邮箱账号的提供商标签/文件夹及文件夹数量。",
         inputSchema: mcpAccountSelectorShape,
-        annotations: { ...mailboxReadAnnotations, title: "List labels" },
+        annotations: { ...mailboxReadAnnotations, title: "列出标签" },
       },
       runTool("list_labels", "mcp:read", async (args) =>
         listLabelsForMcp({
@@ -340,10 +339,10 @@ export async function handleMcpServerRequest(
     server.registerTool(
       "create_label",
       {
-        title: "Create label",
-        description: "Create a new provider label or folder in one inbox.",
+        title: "创建标签",
+        description: "在某个收件箱中创建新的提供商标签或文件夹。",
         inputSchema: createLabelInputShape,
-        annotations: { ...mailboxWriteAnnotations, title: "Create label" },
+        annotations: { ...mailboxWriteAnnotations, title: "创建标签" },
       },
       runTool("create_label", "mcp:write", async (args) =>
         createLabelForMcp({
@@ -358,10 +357,10 @@ export async function handleMcpServerRequest(
     server.registerTool(
       "list_drafts",
       {
-        title: "List drafts",
-        description: "List saved email drafts in one inbox account.",
+        title: "列出草稿",
+        description: "列出某个邮箱账号中已保存的邮件草稿。",
         inputSchema: listDraftsInputShape,
-        annotations: { ...mailboxReadAnnotations, title: "List drafts" },
+        annotations: { ...mailboxReadAnnotations, title: "列出草稿" },
       },
       runTool("list_drafts", "mcp:read", async (args) =>
         listDraftsForMcp({
@@ -377,11 +376,10 @@ export async function handleMcpServerRequest(
     server.registerTool(
       "update_draft",
       {
-        title: "Update draft",
-        description:
-          "Update an existing mailbox draft by draftId without sending it.",
+        title: "更新草稿",
+        description: "按 draftId 更新邮箱中已有的草稿，不发送邮件。",
         inputSchema: updateDraftInputShape,
-        annotations: { ...mailboxWriteAnnotations, title: "Update draft" },
+        annotations: { ...mailboxWriteAnnotations, title: "更新草稿" },
       },
       runTool("update_draft", "mcp:write", async (args) =>
         updateDraftForMcp({
@@ -401,10 +399,10 @@ export async function handleMcpServerRequest(
     server.registerTool(
       "delete_draft",
       {
-        title: "Delete draft",
-        description: "Permanently delete a saved mailbox draft by draftId.",
+        title: "删除草稿",
+        description: "按 draftId 永久删除已保存的邮箱草稿。",
         inputSchema: deleteDraftInputShape,
-        annotations: { ...ruleWriteAnnotations, title: "Delete draft" },
+        annotations: { ...ruleWriteAnnotations, title: "删除草稿" },
       },
       runTool("delete_draft", "mcp:write", async (args) =>
         deleteDraftForMcp({
@@ -420,11 +418,10 @@ export async function handleMcpServerRequest(
       server.registerTool(
         "search_contacts",
         {
-          title: "Search contacts",
-          description:
-            "Search contacts by name or email address for one inbox.",
+          title: "搜索联系人",
+          description: "按姓名或邮箱地址在某个收件箱中搜索联系人。",
           inputSchema: searchContactsInputShape,
-          annotations: { ...mailboxReadAnnotations, title: "Search contacts" },
+          annotations: { ...mailboxReadAnnotations, title: "搜索联系人" },
         },
         runTool("search_contacts", "mcp:read", async (args) =>
           searchContactsForMcp({
@@ -440,11 +437,11 @@ export async function handleMcpServerRequest(
     server.registerTool(
       "get_attachment",
       {
-        title: "Get attachment",
+        title: "获取附件",
         description:
-          "Read the text of a PDF or plain-text email attachment (up to 5 MB). Get messageId and attachmentId from read_thread.",
+          "读取 PDF 或纯文本邮件附件的文本内容（最大 5 MB）。通过 read_thread 获取 messageId 和 attachmentId。",
         inputSchema: getAttachmentInputShape,
-        annotations: { ...mailboxReadAnnotations, title: "Get attachment" },
+        annotations: { ...mailboxReadAnnotations, title: "获取附件" },
       },
       runTool("get_attachment", "mcp:read", async (args) =>
         getAttachmentForMcp({
@@ -460,10 +457,10 @@ export async function handleMcpServerRequest(
     server.registerTool(
       "list_snoozed_threads",
       {
-        title: "List snoozed threads",
-        description: "List currently snoozed threads and when they return.",
+        title: "列出已稍后提醒的会话",
+        description: "列出当前已稍后提醒的会话及其恢复时间。",
         inputSchema: mcpAccountSelectorShape,
-        annotations: { ...readOnlyAnnotations, title: "List snoozed threads" },
+        annotations: { ...readOnlyAnnotations, title: "列出已稍后提醒的会话" },
       },
       runTool("list_snoozed_threads", "mcp:read", async (args) =>
         listSnoozedThreadsForMcp({
@@ -476,11 +473,11 @@ export async function handleMcpServerRequest(
     server.registerTool(
       "snooze_threads",
       {
-        title: "Snooze threads",
+        title: "稍后提醒会话",
         description:
-          "Snooze one or more threads until a future ISO-8601 timestamp (archives them until they return).",
+          "将一个或多个会话稍后提醒到未来的 ISO-8601 时间戳（在此之前归档）。",
         inputSchema: snoozeThreadsInputShape,
-        annotations: { ...mailboxWriteAnnotations, title: "Snooze threads" },
+        annotations: { ...mailboxWriteAnnotations, title: "稍后提醒会话" },
       },
       runTool("snooze_threads", "mcp:write", async (args) =>
         snoozeThreadsForMcp({
@@ -498,10 +495,10 @@ export async function handleMcpServerRequest(
     server.registerTool(
       "unsnooze_threads",
       {
-        title: "Unsnooze threads",
-        description: "Cancel snooze and return snoozed threads to the inbox.",
+        title: "取消会话稍后提醒",
+        description: "取消稍后提醒，并将已稍后提醒的会话恢复到收件箱。",
         inputSchema: unsnoozeThreadsInputShape,
-        annotations: { ...mailboxWriteAnnotations, title: "Unsnooze threads" },
+        annotations: { ...mailboxWriteAnnotations, title: "取消会话稍后提醒" },
       },
       runTool("unsnooze_threads", "mcp:write", async (args) =>
         unsnoozeThreadsForMcp({
@@ -518,13 +515,13 @@ export async function handleMcpServerRequest(
     server.registerTool(
       "list_senders",
       {
-        title: "List senders",
+        title: "列出发件人",
         description:
-          "List senders by email volume with counts, read rates, unsubscribe links, and auto-archive status. Use to find senders to unsubscribe from, auto-archive, or bulk-archive.",
+          "按邮件数量列出发件人，并显示邮件数、阅读率、退订链接和自动归档状态。可用于查找要退订、自动归档或批量归档的发件人。",
         inputSchema: listSendersInputShape,
         annotations: {
           ...mailboxReadAnnotations,
-          title: "List senders",
+          title: "列出发件人",
         },
       },
       runTool("list_senders", "mcp:read", async (args) =>
@@ -555,13 +552,13 @@ export async function handleMcpServerRequest(
     server.registerTool(
       "manage_sender",
       {
-        title: "Manage sender",
+        title: "管理发件人",
         description:
-          "Unsubscribe from a sender, set up auto-archive, approve the sender, or bulk-archive existing inbox emails from that sender.",
+          "退订某个发件人、设置自动归档、批准该发件人，或批量归档该发件人已有的收件箱邮件。",
         inputSchema: manageSenderInputShape,
         annotations: {
           ...ruleWriteAnnotations,
-          title: "Manage sender",
+          title: "管理发件人",
         },
       },
       runTool("manage_sender", "mcp:write", async (args) =>
@@ -591,11 +588,11 @@ export async function handleMcpServerRequest(
     server.registerTool(
       "list_thread_comments",
       {
-        title: "List thread comments",
+        title: "列出会话评论",
         description:
-          "List internal team comments on a shared conversation by conversationId or threadId.",
+          "按 conversationId 或 threadId 列出发送共享会话上的内部团队评论。",
         inputSchema: listThreadCommentsInputShape,
-        annotations: { ...readOnlyAnnotations, title: "List thread comments" },
+        annotations: { ...readOnlyAnnotations, title: "列出会话评论" },
       },
       runTool("list_thread_comments", "mcp:read", async (args) =>
         listThreadCommentsForMcp({
@@ -619,13 +616,13 @@ export async function handleMcpServerRequest(
     server.registerTool(
       "comment_on_thread",
       {
-        title: "Comment on thread",
+        title: "评论会话",
         description:
-          "Post an internal team comment on a shared conversation by conversationId or threadId.",
+          "按 conversationId 或 threadId 在共享会话上发布内部团队评论。",
         inputSchema: commentOnThreadInputShape,
         annotations: {
           ...mailboxWriteAnnotations,
-          title: "Comment on thread",
+          title: "评论会话",
         },
       },
       runTool("comment_on_thread", "mcp:write", async (args) =>
@@ -656,11 +653,11 @@ export async function handleMcpServerRequest(
     server.registerTool(
       "list_scheduled_emails",
       {
-        title: "List scheduled emails",
+        title: "列出定时邮件",
         description:
-          "List upcoming scheduled emails for one inbox account (or filtered to a specific threadId).",
+          "列出一个收件箱账号即将发送的定时邮件（也可按特定 threadId 筛选）。",
         inputSchema: listScheduledEmailsInputShape,
-        annotations: { ...readOnlyAnnotations, title: "List scheduled emails" },
+        annotations: { ...readOnlyAnnotations, title: "列出定时邮件" },
       },
       runTool("list_scheduled_emails", "mcp:read", async (args) =>
         listScheduledEmailsForMcp({
@@ -674,11 +671,11 @@ export async function handleMcpServerRequest(
     server.registerTool(
       "send_email",
       {
-        title: "Send email",
+        title: "发送邮件",
         description:
-          "Send an email immediately using the connected account's mcp:send permission. Confirm recipients, subject, and body with the user before calling. Pass a mutationId and reuse it with the same content when retrying, so a retry does not send twice.",
+          "使用已关联账号的 mcp:send 权限立即发送邮件。调用前请与用户确认收件人、主题和正文。传入 mutationId，并在重试时使用相同内容复用该 ID，以免重试导致重复发送。",
         inputSchema: sendEmailInputShape,
-        annotations: { ...ruleWriteAnnotations, title: "Send email" },
+        annotations: { ...ruleWriteAnnotations, title: "发送邮件" },
       },
       runTool("send_email", "mcp:send", async (args) =>
         sendEmailForMcp({
@@ -704,11 +701,11 @@ export async function handleMcpServerRequest(
     server.registerTool(
       "schedule_email",
       {
-        title: "Schedule email",
+        title: "定时发送邮件",
         description:
-          "Schedule an email to be sent at a future ISO-8601 timestamp (with an optional follow-up reminder). Requires mcp:send permission. Confirm recipients, content, and send time with the user before calling.",
+          "安排邮件在未来某个 ISO-8601 时间戳发送（可选后续提醒）。需要 mcp:send 权限。调用前请与用户确认收件人、内容和发送时间。",
         inputSchema: scheduleEmailInputShape,
-        annotations: { ...ruleWriteAnnotations, title: "Schedule email" },
+        annotations: { ...ruleWriteAnnotations, title: "定时发送邮件" },
       },
       runTool("schedule_email", "mcp:send", async (args) =>
         scheduleEmailForMcp({
@@ -736,13 +733,13 @@ export async function handleMcpServerRequest(
     server.registerTool(
       "cancel_scheduled_email",
       {
-        title: "Cancel scheduled email",
+        title: "取消定时邮件",
         description:
-          "Cancel a pending scheduled email by ID before it is sent. Requires mcp:send permission.",
+          "在定时邮件发送前按 ID 取消待发送的邮件。需要 mcp:send 权限。",
         inputSchema: cancelScheduledEmailInputShape,
         annotations: {
           ...destructiveAnnotations,
-          title: "Cancel scheduled email",
+          title: "取消定时邮件",
         },
       },
       runTool("cancel_scheduled_email", "mcp:send", async (args) =>
@@ -758,10 +755,10 @@ export async function handleMcpServerRequest(
   server.registerTool(
     "list_rules",
     {
-      title: "List rules",
-      description: "List automation rules for one inbox account.",
+      title: "列出规则",
+      description: "列出一个收件箱账号的自动化规则。",
       inputSchema: mcpAccountSelectorShape,
-      annotations: { ...readOnlyAnnotations, title: "List rules" },
+      annotations: { ...readOnlyAnnotations, title: "列出规则" },
     },
     runTool("list_rules", "mcp:read", async (args) => {
       const emailAccount = await resolveMcpEmailAccount({
@@ -784,13 +781,13 @@ export async function handleMcpServerRequest(
   server.registerTool(
     "get_rule",
     {
-      title: "Get rule",
-      description: "Get one automation rule by ID for one inbox account.",
+      title: "获取规则",
+      description: "按 ID 获取一个收件箱账号的自动化规则。",
       inputSchema: {
         ...mcpAccountSelectorShape,
         id: z.string(),
       },
-      annotations: { ...readOnlyAnnotations, title: "Get rule" },
+      annotations: { ...readOnlyAnnotations, title: "获取规则" },
     },
     runTool("get_rule", "mcp:read", async (args) => {
       const emailAccount = await resolveMcpEmailAccount({
@@ -803,7 +800,7 @@ export async function handleMcpServerRequest(
       });
 
       if (!rule) {
-        throw new Error("Rule not found for the selected email account.");
+        throw new Error("在所选邮箱账号中未找到该规则。");
       }
 
       return {
@@ -816,13 +813,13 @@ export async function handleMcpServerRequest(
   server.registerTool(
     "create_rule",
     {
-      title: "Create rule",
-      description: "Create an automation rule for one inbox account.",
+      title: "创建规则",
+      description: "为一个收件箱账号创建自动化规则。",
       inputSchema: {
         ...mcpAccountSelectorShape,
         rule: ruleRequestBodySchema,
       },
-      annotations: { ...ruleWriteAnnotations, title: "Create rule" },
+      annotations: { ...ruleWriteAnnotations, title: "创建规则" },
     },
     runTool("create_rule", "mcp:write", async (args) => {
       const emailAccount = await resolveMcpEmailAccount({
@@ -856,7 +853,7 @@ export async function handleMcpServerRequest(
       });
 
       if (!storedRule) {
-        throw new Error("Created rule could not be loaded.");
+        throw new Error("无法加载已创建的规则。");
       }
 
       return {
@@ -869,14 +866,14 @@ export async function handleMcpServerRequest(
   server.registerTool(
     "update_rule",
     {
-      title: "Update rule",
-      description: "Replace an automation rule for one inbox account.",
+      title: "更新规则",
+      description: "替换一个收件箱账号的自动化规则。",
       inputSchema: {
         ...mcpAccountSelectorShape,
         id: z.string(),
         rule: ruleRequestBodySchema,
       },
-      annotations: { ...ruleWriteAnnotations, title: "Update rule" },
+      annotations: { ...ruleWriteAnnotations, title: "更新规则" },
     },
     runTool("update_rule", "mcp:write", async (args) => {
       const emailAccount = await resolveMcpEmailAccount({
@@ -889,7 +886,7 @@ export async function handleMcpServerRequest(
       });
 
       if (!existingRule) {
-        throw new Error("Rule not found for the selected email account.");
+        throw new Error("在所选邮箱账号中未找到该规则。");
       }
 
       const ruleInput = toRuleWriteInput(
@@ -925,7 +922,7 @@ export async function handleMcpServerRequest(
       });
 
       if (!updatedRule) {
-        throw new Error("Updated rule could not be loaded.");
+        throw new Error("无法加载已更新的规则。");
       }
 
       return {
@@ -938,13 +935,13 @@ export async function handleMcpServerRequest(
   server.registerTool(
     "delete_rule",
     {
-      title: "Delete rule",
-      description: "Delete an automation rule for one inbox account.",
+      title: "删除规则",
+      description: "删除一个收件箱账号的自动化规则。",
       inputSchema: {
         ...mcpAccountSelectorShape,
         id: z.string(),
       },
-      annotations: { ...destructiveAnnotations, title: "Delete rule" },
+      annotations: { ...destructiveAnnotations, title: "删除规则" },
     },
     runTool("delete_rule", "mcp:write", async (args) => {
       const emailAccount = await resolveMcpEmailAccount({
@@ -957,7 +954,7 @@ export async function handleMcpServerRequest(
       });
 
       if (!existingRule) {
-        throw new Error("Rule not found for the selected email account.");
+        throw new Error("在所选邮箱账号中未找到该规则。");
       }
 
       await deleteRule({
@@ -977,15 +974,15 @@ export async function handleMcpServerRequest(
   server.registerTool(
     "get_stats_by_period",
     {
-      title: "Get stats by period",
-      description: "Get email statistics grouped by day, week, month, or year.",
+      title: "按时间段获取统计",
+      description: "获取按天、周、月或年分组的邮件统计。",
       inputSchema: {
         ...mcpAccountSelectorShape,
         period: z.enum(["day", "week", "month", "year"]).optional(),
         fromDate: z.number().int().optional(),
         toDate: z.number().int().optional(),
       },
-      annotations: { ...readOnlyAnnotations, title: "Get stats by period" },
+      annotations: { ...readOnlyAnnotations, title: "按时间段获取统计" },
     },
     runTool("get_stats_by_period", "mcp:read", async (args) => {
       const emailAccount = await resolveMcpEmailAccount({
@@ -1015,14 +1012,14 @@ export async function handleMcpServerRequest(
   server.registerTool(
     "get_response_time_stats",
     {
-      title: "Get response time stats",
-      description: "Get response time analytics for one inbox account.",
+      title: "获取响应时间统计",
+      description: "获取一个收件箱账号的响应时间分析。",
       inputSchema: {
         ...mcpAccountSelectorShape,
         fromDate: z.number().int().optional(),
         toDate: z.number().int().optional(),
       },
-      annotations: { ...readOnlyAnnotations, title: "Get response time stats" },
+      annotations: { ...readOnlyAnnotations, title: "获取响应时间统计" },
     },
     runTool("get_response_time_stats", "mcp:read", async (args) => {
       const emailAccount = await resolveMcpEmailAccount({

@@ -389,13 +389,13 @@ export const startSenderCategorizationTool = ({
         }
 
         if (error instanceof SafeError) {
-          logger.warn("Unable to start sender categorization", { error });
+          logger.warn("无法开始发件人分类", { error });
           return { error: error.message };
         }
 
-        logger.error("Failed to start sender categorization", { error });
+        logger.error("开始发件人分类失败", { error });
         return {
-          error: "Failed to start sender categorization",
+          error: "开始发件人分类失败",
         };
       }
     },
@@ -437,9 +437,9 @@ export const getSenderCategorizationStatusTool = ({
         const progress = await getCategorizationProgress({ emailAccountId });
         return getCategorizationStatusSnapshot(progress);
       } catch (error) {
-        logger.error("Failed to load sender categorization status", { error });
+        logger.error("加载发件人分类状态失败", { error });
         return {
-          error: "Failed to load sender categorization status",
+          error: "加载发件人分类状态失败",
         };
       }
     },
@@ -908,7 +908,7 @@ export const readAttachmentTool = ({
             mimeType: resolvedMimeType,
             contentAvailable: false,
             message:
-              "This attachment type cannot be read as text. Only PDF, DOCX, plain text, CSV, and HTML are supported.",
+              "无法将此类型的附件作为文本读取。仅支持 PDF、DOCX、纯文本、CSV 和 HTML。",
           };
         }
 
@@ -931,7 +931,7 @@ export const readAttachmentTool = ({
             mimeType: resolvedMimeType,
             size: attachment.size,
             contentAvailable: false,
-            message: "Failed to extract text from this attachment.",
+            message: "从此附件提取文本失败",
           };
         }
 
@@ -944,8 +944,8 @@ export const readAttachmentTool = ({
           truncated: extracted.truncated,
         };
       } catch (error) {
-        logger.error("Failed to read attachment", { error });
-        return { error: "Failed to read attachment" };
+        logger.error("读取附件失败", { error });
+        return { error: "读取附件失败" };
       }
     },
   });
@@ -1910,7 +1910,7 @@ async function runThreadActionsInParallel({
       try {
         await runAction(threadId);
       } catch (error) {
-        // Models often pass a message ID where a thread ID belongs.
+        // 模型经常会在需要会话 ID 的地方传入消息 ID。
         const resolvedThreadId = isThreadNotFoundError(error)
           ? await findThreadIdForMessageId(emailProvider, threadId)
           : null;

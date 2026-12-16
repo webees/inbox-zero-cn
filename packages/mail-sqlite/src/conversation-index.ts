@@ -261,9 +261,8 @@ async function createMembershipTriggers(tx: SqlTransaction) {
   `);
 }
 
-// Copying the first index avoids reading every message, which took most of a
-// minute on a large mailbox. Trashed and spam messages are found through the
-// role index for the same reason.
+// 复制第一个索引可避免读取每封邮件，在大邮箱上这曾耗时近一分钟。
+// 出于同样的原因，垃圾箱和垃圾邮件中的邮件通过角色索引查找。
 const COPY_PREVIOUS_MEMBERSHIPS = `
   INSERT INTO effective_message_memberships(
     account_id, kind, membership_id, conversation_id, message_id,
@@ -282,7 +281,7 @@ const COPY_PREVIOUS_MEMBERSHIPS = `
     WHERE r.role IN ('trash', 'spam') AND (e.in_trash = 1 OR e.in_spam = 1)
   );`;
 
-// Backfill reads every stored message; triggers read the changed row.
+// 回填会读取每封已存储的邮件；触发器只读取发生变化的行。
 function insertMemberships(row: "m" | "NEW") {
   const from = row === "m" ? "effective_messages AS m, " : "";
   const folderFrom = row === "m" ? "FROM effective_messages AS m" : "";

@@ -14,21 +14,21 @@ export function getTestDatabaseUrl(shell: Environment, file: Environment = {}) {
 
   const url = shell.DATABASE_URL;
   if (!url)
-    throw new Error("Set DATABASE_URL explicitly to a disposable database.");
+    throw new Error("请显式设置 DATABASE_URL，指向一个可丢弃的数据库。");
   const target = URL.parse(url);
-  // pg accepts connection overrides in the query string. Check the original path
-  // as well because URL parsing normalizes dot segments.
+  // pg 接受通过查询字符串覆盖连接配置。还要检查原始路径，
+  // 因为 URL 解析会规范化点段。
   if (
     !target ||
     !["localhost", "127.0.0.1", "[::1]"].includes(target.hostname) ||
     !/^postgres(?:ql)?:\/\/[^/?#]+\/(?:test|[\w-]+_test)$/.test(url)
   ) {
     throw new Error(
-      "Use a disposable PostgreSQL database on loopback named test or ending in _test, without URL parameters.",
+      "请使用位于回环地址上、名称为 test 或以 _test 结尾且不带 URL 参数的可丢弃 PostgreSQL 数据库。",
     );
   }
 
-  // Prisma migrations, the app client and raw pg fixtures resolve different aliases.
+  // Prisma 迁移、应用客户端和原生 pg 测试夹具会解析不同的别名。
   for (const key of [
     "DATABASE_URL",
     "PREVIEW_DATABASE_URL",
@@ -42,7 +42,7 @@ export function getTestDatabaseUrl(shell: Environment, file: Environment = {}) {
       )
     ) {
       throw new Error(
-        `Conflicting ${key} for database tests. Use the same disposable DATABASE_URL for migrations and fixtures.`,
+        `数据库测试中的 ${key} 存在冲突。迁移和测试夹具请使用同一个可丢弃的 DATABASE_URL。`,
       );
     }
   }

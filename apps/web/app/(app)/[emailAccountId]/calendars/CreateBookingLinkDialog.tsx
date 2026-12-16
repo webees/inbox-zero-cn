@@ -49,20 +49,20 @@ export function CreateBookingLinkDialog({
     });
 
   return (
-    <BookingLinkDialog title={t`Create booking link`} onClose={onClose}>
+    <BookingLinkDialog title={t`创建预约链接`} onClose={onClose}>
       {form.calendarOptions.length > 0 ? (
         <>
-          <BookingLinkFields form={form} slugPlaceholder={t`your-name`} />
+          <BookingLinkFields form={form} slugPlaceholder={t`你的名字`} />
           <BookingLinkDialogFooter>
             <Button variant="outline" onClick={onClose}>
-              <Trans>Cancel</Trans>
+              <Trans>取消</Trans>
             </Button>
             <Button
               onClick={handleCreate}
               loading={isCreating}
               disabled={!values.title.trim() || normalizedSlug.length < 3}
             >
-              <Trans>Create</Trans>
+              <Trans>创建</Trans>
             </Button>
           </BookingLinkDialogFooter>
         </>
@@ -70,13 +70,13 @@ export function CreateBookingLinkDialog({
         <>
           <div className="px-6 py-5">
             <p className="text-sm text-muted-foreground">
-              <Trans>Connect your calendar to create a booking link.</Trans>
+              <Trans>连接你的日历以创建预约链接。</Trans>
             </p>
           </div>
 
           <BookingLinkDialogFooter>
             <Button variant="outline" onClick={onClose}>
-              <Trans>Close</Trans>
+              <Trans>关闭</Trans>
             </Button>
           </BookingLinkDialogFooter>
         </>

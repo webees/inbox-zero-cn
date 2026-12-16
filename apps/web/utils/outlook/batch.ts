@@ -363,8 +363,8 @@ export async function moveMessagesForSenders({
 }): Promise<number> {
   if (senders.length === 0) return 0;
 
-  // Resolve the actual inbox folder ID for archive filtering
-  // parentFolderId on messages is the real folder ID (a GUID), not the well-known name
+  // 解析归档筛选所需的实际收件箱文件夹 ID
+  // 邮件上的 parentFolderId 是真实的文件夹 ID（GUID），而不是已知文件夹名称
   let inboxFolderId: string | undefined;
   if (action === "archive") {
     const folderIds = await getFolderIds(client, logger, {
@@ -373,10 +373,10 @@ export async function moveMessagesForSenders({
     inboxFolderId = folderIds.inbox;
     if (!inboxFolderId) {
       logger.error(
-        "Could not resolve inbox folder ID — aborting bulk archive to avoid archiving from all folders",
+        "无法解析收件箱文件夹 ID，已中止批量归档，以免归档所有文件夹中的邮件",
       );
       if (!continueOnError) {
-        throw new Error("Could not resolve inbox folder ID for bulk archive");
+        throw new Error("无法为批量归档解析收件箱文件夹 ID");
       }
       return 0;
     }
@@ -392,16 +392,16 @@ export async function moveMessagesForSenders({
       ? `${fromFilter} and parentFolderId eq '${escapeODataString(inboxFolderId)}'`
       : fromFilter;
 
-    // Graph's nextLink for /me/messages is offset-based ($skip). Archiving
-    // removes messages from the inbox-filtered set, so moving while paging
-    // shifts every later page and skips a page for every page moved.
-    // Finish enumeration first, then move.
+    // Graph 为 /me/messages 提供的 nextLink 基于偏移量（$skip）。归档
+    // 会从收件箱筛选结果集中移除邮件，因此边翻页边移动会导致后续每一页
+    // 发生偏移，并且每移动一页就会跳过一页。
+    // 先完成枚举，再执行移动。
     let messages: Awaited<ReturnType<typeof listSenderMessages>>;
     try {
       messages = await listSenderMessages({ client, filterExpression });
     } catch (error) {
-      logger.error("Failed to list all messages for sender", { action, error });
-      logger.trace("Incomplete Outlook sender listing", { sender });
+      logger.error("无法列出该发件人的所有邮件", { action, error });
+      logger.trace("Outlook 发件人邮件列表不完整", { sender });
       if (!continueOnError) throw error;
       continue;
     }

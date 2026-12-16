@@ -784,7 +784,7 @@ export function buildResolvedSystemPrompt({
   messagingPlatform?: MessagingPlatform;
 }) {
   const providerPolicy = getAssistantChatProvider(provider);
-  // Web chat has bulkManageInbox for cleanup across many pages.
+  // Web 聊天具备 bulkManageInbox，可用于跨多个页面进行清理。
   const manualBulkCleanupPolicy =
     responseSurface === "web"
       ? ""

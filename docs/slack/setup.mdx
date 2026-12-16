@@ -1,51 +1,51 @@
 ---
-title: 'Slack Integration Setup'
-description: 'Set up the Slack bot for meeting briefs and AI assistant'
+title: 'Slack 集成设置'
+description: '设置用于会议简报和 AI 助手的 Slack 机器人'
 ---
 
-## 1. Create a Slack App
+## 1. 创建 Slack 应用
 
-The easiest way is to use the included manifest:
+最简单的方法是使用随附的清单：
 
-1. Go to [https://api.slack.com/apps](https://api.slack.com/apps) and click **Create New App** > **From an app manifest**
-2. Select a workspace
-3. Paste the contents of the [`manifest.yaml` template](https://github.com/elie222/inbox-zero/blob/main/docs/slack/manifest.yaml), replacing `YOUR_DOMAIN` with your actual domain
-4. Click **Create**
+1. 前往 [https://api.slack.com/apps](https://api.slack.com/apps)，点击 **创建新应用** > **从应用清单创建**
+2. 选择工作区
+3. 粘贴 [`manifest.yaml` 模板](https://github.com/elie222/inbox-zero/blob/main/docs/slack/manifest.yaml) 的内容，并将 `YOUR_DOMAIN` 替换为你的实际域名
+4. 点击 **创建**
 
-This configures all scopes, event subscriptions, and the bot user automatically.
+这会自动配置所有权限范围、事件订阅和机器人用户。
 
 <details>
-<summary>Manual setup (without manifest)</summary>
+<summary>手动设置（不使用清单）</summary>
 
-### Configure OAuth & Permissions
+### 配置 OAuth 与权限
 
-Under **OAuth & Permissions**:
+在 **OAuth 与权限** 下：
 
-**Redirect URLs** — add:
+**重定向 URL**——添加：
 
 ```
 https://<your-domain>/api/slack/callback
 ```
 
-**Bot Token Scopes** — add these scopes:
+**机器人令牌权限范围**——添加以下权限范围：
 
-| Scope | Purpose |
+| 权限范围 | 用途 |
 |-------|---------|
-| `channels:read` | Resolve public channels where users mention the assistant |
-| `channels:join` | Join a public channel when needed for assistant interactions |
-| `groups:read` | List private channels available as notification targets |
-| `chat:write` | Send meeting briefs and AI responses |
-| `app_mentions:read` | Respond to @mentions in channels |
-| `im:read` | Receive direct messages |
-| `im:write` | Send DM responses |
-| `im:history` | Read DM conversation history |
-| `files:read` | Download images shared with the assistant |
-| `assistant:write` | Enable Slack Assistant prompts and status indicators |
-| `reactions:write` | Add processing indicator reactions |
-| `users:read` | View workspace members |
-| `users:read.email` | Look up teammates by email for multi-user workspaces |
+| `channels:read` | 解析用户提及助手的公开频道 |
+| `channels:join` | 在助手交互需要时加入公开频道 |
+| `groups:read` | 列出可作为通知目标的私密频道 |
+| `chat:write` | 发送会议简报和 AI 回复 |
+| `app_mentions:read` | 在频道中响应 @提及 |
+| `im:read` | 接收私信 |
+| `im:write` | 发送私信回复 |
+| `im:history` | 读取私信会话历史 |
+| `files:read` | 下载与助手共享的图片 |
+| `assistant:write` | 启用 Slack 助手提示和状态指示器 |
+| `reactions:write` | 添加表示正在处理的回应表情 |
+| `users:read` | 查看工作区成员 |
+| `users:read.email` | 为多用户工作区按邮箱查找团队成员 |
 
-If you added `files:read` to an existing Slack app, reinstall it in your workspace and reconnect Slack in Inbox Zero to grant file access.
+如果将 `files:read` 添加到现有 Slack 应用，请在工作区中重新安装该应用，并在 Inbox Zero 中重新连接 Slack 以授予文件访问权限。
 
 ### Enable Event Subscriptions
 

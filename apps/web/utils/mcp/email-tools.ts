@@ -467,7 +467,7 @@ export async function updateThreadsForMcp({
     const labels = await emailProvider.getLabels({ includeHidden: true });
     for (const labelId of uniqueAddLabels) {
       const label = labels.find(({ id }) => id === labelId);
-      if (!label) throw new Error(`Label not found: ${labelId}`);
+      if (!label) throw new Error(`未找到标签：${labelId}`);
       labelNamesById.set(labelId, label.name);
     }
   }
@@ -492,7 +492,7 @@ export async function updateThreadsForMcp({
         return {
           threadId,
           ok: false as const,
-          error: error instanceof Error ? error.message : "Update failed.",
+          error: error instanceof Error ? error.message : "更新失败",
         };
       }
     },

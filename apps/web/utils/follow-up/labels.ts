@@ -440,15 +440,15 @@ async function replaceFollowUpNotification({
   }
 }
 
-const REPLY_RECEIVED_TEXT = "Reply received. Follow-up no longer needed.";
+const REPLY_RECEIVED_TEXT = "已收到回复。不再需要跟进。";
 const FOLLOW_UP_NOTIFICATION_CLEANUP_CLAIM_TYPE =
   "reply-received-cleanup-claim";
 const FOLLOW_UP_NOTIFICATION_CLEANUP_CLAIM_TTL_MS = 5 * 60 * 1000;
 
 function buildReplyReceivedFollowUpCard() {
   return Card({
-    title: "Reply received",
-    children: [CardText("Follow-up no longer needed.")],
+    title: "已收到回复",
+    children: [CardText("不再需要跟进。")],
   });
 }
 

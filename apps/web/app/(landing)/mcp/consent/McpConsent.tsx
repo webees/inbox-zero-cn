@@ -111,14 +111,14 @@ export function McpConsent({
               disabled={busy}
               onClick={() => respond(false)}
             >
-              Deny
+              拒绝
             </Button>
             <Button
               type="button"
               disabled={busy || selected.length === 0}
               onClick={() => respond(true)}
             >
-              Allow
+              允许
             </Button>
           </div>
         </CardContent>
@@ -131,16 +131,16 @@ function permissionLabel(scope: string, mailboxTools: boolean) {
   switch (scope) {
     case "mcp:read":
       return mailboxTools
-        ? "Read and search mail (required)"
-        : "View rules and statistics (required)";
+        ? "读取和搜索邮件（必需）"
+        : "查看规则和统计信息（必需）";
     case "mcp:write":
       return mailboxTools
-        ? "Create drafts, organize mail, and manage rules"
-        : "Manage rules, including rules that act on your mail";
+        ? "创建草稿、整理邮件并管理规则"
+        : "管理规则，包括对邮件执行操作的规则";
     case "mcp:send":
-      return "Send email";
+      return "发送邮件";
     case "offline_access":
-      return "Stay connected when you are away";
+      return "离开期间保持连接";
     default:
       return scope;
   }

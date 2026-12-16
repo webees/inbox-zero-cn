@@ -5,22 +5,22 @@ import { ErrorPage } from "@/components/ErrorPage";
 import { Button } from "@/components/ui/button";
 
 // The root layout reads the landing locale header, which would skip prerender.
-// This URL is English and has no request data.
+// 这个 URL 是英文页面，且不含请求数据。
 export const dynamic = "force-static";
 
 export const metadata: Metadata = {
-  title: "App sign-in didn't finish",
+  title: "应用登录未完成",
 };
 
 export default function AppSignInErrorPage() {
   return (
     <BasicLayout>
       <ErrorPage
-        title="App sign-in didn't finish"
-        description="Return to the app and start sign-in again. If you're using Inbox Zero Desktop and this keeps happening, install the latest version."
+        title="应用登录未完成"
+        description="请返回应用并重新开始登录。如果你使用的是 Inbox Zero Desktop 且此问题持续出现，请安装最新版本。"
         button={
           <Button asChild>
-            <Link href="/download">Get the latest desktop app</Link>
+            <Link href="/download">获取最新桌面应用</Link>
           </Button>
         }
       />

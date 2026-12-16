@@ -31,10 +31,10 @@ export async function syncCalendarMetadata(
     primary,
   } of calendars) {
     if (!calendarId) continue;
-    // An omitted field leaves its previous value intact, while null clears it.
+    // 省略字段会保留其先前的值，而 null 会清除它。
     incoming.set(calendarId, {
       ...incoming.get(calendarId),
-      ...(name !== undefined && { name: name || "Untitled Calendar" }),
+      ...(name !== undefined && { name: name || "未命名日历" }),
       ...(primary !== undefined && { primary: primary ?? false }),
       ...(description !== undefined && { description }),
       ...(timezone !== undefined && { timezone }),
@@ -47,7 +47,7 @@ export async function syncCalendarMetadata(
     create: {
       connectionId,
       calendarId,
-      name: "Untitled Calendar",
+      name: "未命名日历",
       primary: false,
       isEnabled: true,
       ...update,
