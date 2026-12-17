@@ -64,7 +64,7 @@ export function EndTrialButton({
     if (result?.data?.status === "active") {
       toast.success(t`Your paid plan is active.`);
     } else {
-      toast.message(t`您的免费试用已结束。`);
+      toast.message(t`Your trial has ended.`);
     }
 
     await Promise.all([
@@ -93,13 +93,13 @@ export function EndTrialButton({
           className={className}
           Icon={showIcon ? CreditCardIcon : undefined}
         >
-          <Trans>立即开始付费套餐</Trans>
+          <Trans>Start paid plan now</Trans>
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            <Trans>结束免费试用并立即付款吗？</Trans>
+            <Trans>End your free trial and pay now?</Trans>
           </AlertDialogTitle>
           <LoadingContent loading={isLoading} error={error}>
             {preview && (
@@ -108,38 +108,39 @@ export function EndTrialButton({
                   <p>
                     {cadence ? (
                       <Trans>
-                        我们将立即从您的卡中扣除{" "}
+                        We will charge your card{" "}
                         <span className="font-semibold text-foreground">
                           {amount}
-                        </span>
-                        ，用于 {planName} 套餐，{cadence}。
+                        </span>{" "}
+                        immediately for the {planName} plan, billed {cadence}.
                       </Trans>
                     ) : (
                       <Trans>
-                        我们将立即从您的卡中扣除{" "}
+                        We will charge your card{" "}
                         <span className="font-semibold text-foreground">
                           {amount}
-                        </span>
-                        ，用于 {planName} 套餐。
+                        </span>{" "}
+                        immediately for the {planName} plan.
                       </Trans>
                     )}
                   </p>
                   {trialEndDate && (
                     <p>
                       <Trans>
-                        您无需这样做即可继续使用 Inbox
-                        Zero。您的试用已包含全部付费功能，并可免费使用至{" "}
-                        {trialEndDate}，届时将自动进行同样的扣款。
+                        You do not need to do this to keep using Inbox Zero.
+                        Your trial already includes every paid feature and runs
+                        free until {trialEndDate}, when the same charge happens
+                        automatically.
                       </Trans>
                     </p>
                   )}
                   <p>
                     <Trans>
-                      想要其他套餐或按月付款？
+                      Want a different plan or to pay monthly?{" "}
                       <Link href="/premium" className="underline">
-                        先更改套餐
+                        Change your plan first
                       </Link>
-                      。
+                      .
                     </Trans>
                   </p>
                 </div>
@@ -149,18 +150,14 @@ export function EndTrialButton({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>
-            <Trans>保留免费试用</Trans>
+            <Trans>Keep my free trial</Trans>
           </AlertDialogCancel>
           <Button
             loading={endingTrial}
             disabled={!preview || isValidating}
             onClick={endTrial}
           >
-            {amount ? (
-              <Trans>立即支付 {amount}</Trans>
-            ) : (
-              <Trans>立即支付</Trans>
-            )}
+            {amount ? <Trans>Pay {amount} now</Trans> : <Trans>Pay now</Trans>}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -172,8 +169,8 @@ const billingCadence: Record<
   NonNullable<GetTrialPreviewResponse["interval"]>,
   MessageDescriptor
 > = {
-  day: msg`按日计费`,
-  week: msg`按周计费`,
-  month: msg`按月计费`,
-  year: msg`按年计费`,
+  day: msg`daily`,
+  week: msg`weekly`,
+  month: msg`monthly`,
+  year: msg`yearly`,
 };

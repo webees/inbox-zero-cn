@@ -25,7 +25,7 @@ export interface SummaryEmailProps {
   coldEmailCount?: number;
   coldEmailers: EmailItem[];
   emailAccountId: string;
-  // 所汇总这一周的结束时间。默认为当前时间。
+  // End of the week being summarized. Defaults to now.
   periodEnd?: Date;
   unsubscribeToken: string;
 }
@@ -44,8 +44,8 @@ export default function SummaryEmail(props: SummaryEmailProps) {
     unsubscribeToken,
   } = props;
 
-  const archiveTitle = `${archivedEmailCount} 封邮件已归档`;
-  const coldTitle = `${coldEmailCount} 封冷邮件已标记`;
+  const archiveTitle = `${archivedEmailCount} ${pluralize(archivedEmailCount, "email")} archived`;
+  const coldTitle = `${coldEmailCount} cold ${pluralize(coldEmailCount, "email")} flagged`;
   const preview = [
     archivedEmailCount ? archiveTitle : "",
     coldEmailCount ? coldTitle : "",
@@ -59,10 +59,10 @@ export default function SummaryEmail(props: SummaryEmailProps) {
     <StatsEmailLayout
       baseUrl={baseUrl}
       unsubscribeToken={unsubscribeToken}
-      preview={preview || "您的本周邮件"}
-      eyebrow={<>每周更新 &middot; {formatPeriod(periodEnd)}</>}
-      title="您的本周邮件"
-      subtitle="以下是您的助手本周处理收件箱的情况。"
+      preview={preview || "Your week in email"}
+      eyebrow={<>Weekly Update &middot; {formatPeriod(periodEnd)}</>}
+      title="Your week in email"
+      subtitle="Here's how your assistant handled your inbox this week."
     >
       <ArchivedEmails
         title={archiveTitle}
@@ -159,15 +159,15 @@ function ArchivedEmails({
   return (
     <StatsEmailCard
       title={title}
-      description="已按您的规则移出收件箱。"
+      description="Moved out of your inbox by your rules."
       footnote={
         archivedEmails.length > 0 && hiddenCount > 0
-          ? `另有 ${hiddenCount} 封已归档邮件。`
+          ? `And ${hiddenCount} more archived ${pluralize(hiddenCount, "email")}.`
           : undefined
       }
       cta={{
         href: `${accountUrl}/automation?tab=history`,
-        label: "查看规则活动",
+        label: "View rule activity",
       }}
     >
       {archivedEmailGroups.map((group) => (
@@ -199,15 +199,15 @@ function ColdEmails({
   return (
     <StatsEmailCard
       title={title}
-      description="如果发件人被误标记，您可以将其标记为非冷邮件。"
+      description="If a sender was flagged by mistake, you can mark them as not cold."
       footnote={
         coldEmailers.length > 0 && hiddenCount > 0
-          ? `另有 ${hiddenCount} 封冷邮件。`
+          ? `And ${hiddenCount} more cold ${pluralize(hiddenCount, "email")}.`
           : undefined
       }
       cta={{
         href: `${accountUrl}/cold-email-blocker`,
-        label: "查看冷邮件",
+        label: "Review cold emails",
       }}
     >
       <EmailList emails={coldEmailers} />
@@ -294,17 +294,18 @@ function SenderRow({
         {hiddenCount > 0 && (
           <OptionalLink href={latest.senderUrl}>
             <Text className="m-0 pt-0.5 text-[13px] leading-5 text-[#848484]">
-              +{hiddenCount} 封
+              +{hiddenCount} more
             </Text>
           </OptionalLink>
         )}
-        {/* 位于文本下方而非侧栏，这样手机上仍能为发件人和主题保留整行宽度。 */}
+        {/* Below the text rather than in a side column, so a phone keeps the
+            full row width for the sender and subject. */}
         <Text className="m-0 pt-1.5 text-[12px] leading-6 text-[#6D6E70]">
           {formatDay(latest.sentAt)}
           {latest.notColdUrl && (
-            <RowAction href={latest.notColdUrl}>标记为非冷邮件</RowAction>
+            <RowAction href={latest.notColdUrl}>Mark not cold</RowAction>
           )}
-          {senderHref && <RowAction href={senderHref}>查看</RowAction>}
+          {senderHref && <RowAction href={senderHref}>View</RowAction>}
         </Text>
       </Column>
     </Row>
@@ -319,7 +320,7 @@ function EmailSubject({ email }: { email: EmailItem }) {
       className="m-0 pt-0.5 text-[14px] leading-5 text-[#3D3D3D]"
       style={{ overflowWrap: "anywhere" }}
     >
-      {email.subject || "（无主题）"}
+      {email.subject || "(No subject)"}
     </Text>
   );
 }
@@ -394,9 +395,9 @@ function formatDay(date: Date) {
 }
 
 function formatPeriod(end: Date) {
-  // 以 UTC 毫秒为单位相减，避免本地夏令时切换导致日期偏移。
+  // Subtract in UTC milliseconds so local DST transitions cannot shift the day.
   const start = new Date(new Date(end).getTime() - 6 * 24 * 60 * 60 * 1000);
-  return `${formatDay(start)} 至 ${formatDay(end)}`;
+  return `${formatDay(start)} to ${formatDay(end)}`;
 }
 
 function pluralize(count: number, word: string) {

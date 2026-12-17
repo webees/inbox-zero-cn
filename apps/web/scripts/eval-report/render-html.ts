@@ -1,8 +1,8 @@
 import type { DashboardData } from "./aggregate";
 
-// 自包含的 dashboard：无网络请求，可作为本地文件使用。
-// 数据以 JSON 内嵌，所有渲染都在客户端完成，因此
-// 页面无需服务器即可提供筛选功能。
+// Self-contained dashboard: no network requests, works as a local file.
+// Data is embedded as JSON and all rendering happens client-side so the
+// page can offer filtering without a server.
 export function renderDashboardHtml(data: DashboardData): string {
   const json = JSON.stringify(data).replace(/</g, "\\u003c");
 
@@ -11,7 +11,7 @@ export function renderDashboardHtml(data: DashboardData): string {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>评测面板 · Inbox Zero</title>
+<title>Eval Deck · Inbox Zero</title>
 <style>
 ${CSS}
 </style>
@@ -23,13 +23,13 @@ ${CSS}
 <header class="masthead reveal">
   <div class="masthead-title">
     <span class="sigil">▣</span>
-    <h1>评测&nbsp;面板</h1>
-    <span class="subtitle">Inbox Zero · 模型评测遥测</span>
+    <h1>EVAL&nbsp;DECK</h1>
+    <span class="subtitle">Inbox Zero · model evaluation telemetry</span>
   </div>
   <div class="masthead-controls">
     <label class="commit-filter" for="commit-select">
-      <span>提交</span>
-      <select id="commit-select" aria-label="按 Git 提交筛选"></select>
+      <span>commit</span>
+      <select id="commit-select" aria-label="Filter by git commit"></select>
     </label>
     <div class="masthead-meta" id="masthead-meta"></div>
   </div>
@@ -40,29 +40,29 @@ ${CSS}
 
   <section class="panel reveal">
     <div class="panel-head">
-      <h2><span class="index">01</span> 模型排行榜</h2>
-      <span class="panel-note" id="leaderboard-note">各套件 · 测试 · 模型的最新结果</span>
+      <h2><span class="index">01</span> Model leaderboard</h2>
+      <span class="panel-note" id="leaderboard-note">latest result per suite · test · model</span>
     </div>
     <div id="leaderboard"></div>
   </section>
 
   <section class="panel reveal">
     <div class="panel-head">
-      <h2><span class="index">02</span> 套件 × 模型矩阵</h2>
-      <span class="panel-note" id="matrix-note">点击单元格查看详情 · ◆ 表示与基线通过数一致</span>
+      <h2><span class="index">02</span> Suite × model matrix</h2>
+      <span class="panel-note" id="matrix-note">click a cell to inspect · ◆ = matches baseline pass count</span>
     </div>
     <div class="matrix-scroll" id="matrix"></div>
   </section>
 
   <section class="panel reveal">
     <div class="panel-head">
-      <h2><span class="index">03</span> 成本路由</h2>
-      <span class="panel-note" id="routing-note">更便宜的模型达到质量基线的套件</span>
+      <h2><span class="index">03</span> Cost routing</h2>
+      <span class="panel-note" id="routing-note">suites where a cheaper model matches your quality baseline</span>
     </div>
     <div class="routing-controls">
       <label for="baseline-select">
-        <span>质量基线</span>
-        <select id="baseline-select" aria-label="质量基线模型"></select>
+        <span>quality baseline</span>
+        <select id="baseline-select" aria-label="Quality baseline model"></select>
       </label>
     </div>
     <div id="routing"></div>
@@ -70,14 +70,14 @@ ${CSS}
 
   <section class="panel reveal">
     <div class="panel-head">
-      <h2><span class="index">04</span> 套件检查器</h2>
+      <h2><span class="index">04</span> Suite inspector</h2>
       <span class="panel-note" id="inspector-note"></span>
     </div>
     <div class="inspector-controls">
-      <select id="suite-select" aria-label="套件"></select>
-      <select id="model-select" aria-label="模型"></select>
-      <label class="toggle"><input type="checkbox" id="failures-only" /> 仅显示失败项</label>
-      <input type="search" id="search" placeholder="筛选测试…" />
+      <select id="suite-select" aria-label="Suite"></select>
+      <select id="model-select" aria-label="Model"></select>
+      <label class="toggle"><input type="checkbox" id="failures-only" /> failures only</label>
+      <input type="search" id="search" placeholder="filter tests…" />
     </div>
     <div id="trend"></div>
     <div id="tests"></div>
@@ -85,8 +85,8 @@ ${CSS}
 
   <section class="panel reveal">
     <div class="panel-head">
-      <h2><span class="index">05</span> 支出</h2>
-      <span class="panel-note" id="cost-note">所选提交的合计</span>
+      <h2><span class="index">05</span> Spend</h2>
+      <span class="panel-note" id="cost-note">summed for selected commit</span>
     </div>
     <div id="cost"></div>
   </section>
@@ -449,22 +449,22 @@ const fmtMs = (v) => v == null ? "–" : v >= 10000 ? (v / 1000).toFixed(1) + "s
 const fmtAge = (iso) => {
   if (!iso) return "–";
   const mins = Math.round((new Date(DATA.generatedAt) - new Date(iso)) / 60000);
-  if (mins < 1) return "刚刚";
-  if (mins < 60) return mins + " 分钟前";
-  if (mins < 60 * 48) return Math.round(mins / 60) + " 小时前";
-  return Math.round(mins / 1440) + " 天前";
+  if (mins < 1) return "just now";
+  if (mins < 60) return mins + "m ago";
+  if (mins < 60 * 48) return Math.round(mins / 60) + "h ago";
+  return Math.round(mins / 1440) + "d ago";
 };
 const shortSha = (sha) => (sha ? sha.slice(0, 7) : "–");
 
-// 与通过/失败的绿色和红色区分开，使趋势线表示
-// 模型 identity，而不是状态。
+// Distinct from the pass/fail greens and reds so trend lines read as
+// model identity, not status.
 const PALETTE = ["#6fd6c9", "#9d8cff", "#e3b34f", "#5fa8ff", "#ff8e6b", "#ff6fb3", "#b5e36b", "#d8c9a3"];
 const modelColor = (model) => {
   const models = activeView().models;
   return PALETTE[Math.max(0, models.indexOf(model)) % PALETTE.length];
 };
 
-// 索引越低表示模型越便宜（大致的评测成本排序；缺少支出数据时以此打破平局）。
+// Lower index = cheaper model (rough eval cost order; tie-break when spend data is missing).
 const MODEL_COST_RANK = {
   "DeepSeek V4 Flash Azure": 0,
   "Gemini 3.1 Flash Lite": 1,
@@ -477,7 +477,7 @@ const MODEL_COST_RANK = {
 
 const EMPTY_VIEW = {
   key: "all",
-  label: "所有提交（混合）",
+  label: "All commits (mixed)",
   gitHead: null,
   lastRunAt: "",
   runCount: 0,

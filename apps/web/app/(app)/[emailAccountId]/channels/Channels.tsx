@@ -246,7 +246,7 @@ export function Channels() {
             unconnectedProviders.length === 0 && (
               <ItemCard className="py-8 text-center">
                 <MutedText>
-                  <Trans>没有可用的渠道。</Trans>
+                  <Trans>No channels available.</Trans>
                 </MutedText>
               </ItemCard>
             )}
@@ -260,10 +260,10 @@ const INTRO_FEATURES: Array<{
   icon: React.ElementType;
   label: MessageDescriptor;
 }> = [
-  { icon: MailIcon, label: msg`重要邮件` },
-  { icon: MessageCircleReplyIcon, label: msg`已起草的回复` },
-  { icon: CalendarClockIcon, label: msg`会议简报` },
-  { icon: SunIcon, label: msg`每日摘要` },
+  { icon: MailIcon, label: msg`Important emails` },
+  { icon: MessageCircleReplyIcon, label: msg`Drafted replies` },
+  { icon: CalendarClockIcon, label: msg`Meeting briefs` },
+  { icon: SunIcon, label: msg`Daily summary` },
 ];
 
 function ChannelsIntro({
@@ -279,17 +279,20 @@ function ChannelsIntro({
       <h2 className="flex items-start gap-2 text-lg font-semibold tracking-tight">
         <BellIcon className="mt-1 size-5 shrink-0 text-blue-600 dark:text-blue-400" />
         <span>
-          <Trans>在您的工作场景中使用 Inbox Zero。</Trans>
+          <Trans>Inbox Zero where you work.</Trans>
         </span>
       </h2>
       <MutedText className="mt-2 text-sm">
         {providerList ? (
           <Trans>
-            将重要邮件、预先起草的回复、会议简报和每日收件箱摘要发送到{" "}
-            {providerList}。
+            Important emails, pre-drafted replies, meeting briefs, and a daily
+            inbox summary, delivered to {providerList}.
           </Trans>
         ) : (
-          <Trans>重要邮件、预先起草的回复、会议简报和每日收件箱摘要。</Trans>
+          <Trans>
+            Important emails, pre-drafted replies, meeting briefs, and a daily
+            inbox summary.
+          </Trans>
         )}
       </MutedText>
       <div className="mt-5 flex flex-wrap gap-2">
@@ -361,12 +364,15 @@ function ConnectedChannelSection({
         analytics.captureAction("channel_disconnected", {
           provider: channel.provider,
         });
-        toastSuccess({ description: t`${config.name} 已断开连接` });
+        toastSuccess({ description: t`${config.name} disconnected` });
         onUpdate();
       },
       onError: (error) => {
         toastError({
-          description: getActionErrorMessage(error.error, t`断开连接失败`),
+          description: getActionErrorMessage(
+            error.error,
+            t`Failed to disconnect`,
+          ),
         });
       },
     },
@@ -402,7 +408,7 @@ function ConnectedChannelSection({
       badge={
         <div className="flex items-center gap-1">
           <Badge color="green">
-            <Trans>已连接</Trans>
+            <Trans>Connected</Trans>
           </Badge>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -420,7 +426,7 @@ function ConnectedChannelSection({
                 className="text-destructive focus:text-destructive"
               >
                 <LogOutIcon className="mr-2 h-4 w-4" />
-                <Trans>断开 {config.name}</Trans>
+                <Trans>Disconnect {config.name}</Trans>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -431,10 +437,12 @@ function ConnectedChannelSection({
         <Item size="sm">
           <ItemContent>
             <ItemTitle>
-              <Trans>规则通知</Trans>
+              <Trans>Rule notifications</Trans>
             </ItemTitle>
             <ItemDescription>
-              <Trans>选择哪些规则发送通知以及通知的发送位置。</Trans>
+              <Trans>
+                Choose which rules send notifications and where they go.
+              </Trans>
             </ItemDescription>
           </ItemContent>
           {isSlack && (
@@ -469,7 +477,7 @@ function ConnectedChannelSection({
             <Item size="sm">
               <ItemContent>
                 <MutedText className="text-sm">
-                  <Trans>没有规则</Trans>
+                  <Trans>No rules</Trans>
                 </MutedText>
               </ItemContent>
             </Item>
@@ -517,7 +525,7 @@ function ConnectedChannelSection({
                 disabled={disabled}
                 upgradeTooltip={
                   digestLocked
-                    ? t`升级到 Plus 套餐，将邮件摘要发送到聊天中。`
+                    ? t`Upgrade to the Plus plan to deliver digests to chat.`
                     : undefined
                 }
               />
@@ -566,7 +574,10 @@ function UnconnectedProviderSection({
       },
       onError: (error) => {
         toastError({
-          description: getActionErrorMessage(error.error, t`生成连接码失败`),
+          description: getActionErrorMessage(
+            error.error,
+            t`Failed to generate code`,
+          ),
         });
       },
     },
@@ -602,10 +613,10 @@ function UnconnectedProviderSection({
           <Item size="sm">
             <ItemContent>
               <ItemTitle>
-                <Trans>连接 {config.name}</Trans>
+                <Trans>Connect {config.name}</Trans>
               </ItemTitle>
               <ItemDescription>
-                <Trans>通过 {config.name} 接收通知。</Trans>
+                <Trans>Receive notifications via {config.name}.</Trans>
               </ItemDescription>
             </ItemContent>
             <ItemActions>
@@ -615,7 +626,7 @@ function UnconnectedProviderSection({
                 disabled={isLoading}
                 onClick={handleConnect}
               >
-                <Trans>连接</Trans>
+                <Trans>Connect</Trans>
               </Button>
             </ItemActions>
           </Item>
@@ -646,26 +657,26 @@ function LinkCodeDialog({
   const providerName = dialog.provider === "TEAMS" ? "Teams" : "Telegram";
   const command = `/connect ${dialog.code}`;
   const openBotLabel =
-    dialog.provider === "TEAMS" ? t`打开 Teams 应用` : t`打开 Telegram 机器人`;
+    dialog.provider === "TEAMS" ? t`Open Teams app` : t`Open Telegram bot`;
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            <Trans>连接 {providerName}</Trans>
+            <Trans>Connect {providerName}</Trans>
           </DialogTitle>
           <DialogDescription>
             <Trans>
-              在 {providerName} 上向 Inbox Zero
-              机器人发送一条私信，并输入此命令。 该连接码仅可使用一次，将在 10
-              分钟后过期。
+              Send this command in a direct message with the Inbox Zero bot on{" "}
+              {providerName}. The code is one-time use and expires in 10
+              minutes.
             </Trans>
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-2">
           <div className="text-xs text-muted-foreground">
-            <Trans>命令</Trans>
+            <Trans>Command</Trans>
           </div>
           <CopyInput value={command} />
         </div>
@@ -701,7 +712,7 @@ function RuleToggle({
   const enabled = currentActionType !== null;
   const isDraft = currentActionType === "DRAFT_MESSAGING_CHANNEL";
 
-  // 智能默认：如果规则已有 DRAFT_EMAIL 操作，则默认使用草稿模式
+  // Smart default: if the rule already has a DRAFT_EMAIL action, default to draft mode
   const hasDraftEmailAction = rule.actions.some(
     (a) => a.type === "DRAFT_EMAIL",
   );
@@ -713,12 +724,12 @@ function RuleToggle({
     toggleRuleChannelAction.bind(null, emailAccountId),
     {
       onSuccess: () => {
-        toastSuccess({ description: t`设置已保存` });
+        toastSuccess({ description: t`Settings saved` });
         onUpdate();
       },
       onError: (error) => {
         toastError({
-          description: getActionErrorMessage(error.error, t`更新失败`),
+          description: getActionErrorMessage(error.error, t`Failed to update`),
         });
       },
     },
@@ -747,7 +758,7 @@ function RuleToggle({
           <ItemTitle>{rule.name}</ItemTitle>
           {isDraft && (
             <Badge color="green">
-              <Trans>草稿回复</Trans>
+              <Trans>Draft reply</Trans>
             </Badge>
           )}
         </div>
@@ -768,7 +779,7 @@ function RuleToggle({
                   <CheckIcon
                     className={`mr-2 h-4 w-4 ${isDraft ? "invisible" : ""}`}
                   />
-                  <Trans>仅通知</Trans>
+                  <Trans>Notify only</Trans>
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() => switchMode("DRAFT_MESSAGING_CHANNEL")}
@@ -776,7 +787,7 @@ function RuleToggle({
                   <CheckIcon
                     className={`mr-2 h-4 w-4 ${!isDraft ? "invisible" : ""}`}
                   />
-                  <Trans>在聊天中起草回复</Trans>
+                  <Trans>Draft reply in chat</Trans>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

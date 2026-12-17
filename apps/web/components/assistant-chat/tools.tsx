@@ -246,14 +246,14 @@ function SearchInboxResultDetails({ output }: { output: unknown }) {
     <>
       {queryUsed && (
         <ToolDetailRow
-          label={t`查询`}
+          label={t`Query`}
           value={<span className="font-mono text-xs">{queryUsed}</span>}
         />
       )}
       {error && (
         <div className="space-y-1 text-sm text-muted-foreground">
           <p>
-            <Trans>无法获取该请求的搜索结果。</Trans>
+            <Trans>Search results were unavailable for that request.</Trans>
           </p>
           <p className="text-xs">{error}</p>
         </div>
@@ -352,7 +352,7 @@ export function ManageInboxResult({
       {isInProgress && (
         <ToolPanel className="border-blue-200 bg-blue-50/60 text-blue-700 dark:border-blue-900 dark:bg-blue-950/20 dark:text-blue-200">
           <div className="text-sm">
-            <Trans>正在处理发件人。</Trans>
+            <Trans>Processing senders now.</Trans>
           </div>
         </ToolPanel>
       )}
@@ -363,14 +363,14 @@ export function ManageInboxResult({
             {isSenderAction ? (
               <Plural
                 value={failedCount}
-                one="有 # 个发件人处理失败。"
-                other="有 # 个发件人处理失败。"
+                one="Failed on # sender."
+                other="Failed on # senders."
               />
             ) : (
               <Plural
                 value={failedCount}
-                one="有 # 个项目处理失败。"
-                other="有 # 个项目处理失败。"
+                one="Failed on # item."
+                other="Failed on # items."
               />
             )}
           </div>
@@ -384,7 +384,7 @@ export function ManageInboxResult({
       )}
 
       {senders && senders.length > 0 && (
-        <ToolSection label={t`发件人`}>
+        <ToolSection label={t`Senders`}>
           <div className="space-y-2">
             {senders.map((sender) => (
               <ToolPanel
@@ -399,7 +399,7 @@ export function ManageInboxResult({
                   target="_blank"
                   rel="noopener noreferrer"
                   className="shrink-0 text-muted-foreground hover:text-foreground"
-                  aria-label={t`在 ${providerName} 中查看 ${sender}`}
+                  aria-label={t`View ${sender} in ${providerName}`}
                 >
                   <ExternalLinkIcon className="size-3.5" />
                 </a>
@@ -426,10 +426,12 @@ export function ManageSenderCategoryResult({ output }: { output: unknown }) {
     "archivedMessagesCount",
   );
   const senders = getOutputField<string[]>(output, "senders") ?? [];
-  const categoryName = category?.name?.trim() || t`分类`;
+  const categoryName = category?.name?.trim() || t`Category`;
 
   if (senders.length === 0) {
-    return <BasicToolInfo text={t`没有可归档到“${categoryName}”的发件人`} />;
+    return (
+      <BasicToolInfo text={t`No senders to archive in "${categoryName}"`} />
+    );
   }
 
   const hiddenCount = Math.max(sendersCount - senders.length, 0);
@@ -438,8 +440,8 @@ export function ManageSenderCategoryResult({ output }: { output: unknown }) {
     <CollapsibleToolCard
       title={
         archivedMessagesCount === 0
-          ? t`没有归档“${categoryName}”中的邮件`
-          : t`已归档“${categoryName}”分类`
+          ? t`No messages archived in "${categoryName}"`
+          : t`Archived "${categoryName}" category`
       }
       badge={
         typeof archivedMessagesCount === "number" ? (
@@ -449,18 +451,18 @@ export function ManageSenderCategoryResult({ output }: { output: unknown }) {
           >
             <Plural
               value={archivedMessagesCount}
-              one="# 封邮件"
-              other="# 封邮件"
+              one="# message"
+              other="# messages"
             />
           </Badge>
         ) : (
           <Badge color="green" className="text-[10px]">
-            <Plural value={sendersCount} one="# 个发件人" other="# 个发件人" />
+            <Plural value={sendersCount} one="# sender" other="# senders" />
           </Badge>
         )
       }
     >
-      <ToolSection label={t`发件人`}>
+      <ToolSection label={t`Senders`}>
         <div className="max-h-96 space-y-2 overflow-y-auto pr-1">
           {senders.map((sender) => (
             <ToolPanel
@@ -475,7 +477,7 @@ export function ManageSenderCategoryResult({ output }: { output: unknown }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="shrink-0 text-muted-foreground hover:text-foreground"
-                aria-label={t`在 ${providerName} 中查看 ${sender}`}
+                aria-label={t`View ${sender} in ${providerName}`}
               >
                 <ExternalLinkIcon className="size-3.5" />
               </a>
@@ -486,8 +488,8 @@ export function ManageSenderCategoryResult({ output }: { output: unknown }) {
           <div className="text-xs text-muted-foreground">
             <Plural
               value={hiddenCount}
-              one="另有 # 个发件人未显示"
-              other="另有 # 个发件人未显示"
+              one="+ # more sender not shown"
+              other="+ # more senders not shown"
             />
           </div>
         )}
@@ -531,7 +533,7 @@ export function ReadEmailResult({ output }: { output: unknown }) {
     : null;
 
   return (
-    <SubtleToolCollapsible title={t`读取邮件`}>
+    <SubtleToolCollapsible title={t`Read Email`}>
       <div className="space-y-3 text-sm">
         {(subject || from || to || formattedDate) && (
           <div className="space-y-1">
@@ -541,10 +543,10 @@ export function ReadEmailResult({ output }: { output: unknown }) {
               </div>
             )}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-              {from && <InlineMetadataItem label={t`发件人`} value={from} />}
-              {to && <InlineMetadataItem label={t`收件人`} value={to} />}
+              {from && <InlineMetadataItem label={t`From`} value={from} />}
+              {to && <InlineMetadataItem label={t`To`} value={to} />}
               {formattedDate && (
-                <InlineMetadataItem label={t`日期`} value={formattedDate} />
+                <InlineMetadataItem label={t`Date`} value={formattedDate} />
               )}
             </div>
           </div>
@@ -556,7 +558,7 @@ export function ReadEmailResult({ output }: { output: unknown }) {
         )}
         {externalUrl && (
           <ToolExternalLink href={externalUrl}>
-            <Trans>在 {providerName} 中打开</Trans>
+            <Trans>Open in {providerName}</Trans>
           </ToolExternalLink>
         )}
       </div>
@@ -779,19 +781,19 @@ function EmailActionResult({
           <div className="text-sm font-semibold leading-tight">{heading}</div>
           {cc && (
             <div className="mt-0.5 text-xs text-muted-foreground">
-              <Trans>抄送：{cc}</Trans>
+              <Trans>CC: {cc}</Trans>
             </div>
           )}
           {bcc && (
             <div className="mt-0.5 text-xs text-muted-foreground">
-              <Trans>密送：{bcc}</Trans>
+              <Trans>BCC: {bcc}</Trans>
             </div>
           )}
         </div>
         {isConfirmed && (
           <div className="flex items-center gap-1 text-xs font-medium text-green-600">
             <CheckIcon className="size-3.5" />
-            <Trans>已发送</Trans>
+            <Trans>Sent</Trans>
           </div>
         )}
       </CardHeader>
@@ -800,7 +802,7 @@ function EmailActionResult({
         {displaySubject && (
           <div className="flex items-center gap-2 border-b px-4 py-2.5">
             <FieldLabel>
-              <Trans>主题</Trans>
+              <Trans>Subject</Trans>
             </FieldLabel>
             <span className="truncate text-sm font-medium text-foreground">
               {getPendingEmailSubjectPrefix(actionType)}
@@ -828,10 +830,10 @@ function EmailActionResult({
                     setIsEditing(false);
                   }}
                 >
-                  <Trans>取消</Trans>
+                  <Trans>Cancel</Trans>
                 </Button>
                 <Button size="sm" onClick={() => setIsEditing(false)}>
-                  <Trans>保存更改</Trans>
+                  <Trans>Save changes</Trans>
                 </Button>
               </div>
             </div>
@@ -855,7 +857,7 @@ function EmailActionResult({
               >
                 <PencilIcon className="size-3.5" />
                 <span className="hidden sm:inline">
-                  <Trans>编辑</Trans>
+                  <Trans>Edit</Trans>
                 </span>
               </Button>
             )}
@@ -1124,7 +1126,7 @@ export function PendingTrashThreadsCard({
     );
   }
 
-  // 尚未完成的确认在租约到期后可以重试。
+  // A confirmation that never finished can be retried once its lease runs out.
   const isProcessing =
     output.confirmationState === "processing" &&
     !isProcessingLeaseExpired(output.confirmationProcessingAt);
@@ -1136,22 +1138,22 @@ export function PendingTrashThreadsCard({
     .filter(isDefined);
 
   const confirmError = isTrash
-    ? t`无法将这些邮件移至垃圾箱。`
-    : t`无法删除这些草稿。`;
+    ? t`Could not move these emails to trash.`
+    : t`Could not delete these drafts.`;
   const progressText = isTrash ? (
-    <Trans>正在移至垃圾箱……</Trans>
+    <Trans>Moving to trash...</Trans>
   ) : (
-    <Trans>正在删除草稿……</Trans>
+    <Trans>Deleting drafts...</Trans>
   );
   const pendingText = isTrash ? (
-    <Trans>等待确认。尚未移动任何邮件。</Trans>
+    <Trans>Pending confirmation. Nothing has moved yet.</Trans>
   ) : (
-    <Trans>等待确认。只会删除未发送的草稿。</Trans>
+    <Trans>Pending confirmation. Only unsent drafts are deleted.</Trans>
   );
   const confirmText = isTrash ? (
-    <Trans>移至垃圾箱</Trans>
+    <Trans>Move to trash</Trans>
   ) : (
-    <Trans>删除草稿</Trans>
+    <Trans>Delete drafts</Trans>
   );
 
   const handleConfirm = async () => {
@@ -1218,8 +1220,8 @@ export function PendingTrashThreadsCard({
             ) : (
               <Plural
                 value={threadIds.length}
-                one="删除 # 个会话中的草稿"
-                other="删除 # 个会话中的草稿"
+                one="Delete drafts in # conversation"
+                other="Delete drafts in # conversations"
               />
             )}
           </h3>
@@ -1244,7 +1246,7 @@ export function PendingTrashThreadsCard({
             disableConfirm || isDismissing || isConfirming || isProcessing
           }
         >
-          <Trans>取消</Trans>
+          <Trans>Cancel</Trans>
         </Button>
         <Button
           variant="destructive"
@@ -1318,7 +1320,7 @@ export function PendingSaveMemoryToolCard({
     setIsConfirming(true);
     try {
       if (!chatId) {
-        toastError({ description: t`无法保存此记忆。` });
+        toastError({ description: t`Could not save this memory.` });
         return;
       }
 
@@ -1340,11 +1342,11 @@ export function PendingSaveMemoryToolCard({
       setDeduplicatedOverride(Boolean(confirmationResult.deduplicated));
       toastSuccess({
         description: confirmationResult.deduplicated
-          ? t`此记忆此前已保存。`
-          : t`记忆已保存。`,
+          ? t`Memory was already saved.`
+          : t`Memory saved.`,
       });
     } catch {
-      toastError({ description: t`无法保存此记忆。` });
+      toastError({ description: t`Could not save this memory.` });
     } finally {
       setIsConfirming(false);
     }
@@ -1356,19 +1358,19 @@ export function PendingSaveMemoryToolCard({
         <div className="flex items-center justify-between gap-3">
           <div>
             <h3 className="text-sm font-medium">
-              <Trans>保存记忆</Trans>
+              <Trans>Save memory</Trans>
             </h3>
             <p className="mt-1 text-xs text-muted-foreground">
               {isConfirmed
                 ? deduplicated
-                  ? t`已保存在记忆中`
-                  : t`已保存，供后续对话使用`
-                : t`等待确认`}
+                  ? t`Already saved in memory`
+                  : t`Saved for future conversations`
+                : t`Pending confirmation`}
             </p>
           </div>
           {confirmedAt && (
             <Badge color={deduplicated ? "gray" : "green"} className="text-xs">
-              {deduplicated ? t`此前已保存` : t`已保存`}
+              {deduplicated ? t`Already saved` : t`Saved`}
             </Badge>
           )}
         </div>
@@ -1436,11 +1438,13 @@ function PendingCreateRuleCardContent({
       <Alert variant="default" className="border-amber-500/40 bg-amber-500/5">
         <AlertTriangleIcon className="size-4 text-amber-600" />
         <AlertTitle>
-          <Trans>启用前请检查</Trans>
+          <Trans>Review before enabling</Trans>
         </AlertTitle>
         <AlertDescription className="space-y-2 text-sm">
           <p>
-            <Trans>此规则可以自动发送邮件。启用前请先检查。</Trans>
+            <Trans>
+              This rule can send email automatically. Review it before enabling.
+            </Trans>
           </p>
           {riskMessages.length === 1 ? (
             <p className="text-muted-foreground">{riskMessages[0]}</p>
@@ -1464,7 +1468,7 @@ function PendingCreateRuleCardContent({
           className="gap-2"
         >
           {isProcessing ? (
-            t`正在创建……`
+            t`Creating...`
           ) : isConfirming ? (
             <>
               <Loader2 className="size-4 animate-spin" />
@@ -1506,7 +1510,7 @@ export function UpdatedRuleConditions({
     <Card>
       <RuleSummaryCardHeader
         title={args.ruleName}
-        status={<RuleStatusBadge label={t`已更新`} color="blue" />}
+        status={<RuleStatusBadge label={t`Updated`} color="blue" />}
         actions={
           preview ? <RuleActionsPreview /> : <RuleActions ruleId={ruleId} />
         }
@@ -1515,7 +1519,7 @@ export function UpdatedRuleConditions({
       <CardContent className="space-y-3 px-4 py-3.5">
         <div className="flex gap-4 text-sm">
           <FieldLabel className="pt-0.5">
-            <Trans>当</Trans>
+            <Trans>When</Trans>
           </FieldLabel>
           <RuleSummaryText>{conditionText}</RuleSummaryText>
         </div>
@@ -1523,7 +1527,7 @@ export function UpdatedRuleConditions({
         {actions && actions.length > 0 && (
           <div className="flex gap-4 text-sm">
             <FieldLabel className="pt-0.5">
-              <Trans>则</Trans>
+              <Trans>Then</Trans>
             </FieldLabel>
             <ActionBadgeList actions={actions} />
           </div>
@@ -1532,7 +1536,7 @@ export function UpdatedRuleConditions({
         {hasChanges && (
           <ViewChangesCollapsible>
             <CollapsibleDiffContent
-              title={t`指令：`}
+              title={t`Instructions:`}
               originalText={originalConditions?.aiInstructions || undefined}
               updatedText={updatedConditions?.aiInstructions || undefined}
             />
@@ -1581,7 +1585,7 @@ export function UpdatedRuleActions({
     <Card>
       <RuleSummaryCardHeader
         title={args.ruleName}
-        status={<RuleStatusBadge label={t`已更新`} color="blue" />}
+        status={<RuleStatusBadge label={t`Updated`} color="blue" />}
         actions={
           preview ? <RuleActionsPreview /> : <RuleActions ruleId={ruleId} />
         }
@@ -1591,7 +1595,7 @@ export function UpdatedRuleActions({
         {conditionText && (
           <div className="flex gap-4 text-sm">
             <FieldLabel className="pt-0.5">
-              <Trans>当</Trans>
+              <Trans>When</Trans>
             </FieldLabel>
             <RuleSummaryText>{conditionText}</RuleSummaryText>
           </div>
@@ -1599,7 +1603,7 @@ export function UpdatedRuleActions({
 
         <div className="flex gap-4 text-sm">
           <FieldLabel className="pt-0.5">
-            <Trans>则</Trans>
+            <Trans>Then</Trans>
           </FieldLabel>
           <ActionBadgeList actions={args.actions} />
         </div>
@@ -1607,7 +1611,7 @@ export function UpdatedRuleActions({
         {hasChanges && (
           <ViewChangesCollapsible>
             <CollapsibleDiffContent
-              title={t`操作：`}
+              title={t`Actions:`}
               originalText={formatActionsForDiff(originalActions || [], i18n)}
               updatedText={formatActionsForDiff(updatedActions || [], i18n)}
             />
@@ -1680,7 +1684,7 @@ export function UpdatedRule({
         {nameChanged && output.updatedName && (
           <div className="flex gap-4 text-sm">
             <FieldLabel className="pt-0.5">
-              <Trans>名称</Trans>
+              <Trans>Name</Trans>
             </FieldLabel>
             <p>{output.updatedName}</p>
           </div>
@@ -1689,7 +1693,7 @@ export function UpdatedRule({
         {conditionText && (
           <div className="flex gap-4 text-sm">
             <FieldLabel className="pt-0.5">
-              <Trans>当</Trans>
+              <Trans>When</Trans>
             </FieldLabel>
             <RuleSummaryText>{conditionText}</RuleSummaryText>
           </div>
@@ -1698,16 +1702,16 @@ export function UpdatedRule({
         {enabledChanged && output.updatedEnabled !== undefined && (
           <div className="flex gap-4 text-sm">
             <FieldLabel className="pt-0.5">
-              <Trans>状态</Trans>
+              <Trans>Status</Trans>
             </FieldLabel>
-            <p>{output.updatedEnabled ? t`已启用` : t`已禁用`}</p>
+            <p>{output.updatedEnabled ? t`Enabled` : t`Disabled`}</p>
           </div>
         )}
 
         {actions && (
           <div className="flex gap-4 text-sm">
             <FieldLabel className="pt-0.5">
-              <Trans>则</Trans>
+              <Trans>Then</Trans>
             </FieldLabel>
             <ActionBadgeList actions={actions} />
           </div>
@@ -1716,7 +1720,7 @@ export function UpdatedRule({
         {nameChanged && output.originalName && output.updatedName && (
           <ViewChangesCollapsible>
             <CollapsibleDiffContent
-              title={t`名称：`}
+              title={t`Name:`}
               originalText={output.originalName}
               updatedText={output.updatedName}
             />
@@ -1791,7 +1795,7 @@ export function UpdatedRuleState({
   const ruleId = output.ruleId;
   const ruleName = output.ruleName || args.ruleName;
   const enabled = output.enabled ?? args.operation === "enable";
-  const label = enabled ? t`已启用` : t`已禁用`;
+  const label = enabled ? t`Enabled` : t`Disabled`;
 
   return (
     <Card>
@@ -1811,7 +1815,7 @@ export function UpdatedRuleState({
       <CardContent className="space-y-3 px-4 py-3.5">
         <div className="flex items-center gap-2 text-sm">
           <FieldLabel>
-            <Trans>状态</Trans>
+            <Trans>Status</Trans>
           </FieldLabel>
           <Badge color={enabled ? "green" : "gray"}>{label}</Badge>
         </div>
@@ -1840,7 +1844,7 @@ export function PendingDeleteRuleToolCard({
 
   const handleDelete = async () => {
     if (!ruleId) {
-      toastError({ description: t`无法删除此规则。` });
+      toastError({ description: t`Could not delete this rule.` });
       return;
     }
 
@@ -1853,9 +1857,9 @@ export function PendingDeleteRuleToolCard({
       }
 
       setDeleted(true);
-      toastSuccess({ description: t`此规则已删除。` });
+      toastSuccess({ description: t`The rule has been deleted.` });
     } catch {
-      toastError({ description: t`删除规则失败。` });
+      toastError({ description: t`Failed to delete rule.` });
     } finally {
       setIsDeleting(false);
     }
@@ -1868,12 +1872,12 @@ export function PendingDeleteRuleToolCard({
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-base font-semibold">{ruleName}</h3>
           <p className="mt-1 text-xs text-muted-foreground">
-            {deleted ? t`规则已删除` : t`待删除`}
+            {deleted ? t`Deleted rule` : t`Pending deletion`}
           </p>
         </div>
         {deleted && (
           <Badge color="green" className="shrink-0">
-            <Trans>已删除</Trans>
+            <Trans>Deleted</Trans>
           </Badge>
         )}
       </CardHeader>
@@ -1886,10 +1890,12 @@ export function PendingDeleteRuleToolCard({
           >
             <AlertTriangleIcon className="size-4 text-amber-600" />
             <AlertTitle>
-              <Trans>确认删除规则</Trans>
+              <Trans>Confirm rule deletion</Trans>
             </AlertTitle>
             <AlertDescription className="text-sm text-muted-foreground">
-              <Trans>这将永久删除该规则及其操作。</Trans>
+              <Trans>
+                This will permanently delete the rule and its actions.
+              </Trans>
             </AlertDescription>
           </Alert>
 
@@ -1904,10 +1910,10 @@ export function PendingDeleteRuleToolCard({
               {isDeleting ? (
                 <>
                   <Loader2 className="size-4 animate-spin" />
-                  <Trans>正在删除……</Trans>
+                  <Trans>Deleting...</Trans>
                 </>
               ) : (
-                t`删除规则`
+                t`Delete rule`
               )}
             </Button>
           </div>
@@ -1935,12 +1941,12 @@ export function PendingDeleteRulePreviewCard({
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-base font-semibold">{ruleName}</h3>
           <p className="mt-1 text-xs text-muted-foreground">
-            {deleted ? t`规则已删除` : t`待删除`}
+            {deleted ? t`Deleted rule` : t`Pending deletion`}
           </p>
         </div>
         {deleted && (
           <Badge color="green" className="shrink-0">
-            <Trans>已删除</Trans>
+            <Trans>Deleted</Trans>
           </Badge>
         )}
       </CardHeader>
@@ -1953,16 +1959,18 @@ export function PendingDeleteRulePreviewCard({
           >
             <AlertTriangleIcon className="size-4 text-amber-600" />
             <AlertTitle>
-              <Trans>确认删除规则</Trans>
+              <Trans>Confirm rule deletion</Trans>
             </AlertTitle>
             <AlertDescription className="text-sm text-muted-foreground">
-              <Trans>这将永久删除该规则及其操作。</Trans>
+              <Trans>
+                This will permanently delete the rule and its actions.
+              </Trans>
             </AlertDescription>
           </Alert>
 
           <div className="flex justify-end">
             <Button variant="destructive" size="sm" disabled>
-              <Trans>删除规则</Trans>
+              <Trans>Delete rule</Trans>
             </Button>
           </div>
         </CardContent>
@@ -1979,7 +1987,7 @@ export function UpdatePersonalInstructions({
   const { t } = useLingui();
 
   return (
-    <ExpandedToolCard title={t`已更新个人说明`}>
+    <ExpandedToolCard title={t`Updated Personal Instructions`}>
       <ToolPanel className="text-sm leading-relaxed">
         {args.personalInstructions}
       </ToolPanel>
@@ -2253,7 +2261,7 @@ function ViewChangesCollapsible({ children }: { children: React.ReactNode }) {
     <Collapsible>
       <CollapsibleTrigger className="flex items-center gap-1.5 text-sm text-muted-foreground">
         <ChevronRightIcon className="size-4 transition-transform [[data-state=open]>&]:rotate-90" />
-        <Trans>查看更改</Trans>
+        <Trans>View changes</Trans>
       </CollapsibleTrigger>
       <CollapsibleContent className="mt-2">{children}</CollapsibleContent>
     </Collapsible>
@@ -2809,9 +2817,9 @@ export function PendingDeleteSplitCard({
       }
       if (activeSplitId === split.id) setActiveSplitId(null);
       await mutate();
-      toastSuccess({ description: t`拆分已删除。` });
+      toastSuccess({ description: t`The split has been deleted.` });
     } catch {
-      toastError({ description: t`删除拆分失败。` });
+      toastError({ description: t`Failed to delete split.` });
     } finally {
       setIsDeleting(false);
     }
@@ -2824,12 +2832,12 @@ export function PendingDeleteSplitCard({
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-base font-semibold">{split.name}</h3>
           <p className="mt-1 text-xs text-muted-foreground">
-            {deleted ? t`拆分已删除` : t`待删除`}
+            {deleted ? t`Deleted split` : t`Pending deletion`}
           </p>
         </div>
         {deleted && (
           <Badge color="green" className="shrink-0">
-            <Trans>已删除</Trans>
+            <Trans>Deleted</Trans>
           </Badge>
         )}
       </CardHeader>
@@ -2837,7 +2845,7 @@ export function PendingDeleteSplitCard({
       {!deleted && (
         <CardContent className="flex items-center justify-between gap-3 px-4 py-3.5">
           <p className="text-sm text-muted-foreground">
-            <Trans>移除此标签页，不会更改你的邮件。</Trans>
+            <Trans>Removes this tab. Your mail isn't changed.</Trans>
           </p>
           <Button
             variant="destructive"
@@ -2849,10 +2857,10 @@ export function PendingDeleteSplitCard({
             {isDeleting ? (
               <>
                 <Loader2 className="size-4 animate-spin" />
-                <Trans>正在删除...</Trans>
+                <Trans>Deleting...</Trans>
               </>
             ) : (
-              t`删除拆分`
+              t`Delete split`
             )}
           </Button>
         </CardContent>

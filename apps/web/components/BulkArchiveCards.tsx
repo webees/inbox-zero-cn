@@ -414,14 +414,14 @@ export function BulkArchiveCards({
                 <div className="divide-y">
                   {senders.length === 0 ? (
                     <div className="p-4 text-center text-sm text-muted-foreground">
-                      <Trans>此分类中没有发件人</Trans>
+                      <Trans>No senders in this category</Trans>
                     </div>
                   ) : (
                     <>
                       {/* Select all row */}
                       <div className="flex items-center gap-3 bg-muted/30 px-4 py-3">
                         <ButtonCheckbox
-                          label={t`选择 ${categoryName} 中的所有发件人`}
+                          label={t`Select all senders in ${categoryName}`}
                           checked={areAllSelectedInCategory(categoryName)}
                           indeterminate={areSomeSelectedInCategory(
                             categoryName,
@@ -432,7 +432,7 @@ export function BulkArchiveCards({
                         />
                         <span className="text-sm text-muted-foreground">
                           <Trans>
-                            已选择 {selectedCount} / {senders.length}
+                            {selectedCount} of {senders.length} selected
                           </Trans>
                         </span>
                       </div>
@@ -514,7 +514,7 @@ function SenderRow({
         tabIndex={0}
       >
         <ButtonCheckbox
-          label={t`选择 ${senderName}`}
+          label={t`Select ${senderName}`}
           checked={isSelected}
           onChange={() => onToggleSelection()}
         />
@@ -544,7 +544,7 @@ function SenderRow({
         >
           <PencilIcon className="size-4" />
           <span className="sr-only">
-            <Trans>编辑分类</Trans>
+            <Trans>Edit category</Trans>
           </span>
         </Button>
         <ChevronDownIcon
@@ -607,7 +607,7 @@ function EditCategoryDialog({
       toastError({ description: result.serverError });
       setIsLoading(false);
     } else {
-      toastSuccess({ description: t`分类已更新` });
+      toastSuccess({ description: t`Category updated` });
       await onCategoryChange?.();
       setIsLoading(false);
       onOpenChange(false);
@@ -624,10 +624,10 @@ function EditCategoryDialog({
           <div className="flex items-center justify-between gap-8">
             <div className="space-y-1">
               <p className="font-medium">
-                <Trans>分类</Trans>
+                <Trans>Category</Trans>
               </p>
               <p className="text-sm text-muted-foreground">
-                <Trans>选择此发件人所属的分类</Trans>
+                <Trans>Choose which category this sender belongs to</Trans>
               </p>
             </div>
             <Select
@@ -635,7 +635,7 @@ function EditCategoryDialog({
               onValueChange={setSelectedCategoryId}
             >
               <SelectTrigger className="w-[180px] shrink-0">
-                <SelectValue placeholder={t`选择分类`} />
+                <SelectValue placeholder={t`Select category`} />
               </SelectTrigger>
               <SelectContent>
                 {categories.map((category) => (
@@ -652,10 +652,10 @@ function EditCategoryDialog({
               onClick={() => onOpenChange(false)}
               disabled={isLoading}
             >
-              <Trans>取消</Trans>
+              <Trans>Cancel</Trans>
             </Button>
             <Button onClick={handleSave} disabled={isLoading}>
-              {isLoading ? <Trans>正在保存…</Trans> : <Trans>保存</Trans>}
+              {isLoading ? <Trans>Saving...</Trans> : <Trans>Save</Trans>}
             </Button>
           </div>
         </div>
@@ -711,7 +711,7 @@ function ArchiveSenderStatus({
     case "pending":
       return (
         <span className="text-sm text-muted-foreground">
-          <Trans>已加入队列</Trans>
+          <Trans>Queued</Trans>
         </span>
       );
     case "processing":
@@ -720,7 +720,7 @@ function ArchiveSenderStatus({
           {status.threadsTotal ? (
             `${status.threadsTotal - status.threadIds.length} / ${status.threadsTotal}`
           ) : (
-            <Trans>正在归档…</Trans>
+            <Trans>Archiving...</Trans>
           )}
         </span>
       );
@@ -730,18 +730,18 @@ function ArchiveSenderStatus({
           {status.threadsTotal ? (
             <Plural
               value={status.threadsTotal}
-              one="已归档 # 个！"
-              other="已归档 # 个！"
+              one="Archived #!"
+              other="Archived #!"
             />
           ) : (
-            <Trans>已归档</Trans>
+            <Trans>Archived</Trans>
           )}
         </span>
       );
     case "failed":
       return (
         <span className="text-sm text-red-600">
-          <Trans>失败</Trans>
+          <Trans>Failed</Trans>
         </span>
       );
     default:
@@ -761,11 +761,11 @@ function MarkReadSenderStatus({
           {status.threadsTotal ? (
             <Plural
               value={status.threadsTotal}
-              one="已将 # 个会话标为已读！"
-              other="已将 # 个会话标为已读！"
+              one="Marked # read!"
+              other="Marked # read!"
             />
           ) : (
-            <Trans>已标为已读</Trans>
+            <Trans>Marked read</Trans>
           )}
         </span>
       );

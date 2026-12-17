@@ -28,7 +28,9 @@ let onDownloadProgress:
 export type DesktopDownloadProgress = { version: string; percent: number };
 
 export function logDesktopUpdateError(error: unknown) {
-  console.error(error instanceof Error ? error.message : "桌面端更新检查失败");
+  console.error(
+    error instanceof Error ? error.message : "Desktop update check failed",
+  );
   if (!isTransientNetworkError(error)) {
     captureDesktopError(error, { area: "auto-update" });
   }
@@ -95,8 +97,8 @@ export async function checkForDesktopUpdatesManually(
   if (!isPackaged) {
     await dialog.showMessageBox({
       type: "info",
-      message: "开发版本中无法使用更新",
-      detail: "请安装已发布的 Inbox Zero 版本以接收更新。",
+      message: "Updates are unavailable in development builds",
+      detail: "Install a released version of Inbox Zero to receive updates.",
     });
     return false;
   }
@@ -109,7 +111,7 @@ export async function checkForDesktopUpdatesManually(
 
     reportDownloadProgress = true;
     const result = await autoUpdater.checkForUpdates();
-    if (!result) throw new Error("桌面端更新程序不可用");
+    if (!result) throw new Error("Desktop updater is unavailable");
     observeDownload(result, stopReportingDownloadProgress);
 
     if (downloadedVersion) {
@@ -121,8 +123,8 @@ export async function checkForDesktopUpdatesManually(
       stopReportingDownloadProgress();
       await dialog.showMessageBox({
         type: "info",
-        message: "已是最新版本",
-        detail: `Inbox Zero ${app.getVersion()} 已是最新版本。`,
+        message: "You're up to date",
+        detail: `Inbox Zero ${app.getVersion()} is the latest version.`,
       });
       return true;
     }
@@ -137,9 +139,9 @@ export async function checkForDesktopUpdatesManually(
 
     await dialog.showMessageBox({
       type: "info",
-      message: `正在下载 Inbox Zero ${result.updateInfo.version}`,
+      message: `Downloading Inbox Zero ${result.updateInfo.version}`,
       detail:
-        "您可以继续使用 Inbox Zero。更新准备就绪后，应用菜单中会出现“重启以更新”。",
+        "You can keep using Inbox Zero. Restart to Update will appear in the app menu when it's ready.",
     });
     return true;
   } catch (error) {
@@ -147,8 +149,8 @@ export async function checkForDesktopUpdatesManually(
     logDesktopUpdateError(error);
     await dialog.showMessageBox({
       type: "error",
-      message: "无法检查更新",
-      detail: "请稍后重试。",
+      message: "Couldn't check for updates",
+      detail: "Please try again later.",
     });
     return false;
   }
@@ -228,8 +230,8 @@ function notifyUpdateReady(version: string) {
   try {
     if (!Notification.isSupported()) return;
     new Notification({
-      title: "更新已准备好安装",
-      body: `重启 Inbox Zero 以完成更新至 ${version}。`,
+      title: "Update ready to install",
+      body: `Restart Inbox Zero to finish updating to ${version}.`,
     }).show();
   } catch (error) {
     logDesktopUpdateError(error);
@@ -242,11 +244,11 @@ async function promptToInstallDownloadedUpdate(
 ) {
   const { response } = await dialog.showMessageBox({
     type: "info",
-    buttons: ["重启以更新", "稍后"],
+    buttons: ["Restart to Update", "Later"],
     defaultId: 0,
     cancelId: 1,
-    message: "更新已准备好安装",
-    detail: `Inbox Zero ${downloadedVersion} 已下载完成。立即重启以完成更新。`,
+    message: "An update is ready to install",
+    detail: `Inbox Zero ${downloadedVersion} has been downloaded. Restart now to finish updating.`,
   });
   if (response === 0) {
     prepareToQuit();

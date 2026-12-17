@@ -26,77 +26,78 @@ export interface GoogleSetupOptions {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// 主设置函数
+// Main Setup Function
 // ═══════════════════════════════════════════════════════════════════════════
 
 export async function runGoogleSetup(options: GoogleSetupOptions) {
-  p.intro("Inbox Zero 的 Google Cloud 设置");
+  p.intro("Google Cloud Setup for Inbox Zero");
 
-  // 第 1 步：检查前置条件
+  // Step 1: Check prerequisites
   const spinner = p.spinner();
-  spinner.start("正在检查 gcloud CLI…");
+  spinner.start("Checking gcloud CLI...");
 
   const prereqs = checkGcloudPrerequisites();
 
   if (!prereqs.installed) {
-    spinner.stop("未找到 gcloud CLI");
+    spinner.stop("gcloud CLI not found");
     p.log.error(
-      "未安装 gcloud CLI。\n" +
-        "请从以下地址安装：https://cloud.google.com/sdk/docs/install\n" +
-        "安装后，请运行：gcloud auth login",
+      "The gcloud CLI is not installed.\n" +
+        "Please install it from: https://cloud.google.com/sdk/docs/install\n" +
+        "After installation, run: gcloud auth login",
     );
     process.exit(1);
   }
 
-  spinner.stop("已找到 gcloud CLI");
+  spinner.stop("gcloud CLI found");
 
-  // 第 2 步：确保已完成身份验证
+  // Step 2: Ensure authentication
   if (!prereqs.authenticated) {
-    p.log.warn("你尚未通过 gcloud 完成身份验证。");
+    p.log.warn("You are not authenticated with gcloud.");
     const authenticate = await p.confirm({
-      message: "现在要完成身份验证吗？",
+      message: "Would you like to authenticate now?",
       initialValue: true,
     });
 
     if (p.isCancel(authenticate) || !authenticate) {
-      p.cancel("设置已取消。请先手动运行 'gcloud auth login'。");
+      p.cancel("Setup cancelled. Run 'gcloud auth login' manually first.");
       process.exit(0);
     }
 
-    p.log.info("正在打开浏览器进行身份验证…");
+    p.log.info("Opening browser for authentication...");
     spawnSync("gcloud", ["auth", "login"], { stdio: "inherit" });
   }
 
-  // 第 3 步：获取项目 ID
+  // Step 3: Get project ID
   let projectId = options.projectId || prereqs.projectId;
 
   if (!projectId) {
     const inputProjectId = await p.text({
-      message: "输入你的 Google Cloud 项目 ID：",
+      message: "Enter your Google Cloud project ID:",
       placeholder: "my-project-123",
-      validate: (v) => (v ? undefined : "必须填写项目 ID"),
+      validate: (v) => (v ? undefined : "Project ID is required"),
     });
 
     if (p.isCancel(inputProjectId)) {
-      p.cancel("设置已取消。");
+      p.cancel("Setup cancelled.");
       process.exit(0);
     }
 
     projectId = inputProjectId;
   } else {
-    p.log.info(`使用项目：${projectId}`);
+    p.log.info(`Using project: ${projectId}`);
   }
 
-  // 第 4 步：获取域名（OAuth 重定向 URI 和 Pub/Sub webhook 需要）
+  // Step 4: Get domain (needed for OAuth redirect URIs and Pub/Sub webhook)
   let domain = options.domain;
 
   if (!domain) {
     const inputDomain = await p.text({
-      message: "输入你的应用域名（用于 OAuth 重定向和 Pub/Sub webhook）：",
+      message:
+        "Enter your app domain (for OAuth redirects and Pub/Sub webhook):",
       placeholder: "app.example.com",
       validate: (v) => {
-        if (!v) return; // 允许留空以用于 localhost 开发
-        if (!v.includes(".")) return "请输入有效的域名";
+        if (!v) return; // Allow empty for localhost development
+        if (!v.includes(".")) return "Enter a valid domain";
         return;
       },
     });
@@ -111,20 +112,20 @@ export async function runGoogleSetup(options: GoogleSetupOptions) {
 
   // Step 5: Enable required APIs
   spinner.start(
-    "正在启用 Google Cloud API（Gmail、People、Calendar、Drive、Pub/Sub）…",
+    "Enabling Google Cloud APIs (Gmail, People, Calendar, Drive, Pub/Sub)...",
   );
 
   const apiResult = enableGoogleApis(projectId);
 
   if (!apiResult.success) {
-    spinner.stop("启用 API 失败");
-    p.log.error(apiResult.error || "未知错误");
+    spinner.stop("Failed to enable APIs");
+    p.log.error(apiResult.error || "Unknown error");
     process.exit(1);
   }
 
-  spinner.stop("API 已成功启用");
+  spinner.stop("APIs enabled successfully");
 
-  // 第 6 步：OAuth 同意屏幕指引（如未跳过）
+  // Step 6: OAuth Consent Screen guidance (if not skipped)
   let clientId = "";
   let clientSecret = "";
 
@@ -132,27 +133,27 @@ export async function runGoogleSetup(options: GoogleSetupOptions) {
     const consentUrl = `https://console.cloud.google.com/apis/credentials/consent?project=${projectId}`;
 
     p.note(
-      `创建 OAuth 凭据之前，你需要配置同意屏幕。
+      `Before creating OAuth credentials, you need to configure the consent screen.
 
-步骤：
-1. 如果显示横幅，请点击“开始使用”
-2. 用户类型：
-   - “内部”——仅限 Google Workspace，所有组织成员均可登录
-   - “外部”——任何 Google 账号（包括个人 Gmail）
-     你需要将自己添加为测试用户（第 7 步）
-3. 应用名称：“Inbox Zero”（或你偏好的名称）
-4. 用户支持邮箱：你的邮箱
-5. 开发者联系方式：你的邮箱
-6. 在权限范围部分依次点击“保存并继续”
-7. 如果选择“外部”：将你的邮箱添加为测试用户
-8. 完成向导
+Steps:
+1. Click "Get Started" if the banner is shown
+2. User type:
+   - "Internal" — Google Workspace only, all org members can sign in
+   - "External" — any Google account (including personal Gmail)
+     You'll need to add yourself as a test user (step 7)
+3. App name: "Inbox Zero" (or your preferred name)
+4. User support email: Your email
+5. Developer contact: Your email
+6. Click "Save and Continue" through the scopes section
+7. If External: add your email as a test user
+8. Complete the wizard
 
-控制台将在浏览器中打开。`,
-      "OAuth 同意屏幕",
+The console will open in your browser.`,
+      "OAuth Consent Screen",
     );
 
     const openConsent = await p.confirm({
-      message: "在浏览器中打开 OAuth 同意屏幕吗？",
+      message: "Open OAuth consent screen in browser?",
       initialValue: true,
     });
 
@@ -161,15 +162,17 @@ export async function runGoogleSetup(options: GoogleSetupOptions) {
     }
 
     const consentDone = await p.confirm({
-      message: "你已完成同意屏幕设置吗？",
+      message: "Have you completed the consent screen setup?",
       initialValue: false,
     });
 
     if (p.isCancel(consentDone) || !consentDone) {
-      p.log.warn("你可以继续，但在配置同意屏幕之前，OAuth 将无法工作。");
+      p.log.warn(
+        "You can continue, but OAuth won't work until the consent screen is configured.",
+      );
     }
 
-    // 第 7 步：OAuth 凭据指引
+    // Step 7: OAuth Credentials guidance
     const credentialsUrl = `https://console.cloud.google.com/apis/credentials/oauthclient?project=${projectId}`;
     const redirectUris = domain
       ? `   - https://${domain}/api/auth/callback/google
@@ -182,21 +185,21 @@ export async function runGoogleSetup(options: GoogleSetupOptions) {
    - http://localhost:3000/api/google/drive/callback`;
 
     p.note(
-      `现在创建 OAuth 2.0 凭据：
+      `Now create OAuth 2.0 credentials:
 
-1. 将应用类型选择为“Web 应用”
-2. 名称：“Inbox Zero”（或你偏好的名称）
-3. 添加已授权的重定向 URI：
+1. Select "Web application" as the application type
+2. Name: "Inbox Zero" (or your preferred name)
+3. Add Authorized redirect URIs:
 ${redirectUris}
-4. 点击“创建”
-5. 复制客户端 ID 和客户端密钥
+4. Click "Create"
+5. Copy the Client ID and Client Secret
 
-控制台将在浏览器中打开。`,
-      "OAuth 凭据",
+The console will open in your browser.`,
+      "OAuth Credentials",
     );
 
     const openCredentials = await p.confirm({
-      message: "在浏览器中打开 OAuth 凭据页面吗？",
+      message: "Open OAuth credentials page in browser?",
       initialValue: true,
     });
 
@@ -208,25 +211,25 @@ ${redirectUris}
       {
         clientId: () =>
           p.text({
-            message: "粘贴你的 Google 客户端 ID：",
+            message: "Paste your Google Client ID:",
             placeholder: "123456789012-abc.apps.googleusercontent.com",
             validate: (v) => {
-              if (!v) return; // 允许留空以跳过
+              if (!v) return; // Allow empty to skip
               if (!v.endsWith(".apps.googleusercontent.com")) {
-                return "客户端 ID 应以 .apps.googleusercontent.com 结尾";
+                return "Client ID should end with .apps.googleusercontent.com";
               }
               return;
             },
           }),
         clientSecret: () =>
           p.text({
-            message: "粘贴你的 Google 客户端密钥：",
+            message: "Paste your Google Client Secret:",
             placeholder: "GOCSPX-...",
           }),
       },
       {
         onCancel: () => {
-          p.cancel("设置已取消。");
+          p.cancel("Setup cancelled.");
           process.exit(0);
         },
       },
@@ -236,7 +239,7 @@ ${redirectUris}
     clientSecret = oauthInput.clientSecret || "";
   }
 
-  // 第 8 步：Pub/Sub 设置（自动）
+  // Step 8: Pub/Sub setup (automated)
   const topicName = "inbox-zero-emails";
   const subscriptionName = "inbox-zero-subscription";
   const verificationToken = generateSecret(32);
@@ -247,7 +250,7 @@ ${redirectUris}
     const webhookUrl = `https://${domain}/api/google/webhook?token=${verificationToken}`;
     topicFullName = `projects/${projectId}/topics/${topicName}`;
 
-    spinner.start("正在创建 Pub/Sub 主题…");
+    spinner.start("Creating Pub/Sub topic...");
 
     const topicResult = setupPubSubTopic(projectId, topicName);
 
