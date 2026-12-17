@@ -8,7 +8,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const ANSI_RE = /\u001b\[[0-?]*[ -/]*[@-~]/g;
+const ANSI_ESCAPE = String.fromCharCode(0x1b);
+const ANSI_RE = new RegExp(`${ANSI_ESCAPE}\\[[0-?]*[ -/]*[@-~]`, "g");
 const TIMESTAMP_RE = /^\d{4}-\d{2}-\d{2}T\S+\s+/;
 const ERROR_RE = /(?:\bType error\b|\bBuild error occurred\b|\bFailed to compile\b|\bModule not found\b|\bCannot find module\b|\bCannot find name\b|\bCan't resolve\b|\bExport .* not found\b|\bSyntaxError\b|\bTypeError\b|\bTS\d{4}\b|\bERR_PNPM\b|\bELIFECYCLE\b|\bCommand failed\b|\bCompilation failed\b|\bFound [1-9]\d* errors?\b|\d+:\d+\s+(?:error|warning)\s|\b(?:lint|format|assist)\/[a-z0-9-]+\b|[×✖✗]|\b(?:error|Error):\s)/i;
 
@@ -108,7 +109,7 @@ function uniqueBlocks(lines, options) {
 
   const lastBlock = blocks[blocks.length - 1];
   const tail = lines.filter((line) => line.trim()).slice(-40).join("\n").trim();
-  if (tail && (!lastBlock || !lastBlock.text.includes(tail.split("\n").at(-1)))) {
+  if (tail && !lastBlock?.text.includes(tail.split("\n").at(-1))) {
     const tailText = `构建日志末尾：\n${tail.split("\n").map(clipLine).join("\n")}`;
     const clipped = tailText.length > options.maxBlockChars ? `${tailText.slice(0, options.maxBlockChars)}…` : tailText;
     if (!seen.has(clipped)) blocks.push({ text: clipped, title: "构建日志末尾" });
@@ -143,7 +144,7 @@ function main() {
 
   for (const block of blocks) {
     const text = `### ${block.title}\n${block.text}`;
-    if (batch.length >= options.batchSize || (batch.length && batchChars + text.length > 14000)) {
+    if (batch.length >= options.batchSize || (batch.length && batchChars + text.length > 14_000)) {
       flush();
     }
     batch.push(text);

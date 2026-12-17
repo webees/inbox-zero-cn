@@ -10,7 +10,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const ANSI_RE = /\u001b\[[0-?]*[ -/]*[@-~]/g;
+const ANSI_ESCAPE = String.fromCharCode(0x1b);
+const ANSI_RE = new RegExp(`${ANSI_ESCAPE}\\[[0-?]*[ -/]*[@-~]`, "g");
 const TIMESTAMP_RE = /^\d{4}-\d{2}-\d{2}T\S+\s+/;
 const TEST_FILE_RE = /\.test\.(?:[cm]?[jt]sx?)$/;
 const REPO_PREFIX_RE = /^(?:apps|packages|scripts|\.github)\//;
@@ -27,7 +28,7 @@ function parseArgs(argv) {
     out: "",
     detailsOut: "",
     root: process.cwd(),
-    maxChars: 12000,
+    maxChars: 12_000,
   };
 
   for (let i = 0; i < argv.length; i += 1) {

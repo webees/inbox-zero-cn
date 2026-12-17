@@ -397,7 +397,6 @@ function readBlobs(shas) {
 
 function loadTypeScript() {
   // 工作流会把预装的 TypeScript 目录通过这个变量传给同步器。
-  // biome-ignore lint/suspicious/noUndeclaredEnvVars: 仅由 .github/workflows/localize-zh.yml 传入
   const configured = process.env.I18N_TYPESCRIPT_PATH?.trim();
 
   if (configured) {
