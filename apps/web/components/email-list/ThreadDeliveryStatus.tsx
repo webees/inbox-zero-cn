@@ -192,12 +192,12 @@ export function ThreadDeliveryStatus({
                 className="underline underline-offset-4"
                 href={`/${emailAccountId}/mail?type=sent`}
               >
-                <Trans>Check Sent</Trans>
+                <Trans>查看已发送</Trans>
               </a>
             )}
             {row.status === "failed" && (
               <InlineActionButton
-                aria-label={t`Dismiss failed reply`}
+                aria-label={t`忽略失败的回复`}
                 disabled={busy}
                 onClick={() =>
                   setDismissedSendIds((current) => [
@@ -206,7 +206,7 @@ export function ThreadDeliveryStatus({
                   ])
                 }
               >
-                <Trans>Dismiss</Trans>
+                <Trans>忽略</Trans>
               </InlineActionButton>
             )}
             {canEditReply && canEditEngineSend(row.status, online) && (
@@ -256,7 +256,7 @@ export function ThreadDeliveryStatus({
                   })
                 }
               >
-                <Trans>Edit reply</Trans>
+                <Trans>编辑回复</Trans>
               </InlineActionButton>
             )}
           </div>
@@ -278,20 +278,20 @@ export function ThreadDeliveryStatus({
             {["PENDING", "BLOCKED_AUTH", "FAILED"].includes(row.status) &&
               !isUnconfirmedScheduledEmail(row) && (
                 <InlineActionButton
-                  aria-label={t`Cancel send`}
+                  aria-label={t`取消发送`}
                   disabled={!online}
                   onClick={() => cancelSend(row.id)}
                 >
-                  <Trans>Cancel</Trans>
+                  <Trans>取消</Trans>
                 </InlineActionButton>
               )}
             {["BLOCKED_AUTH", "FAILED"].includes(row.status) && (
               <InlineActionButton
-                aria-label={t`Retry send`}
+                aria-label={t`重试发送`}
                 disabled={!online}
                 onClick={() => retrySend(row.id)}
               >
-                <Trans>Retry</Trans>
+                <Trans>重试</Trans>
               </InlineActionButton>
             )}
             {row.status === "UNCERTAIN" && (
@@ -310,18 +310,18 @@ export function ThreadDeliveryStatus({
                 <p className="flex items-center gap-2">
                   <BellIcon aria-hidden className="size-3.5 shrink-0" />
                   <Trans>
-                    Reminder if no reply by{" "}
-                    {formatTime(row.remindAt, i18n.locale)}
+                    若截至 {formatTime(row.remindAt, i18n.locale)}{" "}
+                    仍未收到回复，则提醒
                   </Trans>
                 </p>
                 {row.reminderStatus === "PENDING" &&
                   !isUnconfirmedScheduledEmail(row) && (
                     <InlineActionButton
-                      aria-label={t`Cancel reminder`}
+                      aria-label={t`取消提醒`}
                       disabled={!online}
                       onClick={() => cancelReminder(row.id)}
                     >
-                      <Trans>Cancel</Trans>
+                      <Trans>取消</Trans>
                     </InlineActionButton>
                   )}
               </div>
@@ -330,19 +330,19 @@ export function ThreadDeliveryStatus({
       ))}
       {!online && scheduledRows.length > 0 && (
         <p role="status" className="text-muted-foreground text-xs">
-          <Trans>Offline. Showing the last known status.</Trans>
+          <Trans>当前离线。显示最近已知状态。</Trans>
         </p>
       )}
       {online && error && scheduledRows.length > 0 && (
         <div className="flex items-center gap-2 text-muted-foreground text-xs">
           <p role="status">
-            <Trans>Could not refresh. Showing the last known status.</Trans>
+            <Trans>无法刷新。显示最近已知状态。</Trans>
           </p>
           <InlineActionButton
             disabled={isValidating}
             onClick={() => mutate().catch(() => undefined)}
           >
-            <Trans>Retry</Trans>
+            <Trans>重试</Trans>
           </InlineActionButton>
         </div>
       )}
