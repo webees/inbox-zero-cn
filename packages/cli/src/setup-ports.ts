@@ -2,7 +2,7 @@ import { createServer } from "node:net";
 import * as p from "@clack/prompts";
 
 const PORT_SETTINGS = [
-  { key: "WEB_PORT", label: "Web app", defaultPort: 3000 },
+  { key: "WEB_PORT", label: "Web 应用", defaultPort: 3000 },
   { key: "POSTGRES_PORT", label: "PostgreSQL", defaultPort: 5432 },
   { key: "REDIS_PORT", label: "Redis TCP", defaultPort: 6380 },
   { key: "REDIS_HTTP_PORT", label: "Redis HTTP", defaultPort: 8079 },
@@ -10,9 +10,9 @@ const PORT_SETTINGS = [
 
 type PortSetting = (typeof PORT_SETTINGS)[number];
 
-// Docker Desktop and many databases publish on the wildcard address (`*:5432`).
-// On macOS a loopback-only bind still succeeds in that case, so every address
-// Compose may bind to has to be probed.
+// Docker Desktop 和许多数据库会发布到通配地址（`*:5432`）。
+// 在 macOS 上，即使如此，仅绑定回环地址仍会成功，因此必须探测
+// Compose 可能绑定的每个地址。
 const PROBE_HOSTS = ["127.0.0.1", "0.0.0.0", "::"] as const;
 
 export type SetupPortConfig = {
@@ -96,13 +96,13 @@ export async function findBusyPorts(
 
 export function formatPortConflicts(conflicts: PortConflict[]): string {
   return [
-    "These ports are already in use or assigned to multiple Inbox Zero services:",
+    "以下端口已被占用，或已分配给多个 Inbox Zero 服务：",
     ...conflicts.map(
       (conflict) =>
-        `- ${conflict.label}: ${conflict.port} (try ${conflict.suggestedPort})`,
+        `- ${conflict.label}：${conflict.port}（可尝试 ${conflict.suggestedPort}）`,
     ),
     "",
-    "Free the port, or move Inbox Zero to the suggested one:",
+    "释放端口，或将 Inbox Zero 切换到建议端口：",
     ...conflicts.map(
       (conflict) =>
         `  inbox-zero config set ${conflict.key} ${conflict.suggestedPort}`,
@@ -121,19 +121,15 @@ export async function confirmPortChanges(
 ): Promise<void> {
   const guidance = formatPortConflicts(conflicts);
   if (!isInteractive()) {
-    throw new Error(
-      `Cannot start with busy ports in non-interactive mode.\n${guidance}`,
-    );
+    throw new Error(`无法在非交互模式下使用已被占用的端口启动。\n${guidance}`);
   }
   p.log.warn(guidance);
   const useSuggested = await p.confirm({
-    message: "Switch Inbox Zero to the suggested ports?",
+    message: "要将 Inbox Zero 切换到建议端口吗？",
     initialValue: true,
   });
   if (p.isCancel(useSuggested) || !useSuggested) {
-    throw new Error(
-      "Not started. Free the ports above or change them, then retry.",
-    );
+    throw new Error("未启动。请释放上述端口或修改端口，然后重试。");
   }
 }
 
@@ -149,7 +145,7 @@ async function promptForFreePort(
   reservedPorts: Set<number>,
 ): Promise<number> {
   p.log.warn(
-    `${setting.label} port ${setting.defaultPort} is unavailable or already assigned to another Inbox Zero service.`,
+    `${setting.label} 端口 ${setting.defaultPort} 不可用，或已分配给另一个 Inbox Zero 服务。`,
   );
 
   let suggestedPort = await findFreePort(
@@ -161,27 +157,27 @@ async function promptForFreePort(
 
   while (true) {
     const answer = await p.text({
-      message: `Which port should Inbox Zero use for ${setting.label}?`,
+      message: `Inbox Zero 应为 ${setting.label} 使用哪个端口？`,
       initialValue: String(suggestedPort),
       validate: (value) => {
         const port = Number(value);
         if (!Number.isInteger(port) || port < 1 || port > 65_535) {
-          return "Enter a port number between 1 and 65535.";
+          return "请输入 1 到 65535 之间的端口号。";
         }
         if (reservedPorts.has(port)) {
-          return `Port ${port} is already assigned to another Inbox Zero service.`;
+          return `端口 ${port} 已分配给另一个 Inbox Zero 服务。`;
         }
       },
     });
     if (p.isCancel(answer)) {
-      p.cancel("Setup cancelled.");
+      p.cancel("设置已取消。");
       process.exit(0);
     }
 
     const port = Number(answer);
     if (await isPortAvailable(port)) return port;
 
-    p.log.warn(`Port ${port} is also in use.`);
+    p.log.warn(`端口 ${port} 也被占用。`);
     suggestedPort = await findFreePort(port + 1, reservedPorts);
   }
 }
@@ -194,7 +190,7 @@ async function findFreePort(
     if (reservedPorts.has(port)) continue;
     if (await isPortAvailable(port)) return port;
   }
-  throw new Error(`Could not find an available port above ${startPort}.`);
+  throw new Error(`找不到大于 ${startPort} 的可用端口。`);
 }
 
 function canBind(host: string, port: number): Promise<boolean> {
@@ -203,7 +199,7 @@ function canBind(host: string, port: number): Promise<boolean> {
     server.unref();
 
     server.once("error", (error: NodeJS.ErrnoException) => {
-      // Hosts without IPv6 can't probe `::`; that is not a conflict.
+      // 没有 IPv6 的主机无法探测 `::`；这不属于冲突。
       resolve(error.code === "EAFNOSUPPORT" || error.code === "EADDRNOTAVAIL");
     });
 

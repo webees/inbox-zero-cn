@@ -142,19 +142,18 @@ export function OrgRuleDialog({
     if (result?.serverError || result?.validationErrors) {
       toastError({
         description:
-          result.serverError ||
-          t`There was an error saving the rule. Please check the fields and try again.`,
+          result.serverError || t`保存规则时出错，请检查字段并重试。`,
       });
       return;
     }
 
-    toastSuccess({ description: editing ? t`Rule updated` : t`Rule created` });
+    toastSuccess({ description: editing ? t`规则已更新` : t`规则已创建` });
     onSuccess();
   });
 
-  // ConditionSteps is typed against the personal-rule form, but only reads and
-  // writes `conditions` / `conditionalOperator`, which are identical in both
-  // forms. Casting here keeps the shared condition editor out of a generic.
+  // ConditionSteps 的类型针对个人规则表单，但它只读写
+  // `conditions` / `conditionalOperator`，两者在两种表单中完全一致。
+  // 因此在这里进行类型断言，可以让共享条件编辑器不必变成泛型。
   const conditionStepsForm = form as unknown as UseFormReturn<CreateRuleBody>;
 
   return (
@@ -163,15 +162,13 @@ export function OrgRuleDialog({
         <DialogHeader>
           <DialogTitle>
             {editing ? (
-              <Trans>Edit organization rule</Trans>
+              <Trans>编辑组织规则</Trans>
             ) : (
-              <Trans>New organization rule</Trans>
+              <Trans>新建组织规则</Trans>
             )}
           </DialogTitle>
           <DialogDescription>
-            <Trans>
-              This rule applies to every member of your organization.
-            </Trans>
+            <Trans>此规则适用于组织中的每位成员。</Trans>
           </DialogDescription>
         </DialogHeader>
 
@@ -180,18 +177,18 @@ export function OrgRuleDialog({
             <Input
               type="text"
               name="name"
-              label={t`Name`}
+              label={t`名称`}
               registerProps={register("name", {
-                required: t`Please enter a name`,
+                required: t`请输入名称`,
               })}
               error={errors.name}
-              placeholder={t`e.g. Label invoices`}
+              placeholder={t`例如：给发票添加标签`}
             />
 
             <RuleSectionCard
               icon={InboxIcon}
               color="blue"
-              title={t`When I get an email`}
+              title={t`当我收到邮件时`}
             >
               <ConditionSteps
                 conditionFields={conditionFields}
@@ -207,7 +204,7 @@ export function OrgRuleDialog({
               />
             </RuleSectionCard>
 
-            <RuleSectionCard icon={ZapIcon} color="green" title={t`Then`}>
+            <RuleSectionCard icon={ZapIcon} color="green" title={t`然后`}>
               <OrgActionSteps
                 fields={actionFields}
                 register={register}
@@ -221,19 +218,18 @@ export function OrgRuleDialog({
 
             <Collapsible open={isAdvancedOpen} onOpenChange={setIsAdvancedOpen}>
               <CollapsibleHeading>
-                <Trans>Advanced options</Trans>
+                <Trans>高级选项</Trans>
               </CollapsibleHeading>
               <CollapsibleContent>
                 <div className="rounded-md border">
                   <div className="flex items-center justify-between gap-4 px-4 py-3">
                     <div>
                       <p className="text-sm font-medium">
-                        <Trans>Apply to threads</Trans>
+                        <Trans>应用于会话</Trans>
                       </p>
                       <p className="text-sm text-muted-foreground">
                         <Trans>
-                          Run on every reply in a conversation, not just the
-                          first message.
+                          对会话中的每封回复执行，而不仅是第一封邮件。
                         </Trans>
                       </p>
                     </div>
@@ -253,14 +249,10 @@ export function OrgRuleDialog({
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={onClose}>
-                <Trans>Cancel</Trans>
+                <Trans>取消</Trans>
               </Button>
               <Button type="submit" loading={isSubmitting}>
-                {editing ? (
-                  <Trans>Save rule</Trans>
-                ) : (
-                  <Trans>Create rule</Trans>
-                )}
+                {editing ? <Trans>保存规则</Trans> : <Trans>创建规则</Trans>}
               </Button>
             </DialogFooter>
           </form>
@@ -271,9 +263,8 @@ export function OrgRuleDialog({
 }
 
 function toFormValues(rule?: OrgRule): OrgRuleFormValues {
-  // The shared condition editor has no Body type, so drop any legacy body-only
-  // condition from the editable list and carry the value through separately
-  // rather than surfacing it as a phantom empty Subject condition.
+  // 共享条件编辑器没有 Body 类型，因此从可编辑列表中移除旧的仅含正文条件，
+  // 并单独传递该值，避免将其显示为一个虚假的空 Subject 条件。
   const conditions = (rule ? getConditions(rule) : []).filter(
     (condition) => !(condition.type === ConditionType.STATIC && condition.body),
   );

@@ -113,17 +113,17 @@ export function ConnectedAppsSection({
     linkSlackWorkspaceAction.bind(null, emailAccountId),
     {
       onSuccess: () => {
-        toastSuccess({ description: t`Slack connected` });
+        toastSuccess({ description: t`Slack 已连接` });
         setExistingWorkspace(null);
         setAuthUrl(null);
         mutateChannels();
       },
       onError: (error) => {
-        const msg = getActionErrorMessage(error.error, t`Failed to link Slack`);
+        const msg = getActionErrorMessage(error.error, t`连接 Slack 失败`);
         if (msg?.includes("Could not find your Slack account") && authUrl) {
           toastInfo({
-            title: t`Email not found in Slack`,
-            description: t`Redirecting to Slack authorization...`,
+            title: t`在 Slack 中未找到邮箱`,
+            description: t`正在跳转到 Slack 授权……`,
           });
           redirectToSafeUrl(authUrl, { allowExternal: true });
         } else {
@@ -146,10 +146,7 @@ export function ConnectedAppsSection({
       },
       onError: (error) => {
         toastError({
-          description: getActionErrorMessage(
-            error.error,
-            t`Failed to generate code`,
-          ),
+          description: getActionErrorMessage(error.error, t`生成代码失败`),
         });
       },
     },
@@ -172,7 +169,7 @@ export function ConnectedAppsSection({
         emailAccountId,
       });
       if (!res.ok) {
-        throw new Error("Failed to get Slack auth URL");
+        throw new Error("获取 Slack 授权 URL 失败");
       }
       const data: GetSlackAuthUrlResponse = await res.json();
 
@@ -186,13 +183,13 @@ export function ConnectedAppsSection({
       if (data.url) {
         redirectToSafeUrl(data.url, { allowExternal: true });
       } else {
-        throw new Error("No auth URL returned");
+        throw new Error("未返回授权 URL");
       }
     } catch (error) {
       captureException(error, {
-        extra: { context: "Slack OAuth initiation" },
+        extra: { context: "Slack OAuth 授权启动" },
       });
-      toastError({ description: t`Failed to connect Slack` });
+      toastError({ description: t`连接 Slack 失败` });
       setConnectingSlack(false);
     }
   };
@@ -212,7 +209,7 @@ export function ConnectedAppsSection({
       <Item size="sm">
         <ItemContent>
           <ItemTitle>
-            <Trans>Connected Apps</Trans>
+            <Trans>已连接应用</Trans>
           </ItemTitle>
         </ItemContent>
         <ItemActions>
@@ -229,8 +226,8 @@ export function ConnectedAppsSection({
                   >
                     <MessagesSquareIcon className="mr-2 h-4 w-4" />
                     {linkStatus === "executing"
-                      ? t`Linking...`
-                      : t`Link to ${existingWorkspace.teamName}`}
+                      ? t`正在关联……`
+                      : t`关联到 ${existingWorkspace.teamName}`}
                   </Button>
                   <button
                     type="button"
@@ -241,7 +238,7 @@ export function ConnectedAppsSection({
                       }
                     }}
                   >
-                    <Trans>Install manually</Trans>
+                    <Trans>手动安装</Trans>
                   </button>
                 </div>
               ) : (
@@ -252,7 +249,7 @@ export function ConnectedAppsSection({
                   onClick={handleConnectSlack}
                 >
                   <MessagesSquareIcon className="mr-2 h-4 w-4" />
-                  {connectingSlack ? t`Connecting...` : t`Connect Slack`}
+                  {connectingSlack ? t`正在连接……` : t`连接 Slack`}
                 </Button>
               ))}
 
@@ -264,7 +261,7 @@ export function ConnectedAppsSection({
                 onClick={() => handleCreateLinkCode("TEAMS")}
               >
                 <MessageCircleIcon className="mr-2 h-4 w-4" />
-                <Trans>Connect Teams</Trans>
+                <Trans>连接 Teams</Trans>
               </Button>
             )}
 
@@ -276,7 +273,7 @@ export function ConnectedAppsSection({
                 onClick={() => handleCreateLinkCode("TELEGRAM")}
               >
                 <SendIcon className="mr-2 h-4 w-4" />
-                <Trans>Connect Telegram</Trans>
+                <Trans>连接 Telegram</Trans>
               </Button>
             )}
           </div>
@@ -341,16 +338,13 @@ function ConnectedChannelRow({
       onSuccess: () => {
         const providerName = config?.name ?? channel.provider;
         toastSuccess({
-          description: t`${providerName} disconnected`,
+          description: t`${providerName} 已断开连接`,
         });
         onUpdate();
       },
       onError: (error) => {
         toastError({
-          description: getActionErrorMessage(
-            error.error,
-            t`Failed to disconnect`,
-          ),
+          description: getActionErrorMessage(error.error, t`断开连接失败`),
         });
       },
     },
@@ -398,7 +392,7 @@ function ConnectedChannelRow({
             </Button>
           </TooltipTrigger>
           <TooltipContent>
-            <Trans>Disconnect</Trans>
+            <Trans>断开连接</Trans>
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
@@ -429,19 +423,18 @@ function MessagingConnectCodeDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            <Trans>Connect {providerName}</Trans>
+            <Trans>连接 {providerName}</Trans>
           </DialogTitle>
           <DialogDescription>
             <Trans>
-              Send this command in a direct message with the Inbox Zero bot on{" "}
-              {providerName}. The code is one-time use and expires in 10
-              minutes.
+              请在 {providerName} 上通过私信向 Inbox Zero
+              机器人发送此命令。该代码仅可使用一次，将在 10 分钟后过期。
             </Trans>
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-2">
           <div className="text-xs text-muted-foreground">
-            <Trans>Command</Trans>
+            <Trans>命令</Trans>
           </div>
           <CopyInput value={command} />
         </div>
@@ -449,7 +442,7 @@ function MessagingConnectCodeDialog({
           <div className="pt-1">
             <Button asChild size="sm">
               <a href={botUrl} target="_blank" rel="noopener noreferrer">
-                <Trans>Open Telegram bot</Trans>
+                <Trans>打开 Telegram 机器人</Trans>
               </a>
             </Button>
           </div>
