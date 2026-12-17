@@ -39,12 +39,12 @@ export function configureDesktopApplicationMenu({
     click: checkForUpdates,
   };
   const settingsItem: MenuItemConstructorOptions = {
-    label: "Settings…",
+    label: "设置…",
     accelerator: "CommandOrControl+,",
     click: openSettings,
   };
   const recordDiagnosticsItem: MenuItemConstructorOptions = {
-    label: "Record Diagnostics…",
+    label: "记录诊断信息…",
     click: recordDiagnostics,
   };
   const helpSubmenu: MenuItemConstructorOptions[] =
@@ -83,10 +83,10 @@ export function configureDesktopApplicationMenu({
         ]
       : []),
     {
-      label: "File",
+      label: "文件",
       submenu: [
         {
-          label: "New Window",
+          label: "新建窗口",
           accelerator: "CommandOrControl+N",
           click: createWindow,
         },
@@ -103,16 +103,16 @@ export function configureDesktopApplicationMenu({
     },
     platform === "darwin" ? macEditMenu : { role: "editMenu" },
     {
-      label: "View",
+      label: "视图",
       submenu: [
         {
-          label: "Back",
+          label: "后退",
           accelerator: "CommandOrControl+[",
           click: (_item, window) =>
             getActiveContents(window)?.navigationHistory.goBack(),
         },
         {
-          label: "Forward",
+          label: "前进",
           accelerator: "CommandOrControl+]",
           click: (_item, window) =>
             getActiveContents(window)?.navigationHistory.goForward(),
@@ -139,7 +139,7 @@ export function configureDesktopApplicationMenu({
 // Electron's macOS Edit menu, except Paste and Match Style: Electron binds it
 // to ⌘⌥⇧V, but browsers use ⌘⇧V.
 const macEditMenu: MenuItemConstructorOptions = {
-  label: "Edit",
+  label: "编辑",
   submenu: [
     { role: "undo" },
     { role: "redo" },
@@ -152,7 +152,7 @@ const macEditMenu: MenuItemConstructorOptions = {
     { role: "selectAll" },
     { type: "separator" },
     {
-      label: "Substitutions",
+      label: "替换",
       submenu: [
         { role: "showSubstitutions" },
         { type: "separator" },
@@ -162,7 +162,7 @@ const macEditMenu: MenuItemConstructorOptions = {
       ],
     },
     {
-      label: "Speech",
+      label: "语音",
       submenu: [{ role: "startSpeaking" }, { role: "stopSpeaking" }],
     },
   ],

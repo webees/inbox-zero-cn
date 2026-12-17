@@ -200,7 +200,7 @@ export function BulkRunRules() {
               <Trans>Bulk Process Emails</Trans>
             </DialogTitle>
             <DialogDescription>
-              <Trans>Run your rules on emails already in your inbox.</Trans>
+              <Trans>对你收件箱中已有的邮件运行规则。</Trans>
             </DialogDescription>
           </DialogHeader>
           {progressMessage && (
@@ -278,7 +278,7 @@ export function BulkRunRules() {
                 <div className="flex flex-col gap-3 rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-800 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-200 sm:flex-row sm:items-center sm:justify-between">
                   <span>
                     {trialAiLimitMessage ??
-                      t`Trials can process up to ${TRIAL_BULK_PROCESS_EMAIL_LIMIT.toLocaleString()} past emails at a time.`}
+                      t`试用版一次最多可处理 ${TRIAL_BULK_PROCESS_EMAIL_LIMIT.toLocaleString()} 封过往邮件。`}
                   </span>
                   <EndTrialButton
                     size="sm"
@@ -323,18 +323,18 @@ export function BulkRunRules() {
                     {isPaused ? (
                       <>
                         <PlayIcon className="mr-1.5 h-3.5 w-3.5" />
-                        <Trans>Resume</Trans>
+                        <Trans>继续</Trans>
                       </>
                     ) : (
                       <>
                         <PauseIcon className="mr-1.5 h-3.5 w-3.5" />
-                        <Trans>Pause</Trans>
+                        <Trans>暂停</Trans>
                       </>
                     )}
                   </Button>
                   <Button variant="outline" size="sm" onClick={handleStop}>
                     <SquareIcon className="mr-1.5 h-3.5 w-3.5" />
-                    <Trans>Stop</Trans>
+                    <Trans>停止</Trans>
                   </Button>
                 </div>
               )}
@@ -377,7 +377,7 @@ function ToggleRow({
         <ItemTitle>{title}</ItemTitle>
         {onUpgrade && (
           <ItemDescription>
-            <Trans>Available on the Professional plan.</Trans>
+            <Trans>专业版套餐中提供此功能。</Trans>
           </ItemDescription>
         )}
       </ItemContent>
@@ -390,7 +390,7 @@ function ToggleRow({
             aria-label={upgradeLabel}
             onClick={onUpgrade}
           >
-            <Trans>Upgrade</Trans>
+            <Trans>升级</Trans>
           </Button>
         ) : (
           <Switch
@@ -413,23 +413,13 @@ function NoTargetedEmailsMessage({
   rerun: boolean;
 }) {
   if (includeRead && rerun) {
-    return (
-      <Trans>No emails found in your inbox in the selected date range.</Trans>
-    );
+    return <Trans>所选日期范围内，你的收件箱中没有邮件。</Trans>;
   }
   if (includeRead) {
-    return (
-      <Trans>
-        No unprocessed emails found in your inbox in the selected date range.
-      </Trans>
-    );
+    return <Trans>所选日期范围内，你的收件箱中没有未处理的邮件。</Trans>;
   }
   if (rerun) {
-    return (
-      <Trans>
-        No unread emails found in your inbox in the selected date range.
-      </Trans>
-    );
+    return <Trans>所选日期范围内，你的收件箱中没有未读邮件。</Trans>;
   }
   return (
     <Trans>

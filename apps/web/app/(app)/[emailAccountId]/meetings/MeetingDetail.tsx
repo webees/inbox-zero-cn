@@ -146,7 +146,7 @@ export function MeetingDetail({
                     onSelect={() => setIsDeleteOpen(true)}
                   >
                     <Trash2Icon className="mr-2 size-4" />
-                    <Trans>Delete notes</Trans>
+                    <Trans>删除会议笔记</Trans>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -162,7 +162,7 @@ export function MeetingDetail({
           {state === "recording-failed" && (
             <Alert variant="destructive">
               <AlertTitle>
-                <Trans>This meeting was not recorded</Trans>
+                <Trans>本次会议未录制</Trans>
               </AlertTitle>
               <AlertDescription>
                 {data?.recording?.failureReason}
@@ -173,7 +173,7 @@ export function MeetingDetail({
           {state === "processing-failed" && (
             <Alert variant="destructive">
               <AlertTitle>
-                <Trans>The notes could not be written</Trans>
+                <Trans>无法生成会议笔记</Trans>
               </AlertTitle>
               <AlertDescription>
                 <Trans>
@@ -187,7 +187,7 @@ export function MeetingDetail({
           {state === "notes-unavailable" && (
             <Alert>
               <AlertTitle>
-                <Trans>No summary was created</Trans>
+                <Trans>未生成摘要</Trans>
               </AlertTitle>
               <AlertDescription>
                 {transcript?.length
@@ -208,13 +208,13 @@ export function MeetingDetail({
 
           {state === "not-recorded" && (
             <MutedText>
-              <Trans>This meeting has not been recorded yet.</Trans>
+              <Trans>本次会议尚未录制。</Trans>
             </MutedText>
           )}
 
           {!summary && state === "notes" && (
             <MutedText>
-              <Trans>The summary is still being written.</Trans>
+              <Trans>摘要仍在生成中。</Trans>
             </MutedText>
           )}
 
@@ -291,7 +291,7 @@ export function MeetingDetail({
                       )
                     }
                   >
-                    <Trans>Go to drafts</Trans>
+                    <Trans>前往草稿</Trans>
                   </a>
                 </Button>
               </CardContent>
@@ -304,7 +304,7 @@ export function MeetingDetail({
                 <CollapsibleTrigger className="group flex w-full items-center gap-3 p-4 text-left hover:bg-accent/50">
                   <TextQuoteIcon className="size-4 shrink-0 text-muted-foreground" />
                   <span className="text-sm font-medium">
-                    <Trans>Transcript</Trans>
+                    <Trans>逐字稿</Trans>
                   </span>
                   <span className="flex-1 text-sm text-muted-foreground">
                     <Plural
@@ -335,7 +335,7 @@ export function MeetingDetail({
 
           {recapSentAt && (
             <MutedText className="text-xs">
-              <Trans>Notes emailed {recapSentAt}</Trans>
+              <Trans>会议笔记已发送至邮箱：{recapSentAt}</Trans>
             </MutedText>
           )}
         </LoadingContent>
@@ -344,19 +344,18 @@ export function MeetingDetail({
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>
-                <Trans>Delete meeting notes?</Trans>
+                <Trans>删除会议笔记？</Trans>
               </AlertDialogTitle>
               <AlertDialogDescription>
                 <Trans>
-                  The summary and transcript will be permanently deleted from
-                  Inbox Zero. Recap emails already sent and follow-up drafts in
-                  your mailbox will remain.
+                  摘要和逐字稿将从 Inbox Zero
+                  永久删除。已发送的回顾邮件和邮箱中的跟进草稿会保留。
                 </Trans>
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel disabled={isDeleting}>
-                <Trans>Cancel</Trans>
+                <Trans>取消</Trans>
               </AlertDialogCancel>
               <AlertDialogAction
                 className="bg-destructive text-destructive-foreground hover:bg-destructive/90"

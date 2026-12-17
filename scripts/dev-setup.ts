@@ -166,7 +166,7 @@ async function main() {
     }
   } catch (error) {
     console.error(
-      error instanceof Error ? error.message : "Unknown dev setup script error",
+      error instanceof Error ? error.message : "未知的开发环境设置脚本错误",
     );
     process.exit(getErrorExitCode(error));
   }
@@ -199,7 +199,7 @@ async function ensureWorktreeDatabase(
 
   if (state.dbMode === "empty") {
     if (databaseExists) {
-      log(`Resetting database ${state.dbName} for empty mode`);
+      log(`正在为空模式重置数据库 ${state.dbName}`);
       await dropDatabase(adminUrl, state.dbName);
     }
 
@@ -661,7 +661,7 @@ async function waitForPort(port: number, host = "localhost") {
   }
 
   throw new Error(
-    `Timed out waiting for ${host}:${port} to accept connections.`,
+    `等待 ${host}:${port} 接受连接超时。`,
   );
 }
 
@@ -680,7 +680,7 @@ async function ensureLocalPostgres(localEnv: Record<string, string>) {
   const port = Number.parseInt(parsedUrl.port || "5432", 10);
   if (await canConnectToPort(port, parsedUrl.hostname)) return;
 
-  log(`Starting local Postgres on port ${port} with docker compose`);
+  log(`正在使用 docker compose 在端口 ${port} 上启动本地 Postgres`);
 
   await runCommand(
     "docker",
@@ -803,7 +803,7 @@ async function runCommand(
     child.on("exit", (code, signal) => {
       if (signal) {
         reject(
-          new CommandExecutionError(`${command} exited with signal ${signal}`, {
+          new CommandExecutionError(`${command} 已退出，信号为 ${signal}`, {
             signal,
           }),
         );
@@ -812,7 +812,7 @@ async function runCommand(
 
       if (code && code !== 0) {
         reject(
-          new CommandExecutionError(`${command} exited with code ${code}`, {
+          new CommandExecutionError(`${command} 已退出，退出码为 ${code}`, {
             exitCode: code,
           }),
         );
@@ -853,7 +853,7 @@ async function captureCommand(command: string, args: string[]) {
     child.on("exit", (code, signal) => {
       if (signal) {
         reject(
-          new CommandExecutionError(`${command} exited with signal ${signal}`, {
+          new CommandExecutionError(`${command} 已退出，信号为 ${signal}`, {
             signal,
           }),
         );
@@ -863,7 +863,7 @@ async function captureCommand(command: string, args: string[]) {
       if (code && code !== 0) {
         reject(
           new CommandExecutionError(
-            stderr.trim() || `${command} exited with code ${code}`,
+            stderr.trim() || `${command} 已退出，退出码为 ${code}`,
             { exitCode: code },
           ),
         );
@@ -898,7 +898,7 @@ function printHelp() {
 Commands:
   init                 Prepare env symlinks, the branch database, and emulator seed config
   dev                  Start the app, and emulator processes when auth=emulate
-  exec -- <command>    Run a command with the branch dev env injected
+  exec -- <command>    注入分支开发环境变量后运行命令
   clean                Drop the branch database and remove cached state
 
 Options:
@@ -923,7 +923,7 @@ function assertSafeLocalDatabaseUrl(databaseUrl: string) {
   const hostname = new URL(databaseUrl).hostname;
   if (!LOCAL_DATABASE_HOSTS.has(hostname)) {
     throw new Error(
-      `Refusing to manage a non-local database host: ${hostname}. Update ${SHARED_ENV_LOCAL_PATH} to use localhost for branch development.`,
+      `拒绝管理非本地数据库主机：${hostname}。请更新 ${SHARED_ENV_LOCAL_PATH}，在分支开发中使用 localhost。`,
     );
   }
 }
@@ -931,7 +931,7 @@ function assertSafeLocalDatabaseUrl(databaseUrl: string) {
 function assertSafeWorktreeDatabaseName(databaseName: string) {
   if (!databaseName.startsWith(WORKTREE_DATABASE_PREFIX)) {
     throw new Error(
-      `Refusing to manage a database without the ${WORKTREE_DATABASE_PREFIX} prefix: ${databaseName}`,
+      `拒绝管理缺少 ${WORKTREE_DATABASE_PREFIX} 前缀的数据库：${databaseName}`,
     );
   }
 

@@ -39,9 +39,9 @@ export default function InboxHealthEmail(props: InboxHealthEmailProps) {
     <StatsEmailLayout
       baseUrl={baseUrl}
       unsubscribeToken={unsubscribeToken}
-      preview={`We found ${senderCountText} you rarely read. Clean them up in one click.`}
+      preview={`我们发现 ${senderCountText}，你很少阅读。一键清理。`}
       eyebrow="Inbox Health"
-      title={`We found ${senderCountText} you rarely read`}
+      title={`我们发现 ${senderCountText}，你很少阅读`}
       subtitle={
         <>
           Unsubscribing from them could save you around{" "}
@@ -53,16 +53,14 @@ export default function InboxHealthEmail(props: InboxHealthEmailProps) {
       }
     >
       <StatsEmailCard
-        title="Rarely read senders"
-        description="Based on the last 3 months of your inbox."
+        title="很少阅读的发件人"
+        description="根据你最近 3 个月的收件箱情况。"
         footnote={
-          hiddenCount > 0
-            ? `And ${hiddenCount} more ${hiddenCount === 1 ? "sender" : "senders"}.`
-            : undefined
+          hiddenCount > 0 ? `另有 ${hiddenCount} 个发件人。` : undefined
         }
         cta={{
           href: selectSuggestedUrl,
-          label: "Unsubscribe in one click",
+          label: "一键退订",
           primary: true,
         }}
       >
@@ -89,31 +87,31 @@ InboxHealthEmail.PreviewProps = {
   yearlyEmailsAvoided: 1248,
   senders: [
     {
-      name: "Daily Deals",
+      name: "每日特惠",
       email: "deals@shopping.example.com",
       count: 92,
       readPercentage: 2,
     },
     {
-      name: "Tech Newsletter",
+      name: "科技资讯简报",
       email: "newsletter@technews.example.com",
       count: 64,
       readPercentage: 8,
     },
     {
-      name: "Promo Updates",
+      name: "促销动态",
       email: "promo@retailer.example.com",
       count: 48,
       readPercentage: 0,
     },
     {
-      name: "Webinar Invites",
+      name: "网络研讨会邀请",
       email: "events@saas.example.com",
       count: 35,
       readPercentage: 11,
     },
     {
-      name: "Job Alerts",
+      name: "职位提醒",
       email: "alerts@jobs.example.com",
       count: 26,
       readPercentage: 15,
