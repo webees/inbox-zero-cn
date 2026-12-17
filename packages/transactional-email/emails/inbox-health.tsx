@@ -39,28 +39,30 @@ export default function InboxHealthEmail(props: InboxHealthEmailProps) {
     <StatsEmailLayout
       baseUrl={baseUrl}
       unsubscribeToken={unsubscribeToken}
-      preview={`我们发现您很少阅读的 ${senderCountText}。一键清理。`}
-      eyebrow="收件箱健康状况"
-      title={`我们发现您很少阅读的 ${senderCountText}`}
+      preview={`We found ${senderCountText} you rarely read. Clean them up in one click.`}
+      eyebrow="Inbox Health"
+      title={`We found ${senderCountText} you rarely read`}
       subtitle={
         <>
-          退订这些发件人每年大约可节省{" "}
+          Unsubscribing from them could save you around{" "}
           <span className="font-semibold text-[#242424]">
-            {yearlyEmailsAvoided.toLocaleString("en-US")} 封邮件
-          </span>
-          。
+            {yearlyEmailsAvoided.toLocaleString("en-US")} emails
+          </span>{" "}
+          a year.
         </>
       }
     >
       <StatsEmailCard
-        title="很少阅读的发件人"
-        description="基于您收件箱最近 3 个月的数据。"
+        title="Rarely read senders"
+        description="Based on the last 3 months of your inbox."
         footnote={
-          hiddenCount > 0 ? `另有 ${hiddenCount} 个发件人。` : undefined
+          hiddenCount > 0
+            ? `And ${hiddenCount} more ${hiddenCount === 1 ? "sender" : "senders"}.`
+            : undefined
         }
         cta={{
           href: selectSuggestedUrl,
-          label: "一键退订",
+          label: "Unsubscribe in one click",
           primary: true,
         }}
       >
@@ -87,31 +89,31 @@ InboxHealthEmail.PreviewProps = {
   yearlyEmailsAvoided: 1248,
   senders: [
     {
-      name: "每日优惠",
+      name: "Daily Deals",
       email: "deals@shopping.example.com",
       count: 92,
       readPercentage: 2,
     },
     {
-      name: "科技简报",
+      name: "Tech Newsletter",
       email: "newsletter@technews.example.com",
       count: 64,
       readPercentage: 8,
     },
     {
-      name: "促销动态",
+      name: "Promo Updates",
       email: "promo@retailer.example.com",
       count: 48,
       readPercentage: 0,
     },
     {
-      name: "网络研讨会邀请",
+      name: "Webinar Invites",
       email: "events@saas.example.com",
       count: 35,
       readPercentage: 11,
     },
     {
-      name: "职位提醒",
+      name: "Job Alerts",
       email: "alerts@jobs.example.com",
       count: 26,
       readPercentage: 15,
@@ -119,7 +121,7 @@ InboxHealthEmail.PreviewProps = {
   ],
 } satisfies InboxHealthEmailProps;
 
-// 整行都是链接，这样邮件客户端不会自动将单独的地址转为链接。
+// The whole row is a link so mail clients don't auto-link the bare address.
 function SenderRow({
   sender,
   href,

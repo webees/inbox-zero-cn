@@ -34,18 +34,18 @@ import { useAccount } from "@/providers/EmailAccountProvider";
 import { prefixPath } from "@/utils/path";
 
 const STATUS_DESCRIPTIONS = {
-  preparing: "准备中",
-  queued: "已加入本地队列",
-  executing: "正在发送给服务商",
-  verifying: "正在与邮箱确认",
-  retry_wait: "等待重试",
-  blocked_auth: "重新连接账号",
-  uncertain: "结果未知",
-  needs_attention: "需要处理",
-  succeeded: "已完成",
-  failed: "失败",
-  cancelled: "已取消",
-  superseded: "已被取代",
+  preparing: "Preparing",
+  queued: "Queued locally",
+  executing: "Sending to provider",
+  verifying: "Confirming with mailbox",
+  retry_wait: "Waiting to retry",
+  blocked_auth: "Reconnect account",
+  uncertain: "Outcome unknown",
+  needs_attention: "Needs attention",
+  succeeded: "Completed",
+  failed: "Failed",
+  cancelled: "Cancelled",
+  superseded: "Superseded",
 } satisfies Record<OperationStatus, string>;
 
 export default function MailQueuePage() {
@@ -60,7 +60,7 @@ function MailQueue({ emailAccountId }: { emailAccountId: string }) {
   const { data, error, isLoading, isValidating, mutate } = useSWR(
     client ? ["mail-queue-diagnostics", emailAccountId, filter, limit] : null,
     async () => {
-      if (!client) throw new Error("邮件引擎不可用");
+      if (!client) throw new Error("Mail engine is unavailable");
       const diagnostics = await client.getDiagnostics(emailAccountId);
       return {
         ...summarizeDiagnostics(diagnostics, filter, limit),
@@ -75,21 +75,24 @@ function MailQueue({ emailAccountId }: { emailAccountId: string }) {
     <PageWrapper className="space-y-6 py-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <PageHeading>邮件队列</PageHeading>
+          <PageHeading>Mail queue</PageHeading>
           <p className="mt-2 text-sm text-muted-foreground">
-            此浏览器中该账号的引擎操作。打开期间每 2 秒刷新一次。
+            Engine operations for this account in this browser. Refreshes every
+            2 seconds while open.
           </p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" asChild>
-            <Link href={prefixPath(emailAccountId, "/debug")}>返回调试</Link>
+            <Link href={prefixPath(emailAccountId, "/debug")}>
+              Back to debug
+            </Link>
           </Button>
           <Button
             variant="outline"
             disabled={isValidating || !client}
             onClick={() => mutate()}
           >
-            刷新
+            Refresh
           </Button>
         </div>
       </div>
@@ -111,46 +114,48 @@ function MailQueue({ emailAccountId }: { emailAccountId: string }) {
             <div className="grid gap-4 sm:grid-cols-3">
               <Card>
                 <CardHeader>
-                  <CardTitle>待处理操作</CardTitle>
+                  <CardTitle>Pending actions</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-3xl font-semibold">{data.activeCount}</p>
                   <p className="mt-2 text-sm text-muted-foreground">
-                    不确定：{data.uncertainCount} · 同步任务：{" "}
+                    Uncertain: {data.uncertainCount} · Sync jobs:{" "}
                     {data.pendingJobs}
                   </p>
                 </CardContent>
               </Card>
               <Card>
                 <CardHeader>
-                  <CardTitle>连接</CardTitle>
+                  <CardTitle>Connection</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p>{connectionLabel(data.connection, data.online)}</p>
                   <p className="mt-2 text-sm text-muted-foreground">
-                    更新于 {formatTime(data.readAt)}
+                    Updated {formatTime(data.readAt)}
                   </p>
                 </CardContent>
               </Card>
               <Card>
                 <CardHeader>
-                  <CardTitle>邮箱覆盖范围</CardTitle>
+                  <CardTitle>Mailbox coverage</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2 text-sm">
                   <p>{coverageLabel(data.coverage)}</p>
                   <p className="text-muted-foreground">
-                    上次完成同步：
+                    Last completed sync:{" "}
                     {formatTime(data.lastCompletedSyncAtMs)}
                   </p>
                 </CardContent>
               </Card>
             </div>
             <p className="text-sm text-muted-foreground">
-              待处理包括已接收但尚未进入最终状态的操作。这里显示的是本地引擎，而不是服务商的内部处理。
+              Pending includes admitted operations that have not reached a
+              terminal state. This shows the local engine, not the provider’s
+              internal processing.
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <label htmlFor="queue-status" className="text-sm font-medium">
-                状态
+                Status
               </label>
               <Select
                 value={filter}
@@ -164,9 +169,9 @@ function MailQueue({ emailAccountId }: { emailAccountId: string }) {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="active">
-                    待处理操作（{data.activeCount}）
+                    Pending actions ({data.activeCount})
                   </SelectItem>
-                  <SelectItem value="all">全部（{data.total}）</SelectItem>
+                  <SelectItem value="all">All ({data.total})</SelectItem>
                   {Object.entries(STATUS_DESCRIPTIONS).map(
                     ([status, description]) => (
                       <SelectItem key={status} value={status}>
@@ -177,22 +182,22 @@ function MailQueue({ emailAccountId }: { emailAccountId: string }) {
                 </SelectContent>
               </Select>
               <span className="text-sm text-muted-foreground">
-                显示 {data.matchingCount} 个操作中的 {data.commands.length} 个
+                Showing {data.commands.length} of {data.matchingCount} actions
               </span>
             </div>
             {data.matchingCount === 0 ? (
               <p className="rounded-md border p-6 text-sm text-muted-foreground">
-                没有符合此状态的操作。
+                No actions match this status.
               </p>
             ) : (
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>操作</TableHead>
-                    <TableHead>状态</TableHead>
-                    <TableHead>消息</TableHead>
-                    <TableHead>会话</TableHead>
-                    <TableHead>详情</TableHead>
+                    <TableHead>Action</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Messages</TableHead>
+                    <TableHead>Conversations</TableHead>
+                    <TableHead>Details</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody className="[&_td]:align-top">
@@ -223,20 +228,20 @@ function MailQueue({ emailAccountId }: { emailAccountId: string }) {
                       <TableCell>
                         <details>
                           <summary className="cursor-pointer whitespace-nowrap">
-                            查看操作
+                            Inspect action
                           </summary>
                           <dl className="mt-3 min-w-56 space-y-2 break-all text-xs">
-                            <dt>操作 ID</dt>
+                            <dt>Operation ID</dt>
                             <dd>{command.operationId}</dd>
                             {command.conversationIds.length > 0 && (
                               <>
-                                <dt>会话 ID</dt>
+                                <dt>Conversation IDs</dt>
                                 <dd>{command.conversationIds.join(", ")}</dd>
                               </>
                             )}
                             {command.messageIds.length > 0 && (
                               <>
-                                <dt>消息 ID</dt>
+                                <dt>Message IDs</dt>
                                 <dd>{command.messageIds.join(", ")}</dd>
                               </>
                             )}
@@ -250,7 +255,7 @@ function MailQueue({ emailAccountId }: { emailAccountId: string }) {
             )}
             {data.matchingCount > limit && (
               <Button variant="outline" onClick={() => setLimit(limit + 50)}>
-                显示更多
+                Show more
               </Button>
             )}
           </>

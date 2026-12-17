@@ -54,115 +54,118 @@ type SlackPreview = {
 
 const slackPreviews: SlackPreview[] = [
   {
-    title: "频道确认",
-    text: "✅ Inbox Zero 已连接！你可以在此频道中提及 <@UAPP123>，与我聊你的邮件。如果你启用会议简报或附件归档通知，我也可以发送到这里。",
+    title: "Channel confirmation",
+    text: "✅ Inbox Zero connected! You can mention <@UAPP123> in this channel to chat about your emails. If you enable meeting briefs or attachment filing notifications, I can send those here too.",
   },
   {
-    title: "连接引导私信",
-    text: "✅ Inbox Zero 已连接。接下来，请打开 Inbox Zero 中的频道，选择消息的发送位置。如需使用私密频道，请将 <@UAPP123> 邀请到该频道。你也可以随时私信我，聊你的邮件。",
+    title: "Connection onboarding DM",
+    text: "✅ Inbox Zero connected. Next, open Channels in Inbox Zero to choose where messages go. To use a private channel, invite <@UAPP123> there. You can also DM me anytime to chat about your emails.",
   },
   {
-    title: "自动化频道消息",
-    text: "规则已匹配：有一封高优先级邮件需要审核。\n\n_回复 <@UAPP123> 即可聊你的邮件。_",
+    title: "Automation channel message",
+    text: "Rule matched: a high priority email needs review.\n\n_Reply with <@UAPP123> to chat about your emails._",
   },
   {
-    title: "回复草稿通知",
+    title: "Draft reply notification",
     blocks: buildSlackRuleNotificationPreviewBlocks({
       actionId: "demo-draft-action",
       actionType: ActionType.DRAFT_MESSAGING_CHANNEL,
       email: {
         headers: {
           from: "Avery Customer <avery.customer@example.com>",
-          subject: "关于上线清单和发布时间表的问题",
+          subject: "Question about the launch checklist and rollout timeline",
         },
-        snippet: "能否确认迁移清单是否包含 SSO、账单交接和回滚方案？",
+        snippet:
+          "Could you confirm whether the migration checklist includes SSO, billing handoff, and a rollback plan?",
         textPlain:
-          "能否确认迁移清单是否包含 SSO、账单交接和回滚方案？实施团队在启动会上也提出了几点说明。\n\n周五，Jane 写道：\n> 我们应该确认其中涵盖上线清单。",
+          "Could you confirm whether the migration checklist includes SSO, billing handoff, and a rollback plan? The implementation team also had a few notes from the kickoff.\n\nOn Friday, Jane wrote:\n> We should confirm this covers the rollout checklist.",
       },
       draftContent:
-        "感谢发送过来。清单涵盖 SSO 和账单交接，我还添加了回滚部分供实施团队审核。",
+        "Thanks for sending this over. The checklist covers SSO and billing handoff, and I added a rollback section for the implementation team to review.",
       openLink: {
-        label: "在 Gmail 中打开",
+        label: "Open in Gmail",
         url: "https://mail.example.com/thread/demo",
       },
     }) as SlackBlock[],
   },
   {
-    title: "邮件通知",
+    title: "Email notification",
     blocks: buildSlackRuleNotificationPreviewBlocks({
       actionId: "demo-notify-action",
       actionType: ActionType.NOTIFY_MESSAGING_CHANNEL,
       email: {
         headers: {
           from: "Billing Team <billing@example.com>",
-          subject: "收据和账户更新",
+          subject: "Receipt and account update",
         },
         snippet:
-          "收据已附上。请核对账户详情，如一切无误，请将其转发到财务工作区。",
+          "Your receipt is attached. Please review the account details and forward this to the finance workspace if everything looks correct.",
       },
       openLink: {
-        label: "在 Gmail 中打开",
+        label: "Open in Gmail",
         url: "https://mail.example.com/thread/demo",
       },
     }) as SlackBlock[],
   },
   {
-    title: "等待回复的跟进",
+    title: "Follow-up awaiting reply",
     blocks: buildFollowUpReminderBlocks({
-      subject: "合同条款和最终审批的后续步骤",
+      subject: "Contract terms and final approval next steps",
       counterpartyName: "Jane Partner",
       counterpartyEmail: "jane.partner@example.com",
       trackerType: ThreadTrackerType.AWAITING,
       daysSinceSent: 4,
       snippet:
-        "想确认修订稿是否已到。\n> 周五，Jane 写道：我们会与法务一起审核，并尽快回复。",
+        "Wanted to check whether the redlines have landed.\n> On Friday, Jane wrote: We will review this with legal and reply shortly.",
       threadLink: "https://mail.example.com/thread/awaiting",
-      threadLinkLabel: "在 Gmail 中打开",
+      threadLinkLabel: "Open in Gmail",
       trackerId: "tracker-awaiting",
     }) as SlackBlock[],
   },
   {
-    title: "需要回复的跟进",
+    title: "Follow-up needs reply",
     blocks: buildFollowUpReminderBlocks({
-      subject: "迁移计划和发布时间表的实施问题",
+      subject:
+        "Implementation questions for the migration plan and launch timeline",
       counterpartyName: "Alex Customer",
       counterpartyEmail: "alex.customer@example.com",
       trackerType: ThreadTrackerType.NEEDS_REPLY,
       daysSinceSent: 1,
-      snippet: "能否在周四前带我了解 SSO 设置，并确认预发布域名？",
+      snippet:
+        "Could you walk me through the SSO setup and confirm the staging domain before Thursday?",
       trackerId: "tracker-needs-reply",
     }) as SlackBlock[],
   },
   {
-    title: "内容溢出的邮件摘要",
+    title: "Digest with overflow",
     blocks: buildDigestBlocks({
       date: new Date("2026-04-21T09:00:00Z"),
       ruleNames: {
-        newsletters: "新闻简报",
-        receipts: "收据",
+        newsletters: "Newsletters",
+        receipts: "Receipts",
       },
       itemsByRule: {
         newsletters: [
-          { from: "Acme Weekly", subject: "本周产品更新" },
-          { from: "Design Notes", subject: "五篇值得收藏的 patterns" },
-          { from: "Morning Brief", subject: "市场与科技头条" },
-          { from: "Dev Digest", subject: "值得了解的 TypeScript 变更" },
-          { from: "Ops Weekly", subject: "可靠性审查" },
-          { from: "Product Hunt", subject: "你可能会喜欢的新品" },
-          { from: "Security Feed", subject: "新的依赖安全公告" },
+          { from: "Acme Weekly", subject: "This week in product updates" },
+          { from: "Design Notes", subject: "Five patterns worth saving" },
+          { from: "Morning Brief", subject: "Markets and tech headlines" },
+          { from: "Dev Digest", subject: "TypeScript changes to know" },
+          { from: "Ops Weekly", subject: "Reliability review" },
+          { from: "Product Hunt", subject: "Launches you might like" },
+          { from: "Security Feed", subject: "New dependency advisories" },
         ],
         receipts: [
-          { from: "Stripe", subject: "你在 Example App 的收据" },
-          { from: "Cloud Vendor", subject: "月度发票已可用" },
+          { from: "Stripe", subject: "Your receipt from Example App" },
+          { from: "Cloud Vendor", subject: "Monthly invoice available" },
         ],
       },
     }) as SlackBlock[],
   },
   {
-    title: "会议简报",
+    title: "Meeting briefing",
     blocks: buildMeetingBriefingBlocks({
-      meetingTitle: "客户实施审查",
-      formattedTime: "今天下午 2:00",
+      meetingTitle: "Customer implementation review",
+      formattedTime: "Today at 2:00 PM",
       videoConferenceLink: "https://meet.example.com/customer-review",
       eventUrl: "https://calendar.example.com/event/123",
       briefingContent: {
@@ -172,14 +175,17 @@ const slackPreviews: SlackPreview[] = [
             name: "Jamie Lee",
             email: "jamie@example.com",
             bullets: [
-              "负责客户团队的平台运营",
-              "上一次会话询问了进展和上线风险",
+              "Leads platform operations for the customer team",
+              "Last thread asked for status and launch risks",
             ],
           },
           {
             name: "Morgan Patel",
             email: "morgan@example.com",
-            bullets: ["负责安全审查", "此前要求提供 SSO 文档"],
+            bullets: [
+              "Owns security review",
+              "Previously requested SSO documentation",
+            ],
           },
         ],
         internalTeamMembers: [
@@ -189,7 +195,7 @@ const slackPreviews: SlackPreview[] = [
     }) as SlackBlock[],
   },
   {
-    title: "文档已归档",
+    title: "Document filed",
     blocks: buildDocumentFiledBlocks({
       filename: "invoice-2026-04.pdf",
       folderPath: "Finance/Invoices/2026",
@@ -199,15 +205,16 @@ const slackPreviews: SlackPreview[] = [
     }) as SlackBlock[],
   },
   {
-    title: "文档归档问题",
+    title: "Document filing question",
     blocks: buildDocumentAskBlocks({
       filename: "contract-draft-v2.docx",
       senderEmail: "legal@example.com",
-      reasoning: "这看起来像一份法律 contract，但其中提到了两个 projects。",
+      reasoning:
+        "This looks like a legal contract, but it mentions two projects.",
     }) as SlackBlock[],
   },
   {
-    title: "应用主页",
+    title: "App Home",
     blocks: buildAppHomeBlocks().blocks as SlackBlock[],
   },
 ];
@@ -217,11 +224,11 @@ export default function SlackComponentsPage() {
     <Container size="6xl">
       <div className="space-y-8 py-8">
         <div className="space-y-3">
-          <TextLink href="/components">← 组件</TextLink>
+          <TextLink href="/components">← Components</TextLink>
           <div className="space-y-2">
-            <PageHeading>Slack 组件</PageHeading>
+            <PageHeading>Slack Components</PageHeading>
             <PageSubHeading>
-              以 Storybook 风格预览 Inbox Zero 发送的 Slack 消息。
+              Storybook-style previews for Slack messages sent by Inbox Zero.
             </PageSubHeading>
           </div>
         </div>
@@ -256,10 +263,10 @@ function SlackPreviewCard({ preview }: { preview: SlackPreview }) {
                 Inbox Zero
               </span>
               <span className="rounded bg-[#383a40] px-1 text-[10px] font-bold leading-4 text-[#d1d2d3]">
-                应用
+                APP
               </span>
               <span className="text-[15px] leading-5 text-[#ababad]">
-                上午 9:41
+                9:41 AM
               </span>
             </div>
             <div className="mt-1 space-y-3 text-[15px] leading-6 text-[#d1d2d3]">

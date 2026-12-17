@@ -157,9 +157,11 @@ export async function runAwsSetup(options: AwsSetupOptions) {
   p.log.success("AWS CLI installed");
   p.log.success("Copilot CLI installed");
   if (gcloudAvailable) {
-    p.log.success("gcloud CLI 已配置");
+    p.log.success("gcloud CLI configured");
   } else {
-    p.log.warn("gcloud CLI 尚未配置——你需要单独运行“inbox-zero setup-google”");
+    p.log.warn(
+      "gcloud CLI not configured - you'll need to run 'inbox-zero setup-google' separately",
+    );
   }
 
   // Step 2: Get AWS profile
@@ -170,7 +172,7 @@ export async function runAwsSetup(options: AwsSetupOptions) {
 
     if (availableProfiles.length === 0) {
       p.log.error(
-        "未找到 AWS 配置文件。请先配置 AWS 凭据：\n" +
+        "No AWS profiles found. Please configure AWS credentials first:\n" +
           "  aws configure --profile inbox-zero",
       );
       process.exit(1);
@@ -181,44 +183,44 @@ export async function runAwsSetup(options: AwsSetupOptions) {
       profile = availableProfiles.includes("default")
         ? "default"
         : availableProfiles[0];
-      p.log.info(`正在使用 AWS 配置文件：${profile}`);
+      p.log.info(`Using AWS profile: ${profile}`);
     } else {
       const profileChoice = await p.select({
-        message: "选择 AWS 配置文件：",
+        message: "Select AWS profile:",
         options: availableProfiles.map((pr) => ({
           value: pr,
           label: pr,
-          hint: pr === "default" ? "默认配置文件" : undefined,
+          hint: pr === "default" ? "default profile" : undefined,
         })),
       });
 
       if (p.isCancel(profileChoice)) {
-        p.cancel("设置已取消。");
+        p.cancel("Setup cancelled.");
         process.exit(0);
       }
 
       profile = profileChoice as string;
     }
   } else {
-    p.log.info(`正在使用 AWS 配置文件：${profile}`);
+    p.log.info(`Using AWS profile: ${profile}`);
   }
 
   // Validate the profile works
-  spinner.start("正在验证 AWS 凭据……");
+  spinner.start("Validating AWS credentials...");
   const credentialsValid = validateAwsCredentials(profile);
   if (!credentialsValid) {
-    spinner.stop("AWS 凭据无效");
+    spinner.stop("Invalid AWS credentials");
     p.log.error(
-      `无法验证配置文件“${profile}”的凭据。\n` +
-        "请确保：\n" +
-        "1. 你使用的是 IAM 用户（而非根账户）\n" +
-        "2. 凭据配置正确\n" +
-        "3. 运行：aws configure --profile " +
+      `Could not validate credentials for profile '${profile}'.\n` +
+        "Please ensure:\n" +
+        "1. You're using an IAM user (not root account)\n" +
+        "2. The credentials are correctly configured\n" +
+        "3. Run: aws configure --profile " +
         profile,
     );
     process.exit(1);
   }
-  spinner.stop("AWS 凭据已验证");
+  spinner.stop("AWS credentials validated");
 
   // Step 3: Get AWS region
   let region =
@@ -227,23 +229,23 @@ export async function runAwsSetup(options: AwsSetupOptions) {
   if (!region) {
     if (nonInteractive) {
       region = "us-east-1";
-      p.log.info(`正在使用区域：${region}`);
+      p.log.info(`Using region: ${region}`);
     } else {
       const regionInput = await p.text({
-        message: "AWS 区域：",
+        message: "AWS Region:",
         placeholder: "us-east-1",
         initialValue: "us-east-1",
       });
 
       if (p.isCancel(regionInput)) {
-        p.cancel("设置已取消。");
+        p.cancel("Setup cancelled.");
         process.exit(0);
       }
 
       region = regionInput || "us-east-1";
     }
   } else {
-    p.log.info(`正在使用区域：${region}`);
+    p.log.info(`Using region: ${region}`);
   }
 
   // Step 4: Get environment name
@@ -252,17 +254,17 @@ export async function runAwsSetup(options: AwsSetupOptions) {
   if (!envName) {
     if (nonInteractive) {
       envName = "production";
-      p.log.info(`正在使用环境：${envName}`);
+      p.log.info(`Using environment: ${envName}`);
     } else {
       const envInput = await p.text({
-        message: "环境名称（例如 production、staging、dev）：",
+        message: "Environment name (e.g., production, staging, dev):",
         placeholder: "production",
         initialValue: "production",
         validate: (v) => validateEnvironmentName(v),
       });
 
       if (p.isCancel(envInput)) {
-        p.cancel("设置已取消。");
+        p.cancel("Setup cancelled.");
         process.exit(0);
       }
 
@@ -274,15 +276,15 @@ export async function runAwsSetup(options: AwsSetupOptions) {
   let rdsSize: string;
   if (nonInteractive) {
     rdsSize = "db.t3.micro";
-    p.log.info(`正在使用 RDS 实例：${rdsSize}`);
+    p.log.info(`Using RDS instance: ${rdsSize}`);
   } else {
     const rdsSizeChoice = await p.select({
-      message: "选择 RDS PostgreSQL 实例规模：",
+      message: "Select RDS PostgreSQL instance size:",
       options: RDS_INSTANCE_OPTIONS,
     });
 
     if (p.isCancel(rdsSizeChoice)) {
-      p.cancel("设置已取消。");
+      p.cancel("Setup cancelled.");
       process.exit(0);
     }
     rdsSize = rdsSizeChoice as string;
@@ -292,15 +294,15 @@ export async function runAwsSetup(options: AwsSetupOptions) {
   let domain: string | undefined;
   if (nonInteractive) {
     domain = undefined;
-    p.log.info("域名：（无）");
+    p.log.info("Domain: (none)");
   } else {
     const domainInput = await p.text({
-      message: "应用的域名（可选，按 Enter 跳过）：",
+      message: "Domain for your app (optional, press Enter to skip):",
       placeholder: "app.example.com",
     });
 
     if (p.isCancel(domainInput)) {
-      p.cancel("设置已取消。");
+      p.cancel("Setup cancelled.");
       process.exit(0);
     }
 
@@ -311,15 +313,15 @@ export async function runAwsSetup(options: AwsSetupOptions) {
   let useWebhookGateway: boolean;
   if (nonInteractive) {
     useWebhookGateway = false;
-    p.log.info("Webhook 网关：否");
+    p.log.info("Webhook gateway: No");
   } else {
     const webhookChoice = await p.confirm({
-      message: "是否为受防火墙保护的部署启用 Webhook 网关？",
+      message: "Enable webhook gateway for firewalled deployment?",
       initialValue: false,
     });
 
     if (p.isCancel(webhookChoice)) {
-      p.cancel("设置已取消。");
+      p.cancel("Setup cancelled.");
       process.exit(0);
     }
     useWebhookGateway = webhookChoice;
@@ -332,27 +334,27 @@ export async function runAwsSetup(options: AwsSetupOptions) {
   if (nonInteractive) {
     enableRedis = true;
     redisSize = "cache.t4g.micro";
-    p.log.info(`Redis：是（${redisSize}）`);
+    p.log.info(`Redis: Yes (${redisSize})`);
   } else {
     const redisChoice = await p.confirm({
-      message: "是否为实时功能启用 Redis？",
+      message: "Enable Redis for real-time features?",
       initialValue: true,
     });
 
     if (p.isCancel(redisChoice)) {
-      p.cancel("设置已取消。");
+      p.cancel("Setup cancelled.");
       process.exit(0);
     }
     enableRedis = redisChoice;
 
     if (enableRedis) {
       const redisSizeChoice = await p.select({
-        message: "选择 Redis 实例规模：",
+        message: "Select Redis instance size:",
         options: REDIS_INSTANCE_OPTIONS,
       });
 
       if (p.isCancel(redisSizeChoice)) {
-        p.cancel("设置已取消。");
+        p.cancel("Setup cancelled.");
         process.exit(0);
       }
       redisSize = redisSizeChoice as string;
@@ -371,8 +373,8 @@ export async function runAwsSetup(options: AwsSetupOptions) {
     const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
     if (!clientId || !clientSecret) {
       p.log.error(
-        "缺少 GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET。\n" +
-          "在非交互模式下，请在运行前设置以下环境变量：\n" +
+        "Missing GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET.\n" +
+          "In non-interactive mode, set these env vars before running:\n" +
           "GOOGLE_CLIENT_ID=... GOOGLE_CLIENT_SECRET=... inbox-zero setup-aws --yes",
       );
       process.exit(1);
@@ -380,29 +382,29 @@ export async function runAwsSetup(options: AwsSetupOptions) {
     googleOAuth = { clientId, clientSecret };
   } else {
     p.note(
-      "应用启动需要 Google OAuth 凭据。\n" +
-        "在此创建：https://console.cloud.google.com/apis/credentials",
-      "需要 Google OAuth",
+      "Google OAuth credentials are required for the app to start.\n" +
+        "Create them at: https://console.cloud.google.com/apis/credentials",
+      "Google OAuth Required",
     );
 
     const oauthInput = await p.group(
       {
         clientId: () =>
           p.text({
-            message: "Google 客户端 ID：",
+            message: "Google Client ID:",
             placeholder: "123456789012-abc.apps.googleusercontent.com",
-            validate: (v) => (v ? undefined : "客户端 ID 为必填项"),
+            validate: (v) => (v ? undefined : "Client ID is required"),
           }),
         clientSecret: () =>
           p.text({
-            message: "Google 客户端密钥：",
+            message: "Google Client Secret:",
             placeholder: "GOCSPX-...",
-            validate: (v) => (v ? undefined : "客户端密钥为必填项"),
+            validate: (v) => (v ? undefined : "Client Secret is required"),
           }),
       },
       {
         onCancel: () => {
-          p.cancel("设置已取消。");
+          p.cancel("Setup cancelled.");
           process.exit(0);
         },
       },
@@ -417,7 +419,7 @@ export async function runAwsSetup(options: AwsSetupOptions) {
   // Step 10: Ask about Google Cloud integration if gcloud is available
   if (gcloudAvailable && !nonInteractive) {
     const integrateGoogle = await p.confirm({
-      message: "检测到 gcloud。是否在同一流程中配置 Google Cloud？",
+      message: "gcloud detected. Configure Google Cloud in the same flow?",
       initialValue: true,
     });
 

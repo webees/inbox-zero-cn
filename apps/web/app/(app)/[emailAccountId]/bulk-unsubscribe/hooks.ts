@@ -128,7 +128,7 @@ async function executeBulkOperation<T extends Row>({
   const total = items.length;
   let completed = 0;
   const toastId = toast.loading(loadingMessage(total), {
-    description: i18n._(msg`已完成 ${completed}/${total}`),
+    description: i18n._(msg`${completed} of ${total} completed`),
   });
 
   let failureCount = 0;
@@ -172,7 +172,7 @@ async function executeBulkOperation<T extends Row>({
       completed++;
       toast.loading(loadingMessage(total), {
         id: toastId,
-        description: i18n._(msg`已完成 ${completed}/${total}`),
+        description: i18n._(msg`${completed} of ${total} completed`),
       });
     }
 
@@ -195,7 +195,7 @@ async function executeBulkOperation<T extends Row>({
     toast.error(rateLimitError.message, {
       id: toastId,
       description: i18n._(
-        msg`已完成 ${successful}/${total}；为避免更多请求已停止`,
+        msg`${successful} of ${total} completed; stopped to avoid more requests`,
       ),
     });
     return {
@@ -211,7 +211,7 @@ async function executeBulkOperation<T extends Row>({
     const succeeded = total - failureCount;
     toast.error(errorMessage(failureCount), {
       id: toastId,
-      description: i18n._(msg`成功 ${succeeded}/${total}`),
+      description: i18n._(msg`${succeeded} of ${total} succeeded`),
     });
   } else {
     toast.success(successMessage(total), {
@@ -1030,17 +1030,17 @@ async function deleteAllFromSender({
   })();
 
   toast.promise(deletion, {
-    loading: i18n._(msg`正在删除来自 ${name} 的所有邮件`),
+    loading: i18n._(msg`Deleting all emails from ${name}`),
     success: (count: number) =>
       count
         ? i18n._(
-            msg`已将来自 ${name} 的 ${plural(count, {
-              one: "# 封邮件",
-              other: "# 封邮件",
-            })} 加入删除队列`,
+            msg`Queued ${plural(count, {
+              one: "# email",
+              other: "# emails",
+            })} from ${name} for deletion`,
           )
-        : i18n._(msg`没有来自 ${name} 的可删除邮件`),
-    error: i18n._(msg`删除来自 ${name} 的邮件时出错 :(`),
+        : i18n._(msg`No emails to delete from ${name}`),
+    error: i18n._(msg`There was an error deleting the emails from ${name} :(`),
   });
 
   try {
@@ -1112,10 +1112,13 @@ export function useBulkDelete<T extends Row>({
     const displayNames = formatSenderNames(items);
 
     toast.promise(promise, {
-      loading: t`正在删除来自 ${displayNames} 的邮件……`,
-      success: t`已删除来自 ${displayNames} 的邮件`,
+      loading: t`Deleting emails from ${displayNames}...`,
+      success: t`Deleted emails from ${displayNames}`,
       error: (error: unknown) =>
-        getBulkActionErrorMessage(error, t`将这些邮件移至垃圾邮件时出错`),
+        getBulkActionErrorMessage(
+          error,
+          t`There was an error trashing the emails`,
+        ),
     });
   };
 
@@ -1371,26 +1374,26 @@ function getBulkUnsubscribeMessages<T extends Row>(
         ),
       successMessage: (count) =>
         i18n._(
-          msg`已屏蔽 ${plural(count, { one: "# 个发件人", other: "# 个发件人" })}`,
+          msg`${plural(count, { one: "# sender blocked", other: "# senders blocked" })}`,
         ),
       errorMessage: (count) =>
         i18n._(
-          msg`屏蔽 ${plural(count, { one: "# 个发件人", other: "# 个发件人" })}失败`,
+          msg`Failed to block ${plural(count, { one: "# sender", other: "# senders" })}`,
         ),
     };
   }
   return {
     loadingMessage: (count) =>
       i18n._(
-        msg`正在退订 ${plural(count, { one: "# 个发件人", other: "# 个发件人" })}……`,
+        msg`Unsubscribing from ${plural(count, { one: "# sender", other: "# senders" })}...`,
       ),
     successMessage: (count) =>
       i18n._(
-        msg`已退订 ${plural(count, { one: "# 个发件人", other: "# 个发件人" })}`,
+        msg`${plural(count, { one: "# sender unsubscribed", other: "# senders unsubscribed" })}`,
       ),
     errorMessage: (count) =>
       i18n._(
-        msg`退订 ${plural(count, { one: "# 个发件人", other: "# 个发件人" })}失败`,
+        msg`Failed to unsubscribe from ${plural(count, { one: "# sender", other: "# senders" })}`,
       ),
   };
 }

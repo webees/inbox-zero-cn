@@ -121,7 +121,7 @@ export function MeetingDetail({
         <DialogHeader>
           <div className="flex items-start justify-between gap-3 pr-8">
             <div className="space-y-1.5">
-              <DialogTitle>{data?.eventTitle ?? t`会议`}</DialogTitle>
+              <DialogTitle>{data?.eventTitle ?? t`Meeting`}</DialogTitle>
               {data && (
                 <DialogDescription>
                   {formatMeetingTimeRange(i18n, data.startTime, data.endTime)}
@@ -135,7 +135,7 @@ export function MeetingDetail({
                     type="button"
                     variant="ghost"
                     size="icon"
-                    aria-label={t`会议选项`}
+                    aria-label={t`Meeting options`}
                   >
                     <MoreHorizontalIcon className="size-4" />
                   </Button>
@@ -146,7 +146,7 @@ export function MeetingDetail({
                     onSelect={() => setIsDeleteOpen(true)}
                   >
                     <Trash2Icon className="mr-2 size-4" />
-                    <Trans>删除笔记</Trans>
+                    <Trans>Delete notes</Trans>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -162,7 +162,7 @@ export function MeetingDetail({
           {state === "recording-failed" && (
             <Alert variant="destructive">
               <AlertTitle>
-                <Trans>此会议未录制</Trans>
+                <Trans>This meeting was not recorded</Trans>
               </AlertTitle>
               <AlertDescription>
                 {data?.recording?.failureReason}
@@ -173,11 +173,12 @@ export function MeetingDetail({
           {state === "processing-failed" && (
             <Alert variant="destructive">
               <AlertTitle>
-                <Trans>无法生成笔记</Trans>
+                <Trans>The notes could not be written</Trans>
               </AlertTitle>
               <AlertDescription>
                 <Trans>
-                  录制内容仍然存在，但摘要生成一直失败。下方仍可查看转录文本。
+                  The recording is there, but summarizing it kept failing. The
+                  transcript is still available below.
                 </Trans>
               </AlertDescription>
             </Alert>
@@ -186,43 +187,49 @@ export function MeetingDetail({
           {state === "notes-unavailable" && (
             <Alert>
               <AlertTitle>
-                <Trans>未创建摘要</Trans>
+                <Trans>No summary was created</Trans>
               </AlertTitle>
               <AlertDescription>
                 {transcript?.length
-                  ? t`下方仍可查看转录文本。`
-                  : t`此会议没有可用的转录文本。`}
+                  ? t`The transcript is still available below.`
+                  : t`No usable transcript was available for this meeting.`}
               </AlertDescription>
             </Alert>
           )}
 
           {state === "processing" && (
             <MutedText>
-              <Trans>正在处理录制内容。笔记生成后将显示在此处。</Trans>
+              <Trans>
+                The recording is being processed. Notes will appear here when
+                they are ready.
+              </Trans>
             </MutedText>
           )}
 
           {state === "not-recorded" && (
             <MutedText>
-              <Trans>此会议尚未录制。</Trans>
+              <Trans>This meeting has not been recorded yet.</Trans>
             </MutedText>
           )}
 
           {!summary && state === "notes" && (
             <MutedText>
-              <Trans>摘要仍在生成中。</Trans>
+              <Trans>The summary is still being written.</Trans>
             </MutedText>
           )}
 
           {summary && (
             <>
-              <DetailSection title={t`摘要`}>
+              <DetailSection title={t`Summary`}>
                 <p className="text-sm leading-relaxed">{summary.overview}</p>
-                <SummaryList items={summary.keyDecisions} title={t`决策`} />
+                <SummaryList
+                  items={summary.keyDecisions}
+                  title={t`Decisions`}
+                />
               </DetailSection>
 
               {summary.actionItems.length > 0 && (
-                <DetailSection title={t`待办事项`}>
+                <DetailSection title={t`Action items`}>
                   <ul className="space-y-2">
                     {summary.actionItems.map((item, index) => (
                       <li
@@ -244,14 +251,14 @@ export function MeetingDetail({
               {!!(
                 summary.openQuestions?.length || summary.nextSteps?.length
               ) && (
-                <DetailSection title={t`仍待处理`}>
+                <DetailSection title={t`Still open`}>
                   <SummaryList
                     items={summary.openQuestions ?? []}
-                    title={t`未决问题`}
+                    title={t`Open questions`}
                   />
                   <SummaryList
                     items={summary.nextSteps ?? []}
-                    title={t`后续步骤`}
+                    title={t`Next steps`}
                   />
                 </DetailSection>
               )}
@@ -264,12 +271,13 @@ export function MeetingDetail({
                 <div className="flex items-center gap-2">
                   <MailPlusIcon className="size-4 text-blue-600 dark:text-blue-400" />
                   <span className="text-sm font-medium">
-                    <Trans>跟进草稿已准备好</Trans>
+                    <Trans>Follow-up draft is ready</Trans>
                   </span>
                 </div>
                 <MutedText>
                   <Trans>
-                    草稿已在您的草稿箱中，收件人为其他参会者。未替您发送任何内容。
+                    It is sitting in your drafts, addressed to the other
+                    attendees. Nothing was sent for you.
                   </Trans>
                 </MutedText>
                 <Button asChild variant="outline" size="sm">
@@ -283,7 +291,7 @@ export function MeetingDetail({
                       )
                     }
                   >
-                    <Trans>前往草稿箱</Trans>
+                    <Trans>Go to drafts</Trans>
                   </a>
                 </Button>
               </CardContent>
@@ -296,10 +304,14 @@ export function MeetingDetail({
                 <CollapsibleTrigger className="group flex w-full items-center gap-3 p-4 text-left hover:bg-accent/50">
                   <TextQuoteIcon className="size-4 shrink-0 text-muted-foreground" />
                   <span className="text-sm font-medium">
-                    <Trans>转录文本</Trans>
+                    <Trans>Transcript</Trans>
                   </span>
                   <span className="flex-1 text-sm text-muted-foreground">
-                    <Plural value={transcript.length} one="# 行" other="# 行" />
+                    <Plural
+                      value={transcript.length}
+                      one="# line"
+                      other="# lines"
+                    />
                   </span>
                   <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" />
                 </CollapsibleTrigger>
@@ -323,7 +335,7 @@ export function MeetingDetail({
 
           {recapSentAt && (
             <MutedText className="text-xs">
-              <Trans>笔记已于 {recapSentAt} 通过邮件发送</Trans>
+              <Trans>Notes emailed {recapSentAt}</Trans>
             </MutedText>
           )}
         </LoadingContent>
@@ -332,18 +344,19 @@ export function MeetingDetail({
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>
-                <Trans>删除会议笔记？</Trans>
+                <Trans>Delete meeting notes?</Trans>
               </AlertDialogTitle>
               <AlertDialogDescription>
                 <Trans>
-                  摘要和转录文本将从 Inbox Zero
-                  永久删除。已发送的会议回顾邮件和邮箱中的跟进草稿将保留。
+                  The summary and transcript will be permanently deleted from
+                  Inbox Zero. Recap emails already sent and follow-up drafts in
+                  your mailbox will remain.
                 </Trans>
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel disabled={isDeleting}>
-                <Trans>取消</Trans>
+                <Trans>Cancel</Trans>
               </AlertDialogCancel>
               <AlertDialogAction
                 className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
@@ -353,7 +366,11 @@ export function MeetingDetail({
                   if (meetingId) deleteNotes({ meetingId });
                 }}
               >
-                {isDeleting ? <Trans>正在删除…</Trans> : <Trans>删除</Trans>}
+                {isDeleting ? (
+                  <Trans>Deleting...</Trans>
+                ) : (
+                  <Trans>Delete</Trans>
+                )}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

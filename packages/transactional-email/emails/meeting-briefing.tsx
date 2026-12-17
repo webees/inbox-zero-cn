@@ -92,14 +92,14 @@ export default function MeetingBriefingEmail({
                 Briefing for <strong>{meetingTitle}</strong>
               </Text>
               <Text className="text-base text-gray-900 mt-0 mb-0">
-                开始时间：<strong>{formattedTime}</strong>
+                Starting at <strong>{formattedTime}</strong>
               </Text>
             </Section>
 
             <Section className="px-8 pt-2 pb-6">
               {videoConferenceLink && (
                 <Text className="text-sm text-gray-700 mt-0 mb-2">
-                  - 加入链接：{" "}
+                  - Join link:{" "}
                   <Link
                     href={videoConferenceLink}
                     className="text-blue-600 underline"
@@ -110,7 +110,7 @@ export default function MeetingBriefingEmail({
               )}
               {eventUrl && (
                 <Text className="text-sm text-gray-700 mt-0 mb-0">
-                  - 日历链接：{" "}
+                  - Calendar link:{" "}
                   <Link href={eventUrl} className="text-blue-600 underline">
                     {eventUrl}
                   </Link>
@@ -121,7 +121,7 @@ export default function MeetingBriefingEmail({
             {briefingContent.priorities.length > 0 && (
               <Section className="px-8 pb-4">
                 <Text className="text-sm text-gray-900 mt-0 mb-2">
-                  <strong>会议重点</strong>
+                  <strong>Meeting priorities</strong>
                 </Text>
                 {briefingContent.priorities.map((priority, index) => (
                   <Text
@@ -143,7 +143,8 @@ export default function MeetingBriefingEmail({
 
             <Section className="px-8 pb-6">
               <Text className="text-xs text-gray-400 mt-0 mb-0 italic">
-                注意：本简报由 AI 生成，可能不准确，尤其是常见姓名。
+                Note: This briefing is AI-generated and may be inaccurate,
+                especially for common names.
               </Text>
             </Section>
 
@@ -151,14 +152,15 @@ export default function MeetingBriefingEmail({
 
             <Section className="px-8 pb-8">
               <Text className="text-xs text-gray-500 mt-0 mb-2">
-                您收到本简报是因为您在 Inbox Zero 设置中启用了会议简报。
+                You're receiving this briefing because you enabled Meeting
+                Briefs in your Inbox Zero settings.
               </Text>
               <Text className="text-xs text-gray-500 mt-0 mb-0">
                 <Link
                   href={`${baseUrl}/${emailAccountId}/briefs`}
                   className="text-gray-600 underline"
                 >
-                  管理设置
+                  Manage settings
                 </Link>
               </Text>
             </Section>
@@ -173,37 +175,39 @@ MeetingBriefingEmail.PreviewProps = {
   baseUrl: "https://www.getinboxzero.com",
   unsubscribeToken: "test-token",
   emailAccountId: "test-account",
-  meetingTitle: "与 Acme Corp 的产品战略评审",
+  meetingTitle: "Product Strategy Review with Acme Corp",
   formattedTime: "2:00 PM",
   videoConferenceLink: "https://meet.google.com/abc-defg-hij",
   eventUrl: "https://calendar.google.com/event/123",
   briefingContent: {
-    priorities: ["商定集成时间表，并确认由谁负责技术评估"],
+    priorities: [
+      "Agree on an integration timeline and confirm who owns the technical evaluation.",
+    ],
     guests: [
       {
-        name: "约翰·史密斯",
+        name: "John Smith",
         email: "john@acmecorp.com",
         bullets: [
-          "Acme Corp 首席执行官，2019 年加入",
-          "上次在 3 周前的季度评审中见过面",
-          "最近邮件：讨论了企业套餐定价",
-          "对 API 集成感兴趣",
-          "是其 50 多人团队的决策者",
+          "CEO of Acme Corp, joined 2019",
+          "Last met 3 weeks ago for quarterly review",
+          "Recent email: Discussed pricing for enterprise tier",
+          "Interested in API integrations",
+          "Decision maker for their team of 50+",
         ],
       },
       {
-        name: "莎拉·约翰逊",
+        name: "Sarah Johnson",
         email: "sarah@acmecorp.com",
         bullets: [
-          "Acme Corp 工程副总裁",
-          "首次与这位联系人会面",
-          "该交易的技术评估人",
+          "VP of Engineering at Acme Corp",
+          "First time meeting this contact",
+          "Technical evaluator for the deal",
         ],
       },
     ],
     internalTeamMembers: [
-      { name: "爱丽丝·陈", email: "alice@mycompany.com" },
-      { name: "鲍勃·威廉姆斯", email: "bob@mycompany.com" },
+      { name: "Alice Chen", email: "alice@mycompany.com" },
+      { name: "Bob Williams", email: "bob@mycompany.com" },
     ],
   },
 };
@@ -213,5 +217,5 @@ export function generateMeetingBriefingSubject(
 ): string {
   const { meetingTitle, formattedTime } = props;
 
-  return `会议简报：${meetingTitle}，开始时间：${formattedTime}`;
+  return `Briefing for ${meetingTitle}, starting at ${formattedTime}`;
 }

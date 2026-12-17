@@ -116,14 +116,14 @@ async function main() {
     roots,
   });
   if (loaded.issues.length > 0) {
-    throw new Error(`用例加载失败：\n${formatLoadIssues(loaded.issues)}`);
+    throw new Error(`case load failed:\n${formatLoadIssues(loaded.issues)}`);
   }
 
   const filters = readEvalFiltersFromEnv();
   const selected = selectEvalCases({ cases: loaded.cases, filters });
   if (selected.length === 0) {
     throw new Error(
-      "未选择任何用例。生成的用例带有 reviewedBy: null，因此需要设置 EVAL_INCLUDE_UNREVIEWED=true 才能读取它们。",
+      "no cases selected. Generated cases carry reviewedBy: null, so EVAL_INCLUDE_UNREVIEWED=true is required to read them.",
     );
   }
 
@@ -138,7 +138,7 @@ async function main() {
   );
   if (arms.length === 0) {
     throw new Error(
-      `没有任何上下文来源在至少 ${MIN_ELIGIBLE_CASES} 个已选用例中得到填充`,
+      `no context source is populated on at least ${MIN_ELIGIBLE_CASES} selected cases`,
     );
   }
 
@@ -153,16 +153,16 @@ async function main() {
 
   console.log(
     [
-      `模型 ${model.label}（${model.provider}:${model.model}）`,
-      `拆分 ${filters.split} · 已选 ${selected.length} 个用例 · ${unionCases.length} 个至少符合一个实验组条件的用例`,
-      `${arms.length} 个实验组 · k=${samples} · 并发数 ${concurrency}`,
-      `${(unionCases.length + arms.reduce((total, arm) => total + arm.cases.length, 0)) * samples} 次草稿生成调用，每次包含 2 次评审调用`,
+      `model ${model.label} (${model.provider}:${model.model})`,
+      `split ${filters.split} · ${selected.length} cases selected · ${unionCases.length} eligible for at least one arm`,
+      `${arms.length} arms · k=${samples} · concurrency ${concurrency}`,
+      `${(unionCases.length + arms.reduce((total, arm) => total + arm.cases.length, 0)) * samples} drafting calls, each with 2 judge calls`,
       "",
     ].join("\n"),
   );
 
   const baselineRun = await runArm({
-    label: "基线",
+    label: "baseline",
     cases: unionCases,
     emailAccount,
     model: model.label,
@@ -174,7 +174,7 @@ async function main() {
   const armRuns: { source: DraftReplyContextSource; run: EvalRun }[] = [];
   for (const arm of arms) {
     const run = await runArm({
-      label: `消融 ${arm.source}`,
+      label: `ablate ${arm.source}`,
       cases: arm.cases.map((evalCase) => ablate(evalCase, arm.source)),
       emailAccount,
       model: model.label,
@@ -486,34 +486,35 @@ function renderReport({
   );
 
   return [
-    `# 上下文来源消融 — ${SUITE} — ${model}`,
+    `# Context-source ablation — ${SUITE} — ${model}`,
     "",
-    // 该运行器通常针对新生成的用例运行，因此这里也必须显示标准报告中的同一临时标签。
+    // This runner is normally pointed at freshly generated cases, so the same
+    // provisional label the standard report carries has to appear here too.
     ...(process.env.EVAL_INCLUDE_UNREVIEWED === "true"
       ? [PROVISIONAL_NOTE, ""]
       : []),
-    `符合条件用例并集上的基线：**${formatPercent(baselineOverall.estimate)} 满足发送条件**（95% 置信区间 ${formatPercent(baselineOverall.lower)} – ${formatPercent(baselineOverall.upper)}，共 ${unionCaseCount} 个用例，k=${samples}）。`,
+    `Baseline over the union of eligible cases: **${formatPercent(baselineOverall.estimate)} send-ready** (95% CI ${formatPercent(baselineOverall.lower)} – ${formatPercent(baselineOverall.upper)}, ${unionCaseCount} cases, k=${samples}).`,
     "",
-    `${selectedCaseCount} 个用例已选择 · ${unionCaseCount} 个包含至少一个可消融来源 · 一个共享基线组 · ${outcomes.length} 个消融组。`,
+    `${selectedCaseCount} cases selected · ${unionCaseCount} carry at least one ablatable source · one shared baseline arm · ${outcomes.length} ablated arms.`,
     "",
-    "差值等于消融组减去基线，因此**负差值表示移除该来源后草稿变差**（说明该来源有帮助）。",
-    "各行按效应量绝对值排序。Holm p 会针对此表中的所有实验组进行校正。",
+    "Delta is ablated minus baseline, so a **negative delta means removing the source made drafts worse** (the source helps).",
+    "Rows are sorted by absolute effect size. Holm p corrects across all arms in this table.",
     "",
-    "| 来源 | 符合条件 n | 基线 | 消融 | 差值（95% 置信区间） | 精确 p | Holm p | 结论 |",
+    "| source | eligible n | baseline | ablated | delta (95% CI) | exact p | Holm p | verdict |",
     "|---|---:|---:|---:|---|---:|---:|---|",
     ...sorted.map(renderArmRow),
     "",
     ...(skipped.length > 0
       ? [
-          `未测试（已填充用例少于 ${MIN_ELIGIBLE_CASES} 个）：${skipped
+          `Not tested (fewer than ${MIN_ELIGIBLE_CASES} populated cases): ${skipped
             .map((entry) => `\`${entry.source}\` n=${entry.caseCount}`)
-            .join("、")}。`,
+            .join(", ")}.`,
           "",
         ]
       : []),
-    "## 各实验组的失败模式变化",
+    "## Failure-mode shift per arm",
     "",
-    "样本占比以所有已评分样本为分母；失败占比仅以不可发送的样本为分母。某个模式在失败样本中的占比可能上升，而总体比率几乎没有变化。",
+    "Share of samples uses every graded sample as the denominator; share of failures uses only the not-send-ready ones. A mode can grow as a share of failures while the overall rate barely moves.",
     "",
     ...sorted.flatMap((outcome) => renderHistogram(outcome)),
   ].join("\n");
@@ -526,14 +527,15 @@ function renderArmRow(outcome: ArmOutcome): string {
 }
 
 /**
- * “没有效果”与“无法观察到效果”是两种不同的结论，
- * 表格必须将它们区分开，因此非显著的实验组会报告
- * 其 n 能检测到的最小效应，而不是空结果。
+ * "no effect" and "we could not have seen an effect" are different claims and
+ * the table has to keep them apart, so a non-significant arm reports the
+ * smallest effect its n could have detected instead of a null result.
  */
 function describeVerdict(outcome: ArmOutcome): string {
   const { summary } = outcome;
-  if (summary.verdict === "REGRESSED") return "**来源有帮助**（移除后变差）";
-  if (summary.verdict === "IMPROVED") return "**来源有害**（移除后变好）";
+  if (summary.verdict === "REGRESSED")
+    return "**source helps** (removal hurts)";
+  if (summary.verdict === "IMPROVED") return "**source hurts** (removal helps)";
 
   const mde =
     outcome.mde === null

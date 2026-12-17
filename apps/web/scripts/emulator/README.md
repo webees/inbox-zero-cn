@@ -1,26 +1,31 @@
-# 本地模拟器
+# Local emulator
 
-使用 Google 和 Microsoft 模拟器以及一次性 Postgres 和 Redis 运行真实的 Web 后端。可用于本地开发、智能体和任意客户端。
-此处不会连接生产环境。
+Runs the real web backend with the Google and Microsoft emulators and throwaway
+Postgres and Redis. Use it for local development, agents, and any client.
+Nothing here talks to production.
 
-Playwright 的 `webServer` 会为单个测试规范启动一个提供商，然后退出。此套栈会保持运行，直到你将其停止。
+Playwright's `webServer` starts one provider for a spec and exits. This stack
+stays up until you stop it.
 
-## 集成测试模式
+## Integration test mode
 
 `node scripts/emulator/stack.mjs up --integration-tests --owner-token <token>`
-会添加确定性的提供商测试数据、本地模型服务和响应丢失代理。任何 HTTP 客户端都可以使用此模式；它不依赖移动应用。
-返回的 `controlUrl` 会在 `/__test-control` 下提供测试控制接口。
+adds deterministic provider fixtures, a local model service, and a response-loss
+proxy. Any HTTP client can use this mode; it is independent of a mobile app.
+The returned `controlUrl` exposes test controls under `/__test-control`.
 
-`node scripts/emulator/stack.mjs reset` 会在场景之间重置所属的集成套栈。停止方式如下：
+`node scripts/emulator/stack.mjs reset` resets the owned integration stack
+between scenarios. Stop it with:
 
 ```sh
 node scripts/emulator/stack.mjs down --owner-token <token>
 ```
 
-### 丢失响应
+### Lost responses
 
-Next 前面的代理可以在服务器上完成写入，然后丢弃回复，因此客户端会收到丢失的响应，尽管操作实际上已经完成。
-启用方式如下：
+The proxy in front of Next can complete a write on the server and then drop
+its reply, so a client sees a lost response for work that actually happened.
+Arm it with:
 
 ```sh
 curl -X POST "$CONTROL_URL/response-loss" \
@@ -83,34 +88,40 @@ pnpm -F inbox-zero-ai emulator:down
 ```
 
 `up` refuses to start when `DATABASE_URL`, `GOOGLE_BASE_URL`,
-`MICROSOFT_BASE_URL` 或 `NEXT_PUBLIC_BASE_URL` 已指向非回环地址。
-Next 进程只会收到本地 URL 和模拟器客户端 ID
+`MICROSOFT_BASE_URL`, or `NEXT_PUBLIC_BASE_URL` already point off loopback.
+The Next process receives only local URLs and the emulator client ids
 (`emulate-google-client.apps.googleusercontent.com` /
-`emulate-microsoft-client-id`)。这些不是生产凭据。
+`emulate-microsoft-client-id`). Those are not production credentials.
 
-`up --foreground` 会保持前台运行，并在按下 Ctrl-C 时关闭套栈。
+`up --foreground` stays attached and tears the stack down on Ctrl-C.
 
-## 预置数据
+## Seed
 
-`up` 会写入现有的双提供商预置数据，并为每个提供商额外添加一个空邮箱，以便两个用户可以登录：
+`up` writes the existing dual-provider seed, plus one extra empty mailbox on
+each provider so two users can sign in:
 
-| 提供商 | 邮箱 | 内容 |
+| Provider | Mailbox | Contents |
 | --- | --- | --- |
-| Google | `developer@example.com` | 来自 `scripts/emulate-seed.ts` 的演示收件箱 |
-| Google | `teammate@example.com` | 空邮箱 |
-| Microsoft | `developer@outlook.test` | 空邮箱 |
-| Microsoft | `teammate@outlook.test` | 空邮箱 |
+| Google | `developer@example.com` | Demo inbox from `scripts/emulate-seed.ts` |
+| Google | `teammate@example.com` | Empty mailbox |
+| Microsoft | `developer@outlook.test` | Empty mailbox |
+| Microsoft | `teammate@outlook.test` | Empty mailbox |
 
-在 `down` 后再次运行 `up` 会迁移全新数据库并重新载入该预置数据。
+A new `up` after `down` migrates a fresh database and reloads that seed.
 
-## 定时发送和草稿
+## Scheduled send and drafts
 
-调用这些接口时需携带 Better Auth 会话 cookie 和 `X-Email-Account-ID` 请求头。同一个 Next.js 应用仍会提供 Web 撰写器使用的服务器操作。
+Call these with the Better Auth session cookie and the `X-Email-Account-ID`
+header. The same Next.js app still serves the server actions used by the web
+composer.
 
-该套栈会设置本地 `CRON_SECRET`，并每隔几秒使用
-`GET /api/cron/scheduled-actions` 和 `Authorization: Bearer $CRON_SECRET` 进行轮询。未来的 `sendAt` 由该定时器投递。这里没有 QStash 进程。
+The stack sets a local `CRON_SECRET` and polls
+`GET /api/cron/scheduled-actions` with `Authorization: Bearer $CRON_SECRET`
+every few seconds. A future `sendAt` is delivered by that timer. There is no
+QStash process.
 
-安排定时发送。`sendAt` 和 `remindAt` 是 ISO 时间戳或 `null`。`sendAt` 为 `null` 时会立即发送。
+Schedule a send. `sendAt` and `remindAt` are ISO timestamps, or `null`. A null
+`sendAt` sends immediately.
 
 ```sh
 curl -X POST "$BASE_URL/api/user/scheduled-emails" \
@@ -131,7 +142,8 @@ curl -X POST "$BASE_URL/api/user/scheduled-emails" \
   }'
 ```
 
-使用相同的 `clientMutationId` 和请求负载重复该请求会返回原始 ID。若同一 ID 使用不同负载，请求将被拒绝。
+Repeating that request with the same `clientMutationId` and payload returns
+the original id. A different payload for that id is rejected.
 
 ```sh
 curl -X DELETE "$BASE_URL/api/user/scheduled-emails/$SCHEDULED_EMAIL_ID" \
@@ -147,7 +159,8 @@ curl -X DELETE "$BASE_URL/api/user/scheduled-emails/$SCHEDULED_EMAIL_ID/reminder
   -H "X-Email-Account-ID: $EMAIL_ACCOUNT_ID"
 ```
 
-创建、更新和丢弃提供商草稿。响应为 `{draftId, messageId, threadId}`。
+Create, update, and discard a provider draft. The response is
+`{draftId, messageId, threadId}`.
 
 ```sh
 curl -X POST "$BASE_URL/api/user/drafts" \
@@ -179,7 +192,12 @@ curl -X DELETE "$BASE_URL/api/user/drafts/$DRAFT_ID" \
   -H "X-Email-Account-ID: $EMAIL_ACCOUNT_ID"
 ```
 
-通过提交一个 `mail/v1` 发送操作来发送该已保存草稿，其 intent 中的 `providerDraftId` 设为 `draftId`。执行器会通过 `sendEmailBody.providerDraftId` 所用的同一持久化发送流程传递它，该流程会更新提供商草稿并将其发送。`queuedAtMs` 是当前时间（毫秒）。`notBeforeMs` 只用于撤销发送和离线暂缓，因此不会调度此次发送。
+Send that saved draft by admitting a `mail/v1` send operation whose intent
+includes `providerDraftId` set to `draftId`. The executor passes it through
+the same durable send used by `sendEmailBody.providerDraftId`, which updates
+the provider draft and sends it. `queuedAtMs` is the current time in
+milliseconds. `notBeforeMs` is only the undo-send and offline hold, so it does
+not schedule this send.
 
 ```sh
 curl -X PUT "$BASE_URL/api/mail/v1/accounts/$EMAIL_ACCOUNT_ID/operations/$OPERATION_ID" \
@@ -219,16 +237,22 @@ curl -X PUT "$BASE_URL/api/mail/v1/accounts/$EMAIL_ACCOUNT_ID/operations/$OPERAT
   }'
 ```
 
-当客户端未使用 `mail/v1` 时，`POST /api/messages/send` 会在 `sendEmailBody.providerDraftId` 上接受同一 ID。
+`POST /api/messages/send` accepts the same id on `sendEmailBody.providerDraftId`
+when the client is not using `mail/v1`.
 
-## 账号、订阅和推送路由
+## Account, subscription, and push routes
 
-这些路由使用相同的会话 cookie。带有邮箱账号请求头标记的路由还必须提供 `X-Email-Account-ID`。
+These use the same session cookie. Routes marked with the email-account header
+also require `X-Email-Account-ID`.
 
-该套栈会启用本地 Apple 签名交易检查（`APPLE_IAP_LOCAL_TESTING=true`）以及模拟 APNs 和 FCM 传输（`APNS_TRANSPORT=fake`、`FCM_TRANSPORT=fake`）。它不会设置 App Store Server API、APNs `.p8` 或 Firebase 服务账号密钥。
+The stack enables local Apple signed-transaction checks
+(`APPLE_IAP_LOCAL_TESTING=true`) and fake APNs and FCM transports
+(`APNS_TRANSPORT=fake`, `FCM_TRANSPORT=fake`). It does not set App Store Server
+API, APNs `.p8`, or Firebase service account secrets.
 
-删除已登录用户。响应为 `{ "deleted": true }`。该用户的会话会被移除。所有权冲突会返回 `400`
-`{ "error": "...", "isKnownError": true }`。
+Delete the signed-in user. Response `{ "deleted": true }`. Sessions for that
+user are removed. An ownership conflict returns `400`
+`{ "error": "...", "isKnownError": true }`.
 
 ```sh
 curl -X DELETE "$BASE_URL/api/user/account" \
@@ -306,9 +330,14 @@ curl -X POST "$BASE_URL/api/mobile/push/test/trigger" \
   -d '{ "type": "to_reply", "emailAccountId": "'"$EMAIL_ACCOUNT_ID"'", "messageId": "'"$MESSAGE_ID"'" }'
 ```
 
-`mailbox` 会运行提供商 Webhook 提示，包括每个账号 20 秒的合并窗口，因此在该窗口内再次触发不会记录任何发送。`to_reply` 会从提供商读取邮件，并像邮件刚刚到达一样发送待回复提醒；每封邮件只会通知一次。使用其他用户的账号会返回 `404`。
+`mailbox` runs the provider-webhook hint, including its 20-second per-account
+coalescing, so a second trigger inside that window records no sends. `to_reply`
+reads the message from the provider and sends the To Reply alert as if the
+message had just arrived; each message alerts once. Another user's account
+returns `404`.
 
-列出、暂缓并取消暂缓。`snoozedUntil` 必须至少比当前时间晚一分钟。列表响应为 `{ "threads": [{ "id", "threadId", "scheduledFor", "status" }] }`。
+List, snooze, and unsnooze. `snoozedUntil` must be at least one minute ahead.
+List response `{ "threads": [{ "id", "threadId", "scheduledFor", "status" }] }`.
 
 ```sh
 curl "$BASE_URL/api/user/snoozed-threads" \
@@ -322,7 +351,7 @@ curl -X POST "$BASE_URL/api/user/snoozed-threads" \
   -d '{ "threadIds": ["THREAD_ID"], "snoozedUntil": "2026-10-06T09:00:00.000Z" }'
 ```
 
-列出收件箱类别和用户拆分。
+List inbox categories and user splits.
 
 ```sh
 curl "$BASE_URL/api/user/mail-splits" \
@@ -330,7 +359,8 @@ curl "$BASE_URL/api/user/mail-splits" \
   -H "X-Email-Account-ID: $EMAIL_ACCOUNT_ID"
 ```
 
-接受 `GET /api/threads?inboxSection=newsletters` 和 `?category=promotions`。限定在垃圾邮件或已删除邮件中的搜索会包含这些文件夹：
+`GET /api/threads?inboxSection=newsletters` and `?category=promotions` are
+accepted. A search scoped to spam or trash includes those folders:
 
 ```sh
 curl "$BASE_URL/api/threads?type=spam&q=invoice" \
@@ -338,4 +368,4 @@ curl "$BASE_URL/api/threads?type=spam&q=invoice" \
   -H "X-Email-Account-ID: $EMAIL_ACCOUNT_ID"
 ```
 
-失败运行的日志会保存在 `apps/web/.tmp/emulator/` 下。
+Logs from a failed run stay under `apps/web/.tmp/emulator/`.
