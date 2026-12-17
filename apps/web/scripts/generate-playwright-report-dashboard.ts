@@ -167,7 +167,7 @@ async function generateDashboard() {
   );
 
   console.log(
-    `Playwright dashboard generated with ${history.length} runs and ${screenshots.length} screenshots.`,
+    `Playwright dashboard 已生成，包含 ${history.length} 次运行和 ${screenshots.length} 张截图。`,
   );
 }
 
@@ -180,10 +180,10 @@ async function collectScreenshots(
   );
   if (files.length > MAX_SCREENSHOT_COUNT) {
     throw new Error(
-      `Playwright artifact contains ${files.length} screenshots; maximum is ${MAX_SCREENSHOT_COUNT}`,
+      `Playwright 产物包含 ${files.length} 张截图；最多允许 ${MAX_SCREENSHOT_COUNT} 张`,
     );
   }
-  // Full-suite galleries exceed 100 captures; bound total bytes before decoding.
+  // 完整套件图库超过 100 张截图；解码前先限制总字节数。
   let totalBytes = 0;
   for (const file of files) {
     const info = await stat(file);
@@ -192,12 +192,12 @@ async function collectScreenshots(
       info.size <= 0 ||
       info.size > MAX_PNG_SCREENSHOT_BYTES
     ) {
-      throw new Error(`Invalid screenshot size for ${file}`);
+      throw new Error(`截图大小无效：${file}`);
     }
     totalBytes += info.size;
     if (totalBytes > MAX_TOTAL_SCREENSHOT_BYTES) {
       throw new Error(
-        `Playwright artifact exceeds maximum total screenshot size of ${MAX_TOTAL_SCREENSHOT_BYTES} bytes`,
+        `Playwright 产物超过截图总大小上限 ${MAX_TOTAL_SCREENSHOT_BYTES} 字节`,
       );
     }
   }
@@ -302,7 +302,7 @@ async function measureDifferences(
       });
     } catch (error) {
       console.warn(
-        `Skipping visual difference for ${screenshot.source}: ${error instanceof Error ? error.message : String(error)}`,
+        `跳过 ${screenshot.source} 的视觉差异：${error instanceof Error ? error.message : String(error)}`,
       );
       measured.push(screenshot);
     }
@@ -323,14 +323,12 @@ function isFailureCapture(fileName: string): boolean {
 
 function testIdFromSource(source: string): string {
   const directory = path.dirname(source);
-  return directory === "."
-    ? "Unknown test"
-    : directory.split(path.sep).join(" / ");
+  return directory === "." ? "未知测试" : directory.split(path.sep).join(" / ");
 }
 
 function getRequiredEnvironmentVariable(name: string): string {
   const value = process.env[name];
-  if (!value) throw new Error(`${name} is required`);
+  if (!value) throw new Error(`${name} 为必填项`);
   return value;
 }
 
@@ -338,14 +336,14 @@ function getOptionalHttpsEnvironmentVariable(name: string): string | undefined {
   const value = process.env[name]?.trim();
   if (!value) return;
   if (!URL.canParse(value) || new URL(value).protocol !== "https:") {
-    throw new Error(`${name} must use HTTPS`);
+    throw new Error(`${name} 必须使用 HTTPS`);
   }
   return value;
 }
 
 function getRequiredNumber(name: string): number {
   const value = Number(getRequiredEnvironmentVariable(name));
-  if (!Number.isFinite(value)) throw new Error(`${name} must be a number`);
+  if (!Number.isFinite(value)) throw new Error(`${name} 必须是数字`);
   return value;
 }
 
@@ -354,7 +352,7 @@ function getOptionalNumber(name: string): number | undefined {
   if (!value) return;
   const parsed = Number(value);
   if (!Number.isInteger(parsed) || parsed <= 0)
-    throw new Error(`${name} must be a positive integer`);
+    throw new Error(`${name} 必须是正整数`);
   return parsed;
 }
 
@@ -374,16 +372,14 @@ async function readOptionalJson(
   try {
     const info = await stat(filePath);
     if (!info.isFile() || info.size > 1_000_000) {
-      console.warn(
-        "Ignoring an invalid or oversized Playwright baseline manifest.",
-      );
+      console.warn("忽略无效或过大的 Playwright 基线清单。");
       return;
     }
     return JSON.parse(await readFile(filePath, "utf8"));
   } catch (error) {
     if (isNodeError(error) && error.code === "ENOENT") return;
     if (error instanceof SyntaxError) {
-      console.warn("Ignoring an invalid Playwright baseline manifest.");
+      console.warn("忽略无效的 Playwright 基线清单。");
       return null;
     }
     throw error;

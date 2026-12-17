@@ -104,11 +104,11 @@ function FollowUpRemindersSettingContent() {
 
   return (
     <SettingCard
-      title={t`Follow-up reminders`}
+      title={t`跟进提醒`}
       description={
         draftsFollowUps
-          ? t`Label emails where you haven't heard back or haven't replied, and draft a nudge when you haven't heard back.`
-          : t`Label emails where you haven't heard back or haven't replied. Does not draft emails.`
+          ? t`为尚未收到回复或尚未回复的邮件添加标签，并在尚未收到回复时起草催办邮件。`
+          : t`为尚未收到回复或尚未回复的邮件添加标签。不会起草邮件。`
       }
       right={
         isLoading ? (
@@ -119,7 +119,7 @@ function FollowUpRemindersSettingContent() {
               <Dialog open={open} onOpenChange={setOpen}>
                 <DialogTrigger asChild>
                   <Button variant="outline" size="sm">
-                    <Trans>Configure</Trans>
+                    <Trans>配置</Trans>
                   </Button>
                 </DialogTrigger>
                 <FollowUpSettingsDialogContent
@@ -242,8 +242,8 @@ function FollowUpSettingsDialog({
           showScanCompleteToast(provider, emailAddress, i18n);
         } else {
           toastError({
-            title: t`Failed to scan for follow-ups`,
-            description: getActionErrorMessage(error.error, t`Unknown error`),
+            title: t`扫描跟进事项失败`,
+            description: getActionErrorMessage(error.error, t`未知错误`),
           });
         }
       },
@@ -268,20 +268,20 @@ function FollowUpSettingsDialog({
     <DialogContent>
       <DialogHeader>
         <DialogTitle>
-          <Trans>Follow-up reminders</Trans>
+          <Trans>跟进提醒</Trans>
         </DialogTitle>
         <DialogDescription>
-          <Trans>Get reminded about conversations that need attention.</Trans>
+          <Trans>及时收到需要关注会话的提醒。</Trans>
           <br />
           {isMicrosoftProvider(provider) ? (
             <Trans>
-              We'll add a <Badge color="blue">{FOLLOW_UP_LABEL}</Badge> category
-              so you can easily find them. Saturdays and Sundays do not count.
+              我们会添加一个 <Badge color="blue">{FOLLOW_UP_LABEL}</Badge>{" "}
+              类别，方便你轻松找到这些会话。周六和周日不计入。
             </Trans>
           ) : (
             <Trans>
-              We'll add a <Badge color="blue">{FOLLOW_UP_LABEL}</Badge> label so
-              you can easily find them. Saturdays and Sundays do not count.
+              我们会添加一个 <Badge color="blue">{FOLLOW_UP_LABEL}</Badge>{" "}
+              标签，方便你轻松找到这些会话。周六和周日不计入。
             </Trans>
           )}
         </DialogDescription>
@@ -291,25 +291,25 @@ function FollowUpSettingsDialog({
         <Input
           type="number"
           name="followUpAwaitingReplyDays"
-          label={t`Remind me when they haven't replied after`}
+          label={t`对方未回复超过`}
           registerProps={register("followUpAwaitingReplyDays")}
           error={errors.followUpAwaitingReplyDays}
           min={0.001}
           max={90}
           step={0.001}
-          rightText={t`days`}
+          rightText={t`天时提醒我`}
         />
 
         <Input
           type="number"
           name="followUpNeedsReplyDays"
-          label={t`Remind me when I haven't replied after`}
+          label={t`我未回复超过`}
           registerProps={register("followUpNeedsReplyDays")}
           error={errors.followUpNeedsReplyDays}
           min={0.001}
           max={90}
           step={0.001}
-          rightText={t`days`}
+          rightText={t`天时提醒我`}
         />
 
         {!autoDraftDisabled && (
@@ -319,21 +319,19 @@ function FollowUpSettingsDialog({
                 htmlFor="followUpAutoDraftEnabled"
                 className="block text-sm font-medium text-foreground"
               >
-                <Trans>Draft follow-up emails</Trans>
+                <Trans>起草跟进邮件</Trans>
               </label>
               <p className="text-muted-foreground text-sm">
                 {draftRepliesEnabled ? (
-                  <Trans>
-                    Write a nudge draft when you haven't heard back.
-                  </Trans>
+                  <Trans>尚未收到回复时，写一封催办草稿。</Trans>
                 ) : (
-                  <Trans>Turn on Draft replies to use this.</Trans>
+                  <Trans>请先开启“草稿回复”以使用此功能。</Trans>
                 )}
               </p>
             </div>
             <Toggle
               name="followUpAutoDraftEnabled"
-              ariaLabel={t`Draft follow-up emails`}
+              ariaLabel={t`起草跟进邮件`}
               enabled={draftRepliesEnabled && autoDraftValue}
               disabled={!draftRepliesEnabled}
               onChange={(value) => setValue("followUpAutoDraftEnabled", value)}
@@ -343,7 +341,7 @@ function FollowUpSettingsDialog({
 
         <div className="flex items-center gap-2">
           <Button type="submit" size="sm" loading={isExecuting}>
-            <Trans>Save</Trans>
+            <Trans>保存</Trans>
           </Button>
           <Button
             type="button"
@@ -352,27 +350,27 @@ function FollowUpSettingsDialog({
             loading={isScanning}
             onClick={() => {
               startScanTiming();
-              toast.info(t`Scanning your emails...`, {
-                description: t`This may take a few minutes depending on how many emails need to be checked.`,
+              toast.info(t`正在扫描邮件…`, {
+                description: t`取决于需要检查的邮件数量，这可能需要几分钟。`,
               });
               executeScan({});
             }}
           >
-            <Trans>Find follow-ups</Trans>
+            <Trans>查找跟进事项</Trans>
           </Button>
         </div>
 
         {showChannelsHint && (
           <MutedText>
             <Trans>
-              Want pings in your chat app?{" "}
+              想在聊天应用中接收提醒吗？{" "}
               <Link
                 href={prefixPath(emailAccountId, "/channels")}
                 className="text-foreground underline"
               >
-                Configure on the Channels page
+                前往“渠道”页面进行配置
               </Link>
-              .
+              。
             </Trans>
           </MutedText>
         )}
