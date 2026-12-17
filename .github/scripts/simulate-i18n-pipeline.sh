@@ -31,6 +31,15 @@ WORK="$(mktemp -d)"
 UP="$WORK/upstream"
 FORK="$WORK/fork"
 
+# AST 结构比对必须固定使用同一份 TypeScript；离线仿真直接从工作树里取依赖。
+TS_PATH="${I18N_TYPESCRIPT_PATH:-$SRC/apps/web/node_modules/typescript}"
+if [ ! -d "$TS_PATH" ]; then
+  TS_PATH="$SRC/node_modules/typescript"
+fi
+if [ -d "$TS_PATH" ]; then
+  export I18N_TYPESCRIPT_PATH="$TS_PATH"
+fi
+
 fail=0
 declare -a problems=()
 # 上一轮「pre-commit 失败被 stash 掉」的文件，下一轮必须重新入队（不能永久丢失）
@@ -165,6 +174,7 @@ assert_sync_conflict_resolution() {
   git config user.name sync
   cp "$SRC/.github/scripts/protect-workflows.sh" .github/scripts/
   cp "$SRC/.github/scripts/stage-worktree.sh" .github/scripts/
+  cp "$SRC/.github/scripts/sync-upstream-tree.mjs" .github/scripts/
   printf 'base\n' > "$gitlink/page.tsx"
   printf 'base\n' > "$deleted"
   printf 'export function Structure() {\n  return <div>旧结构</div>;\n}\n' > src/structure.tsx
@@ -227,14 +237,14 @@ assert_sync_conflict_resolution() {
     return 1
   fi
 
-  # 未检出的 gitlink 不能被 `git add -A` 扫到；普通文件仍应正常暂存。
-  printf 'stage me\n' > src/staged.tsx
+  # 未检出的 gitlink 不能被 `git add -A` 扫到；已跟踪的普通文件改动仍应正常暂存。
+  printf 'stage me\n' >> src/unmodified.tsx
   if ! bash "$SRC/.github/scripts/stage-worktree.sh"; then
     problem "同步冲突验证：stage-worktree.sh 在未检出的 gitlink 上执行失败"
     return 1
   fi
   staged="$(git diff --cached --name-only)"
-  if [ "$staged" != "src/staged.tsx" ]; then
+  if [ "$staged" != "src/unmodified.tsx" ]; then
     problem "同步冲突验证：stage-worktree.sh 暂存了非预期路径（${staged:-<空>}）"
     return 1
   fi
@@ -257,8 +267,300 @@ assert_sync_conflict_resolution() {
   printf '  ✓ gitlink 更新/删除、普通文件结构、工作流保护与暂存排除都能收敛\n'
 }
 
+assert_sync_tree_convergence() {
+  local repo="$WORK/sync-tree"
+  local base_commit upstream_u1 upstream_u2 local_workflow local_script
+  local tracked_mode actual_entry staged_paths
+
+  mkdir -p "$repo/src" "$repo/.github/scripts" "$repo/.github/workflows"
+  cd "$repo" || return 1
+  git init -q .
+  git symbolic-ref HEAD refs/heads/main
+  git config user.email sync@example.com
+  git config user.name sync
+  git config core.fileMode true
+  cp "$SRC/.github/scripts/protect-workflows.sh" .github/scripts/
+  cp "$SRC/.github/scripts/stage-worktree.sh" .github/scripts/
+  cp "$SRC/.github/scripts/sync-upstream-tree.mjs" .github/scripts/
+
+  printf 'export function Old() {\n  return <p>Legacy copy</p>;\n}\n' > src/old.tsx
+  printf 'export function Keep() {\n  return <button>Save</button>;\n}\n' > src/keep.tsx
+  printf 'export function Drift() {\n  return <div>Stable</div>;\n}\n' > src/drift.tsx
+  printf 'export function Keys(props) {\n  const labels = { "title": "Save" };\n  return <div data-title={labels.title}>{labels["title"]}{props.title}</div>;\n}\n' > src/keys.tsx
+  printf 'export const kept = "Keep";\nexport const removed = "Removed";\n' > src/exports.tsx
+  printf 'export const live = "live";\n' > src/live.tsx
+  printf 'export const mode = 1;\n' > src/mode.tsx
+  printf 'regular before\n' > src/link-target
+  printf 'regular before\n' > src/type-switch
+  printf 'export const removedEarly = true;\n' > src/removed-early.tsx
+  printf '# Guide\n\nBase docs.\n' > docs.md
+  printf '# 依赖锁\nlockfileVersion: v1\n' > pnpm-lock.yaml
+  printf 'workflow base\n' > .github/workflows/ci.yml
+  printf 'script base\n' > .github/scripts/local.sh
+  git add -A
+  git update-index --add --cacheinfo "160000,4444444444444444444444444444444444444444,src/cache.orig"
+  mkdir -p src/cache.orig
+  git commit -qm base
+  base_commit="$(git rev-parse HEAD)"
+  git branch upstream
+
+  # 上游 U1 早已完成旧文件改写、删除、类型转换；之后只改 live.tsx。
+  git switch -q upstream
+  printf 'export function Old() {\n  return <p>New upstream copy</p>;\n}\n' > src/old.tsx
+  git rm -q -- src/removed-early.tsx
+  rm -f src/link-target
+  ln -s old.tsx src/link-target
+  git rm -q -- src/type-switch
+  git update-index --add --cacheinfo "160000,3333333333333333333333333333333333333333,src/type-switch"
+  chmod +x src/mode.tsx
+  printf 'export const added = true;\n' > src/added.tsx
+  printf '# 依赖锁\nlockfileVersion: v2\n' > pnpm-lock.yaml
+  printf 'workflow upstream\n' > .github/workflows/ci.yml
+  printf 'script upstream\n' > .github/scripts/local.sh
+  git add -A
+  git rm -q --cached -- src/type-switch 2>/dev/null || true
+  git update-index --add --cacheinfo "160000,3333333333333333333333333333333333333333,src/type-switch"
+  git update-index --add --cacheinfo "160000,4444444444444444444444444444444444444444,src/cache.orig"
+  mkdir -p src/cache.orig
+  git commit -qm upstream-u1
+  upstream_u1="$(git rev-parse HEAD)"
+
+  # 本地快照以上游 U1 为父提交，却保留了旧版本残留、译文、结构漂移和临时文件。
+  git switch -q main
+  git merge -q --ff-only upstream
+  git show "$base_commit:src/old.tsx" > src/old.tsx
+  git show "$base_commit:src/removed-early.tsx" > src/removed-early.tsx
+  rm -f src/added.tsx
+  printf 'export function Keep() {\n  return <button>保存</button>;\n}\n' > src/keep.tsx
+  printf 'export function Drift() {\n  const label = "漂移";\n  return <section>{label}</section>;\n}\n' > src/drift.tsx
+  printf 'export function Keys(props) {\n  const labels = { "标题": "保存" };\n  return <div data-title={labels.标题}>{labels["标题"]}{props.标题}</div>;\n}\n' > src/keys.tsx
+  printf 'export const kept = "保留";\n' > src/exports.tsx
+  printf '# 指南\n\n本地译文。\n' > docs.md
+  git show "$base_commit:pnpm-lock.yaml" > pnpm-lock.yaml
+  chmod 644 src/mode.tsx
+  rm -f src/link-target
+  printf 'regular stale\n' > src/link-target
+  rmdir src/type-switch 2>/dev/null || rm -rf src/type-switch
+  printf 'regular stale\n' > src/type-switch
+  printf 'workflow local\n' > .github/workflows/ci.yml
+  printf 'script local\n' > .github/scripts/local.sh
+  printf 'tracked diag\n' > src/.diag.ts
+  printf 'tracked orig\n' > src/old.tsx.orig
+  git add -A
+  git update-index --add --cacheinfo "160000,4444444444444444444444444444444444444444,src/cache.orig"
+  mkdir -p src/cache.orig
+  git commit -qm stale-localized-snapshot
+  local_workflow="$(git show HEAD:.github/workflows/ci.yml)"
+  local_script="$(git show HEAD:.github/scripts/local.sh)"
+
+  git switch -q upstream
+  printf 'export const live = "live-v2";\n' > src/live.tsx
+  git add -A
+  git update-index --add --cacheinfo "160000,4444444444444444444444444444444444444444,src/cache.orig"
+  mkdir -p src/cache.orig
+  git commit -qm upstream-u2
+  upstream_u2="$(git rev-parse HEAD)"
+  git switch -q main
+
+  if ! RUNNER_TEMP="$WORK" bash "$SRC/.github/scripts/merge-upstream.sh" "$upstream_u2" >/dev/null; then
+    problem "完整树同步验证：merge-upstream.sh 执行失败"
+    return 1
+  fi
+
+  if [ -n "$(git status --porcelain)" ]; then
+    problem "完整树同步验证：合并后工作树不干净"
+    return 1
+  fi
+  if ! git diff --quiet "$upstream_u2" -- src/old.tsx src/added.tsx src/live.tsx; then
+    problem "完整树同步验证：旧漂移、上游新增或本轮改动没有收敛到上游版本"
+    return 1
+  fi
+  if [ -e src/removed-early.tsx ] || [ -n "$(git ls-files -- src/removed-early.tsx)" ]; then
+    problem "完整树同步验证：上游早已删除的旧文件仍然残留"
+    return 1
+  fi
+  if [ -e src/.diag.ts ] || [ -e src/old.tsx.orig ] || [ -n "$(git ls-files -- src/.diag.ts src/old.tsx.orig)" ]; then
+    problem "完整树同步验证：历史临时文件仍然残留"
+    return 1
+  fi
+  if ! grep -q '保存' src/keep.tsx; then
+    problem "完整树同步验证：结构一致的本地译文被覆盖"
+    return 1
+  fi
+  if ! grep -q '本地译文' docs.md; then
+    problem "完整树同步验证：非代码文件的合法译文被覆盖"
+    return 1
+  fi
+  if grep -q '漂移' src/drift.tsx || ! grep -q 'Stable' src/drift.tsx; then
+    problem "完整树同步验证：结构漂移的本地代码没有恢复上游版本"
+    return 1
+  fi
+  if grep -q '标题' src/keys.tsx || ! grep -q '"title"' src/keys.tsx || ! grep -q 'labels.title' src/keys.tsx; then
+    problem "完整树同步验证：被翻译的对象键或属性访问没有恢复成上游英文"
+    return 1
+  fi
+  if ! grep -q 'export const removed' src/exports.tsx; then
+    problem "完整树同步验证：本地缺失的导出没有随上游完整恢复"
+    return 1
+  fi
+  if ! grep -q 'lockfileVersion: v2' pnpm-lock.yaml; then
+    problem "完整树同步验证：旧锁文件没有被上游版本修复"
+    return 1
+  fi
+  tracked_mode="$(git ls-files --stage -- src/mode.tsx | awk '{print $1}')"
+  if [ "$tracked_mode" != "100755" ] || [ ! -x src/mode.tsx ]; then
+    problem "完整树同步验证：可执行权限没有采用上游版本（${tracked_mode:-空}）"
+    return 1
+  fi
+  if [ ! -L src/link-target ] || [ "$(readlink src/link-target)" != "old.tsx" ]; then
+    problem "完整树同步验证：符号链接类型没有采用上游版本"
+    return 1
+  fi
+  actual_entry="$(git ls-files --stage -- src/cache.orig)"
+  if [[ "$actual_entry" != "160000 4444444444444444444444444444444444444444 0"$'\t'"src/cache.orig" ]]; then
+    problem "完整树同步验证：名称匹配临时后缀的 gitlink 被破坏（实际：${actual_entry:-<缺失>}）"
+    return 1
+  fi
+  actual_entry="$(git ls-files --stage -- src/type-switch)"
+  if [[ "$actual_entry" != "160000 3333333333333333333333333333333333333333 0"$'\t'"src/type-switch" ]]; then
+    problem "完整树同步验证：gitlink 类型转换没有采用上游版本（实际：${actual_entry:-<缺失>}）"
+    return 1
+  fi
+  if [ "$(git show HEAD:.github/workflows/ci.yml)" != "$local_workflow" ]; then
+    problem "完整树同步验证：受保护工作流被上游覆盖"
+    return 1
+  fi
+  if [ "$(git show HEAD:.github/scripts/local.sh)" != "$local_script" ]; then
+    problem "完整树同步验证：受保护脚本被上游覆盖"
+    return 1
+  fi
+
+  # stage-worktree 必须同时清理未跟踪和已跟踪的临时残留，且不能吞掉正常改动。
+  printf 'tracked diag\n' > src/.diag.ts
+  printf 'tracked diffchk\n' > src/.diffchk-tmp.ts
+  printf 'tracked orig\n' > src/old.tsx.orig
+  git add -f src/.diag.ts src/.diffchk-tmp.ts src/old.tsx.orig
+  git commit -qm tracked-residue
+  printf 'untracked rej\n' > src/old.tsx.rej
+  printf 'untracked backup\n' > src/old.tsx.bak
+  printf 'unexpected untracked file\n' > src/unrelated-debug.ts
+  mkdir -p .github/i18n-metrics
+  printf '{"run":"stage-test"}\n' > .github/i18n-metrics/stage-test.jsonl
+  printf 'changed\n' >> src/live.tsx
+  if ! bash "$SRC/.github/scripts/stage-worktree.sh"; then
+    problem "暂存清理验证：stage-worktree.sh 执行失败"
+    return 1
+  fi
+  if git ls-files --stage | awk '$1 != "160000" { sub(/^[^\t]*\t/, ""); print }' \
+    | grep -Eq '(^|/)(\.diag\.|\.diffchk-|.*\.(orig|rej|bak|swp|swo|~$))'; then
+    problem "暂存清理验证：临时残留仍留在索引"
+    return 1
+  fi
+  if [ -e src/.diag.ts ] || [ -e src/.diffchk-tmp.ts ] || [ -e src/old.tsx.orig ] || [ -e src/old.tsx.rej ] || [ -e src/old.tsx.bak ]; then
+    problem "暂存清理验证：临时残留仍留在工作树"
+    return 1
+  fi
+  staged_paths="$(git diff --cached --name-only | sort)"
+  if ! printf '%s\n' "$staged_paths" | grep -qx 'src/live.tsx'; then
+    problem "暂存清理验证：正常源码改动没有被暂存"
+    return 1
+  fi
+  if git ls-files --error-unmatch src/unrelated-debug.ts >/dev/null 2>&1; then
+    problem "暂存清理验证：未识别的未跟踪文件被静默带入提交"
+    return 1
+  fi
+  if ! git ls-files --error-unmatch .github/i18n-metrics/stage-test.jsonl >/dev/null 2>&1; then
+    problem "暂存清理验证：按运行生成的指标文件没有被暂存"
+    return 1
+  fi
+  actual_entry="$(git ls-files --stage -- src/cache.orig)"
+  if [[ "$actual_entry" != "160000 4444444444444444444444444444444444444444 0"$'\t'"src/cache.orig" ]]; then
+    problem "暂存清理验证：名称匹配临时后缀的 gitlink 被临时清理误删"
+    return 1
+  fi
+  for step in src/.diag.ts src/.diffchk-tmp.ts src/old.tsx.orig; do
+    if ! git diff --cached --name-status -- "$step" | grep -q '^D'; then
+      problem "暂存清理验证：${step} 的删除没有被暂存，提交后仍会留在快照"
+      return 1
+    fi
+  done
+  git commit -qm cleanup-residue
+  printf '  ✓ 完整上游树、配置/锁文件、AST/键漂移、导出恢复、权限/链接/gitlink 与残留清理都能收敛\n'
+}
+
+assert_workflow_guards() {
+  local workflow="$SRC/.github/workflows/localize-zh.yml"
+  local setup_line sync_line step block quality_conditions
+  local fixup_line reverify_line commit_line fixup_block
+
+  if [ ! -f "$workflow" ]; then
+    problem "工作流静态验证：找不到 $workflow"
+    return 1
+  fi
+  setup_line="$(grep -nF '      - name: Setup Node' "$workflow" | cut -d: -f1 | head -1)"
+  sync_line="$(grep -nF '      - name: 同步上游代码' "$workflow" | cut -d: -f1 | head -1)"
+  if [ -z "$setup_line" ] || [ -z "$sync_line" ] || [ "$setup_line" -ge "$sync_line" ]; then
+    problem "工作流静态验证：Setup Node 必须在同步上游代码之前"
+    return 1
+  fi
+  if ! grep -qF 'I18N_TYPESCRIPT_PATH=' "$workflow" || ! grep -qF 'typescript@${ts_version}' "$workflow"; then
+    problem "工作流静态验证：同步步骤没有准备与上游一致的 TypeScript"
+    return 1
+  fi
+  for step in '安装 Codex CLI' '安装 pnpm' '安装依赖' '生成 Prisma Client'; do
+    block="$(grep -A3 -F "      - name: ${step}" "$workflow" || true)"
+    if printf '%s\n' "$block" | grep -q 'has_candidates'; then
+      problem "工作流静态验证：${step} 仍错误依赖队列非空，队列为空时 fixup 会缺 pnpm/Codex"
+      return 1
+    fi
+  done
+  if ! grep -qF 'bash scripts/pnpm-install-without-desktop.sh --frozen-lockfile' "$workflow"; then
+    problem "工作流静态验证：依赖安装没有使用最新的无桌面安装脚本"
+    return 1
+  fi
+  if ! grep -qF '      - name: 质量门禁' "$workflow" || ! grep -qF 'id: quality' "$workflow"; then
+    problem "工作流静态验证：缺少最终质量门禁"
+    return 1
+  fi
+  quality_conditions="$(grep -cF "steps.quality.outputs.passed == 'true'" "$workflow" || true)"
+  if [ "$quality_conditions" -lt 2 ]; then
+    problem "工作流静态验证：压缩提交或后续调度没有依赖质量门禁输出"
+    return 1
+  fi
+  block="$(grep -A8 -F '      - name: 压缩为单个提交并强推' "$workflow" || true)"
+  if ! printf '%s\n' "$block" | grep -qF 'steps.quality.outcome == '\''success'\'''; then
+    problem "工作流静态验证：压缩提交没有要求质量门禁成功"
+    return 1
+  fi
+  block="$(grep -A8 -F '      - name: 继续排队或收尾' "$workflow" || true)"
+  if ! printf '%s\n' "$block" | grep -qF 'steps.quality.outcome == '\''success'\'''; then
+    problem "工作流静态验证：后续排队或触发镜像没有要求质量门禁成功"
+    return 1
+  fi
+
+  fixup_line="$(grep -nF '      - name: 用 Codex 同步失效的测试断言' "$workflow" | cut -d: -f1 | head -1)"
+  reverify_line="$(grep -nF '      - name: 复验单元测试与集成测试' "$workflow" | cut -d: -f1 | head -1)"
+  commit_line="$(grep -nF '      - name: 提交并推送断言修复' "$workflow" | cut -d: -f1 | head -1)"
+  if [ -z "$fixup_line" ] || [ -z "$reverify_line" ] || [ -z "$commit_line" ] || [ "$fixup_line" -ge "$reverify_line" ] || [ "$reverify_line" -ge "$commit_line" ]; then
+    problem "工作流静态验证：断言修复必须在复验通过后再提交推送"
+    return 1
+  fi
+  fixup_block="$(sed -n "${fixup_line},$((reverify_line - 1))p" "$workflow")"
+  if printf '%s\n' "$fixup_block" | grep -qF 'git push '; then
+    problem "工作流静态验证：断言修复步骤在复验前就推送了未经验证的改动"
+    return 1
+  fi
+  block="$(sed -n "${commit_line},$((commit_line + 5))p" "$workflow")"
+  if ! printf '%s\n' "$block" | grep -qF "steps.reverify.outputs.passed == 'true'" || ! printf '%s\n' "$block" | grep -qF 'inputs.dry_run != true'; then
+    problem "工作流静态验证：断言修复提交没有同时要求复验通过且非 dry-run"
+    return 1
+  fi
+}
+
 assert_merge_remote_resolution
 assert_sync_conflict_resolution
+assert_sync_tree_convergence
+assert_workflow_guards
 
 # ---------- 造一个「上游」仓库：40 个带英文 JSX 文案的文件 ----------
 mkdir -p "$UP/src"
@@ -281,6 +583,7 @@ git config user.email fork@example.com
 git config user.name fork
 mkdir -p .github/scripts
 cp "$SRC/.github/scripts/i18n-candidates.sh" "$SRC/.github/scripts/i18n-ledger.mjs" .github/scripts/
+  cp "$SRC/.github/scripts/sync-upstream-tree.mjs" .github/scripts/
 for f in src/*.tsx; do
   perl -pi -e 's/>Save changes item ([^<]*)</>保存更改条目 $1</' "$f"
 done

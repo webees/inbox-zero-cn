@@ -124,6 +124,12 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Setup Node
+        if: steps.config.outputs.configured == 'true' && steps.dedupe.outputs.skip != 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
       - name: 同步上游代码
         id: sync
         if: steps.config.outputs.configured == 'true' && steps.dedupe.outputs.skip != 'true'
@@ -154,14 +160,21 @@ jobs:
           echo "updated=true" >> "$GITHUB_OUTPUT"
 
           # 同步与冲突解析统一由脚本处理，工作流与离线仿真共用同一套逻辑。
+          # AST 指纹必须使用与上游一致的 TypeScript 版本，避免解析器差异造成误判。
+          if ! ts_version="$(git show "$upstream_tip:apps/web/package.json" | node -e '
+            const fs = require("node:fs");
+            const pkg = JSON.parse(fs.readFileSync(0, "utf8"));
+            const version = pkg.devDependencies?.typescript ?? pkg.dependencies?.typescript;
+            if (!version) process.exit(1);
+            process.stdout.write(String(version));
+          ')"; then
+            echo "::error title=同步上游失败::无法从上游 apps/web/package.json 读取 TypeScript 版本。"
+            exit 1
+          fi
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/i18n-sync-tool" "typescript@${ts_version}" >/dev/null
+          export I18N_TYPESCRIPT_PATH="$RUNNER_TEMP/i18n-sync-tool/node_modules/typescript"
           bash .github/scripts/merge-upstream.sh "$upstream_tip"
           echo "已按上游覆盖：${UPSTREAM_REPO}（${UPSTREAM_BRANCH}）"
-
-      - name: Setup Node
-        if: steps.config.outputs.configured == 'true' && steps.dedupe.outputs.skip != 'true'
-        uses: actions/setup-node@v4
-        with:
-          node-version: "24"
 
       - name: 确保 ripgrep 可用
         # 全仓库扫描依赖 rg；runner 镜像不保证预装，
@@ -219,15 +232,15 @@ jobs:
           fi
 
       - name: 安装 Codex CLI
-        if: steps.config.outputs.configured == 'true' && steps.sync.outcome == 'success' && steps.sync.outputs.updated == 'true' && steps.queue.outputs.has_candidates == 'true'
+        if: steps.config.outputs.configured == 'true' && steps.sync.outcome == 'success' && steps.sync.outputs.updated == 'true'
         run: npm install -g @openai/codex
 
       - name: 安装 pnpm
-        if: steps.config.outputs.configured == 'true' && steps.sync.outcome == 'success' && steps.sync.outputs.updated == 'true' && steps.queue.outputs.has_candidates == 'true'
+        if: steps.config.outputs.configured == 'true' && steps.sync.outcome == 'success' && steps.sync.outputs.updated == 'true'
         uses: pnpm/action-setup@v4
 
       - name: 安装依赖
-        if: steps.config.outputs.configured == 'true' && steps.sync.outcome == 'success' && steps.sync.outputs.updated == 'true' && steps.queue.outputs.has_candidates == 'true'
+        if: steps.config.outputs.configured == 'true' && steps.sync.outcome == 'success' && steps.sync.outputs.updated == 'true'
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
           UPSTREAM_BRANCH: ${{ vars.UPSTREAM_BRANCH || 'main' }}
@@ -237,7 +250,7 @@ jobs:
           # 但 squash 会偶尔把上游的依赖升级覆盖回旧版本，于是 lockfile 与 manifest 不一致，
           # `--frozen-lockfile` 直接失败（历史上汉化运行 59 秒就挂在「安装依赖」，
           # 镜像构建也因为同一个原因双架构全挂）。这里检测到漂移就按上游版本还原再装一次。
-          if ! pnpm install --frozen-lockfile; then
+          if ! bash scripts/pnpm-install-without-desktop.sh --frozen-lockfile; then
             echo "::warning title=依赖文件与上游漂移::已按上游版本还原依赖文件后重试安装。"
             git fetch --no-tags upstream "$UPSTREAM_BRANCH"
             git checkout FETCH_HEAD -- '*package.json' pnpm-workspace.yaml pnpm-lock.yaml
@@ -245,11 +258,11 @@ jobs:
             git rm -r -q --ignore-unmatch patches >/dev/null 2>&1 || true
             git checkout FETCH_HEAD -- patches
             bash .github/scripts/stage-worktree.sh
-            pnpm install --frozen-lockfile
+            bash scripts/pnpm-install-without-desktop.sh --frozen-lockfile
           fi
 
       - name: 生成 Prisma Client
-        if: steps.config.outputs.configured == 'true' && steps.sync.outcome == 'success' && steps.sync.outputs.updated == 'true' && steps.queue.outputs.has_candidates == 'true'
+        if: steps.config.outputs.configured == 'true' && steps.sync.outcome == 'success' && steps.sync.outputs.updated == 'true'
         run: pnpm -F inbox-zero-ai exec prisma generate
 
       - name: 分批汉化并逐批提交
@@ -667,6 +680,7 @@ jobs:
           LOCALIZE_PROMPT_PATH: ${{ inputs.prompt_path }}
         run: |
           set -euo pipefail
+          echo "timed_out=false" >> "$GITHUB_OUTPUT"
           instruction=""
           if [ "${{ steps.verify.outputs.failed }}" = "true" ]; then
             failing="$(tr '\n' ' ' < "$RUNNER_TEMP/verify/failing-tests.txt" 2>/dev/null | tr -s ' ' || true)"
@@ -688,44 +702,70 @@ jobs:
           METRICS_DIR=".github/i18n-metrics"
           METRICS_FILE="${METRICS_DIR}/${GITHUB_RUN_ID}.jsonl"
           mkdir -p "$METRICS_DIR"
+          set +e
           timeout --signal=TERM --kill-after=60 "$CODEX_BATCH_SECONDS" codex exec --json \
             --sandbox "${CODEX_SANDBOX}" \
             -C "$GITHUB_WORKSPACE" \
             "${instruction}$(cat "$fixup_prompt")" \
-            > "$fixup_log" 2>&1 \
-            || echo "::warning::测试断言同步达到时长上限。"
+            > "$fixup_log" 2>&1
+          codex_exit=$?
+          set -e
+          timed_out=false
+          codex_failed=false
+          if [ "$codex_exit" -eq 124 ] || [ "$codex_exit" -eq 137 ]; then
+            timed_out=true
+            echo "::warning title=Codex 断言同步超时::已超过 ${CODEX_BATCH_SECONDS}s，不提交超时留下的半成品改动。"
+          elif [ "$codex_exit" -ne 0 ]; then
+            codex_failed=true
+            echo "::error title=Codex 断言同步失败::退出码 ${codex_exit}，不提交不完整的修复。"
+          fi
+
+          if [ "$timed_out" = "true" ]; then
+            echo "timed_out=true" >> "$GITHUB_OUTPUT"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            node .github/scripts/i18n-token-metrics.mjs \
+              --append "${METRICS_FILE}" \
+              --label "round=${ROUND:-0} fixup-timeout cfg=b${QUEUE_BATCH_SIZE}-r${CODEX_REASONING_EFFORT}-${LOCALIZE_PROMPT_VARIANT}" \
+              --files 0 \
+              --changed 0 \
+              --summary "$fixup_log" | tee -a "$GITHUB_STEP_SUMMARY" || true
+            exit 0
+          fi
+          if [ "$codex_failed" = "true" ]; then
+            node .github/scripts/i18n-token-metrics.mjs \
+              --append "${METRICS_FILE}" \
+              --label "round=${ROUND:-0} fixup-error cfg=b${QUEUE_BATCH_SIZE}-r${CODEX_REASONING_EFFORT}-${LOCALIZE_PROMPT_VARIANT}" \
+              --files 0 \
+              --changed 0 \
+              --summary "$fixup_log" | tee -a "$GITHUB_STEP_SUMMARY" || true
+            exit 1
+          fi
+
           pnpm exec biome format --write >/dev/null 2>&1 || true
           bash .github/scripts/protect-workflows.sh
           bash .github/scripts/fix-literal-keys.sh
           bash .github/scripts/stage-worktree.sh
-          changed_count=$(git diff --cached --name-only | rg -c . || true)
+          changed_count=$(git diff --cached --name-only | rg -v '^\.github/i18n-metrics/' | rg -c . || true)
           node .github/scripts/i18n-token-metrics.mjs \
             --append "${METRICS_FILE}" \
             --label "round=${ROUND:-0} fixup cfg=b${QUEUE_BATCH_SIZE}-r${CODEX_REASONING_EFFORT}-${LOCALIZE_PROMPT_VARIANT}" \
             --files "${changed_count:-0}" \
             --changed "${changed_count:-0}" \
             --summary "$fixup_log" | tee -a "$GITHUB_STEP_SUMMARY" || true
-          if git diff --cached --quiet; then
+          if [ "${changed_count:-0}" = "0" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "没有产生需要提交的测试改动。"
             exit 0
           fi
           echo "changed=true" >> "$GITHUB_OUTPUT"
-          git commit -m "chore(i18n): 同步失效的测试断言"
-          if ! git push origin "HEAD:${TARGET_BRANCH}"; then
-            echo "推送被拒绝，合并远端后重试。"
-            bash .github/scripts/merge-remote.sh "${TARGET_BRANCH}"
-            git push origin "HEAD:${TARGET_BRANCH}"
-          fi
 
       - name: 复验单元测试与集成测试
         id: reverify
-        # 只在断言同步真的改了东西时才复验，省掉一次全量套件（约 7 分钟）。
-        # 复验本身仍只作提示、不掐断链条：这里剩下的失败几乎都是 runner 负载下的超时抖动
-        # （日志里只有 "Test timed out"），真正的硬门禁是 push 之后自动跑的 Run Tests。
-        continue-on-error: true
-        if: steps.config.outputs.configured == 'true' && steps.sync.outcome == 'success' && steps.sync.outputs.updated == 'true' && steps.verify.outputs.failed == 'true' && steps.fixup.outputs.changed == 'true'
+        # 断言同步改动后必须同时复验测试与构建；两项都通过才允许压缩提交与推进链条。
+        if: steps.config.outputs.configured == 'true' && steps.sync.outcome == 'success' && steps.sync.outputs.updated == 'true' && steps.fixup.outputs.changed == 'true' && (steps.verify.outputs.failed == 'true' || steps.buildcheck.outputs.passed == 'false')
         env:
+          NODE_OPTIONS: "--max_old_space_size=16384"
+          NODE_ENV: production
           RUN_AI_TESTS: "false"
           DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/postgres"
           DIRECT_URL: "postgresql://postgres:postgres@localhost:5432/postgres"
@@ -737,6 +777,7 @@ jobs:
           GOOGLE_PUBSUB_TOPIC_NAME: "topic"
           EMAIL_ENCRYPT_SECRET: "secret"
           EMAIL_ENCRYPT_SALT: "salt"
+          DEFAULT_LLMS: "openai:gpt-5.4-mini"
           INTERNAL_API_KEY: "secret"
           NEXT_PUBLIC_BASE_URL: "http://localhost:3000"
         run: |
@@ -748,24 +789,87 @@ jobs:
           integration_exit=$?
           pnpm -r --no-bail --filter '!inbox-zero-ai' --if-present test > "$RUNNER_TEMP/verify/re-packages.log" 2>&1
           packages_exit=$?
+          pnpm -F inbox-zero-ai build:ci > "$RUNNER_TEMP/verify/re-build.log" 2>&1
+          build_exit=$?
           set -e
           tail -n 15 "$RUNNER_TEMP/verify/re-unit.log" || true
           tail -n 15 "$RUNNER_TEMP/verify/re-integration.log" || true
           tail -n 15 "$RUNNER_TEMP/verify/re-packages.log" || true
-          if [ "$unit_exit" = "0" ] && [ "$integration_exit" = "0" ] && [ "$packages_exit" = "0" ]; then
+          tail -n 20 "$RUNNER_TEMP/verify/re-build.log" || true
+          if [ "$unit_exit" = "0" ] && [ "$integration_exit" = "0" ] && [ "$packages_exit" = "0" ] && [ "$build_exit" = "0" ]; then
             echo "passed=true" >> "$GITHUB_OUTPUT"
-            echo "复验通过。"
+            echo "测试与构建复验通过。"
             exit 0
           fi
           echo "passed=false" >> "$GITHUB_OUTPUT"
           {
-            echo "### 复验未通过（已按抖动处理，未中断链条）"
+            echo "### 复验未通过（质量门禁将阻断提交与后续调度）"
             echo '```'
             tail -n 20 "$RUNNER_TEMP/verify/re-unit.log" || true
+            tail -n 20 "$RUNNER_TEMP/verify/re-integration.log" || true
+            tail -n 20 "$RUNNER_TEMP/verify/re-build.log" || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-          echo "::warning title=复验未通过::失败详情已写入 step summary；push 触发的 Run Tests 仍是硬门禁，链条继续推进。"
+          echo "::warning title=复验未通过::失败详情已写入 step summary；不会压缩提交、排队下一轮或触发镜像构建。"
           exit 0
+
+      - name: 提交并推送断言修复
+        if: "!cancelled() && steps.config.outputs.configured == 'true' && steps.sync.outcome == 'success' && steps.sync.outputs.updated == 'true' && steps.fixup.outputs.changed == 'true' && steps.reverify.outputs.passed == 'true' && inputs.dry_run != true"
+        env:
+          TARGET_BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if git diff --cached --quiet; then
+            echo "没有需要推送的断言修复。"
+            exit 0
+          fi
+          git commit -m "chore(i18n): 同步失效的测试断言"
+          if ! git push origin "HEAD:${TARGET_BRANCH}"; then
+            echo "推送被拒绝，合并远端后重试。"
+            bash .github/scripts/merge-remote.sh "${TARGET_BRANCH}"
+            git push origin "HEAD:${TARGET_BRANCH}"
+          fi
+
+      - name: 质量门禁
+        id: quality
+        if: "!cancelled() && steps.config.outputs.configured == 'true' && steps.sync.outcome == 'success' && steps.sync.outputs.updated == 'true'"
+        run: |
+          set -euo pipefail
+          passed=true
+          reasons=()
+          verify_failed="${{ steps.verify.outputs.failed }}"
+          build_passed="${{ steps.buildcheck.outputs.passed }}"
+          if [ "${{ steps.verify.outcome }}" != "success" ] || { [ "$verify_failed" != "true" ] && [ "$verify_failed" != "false" ]; }; then
+            passed=false
+            reasons+=("测试步骤未产出可靠结果（outcome=${{ steps.verify.outcome }}，failed=${verify_failed:-空}）")
+          fi
+          if [ "${{ steps.buildcheck.outcome }}" != "success" ] || { [ "$build_passed" != "true" ] && [ "$build_passed" != "false" ]; }; then
+            passed=false
+            reasons+=("类型与构建校验未产出可靠结果（outcome=${{ steps.buildcheck.outcome }}，passed=${build_passed:-空}）")
+          fi
+          if [ "$verify_failed" = "true" ] || [ "$build_passed" = "false" ]; then
+            if [ "${{ steps.fixup.outcome }}" != "success" ]; then
+              passed=false
+              reasons+=("Codex 断言同步未成功（outcome=${{ steps.fixup.outcome }}）")
+            elif [ "${{ steps.fixup.outputs.timed_out }}" = "true" ]; then
+              passed=false
+              reasons+=("Codex 断言同步超时，已拒绝提交半成品")
+            elif [ "${{ steps.fixup.outputs.changed }}" != "true" ]; then
+              passed=false
+              reasons+=("测试或构建失败后 Codex 没有产生修复改动")
+            elif [ "${{ steps.reverify.outcome }}" != "success" ] || [ "${{ steps.reverify.outputs.passed }}" != "true" ]; then
+              passed=false
+              reasons+=("断言同步后复验测试与构建仍未通过")
+            fi
+          fi
+          if [ "$passed" = "true" ]; then
+            echo "passed=true" >> "$GITHUB_OUTPUT"
+            echo "质量门禁通过。"
+            exit 0
+          fi
+          echo "passed=false" >> "$GITHUB_OUTPUT"
+          printf '::error title=质量门禁未通过::%s\n' "${reasons[*]}"
+          exit 1
 
       - name: 汇总 token 成本指标
         if: always() && steps.config.outputs.configured == 'true' && steps.sync.outcome == 'success' && steps.sync.outputs.updated == 'true'
@@ -798,10 +902,8 @@ jobs:
           dry_run: "false"
 
       - name: 压缩为单个提交并强推
-        # 即使后续步骤（如单元测试）失败也要压缩：否则 main 会残留在多个批次提交上，违背"始终只领先上游 1 个提交"。
-        # 只要上游有更新就压缩推送，不再要求"队列里有待汉化文件"：否则上游改动会在
-        # 没有待译文案的那些轮次里被合并却推不上去（历史上 38804443270 就是这样丢的）。
-        if: "!cancelled() && steps.config.outputs.configured == 'true' && steps.sync.outcome == 'success' && steps.sync.outputs.updated == 'true' && inputs.dry_run != true"
+        # 只有质量门禁通过才压缩推送；测试、构建或断言同步失败时绝不能让坏快照继续推进。
+        if: "!cancelled() && steps.config.outputs.configured == 'true' && steps.sync.outcome == 'success' && steps.sync.outputs.updated == 'true' && steps.quality.outcome == 'success' && steps.quality.outputs.passed == 'true' && inputs.dry_run != true"
         env:
           UPSTREAM_BRANCH: ${{ vars.UPSTREAM_BRANCH || 'main' }}
           TARGET_BRANCH: ${{ github.ref_name }}
@@ -857,9 +959,8 @@ jobs:
       - name: 继续排队或收尾
         # 队列还有待办 → 自动重排下一轮（靠账本续跑，不重复处理已完成文件）；
         # 队列清空 → 触发 GHCR 镜像打包，一条链到此结束。
-        # 不依赖整条 job success()：末端复验/清理的偶发抖动不该把链条掐停。
-        # 同样不再要求"队列里有待汉化文件"：上游有更新就要把镜像重打一遍。
-        if: "!cancelled() && steps.config.outputs.configured == 'true' && steps.sync.outcome == 'success' && steps.sync.outputs.updated == 'true' && steps.localize.outcome != 'failure'"
+        # 质量门禁失败时停在本轮，绝不调度下一轮或用坏快照触发镜像构建。
+        if: "!cancelled() && steps.config.outputs.configured == 'true' && steps.sync.outcome == 'success' && steps.sync.outputs.updated == 'true' && steps.quality.outcome == 'success' && steps.quality.outputs.passed == 'true' && steps.localize.outcome != 'failure'"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REMAINING: ${{ steps.localize.outputs.remaining }}
