@@ -405,13 +405,9 @@ function ConversationReader({
   onMarkRead: (read: boolean) => void;
 }) {
   if (conversation.status === "loading")
-    return <div style={styles.emptyReader}>Loading…</div>;
+    return <div style={styles.emptyReader}>正在加载…</div>;
   if (conversation.error)
-    return (
-      <div style={styles.emptyReader}>
-        This conversation could not be loaded.
-      </div>
-    );
+    return <div style={styles.emptyReader}>无法加载此会话。</div>;
 
   const messages = conversation.data?.messages ?? [];
   const header = messages.at(-1);
@@ -429,13 +425,13 @@ function ConversationReader({
       }}
       renderLoadMoreButton={({ disabled, onClick }) => (
         <button disabled={disabled} onClick={onClick} type="button">
-          Next messages
+          下一批消息
         </button>
       )}
     >
       {onPreviousPage ? (
         <button onClick={onPreviousPage} type="button">
-          Previous messages
+          上一批消息
         </button>
       ) : null}
       <MailReaderToolbar
@@ -450,12 +446,12 @@ function ConversationReader({
         onBackToInbox={onBack}
         onMarkRead={() => onMarkRead(true)}
         onMarkUnread={() => onMarkRead(false)}
-        subject={header?.metadata.subject || "Conversation"}
+        subject={header?.metadata.subject || "会话"}
       />
       <MailMessageStack
         messages={messages.map((message) => ({
           id: message.key.messageId,
-          subject: message.metadata.subject || "(no subject)",
+          subject: message.metadata.subject || "（无主题）",
           from: message.metadata.from,
           receivedAtMs: message.metadata.receivedAtMs,
           body:

@@ -49,7 +49,7 @@ const logos: {
     ],
   },
   {
-    name: "Wordmark on light",
+    name: "浅色背景文字标志",
     theme: "light",
     preview: <Logo className="h-7 w-auto text-gray-900" />,
     downloads: [
@@ -73,7 +73,7 @@ const logos: {
 
 const colors = [
   { name: "天蓝色", hex: "#67B0F2" },
-  { name: "Inbox 蓝", hex: "#3478F6" },
+  { name: "收件箱蓝", hex: "#3478F6" },
   { name: "墨色", hex: "#111827" },
   { name: "白色", hex: "#FFFFFF" },
 ];

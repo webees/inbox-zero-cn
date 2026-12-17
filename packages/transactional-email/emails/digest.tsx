@@ -189,7 +189,7 @@ export default function DigestEmail(props: DigestEmailProps) {
                         {item.subject}
                       </Text>
                       <Text className="text-[14px] text-gray-700 mt-[2px] mb-0">
-                        From:{" "}
+                        来自：{" "}
                         <span className="font-medium text-gray-800">
                           {item.from}
                         </span>
@@ -311,16 +311,16 @@ DigestEmail.PreviewProps = {
   unsubscribeToken: "123",
   emailAccountId: "123",
   ruleNames: {
-    newsletter: "Newsletter",
-    receipt: "Receipt",
-    marketing: "Marketing",
-    calendar: "Calendar",
-    coldEmail: "Cold Email",
-    notification: "Notification",
-    toReply: "To Reply",
-    travel: "Travel",
-    funnyStuff: "Funny Stuff",
-    orders: "Orders",
+    newsletter: "新闻简报",
+    receipt: "收据",
+    marketing: "营销",
+    calendar: "日历",
+    coldEmail: "冷邮件",
+    notification: "通知",
+    toReply: "待回复",
+    travel: "旅行",
+    funnyStuff: "趣味内容",
+    orders: "订单",
   },
   newsletter: [
     {
@@ -335,9 +335,9 @@ DigestEmail.PreviewProps = {
     },
     {
       from: "Product Hunt Daily",
-      subject: "🚀 Today's hottest tech products",
+      subject: "🚀 今日最热门科技产品",
       content:
-        "Claude Projects: Anthropic's new workspace for organizing AI conversations (847 upvotes)",
+        "Claude Projects：Anthropic 用于整理 AI 对话的新工作区（847 个赞）",
     },
     {
       from: "TechCrunch",
@@ -452,7 +452,7 @@ DigestEmail.PreviewProps = {
         "标题：季度回顾\n日期：5 月 26 日星期五下午 2:00 - 4:00 • A 会议室",
     },
     {
-      from: "Personal Calendar",
+      from: "个人日历",
       subject: "牙医预约",
       content:
         "标题：牙医预约\n日期：5 月 29 日星期一上午 9:30 • 市中心牙科诊所",
@@ -619,21 +619,21 @@ export const generateDigestSubject = (props: DigestEmailProps): string => {
     .slice(0, 3);
 
   if (topCategories.length === 0) {
-    return "Your email digest";
+    return "你的邮件摘要";
   }
 
   if (topCategories.length === 1) {
     const { name, count } = topCategories[0];
-    return `Summary of ${count} ${name} email${count === 1 ? "" : "s"}`;
+    return `${count} 封${name}邮件的摘要`;
   }
 
   if (topCategories.length === 2) {
     const [first, second] = topCategories;
-    return `Summary of ${first.count} ${first.name} and ${second.count} ${second.name} emails`;
+    return `共 ${first.count} 封${first.name}邮件和 ${second.count} 封${second.name}邮件的摘要`;
   }
 
   const [first, second, third] = topCategories;
-  return `Summary of ${first.count} ${first.name}, ${second.count} ${second.name} and ${third.count} ${third.name} emails`;
+  return `共 ${first.count} 封${first.name}邮件、${second.count} 封${second.name}邮件和 ${third.count} 封${third.name}邮件的摘要`;
 };
 
 const normalizeCategoryData = (
