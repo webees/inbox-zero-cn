@@ -72,100 +72,97 @@ const slackPreviews: SlackPreview[] = [
       actionType: ActionType.DRAFT_MESSAGING_CHANNEL,
       email: {
         headers: {
-          from: "Avery Customer <avery.customer@example.com>",
-          subject: "Question about the launch checklist and rollout timeline",
+          from: "Avery 客户 <avery.customer@example.com>",
+          subject: "关于上线检查清单和发布时间线的问题",
         },
-        snippet:
-          "Could you confirm whether the migration checklist includes SSO, billing handoff, and a rollback plan?",
+        snippet: "能否确认迁移检查清单是否包含 SSO、账单交接和回滚方案？",
         textPlain:
-          "Could you confirm whether the migration checklist includes SSO, billing handoff, and a rollback plan? The implementation team also had a few notes from the kickoff.\n\nOn Friday, Jane wrote:\n> We should confirm this covers the rollout checklist.",
+          "能否确认迁移检查清单是否包含 SSO、账单交接和回滚方案？实施团队在启动会上还提出了一些备注。\n\n周五，Jane 写道：\n> 我们应该确认其中是否包含发布检查清单。",
       },
       draftContent:
-        "Thanks for sending this over. The checklist covers SSO and billing handoff, and I added a rollback section for the implementation team to review.",
+        "感谢你把这些内容发过来。检查清单涵盖了 SSO 和账单交接，我还为实施团队新增了回滚方案章节以供审阅。",
       openLink: {
-        label: "Open in Gmail",
+        label: "在 Gmail 中打开",
         url: "https://mail.example.com/thread/demo",
       },
     }) as SlackBlock[],
   },
   {
-    title: "Email notification",
+    title: "邮件通知",
     blocks: buildSlackRuleNotificationPreviewBlocks({
       actionId: "demo-notify-action",
       actionType: ActionType.NOTIFY_MESSAGING_CHANNEL,
       email: {
         headers: {
-          from: "Billing Team <billing@example.com>",
-          subject: "Receipt and account update",
+          from: "账单团队 <billing@example.com>",
+          subject: "收据与账号更新",
         },
         snippet:
-          "Your receipt is attached. Please review the account details and forward this to the finance workspace if everything looks correct.",
+          "你的收据已附上。请核对账号详情，如无问题，请将其转发至财务工作区。",
       },
       openLink: {
-        label: "Open in Gmail",
+        label: "在 Gmail 中打开",
         url: "https://mail.example.com/thread/demo",
       },
     }) as SlackBlock[],
   },
   {
-    title: "Follow-up awaiting reply",
+    title: "等待回复的跟进",
     blocks: buildFollowUpReminderBlocks({
-      subject: "Contract terms and final approval next steps",
-      counterpartyName: "Jane Partner",
+      subject: "合同条款与最终审批后续步骤",
+      counterpartyName: "Jane 合作伙伴",
       counterpartyEmail: "jane.partner@example.com",
       trackerType: ThreadTrackerType.AWAITING,
       daysSinceSent: 4,
       snippet:
-        "Wanted to check whether the redlines have landed.\n> On Friday, Jane wrote: We will review this with legal and reply shortly.",
+        "想确认一下修订稿是否已经发来。\n> 周五，Jane 写道：我们会与法务一起审阅并尽快回复。",
       threadLink: "https://mail.example.com/thread/awaiting",
-      threadLinkLabel: "Open in Gmail",
+      threadLinkLabel: "在 Gmail 中打开",
       trackerId: "tracker-awaiting",
     }) as SlackBlock[],
   },
   {
-    title: "Follow-up needs reply",
+    title: "需要回复的跟进",
     blocks: buildFollowUpReminderBlocks({
-      subject:
-        "Implementation questions for the migration plan and launch timeline",
-      counterpartyName: "Alex Customer",
+      subject: "迁移计划与发布时间线的实施问题",
+      counterpartyName: "Alex 客户",
       counterpartyEmail: "alex.customer@example.com",
       trackerType: ThreadTrackerType.NEEDS_REPLY,
       daysSinceSent: 1,
-      snippet:
-        "Could you walk me through the SSO setup and confirm the staging domain before Thursday?",
+      snippet: "能否向我说明 SSO 设置流程，并在周四前确认预发布环境域名？",
       trackerId: "tracker-needs-reply",
     }) as SlackBlock[],
   },
   {
-    title: "Digest with overflow",
+    title: "内容溢出的邮件摘要",
     blocks: buildDigestBlocks({
       date: new Date("2026-04-21T09:00:00Z"),
       ruleNames: {
-        newsletters: "Newsletters",
-        receipts: "Receipts",
+        newsletters: "新闻简报",
+        receipts: "收据",
       },
       itemsByRule: {
         newsletters: [
-          { from: "Acme Weekly", subject: "This week in product updates" },
-          { from: "Design Notes", subject: "Five patterns worth saving" },
-          { from: "Morning Brief", subject: "Markets and tech headlines" },
-          { from: "Dev Digest", subject: "TypeScript changes to know" },
-          { from: "Ops Weekly", subject: "Reliability review" },
-          { from: "Product Hunt", subject: "Launches you might like" },
-          { from: "Security Feed", subject: "New dependency advisories" },
+          { from: "Acme Weekly", subject: "本周产品更新" },
+          { from: "Design Notes", subject: "值得保存的五个patterns" },
+          { from: "Morning Brief", subject: "市场与科技头条" },
+          { from: "Dev Digest", subject: "值得了解的 TypeScript 更新" },
+          { from: "Ops Weekly", subject: "可靠性回顾" },
+          { from: "Product Hunt", subject: "你可能喜欢的新品发布" },
+          { from: "Security Feed", subject: "新的依赖项安全公告" },
         ],
         receipts: [
-          { from: "Stripe", subject: "Your receipt from Example App" },
-          { from: "Cloud Vendor", subject: "Monthly invoice available" },
+          { from: "Stripe", subject: "你从示例应用收到的收据" },
+          { from: "云服务供应商", subject: "月度账单已生成" },
         ],
       },
     }) as SlackBlock[],
   },
   {
-    title: "Meeting briefing",
+    title: "会议简报",
     blocks: buildMeetingBriefingBlocks({
-      meetingTitle: "Customer implementation review",
-      formattedTime: "Today at 2:00 PM",
+      meetingTitle: "客户实施评审",
+      formattedTime: "今天下午 2:00",
       videoConferenceLink: "https://meet.example.com/customer-review",
       eventUrl: "https://calendar.example.com/event/123",
       briefingContent: {
@@ -175,27 +172,24 @@ const slackPreviews: SlackPreview[] = [
             name: "Jamie Lee",
             email: "jamie@example.com",
             bullets: [
-              "Leads platform operations for the customer team",
-              "Last thread asked for status and launch risks",
+              "负责客户团队的平台运营",
+              "最近一次会话询问了进度和上线风险",
             ],
           },
           {
             name: "Morgan Patel",
             email: "morgan@example.com",
-            bullets: [
-              "Owns security review",
-              "Previously requested SSO documentation",
-            ],
+            bullets: ["负责安全审查", "此前曾请求 SSO 文档"],
           },
         ],
         internalTeamMembers: [
-          { name: "Taylor Admin", email: "taylor@example.com" },
+          { name: "Taylor 管理员", email: "taylor@example.com" },
         ],
       },
     }) as SlackBlock[],
   },
   {
-    title: "Document filed",
+    title: "文档已归档",
     blocks: buildDocumentFiledBlocks({
       filename: "invoice-2026-04.pdf",
       folderPath: "Finance/Invoices/2026",
@@ -205,16 +199,15 @@ const slackPreviews: SlackPreview[] = [
     }) as SlackBlock[],
   },
   {
-    title: "Document filing question",
+    title: "文档归档问题",
     blocks: buildDocumentAskBlocks({
       filename: "contract-draft-v2.docx",
       senderEmail: "legal@example.com",
-      reasoning:
-        "This looks like a legal contract, but it mentions two projects.",
+      reasoning: "这看起来像一份法律contract，但其中提到了两个projects。",
     }) as SlackBlock[],
   },
   {
-    title: "App Home",
+    title: "应用主页",
     blocks: buildAppHomeBlocks().blocks as SlackBlock[],
   },
 ];
@@ -224,11 +217,11 @@ export default function SlackComponentsPage() {
     <Container size="6xl">
       <div className="space-y-8 py-8">
         <div className="space-y-3">
-          <TextLink href="/components">← Components</TextLink>
+          <TextLink href="/components">← 组件</TextLink>
           <div className="space-y-2">
-            <PageHeading>Slack Components</PageHeading>
+            <PageHeading>Slack 组件</PageHeading>
             <PageSubHeading>
-              Storybook-style previews for Slack messages sent by Inbox Zero.
+              采用 Storybook 风格，预览 Inbox Zero 发送的 Slack 消息。
             </PageSubHeading>
           </div>
         </div>
@@ -263,10 +256,10 @@ function SlackPreviewCard({ preview }: { preview: SlackPreview }) {
                 Inbox Zero
               </span>
               <span className="rounded bg-[#383a40] px-1 text-[10px] font-bold leading-4 text-[#d1d2d3]">
-                APP
+                应用
               </span>
               <span className="text-[15px] leading-5 text-[#ababad]">
-                9:41 AM
+                上午 9:41
               </span>
             </div>
             <div className="mt-1 space-y-3 text-[15px] leading-6 text-[#d1d2d3]">
