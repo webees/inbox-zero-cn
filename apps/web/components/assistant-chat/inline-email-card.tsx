@@ -706,9 +706,9 @@ function getCardClass({
   isPreviewed: boolean;
 }) {
   if (inList) return "border-b last:border-b-0";
-  // A gray card sets the email apart from the reply's own text. The border is
-  // an inset ring because the chat's scroll area clips anything drawn outside
-  // a card, and hover tints the card so no row background covers the ring.
+  // 灰色卡片将邮件与回复正文区分开。边框采用内嵌环，
+  // 因为聊天滚动区域会裁剪卡片外侧绘制的环，
+  // 而悬停时的卡片着色会避免行背景覆盖该环。
   const base = "my-1.5 overflow-hidden rounded-lg ring-1 ring-inset";
   return isPreviewed
     ? `${base} bg-primary/10 ring-primary/40`
@@ -723,7 +723,7 @@ function getRowStateClass({
   inList: boolean;
 }) {
   if (isDone) return "line-through opacity-50";
-  // A standalone card handles its own hover; see getCardClass.
+  // 独立卡片自行处理悬停效果；参见 getCardClass。
   return inList ? "hover:bg-muted/50" : "";
 }
 
@@ -770,7 +770,7 @@ function EmailPreview({
   if (error) {
     return (
       <div className="px-3 py-2 text-xs text-muted-foreground">
-        <Trans>Could not load email content: {error.error}</Trans>
+        <Trans>无法加载邮件内容：{error.error}</Trans>
       </div>
     );
   }
@@ -778,7 +778,7 @@ function EmailPreview({
   if (!data?.thread?.messages?.length) {
     return (
       <div className="px-3 py-2 text-xs text-muted-foreground">
-        <Trans>No email content found.</Trans>
+        <Trans>未找到邮件内容</Trans>
       </div>
     );
   }
@@ -793,7 +793,7 @@ function EmailPreview({
     >
       {lastMessage.textHtml ? (
         <HtmlEmail
-          // A newer message is a different email, not an update of this one.
+          // 较新的消息是另一封邮件，而不是对当前邮件的更新。
           key={lastMessage.id}
           emailAccountId={emailAccountId}
           html={lastMessage.textHtml}
@@ -802,11 +802,7 @@ function EmailPreview({
         />
       ) : (
         <PlainEmail
-          text={
-            lastMessage.textPlain ||
-            lastMessage.snippet ||
-            t`No content available.`
-          }
+          text={lastMessage.textPlain || lastMessage.snippet || t`暂无可用内容`}
         />
       )}
 
