@@ -436,7 +436,7 @@ function MailNav({ path }: { path: string }) {
 
   const [currentType] = useQueryState("type");
   const [currentLabelId] = useQueryState("labelId");
-  // The mail page defaults to the inbox when no type is selected
+  // 未选择类型时，邮件页面默认显示收件箱
   const activeType = currentLabelId ? null : (currentType ?? "inbox");
 
   const labelNavItems = useMemo(
@@ -461,7 +461,7 @@ function MailNav({ path }: { path: string }) {
             >
               <PenIcon className="size-4" />
               <span className="truncate font-semibold">
-                <Trans>Compose</Trans>
+                <Trans>撰写</Trans>
               </span>
               <CommandShortcut>C</CommandShortcut>
             </SidebarMenuButton>
@@ -478,7 +478,7 @@ function MailNav({ path }: { path: string }) {
       {isGoogleProvider(provider) && (
         <SidebarGroup>
           <SidebarGroupLabel>
-            <Trans>Categories</Trans>
+            <Trans>分类</Trans>
           </SidebarGroupLabel>
           <SideNavMenu
             items={markActiveType(bottomMailLinks, activeType)}
@@ -496,15 +496,11 @@ function MailNav({ path }: { path: string }) {
             <SideNavMenu items={labelNavItems} activeHref={path} />
           ) : (
             <div className="px-3 py-2 text-xs text-muted-foreground">
-              {isOutlook ? (
-                <Trans>No categories</Trans>
-              ) : (
-                <Trans>No labels</Trans>
-              )}
+              {isOutlook ? <Trans>暂无分类</Trans> : <Trans>暂无标签</Trans>}
             </div>
           )}
 
-          {/* Hidden labels toggle */}
+          {/* 隐藏标签开关 */}
           {hiddenLabels.length > 0 && (
             <>
               <button
@@ -518,7 +514,7 @@ function MailNav({ path }: { path: string }) {
                   <ChevronRightIcon className="mr-1 size-4" />
                 )}
                 <span>
-                  <Trans>More</Trans>
+                  <Trans>更多</Trans>
                 </span>
               </button>
 

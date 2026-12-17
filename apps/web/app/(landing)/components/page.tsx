@@ -968,26 +968,26 @@ function ComponentsDemo() {
               value={joinRule}
               onChange={setJoinRule}
               options={[
-                { value: "all", label: "Every call with a video link" },
+                { value: "all", label: "所有带视频链接的通话" },
                 {
                   value: "external",
-                  label: "Only calls with people outside my company",
+                  label: "仅与公司外部人员的通话",
                 },
-                { value: "off", label: "Only the ones I turn on myself" },
+                { value: "off", label: "仅我手动开启的通话" },
               ]}
             />
 
             <div>
-              <MutedText className="mb-2">Disabled:</MutedText>
+              <MutedText className="mb-2">禁用：</MutedText>
               <RadioCardGroup
                 name="demoJoinRuleDisabled"
-                ariaLabel="Disabled example"
+                ariaLabel="禁用示例"
                 value="a"
                 onChange={() => {}}
                 disabled
                 options={[
-                  { value: "a", label: "Selected" },
-                  { value: "b", label: "Not selected" },
+                  { value: "a", label: "已选中" },
+                  { value: "b", label: "未选中" },
                 ]}
               />
             </div>
@@ -997,17 +997,16 @@ function ComponentsDemo() {
         <div>
           <div className="underline">ListCard</div>
           <MutedText className="mt-2">
-            A bordered card of rows separated by rules, for lists where each row
-            is a record rather than a standalone card. Pass <code>Item</code>{" "}
-            rows with <code>rounded-none</code>.
+            带边框的卡片，用分隔线划分各行，适用于每行代表一条记录而不是独立卡片的列表。传入{" "}
+            <code>Item</code> 作为行，并设置 <code>rounded-none</code>。
           </MutedText>
           <div className="mt-4 max-w-2xl space-y-4">
             <ListCard>
               <Item>
                 <ItemContent>
-                  <ItemTitle>Email me the notes</ItemTitle>
+                  <ItemTitle>通过邮件把笔记发给我</ItemTitle>
                   <ItemDescription>
-                    Send the summary to your inbox after each call
+                    每次通话后将摘要发送到你的收件箱
                   </ItemDescription>
                 </ItemContent>
                 <Toggle
@@ -1018,19 +1017,17 @@ function ComponentsDemo() {
               </Item>
               <Item>
                 <ItemContent>
-                  <ItemTitle>Weekly digest</ItemTitle>
-                  <ItemDescription>
-                    One summary every Monday morning
-                  </ItemDescription>
+                  <ItemTitle>每周邮件摘要</ItemTitle>
+                  <ItemDescription>每周一早上发送一份摘要</ItemDescription>
                 </ItemContent>
-                <Badge color="green">On</Badge>
+                <Badge color="green">已开启</Badge>
               </Item>
               <Item>
                 <ItemContent>
-                  <ItemTitle>Row without a description</ItemTitle>
+                  <ItemTitle>没有描述的行</ItemTitle>
                 </ItemContent>
                 <ShadButton variant="outline" size="sm">
-                  Configure
+                  配置
                 </ShadButton>
               </Item>
             </ListCard>
@@ -1038,10 +1035,10 @@ function ComponentsDemo() {
         </div>
 
         <div>
-          <div className="underline">Premium Expired Banners</div>
+          <div className="underline">高级版过期横幅</div>
           <div className="mt-4 space-y-4">
             <div>
-              <MutedText className="mb-2">Stripe Past Due:</MutedText>
+              <MutedText className="mb-2">Stripe 逾期付款：</MutedText>
               <PremiumExpiredCardContent
                 premium={{
                   lemonSqueezyRenewsAt: null,
@@ -1053,7 +1050,7 @@ function ComponentsDemo() {
               />
             </div>
             <div>
-              <MutedText className="mb-2">Stripe Canceled:</MutedText>
+              <MutedText className="mb-2">Stripe 已取消：</MutedText>
               <PremiumExpiredCardContent
                 premium={{
                   lemonSqueezyRenewsAt: null,
@@ -1070,7 +1067,7 @@ function ComponentsDemo() {
                 premium={{
                   lemonSqueezyRenewsAt: new Date(
                     Date.now() - 24 * 60 * 60 * 1000,
-                  ), // Yesterday
+                  ), // 昨天
                   stripeSubscriptionId: null,
                   stripeSubscriptionStatus: null,
                   lemonSqueezySubscriptionId: 456,
@@ -1079,9 +1076,7 @@ function ComponentsDemo() {
               />
             </div>
             <div>
-              <MutedText className="mb-2">
-                No Banner (Active Premium):
-              </MutedText>
+              <MutedText className="mb-2">无横幅（高级版有效）：</MutedText>
               <div className="min-h-[20px] text-xs text-muted-foreground">
                 <PremiumExpiredCardContent
                   premium={{
@@ -1092,23 +1087,21 @@ function ComponentsDemo() {
                     tier: "STARTER_MONTHLY",
                   }}
                 />
-                Banner should not appear for active users
+                有效用户不应看到横幅
               </div>
             </div>
             <div>
-              <MutedText className="mb-2">
-                No Banner (Never Had Premium):
-              </MutedText>
+              <MutedText className="mb-2">无横幅（从未拥有高级版）：</MutedText>
               <div className="min-h-[20px] text-xs text-muted-foreground">
                 <PremiumExpiredCardContent premium={null} />
-                Banner should not appear for users who never had premium
+                从未拥有高级版的用户不应看到横幅
               </div>
             </div>
           </div>
         </div>
 
         <div>
-          <div className="underline">Email Row Truncation</div>
+          <div className="underline">邮件行截断</div>
           <div className="mt-4">
             <EmailRowExample />
           </div>
@@ -1126,8 +1119,8 @@ function ComponentsDemo() {
 function getRule(): Rule {
   return {
     id: "1",
-    name: "Test rule",
-    instructions: "Test instructions",
+    name: "测试规则",
+    instructions: "测试指令",
     from: null,
     to: null,
     subject: null,
@@ -1181,15 +1174,15 @@ function getActivityLogEntries(): ActivityLogEntry[] {
     {
       id: "4",
       from: "Morning Brew <crew@morningbrew.com>",
-      subject: "☕ Gathering storm",
+      subject: "☕ 风雨欲来",
       status: "waiting",
     },
     {
       id: "5",
       from: "GitHub <notifications@github.com>",
-      subject: "PR review requested",
+      subject: "已请求 PR 审查",
       status: "completed",
-      ruleName: "To Review",
+      ruleName: "待审核",
     },
   ];
 }
@@ -1205,21 +1198,19 @@ function EmailRowExample() {
                 <div className="min-w-0 flex-1">
                   <MessageText className="flex items-center">
                     <span className="max-w-[300px] truncate">
-                      Extremely Long Sender Name That Should Definitely Be
-                      Truncated
+                      一个确实应该被截断的超长发件人名称
                     </span>
                   </MessageText>
                   <MessageText className="mt-1 truncate font-bold">
-                    This is an extremely long subject line that used to cause
-                    the table to grow horizontally
+                    这是一行非常长的邮件主题，过去会撑宽表格
                   </MessageText>
                   <MessageText className="mt-1 line-clamp-2 break-all">
-                    This snippet contains a very long URL that does not break:
+                    这段摘要包含一个不会换行的超长 URL：
                     https://www.this-is-a-very-long-url-that-goes-on-and-on-and-on-and-on-and-on-and-on-and-on-and-on-and-on-and-on.com/test
                   </MessageText>
                 </div>
                 <div className="ml-4 shrink-0">
-                  <ShadButton size="sm">Test</ShadButton>
+                  <ShadButton size="sm">测试</ShadButton>
                 </div>
               </div>
             </TableCell>

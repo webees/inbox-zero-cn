@@ -365,11 +365,7 @@ export function MeetingDetail({
                   if (meetingId) deleteNotes({ meetingId });
                 }}
               >
-                {isDeleting ? (
-                  <Trans>Deleting...</Trans>
-                ) : (
-                  <Trans>Delete</Trans>
-                )}
+                {isDeleting ? <Trans>正在删除…</Trans> : <Trans>删除</Trans>}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

@@ -667,7 +667,7 @@ async function sendTelegramRuleNotificationWithContext({
     });
     return { delivered: true, kind: "interactive" };
   } catch (error) {
-    logger.warn("Failed to send Telegram rule notification", {
+    logger.warn("发送 Telegram 规则通知失败", {
       executedActionId: context.id,
       error,
     });
@@ -687,7 +687,7 @@ export async function handleRuleNotificationAction({
     await postNotificationFeedback({
       event,
       logger,
-      text: "That notification is invalid or expired.",
+      text: "该通知无效或已过期。",
     });
     return;
   }
@@ -719,7 +719,7 @@ export async function handleRuleNotificationAction({
         await postNotificationFeedback({
           event,
           logger,
-          text: "Edit isn't available here yet. Reply here with what you want changed instead.",
+          text: "此处尚不支持编辑。请改为在此回复你希望修改的内容。",
         });
         return;
       }
@@ -744,7 +744,7 @@ export async function handleRuleNotificationAction({
       await postNotificationFeedback({
         event,
         logger,
-        text: "That notification action is not supported.",
+        text: "不支持此通知操作。",
       });
   }
 }
@@ -776,7 +776,7 @@ export async function handleSlackRuleNotificationModalSubmit({
     return {
       action: "errors",
       errors: {
-        [SLACK_DRAFT_EDIT_FIELD_ID]: "Draft content is required.",
+        [SLACK_DRAFT_EDIT_FIELD_ID]: "草稿内容为必填项。",
       },
     };
   }
@@ -932,7 +932,7 @@ async function handleDraftSend({
     await postNotificationFeedback({
       event,
       logger,
-      text: "That draft has already been handled.",
+      text: "该草稿已处理。",
     });
     return;
   }
@@ -950,19 +950,19 @@ async function handleDraftSend({
       await postNotificationFeedback({
         event,
         logger,
-        text: "This draft is no longer available.",
+        text: "该草稿已不可用。",
       });
     }
   } catch (error) {
     await releaseDraftSendClaim(context);
-    logger.warn("Failed to send Slack draft notification reply", {
+    logger.warn("发送 Slack 草稿通知回复失败", {
       executedActionId: context.id,
       error,
     });
     await postNotificationFeedback({
       event,
       logger,
-      text: "I couldn't send that draft. Please try again.",
+      text: "无法发送该草稿。请重试。",
     });
   }
 }
@@ -2154,9 +2154,9 @@ function buildDraftAttachmentSummary(
     .slice(0, MAX_DRAFT_ATTACHMENT_NAMES)
     .map((name) => formatNotificationText(name, format));
   const hiddenCount = uniqueNames.length - visibleNames.length;
-  const suffix = hiddenCount > 0 ? ` and ${hiddenCount} more` : "";
+  const suffix = hiddenCount > 0 ? `，另有 ${hiddenCount} 个` : "";
 
-  return `${visibleNames.join(", ")}${suffix}`;
+  return `${visibleNames.join("、")}${suffix}`;
 }
 
 function buildNotificationCardBody(content: NotificationContent): CardChild[] {
@@ -2412,14 +2412,11 @@ async function replaceMessagingDraftNotificationWithTerminalState({
     !context.messagingChannel ||
     !isMessagingChannelOperational(context.messagingChannel)
   ) {
-    logger.warn(
-      "Skipping messaging draft notification cleanup for disconnected channel",
-      {
-        executedActionId: context.id,
-        messagingChannelId: context.messagingChannelId,
-        provider: context.messagingChannel?.provider,
-      },
-    );
+    logger.warn("跳过已断开渠道的消息草稿通知清理", {
+      executedActionId: context.id,
+      messagingChannelId: context.messagingChannelId,
+      provider: context.messagingChannel?.provider,
+    });
     return;
   }
 
@@ -2429,7 +2426,7 @@ async function replaceMessagingDraftNotificationWithTerminalState({
   );
 
   if (!route) {
-    logger.warn("Skipping messaging draft notification cleanup with no route", {
+    logger.warn("跳过没有路由的消息草稿通知清理", {
       executedActionId: context.id,
       messagingChannelId: context.messagingChannelId,
       provider: context.messagingChannel.provider,
@@ -2438,7 +2435,7 @@ async function replaceMessagingDraftNotificationWithTerminalState({
   }
 
   const card = buildTerminalCard({
-    title: "Draft reply",
+    title: "草稿回复",
     message: terminalMessage,
   });
 
@@ -2451,13 +2448,10 @@ async function replaceMessagingDraftNotificationWithTerminalState({
         });
 
         if (!destinationChannelId) {
-          logger.warn(
-            "Skipping Slack draft notification cleanup with no destination",
-            {
-              executedActionId: context.id,
-              messagingChannelId: context.messagingChannelId,
-            },
-          );
+          logger.warn("跳过没有目标位置的 Slack 草稿通知清理", {
+            executedActionId: context.id,
+            messagingChannelId: context.messagingChannelId,
+          });
           return;
         }
 
@@ -2736,11 +2730,11 @@ function getLinkedProviderLimitationText({
 
   if (isDraftReplyActionType(actionType)) {
     return provider === MessagingProvider.TEAMS
-      ? "One-click draft editing and sending aren't available in Teams yet. Use Inbox Zero to review or send this draft."
-      : "Draft editing isn't available in Telegram yet. You can send this draft from Telegram or use Inbox Zero to revise it first.";
+      ? "Teams 尚不支持一键编辑和发送草稿。请使用 Inbox Zero 审阅或发送此草稿。"
+      : "Telegram 尚不支持编辑草稿。你可以从 Telegram 发送此草稿，或先使用 Inbox Zero 修改。";
   }
 
-  return `Quick actions like archive and mark read are Slack-only right now, so this ${providerName} message is view-only.`;
+  return `目前，归档和标为已读等快捷操作仅支持 Slack，因此这条 ${providerName} 消息只能查看。`;
 }
 
 function getNotificationTitleForSystemType(
@@ -2748,20 +2742,20 @@ function getNotificationTitleForSystemType(
 ): string {
   switch (systemType) {
     case SystemType.NEWSLETTER:
-      return "📰 New newsletter for you";
+      return "📰 收到新的新闻简报";
     case SystemType.MARKETING:
-      return "📢 New marketing email for you";
+      return "📢 收到新的营销邮件";
     case SystemType.RECEIPT:
-      return "🧾 New receipt for you";
+      return "🧾 收到新的收据";
     case SystemType.COLD_EMAIL:
-      return "❄️ Cold email caught";
+      return "❄️ 已拦截冷邮件";
     case SystemType.FYI:
-      return "👀 FYI for you";
+      return "👀 供你参考";
     case SystemType.NOTIFICATION:
-      return "🔔 New notification for you";
+      return "🔔 收到新通知";
     case SystemType.OTP:
-      return "🔐 New sign-in code for you";
+      return "🔐 收到新的登录验证码";
     default:
-      return "📬 New email for you";
+      return "📬 收到新邮件";
   }
 }
