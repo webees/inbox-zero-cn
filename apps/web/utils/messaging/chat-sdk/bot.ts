@@ -106,7 +106,7 @@ const SLACK_SECTION_MAX_CHARS = 3000;
 const SLACK_DRAFT_SECTIONS_PER_CARD = 47;
 const LEGACY_PENDING_EMAIL_CONFIRM_ACTION_ID =
   "assistant_confirm_pending_email";
-const TEAMS_AI_GENERATED_CONTENT_NOTICE = `AI 生成的内容可能不准确。使用前请核实。如发现令人反感的内容，请报告给 ${env.NEXT_PUBLIC_SUPPORT_EMAIL}。`;
+const TEAMS_AI_GENERATED_CONTENT_NOTICE = `AI-generated content may be inaccurate. Review before using it. Report objectionable AI-generated content to ${env.NEXT_PUBLIC_SUPPORT_EMAIL}.`;
 const AFFIRMATIVE_REACTION_EMOJI_TOKENS = new Set(["👍", "✅", "☑", "✔"]);
 const AFFIRMATIVE_REACTION_ALIASES = new Set([
   "+1",
@@ -126,19 +126,19 @@ const NEGATIVE_REACTION_ALIASES = new Set([
   "heavy_multiplication_x",
 ]);
 const UNSUPPORTED_MESSAGING_ATTACHMENT_MESSAGE =
-  "我可以处理图片，但目前还无法访问或通过邮件发送这里收到的其他文件类型（文档、视频、音频）。如果你希望我起草相关邮件，请以文本形式分享内容。";
+  "I can process images, but I can't access or email other file types (documents, videos, audio) sent here yet. Share the contents as text if you want me to draft an email about them.";
 const UNSUPPORTED_MESSAGING_ATTACHMENT_MODEL_CONTEXT =
-  "隐藏上下文：最近一次消息输入包含一个或多个不受支持的非图片附件。无法获取其内容，也无法将它们附加到从聊天发出的邮件中。";
+  "Hidden context: The latest messaging input included one or more unsupported non-image file attachments. Their contents are unavailable, and they cannot be attached to outgoing emails from chat.";
 
 const SLACK_ASSISTANT_SUGGESTED_PROMPTS = [
-  { title: "收件箱摘要", message: "总结今天需要处理的事项。" },
+  { title: "Inbox summary", message: "Summarize what needs attention today." },
   {
-    title: "起草回复",
-    message: "为我最紧急的未读邮件起草一封回复。",
+    title: "Draft reply",
+    message: "Draft a response to my most urgent unread email.",
   },
   {
-    title: "待跟进列表",
-    message: "本周我应该跟进哪些邮件？",
+    title: "Follow-up list",
+    message: "Which emails should I follow up on this week?",
   },
 ];
 
@@ -1165,7 +1165,7 @@ export function buildPendingEmailConfirmationCard({
     Actions([
       Button({
         id: PENDING_EMAIL_CONFIRM_ACTION_ID,
-        label: "发送",
+        label: "Send",
         style: "primary",
         value,
       }),
@@ -1173,7 +1173,7 @@ export function buildPendingEmailConfirmationCard({
   );
 
   return Card({
-    title: "检查草稿",
+    title: "Review draft",
     children: cardChildren,
   });
 }
@@ -1308,33 +1308,34 @@ export function buildPendingEmailSummary({
   referenceSubject?: string;
 }) {
   if (actionType === "send_email") {
-    if (to && subject) return `发给 ${to} 的新邮件：“${subject}”。`;
-    if (to) return `发给 ${to} 的新邮件。`;
-    if (subject) return `新邮件：“${subject}”。`;
-    return "检查这封邮件。";
+    if (to && subject) return `New email to ${to}: "${subject}".`;
+    if (to) return `New email to ${to}.`;
+    if (subject) return `New email: "${subject}".`;
+    return "Review this email.";
   }
 
   if (actionType === "reply_email") {
     if (referenceFrom && referenceSubject) {
-      return `回复 ${referenceFrom} 关于“${referenceSubject}”的邮件。`;
+      return `Reply to ${referenceFrom} about "${referenceSubject}".`;
     }
-    if (referenceFrom) return `回复 ${referenceFrom}。`;
-    if (referenceSubject) return `回复关于“${referenceSubject}”的邮件。`;
-    return "检查这封回复。";
+    if (referenceFrom) return `Reply to ${referenceFrom}.`;
+    if (referenceSubject) return `Reply about "${referenceSubject}".`;
+    return "Review this reply.";
   }
 
   if (to && referenceFrom && referenceSubject) {
-    return `将 ${referenceFrom} 的“${referenceSubject}”转发给 ${to}。`;
+    return `Forward "${referenceSubject}" from ${referenceFrom} to ${to}.`;
   }
-  if (to && referenceSubject) return `将“${referenceSubject}”转发给 ${to}。`;
-  if (to && referenceFrom) return `将 ${referenceFrom} 的邮件转发给 ${to}。`;
-  if (to) return `转发给 ${to}。`;
+  if (to && referenceSubject) return `Forward "${referenceSubject}" to ${to}.`;
+  if (to && referenceFrom)
+    return `Forward email from ${referenceFrom} to ${to}.`;
+  if (to) return `Forward to ${to}.`;
   if (referenceFrom && referenceSubject) {
-    return `转发 ${referenceFrom} 的“${referenceSubject}”。`;
+    return `Forward "${referenceSubject}" from ${referenceFrom}.`;
   }
-  if (referenceSubject) return `转发“${referenceSubject}”。`;
-  if (referenceFrom) return `转发 ${referenceFrom} 的邮件。`;
-  return "检查这封转发。";
+  if (referenceSubject) return `Forward "${referenceSubject}".`;
+  if (referenceFrom) return `Forward email from ${referenceFrom}.`;
+  return "Review this forward.";
 }
 
 function buildPendingEmailSuccessFeedback({
@@ -1357,7 +1358,7 @@ function buildPendingEmailSuccessFeedback({
     emailAddress: accountEmail,
     provider: accountProvider || undefined,
   });
-  if (!emailUrl) return "已发送。";
+  if (!emailUrl) return "Sent.";
 
   return `Sent. Open message: ${emailUrl}`;
 }
@@ -1778,7 +1779,7 @@ async function startSlackProcessingReaction({
       try {
         await adapters.slack?.removeReaction(thread.id, message.id, "eyes");
       } catch (error) {
-        logger.warn("无法移除 Slack 处理中表情回应", {
+        logger.warn("Failed to remove Slack processing reaction", {
           error,
           threadId: thread.id,
           messageId: message.id,
@@ -1786,7 +1787,7 @@ async function startSlackProcessingReaction({
       }
     };
   } catch (error) {
-    logger.warn("无法添加 Slack 处理中表情回应", {
+    logger.warn("Failed to add Slack processing reaction", {
       error,
       threadId: thread.id,
       messageId: message.id,
@@ -1796,7 +1797,7 @@ async function startSlackProcessingReaction({
   if (!thread.isDM) return null;
 
   try {
-    const acknowledgementMessage = await thread.post("👀 正在处理……");
+    const acknowledgementMessage = await thread.post("👀 Working on it...");
     return async () => {
       try {
         await acknowledgementMessage.delete();
@@ -1917,8 +1918,8 @@ async function handleMessagingLinkCommand({
   await postMessagingThreadMessage({
     thread,
     logger,
-    message: `连接成功。现在你可以在这条 ${provider === "teams" ? "Microsoft Teams" : "Telegram"} 私信中与 Inbox Zero AI 助手聊天。输入 \`/help\` 查看我能做什么。`,
-    errorLogMessage: "发送消息关联确认信息失败",
+    message: `Connected successfully. You can now chat with your Inbox Zero assistant in this ${provider === "teams" ? "Microsoft Teams" : "Telegram"} direct message. Type \`/help\` to see what I can do.`,
+    errorLogMessage: "Failed to send messaging link confirmation",
     logMeta: {
       provider,
       emailAccountId: emailAccount.id,

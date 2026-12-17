@@ -103,7 +103,7 @@ export function MailApp({
           type="button"
           onClick={() => host.compose?.()}
         >
-          写邮件
+          Compose
         </button>
       ) : null}
       <button
@@ -111,9 +111,9 @@ export function MailApp({
         type="button"
         onClick={() => setSearch("")}
       >
-        收件箱
+        Inbox
       </button>
-      <div style={styles.sidebarHeading}>账号</div>
+      <div style={styles.sidebarHeading}>Accounts</div>
       {accountList.map((account) => (
         <button
           key={account.id}
@@ -142,7 +142,7 @@ export function MailApp({
         type="button"
         onClick={() => host.openSettings()}
       >
-        设置
+        Settings
       </button>
     </aside>
   );
@@ -156,12 +156,12 @@ export function MailApp({
       bodyStyle={styles.body}
       sidebar={sidebar}
     >
-      <section aria-label="邮箱" style={styles.listPane}>
+      <section aria-label="Mailbox" style={styles.listPane}>
         <header style={styles.toolbar}>
           <label style={styles.searchLabel}>
-            搜索
+            Search
             <input
-              aria-label="搜索"
+              aria-label="Search"
               style={styles.searchInput}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
@@ -175,13 +175,13 @@ export function MailApp({
               client.requestSync(query.accountIds).catch(() => undefined)
             }
           >
-            同步
+            Sync
           </button>
         </header>
         <StatusLine mailbox={mailbox} />
         <MailboxThreadList
           className="mail-thread-list"
-          emptyMessage="此视图中没有邮件"
+          emptyMessage="No emails in this view"
           focusedIndex={Math.max(
             0,
             conversations.findIndex(
@@ -318,7 +318,7 @@ function ConversationListRow({
               onArchive();
             }}
           >
-            归档
+            Archive
           </button>
           <button
             type="button"
@@ -327,7 +327,7 @@ function ConversationListRow({
               onMarkRead();
             }}
           >
-            标记为已读
+            Mark as read
           </button>
         </div>
       }
@@ -354,7 +354,7 @@ function ConversationListRow({
       rowRef={rowRef}
       selectionEnabled={false}
       snippet={item.preview}
-      subject={item.subject || "（无主题）"}
+      subject={item.subject || "(no subject)"}
     />
   );
 }
@@ -367,21 +367,21 @@ function StatusLine({
   if (mailbox.data?.connection === "blocked_auth") {
     return (
       <p role="status" style={styles.status}>
-        重新连接此账号以继续同步。
+        Reconnect this account to continue syncing.
       </p>
     );
   }
   if (mailbox.data?.connection === "offline") {
     return (
       <p role="status" style={styles.status}>
-        正在等待同步，稍后会自动重试。
+        Waiting to sync. Catch-up will retry automatically.
       </p>
     );
   }
   return (
     <p style={styles.status}>
       {mailbox.status === "ready"
-        ? `${mailbox.data?.counts.matchingConversations ?? 0} 个会话`
+        ? `${mailbox.data?.counts.matchingConversations ?? 0} conversations`
         : mailbox.status}
     </p>
   );
@@ -405,9 +405,13 @@ function ConversationReader({
   onMarkRead: (read: boolean) => void;
 }) {
   if (conversation.status === "loading")
-    return <div style={styles.emptyReader}>正在加载…</div>;
+    return <div style={styles.emptyReader}>Loading…</div>;
   if (conversation.error)
-    return <div style={styles.emptyReader}>无法加载此会话。</div>;
+    return (
+      <div style={styles.emptyReader}>
+        This conversation could not be loaded.
+      </div>
+    );
 
   const messages = conversation.data?.messages ?? [];
   const header = messages.at(-1);

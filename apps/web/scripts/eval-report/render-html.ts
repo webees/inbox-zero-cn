@@ -11,7 +11,7 @@ export function renderDashboardHtml(data: DashboardData): string {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>评测面板 · Inbox Zero</title>
+<title>Eval Deck · Inbox Zero</title>
 <style>
 ${CSS}
 </style>
@@ -23,13 +23,13 @@ ${CSS}
 <header class="masthead reveal">
   <div class="masthead-title">
     <span class="sigil">▣</span>
-    <h1>评测&nbsp;面板</h1>
-    <span class="subtitle">Inbox Zero · 模型评测遥测</span>
+    <h1>EVAL&nbsp;DECK</h1>
+    <span class="subtitle">Inbox Zero · model evaluation telemetry</span>
   </div>
   <div class="masthead-controls">
     <label class="commit-filter" for="commit-select">
-      <span>提交</span>
-      <select id="commit-select" aria-label="按 Git 提交筛选"></select>
+      <span>commit</span>
+      <select id="commit-select" aria-label="Filter by git commit"></select>
     </label>
     <div class="masthead-meta" id="masthead-meta"></div>
   </div>
@@ -40,29 +40,29 @@ ${CSS}
 
   <section class="panel reveal">
     <div class="panel-head">
-      <h2><span class="index">01</span> 模型排行榜</h2>
-      <span class="panel-note" id="leaderboard-note">每个测试套件 · 测试 · 模型的最新结果</span>
+      <h2><span class="index">01</span> Model leaderboard</h2>
+      <span class="panel-note" id="leaderboard-note">latest result per suite · test · model</span>
     </div>
     <div id="leaderboard"></div>
   </section>
 
   <section class="panel reveal">
     <div class="panel-head">
-      <h2><span class="index">02</span> 测试套件 × 模型矩阵</h2>
-      <span class="panel-note" id="matrix-note">点击单元格查看 · ◆ = 与基线通过数一致</span>
+      <h2><span class="index">02</span> Suite × model matrix</h2>
+      <span class="panel-note" id="matrix-note">click a cell to inspect · ◆ = matches baseline pass count</span>
     </div>
     <div class="matrix-scroll" id="matrix"></div>
   </section>
 
   <section class="panel reveal">
     <div class="panel-head">
-      <h2><span class="index">03</span> 成本路由</h2>
-      <span class="panel-note" id="routing-note">成本更低的模型达到质量基线的测试套件</span>
+      <h2><span class="index">03</span> Cost routing</h2>
+      <span class="panel-note" id="routing-note">suites where a cheaper model matches your quality baseline</span>
     </div>
     <div class="routing-controls">
       <label for="baseline-select">
-        <span>质量基线</span>
-        <select id="baseline-select" aria-label="质量基线模型"></select>
+        <span>quality baseline</span>
+        <select id="baseline-select" aria-label="Quality baseline model"></select>
       </label>
     </div>
     <div id="routing"></div>
@@ -70,14 +70,14 @@ ${CSS}
 
   <section class="panel reveal">
     <div class="panel-head">
-      <h2><span class="index">04</span> 测试套件检查器</h2>
+      <h2><span class="index">04</span> Suite inspector</h2>
       <span class="panel-note" id="inspector-note"></span>
     </div>
     <div class="inspector-controls">
-      <select id="suite-select" aria-label="测试套件"></select>
-      <select id="model-select" aria-label="模型"></select>
-      <label class="toggle"><input type="checkbox" id="failures-only" /> 仅显示失败项</label>
-      <input type="search" id="search" placeholder="筛选测试…" />
+      <select id="suite-select" aria-label="Suite"></select>
+      <select id="model-select" aria-label="Model"></select>
+      <label class="toggle"><input type="checkbox" id="failures-only" /> failures only</label>
+      <input type="search" id="search" placeholder="filter tests…" />
     </div>
     <div id="trend"></div>
     <div id="tests"></div>
@@ -85,8 +85,8 @@ ${CSS}
 
   <section class="panel reveal">
     <div class="panel-head">
-      <h2><span class="index">05</span> 支出</h2>
-      <span class="panel-note" id="cost-note">所选提交的总计</span>
+      <h2><span class="index">05</span> Spend</h2>
+      <span class="panel-note" id="cost-note">summed for selected commit</span>
     </div>
     <div id="cost"></div>
   </section>
@@ -477,7 +477,7 @@ const MODEL_COST_RANK = {
 
 const EMPTY_VIEW = {
   key: "all",
-  label: "所有提交（混合）",
+  label: "All commits (mixed)",
   gitHead: null,
   lastRunAt: "",
   runCount: 0,

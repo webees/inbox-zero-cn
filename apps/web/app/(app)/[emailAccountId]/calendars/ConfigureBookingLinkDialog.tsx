@@ -56,7 +56,7 @@ export function ConfigureBookingLinkDialog({
 
   return (
     <BookingLinkDialog
-      title={t`配置预约链接`}
+      title={t`Configure booking link`}
       description={publicUrl}
       onClose={onClose}
       navigation={
@@ -66,13 +66,13 @@ export function ConfigureBookingLinkDialog({
               active={tab === "general"}
               onClick={() => setTab("general")}
             >
-              <Trans>通用</Trans>
+              <Trans>General</Trans>
             </TabButton>
             <TabButton
               active={tab === "advanced"}
               onClick={() => setTab("advanced")}
             >
-              <Trans>高级</Trans>
+              <Trans>Advanced</Trans>
             </TabButton>
           </div>
         </div>
@@ -170,12 +170,14 @@ function GeneralTab({ link, onClose, onSaved }: BookingLinkDialogProps) {
       });
       if (hasActionResultError(result)) return;
 
-      toastSuccess({ description: t`预约链接已更新` });
+      toastSuccess({ description: t`Booking link updated` });
       onSaved();
     } catch (error) {
       toastError({
         description:
-          error instanceof Error ? error.message : t`更新预约链接失败`,
+          error instanceof Error
+            ? error.message
+            : t`Failed to update booking link`,
       });
     }
   };
@@ -186,10 +188,10 @@ function GeneralTab({ link, onClose, onSaved }: BookingLinkDialogProps) {
         <Item variant="outline">
           <ItemContent>
             <ItemTitle>
-              <Trans>最短提前通知时间</Trans>
+              <Trans>Minimum notice</Trans>
             </ItemTitle>
             <ItemDescription>
-              <Trans>在未来这么多小时内不接受新预约。</Trans>
+              <Trans>Block new bookings this many hours into the future.</Trans>
             </ItemDescription>
           </ItemContent>
           <ItemActions>
@@ -199,7 +201,7 @@ function GeneralTab({ link, onClose, onSaved }: BookingLinkDialogProps) {
               min={0}
               max={365 * 24}
               step={0.25}
-              rightText={t`小时`}
+              rightText={t`hours`}
               className="w-24 tabular-nums"
               registerProps={{
                 value: minimumNoticeHours,
@@ -223,26 +225,33 @@ function AdvancedTab({ link, onClose, onSaved }: BookingLinkDialogProps) {
     {
       onError: (error) => {
         toastError({
-          description: getActionErrorMessage(error.error, t`删除预约链接失败`),
+          description: getActionErrorMessage(
+            error.error,
+            t`Failed to delete booking link`,
+          ),
         });
       },
     },
   );
 
   const handleDelete = async () => {
-    const confirmed = window.confirm(t`永久删除此预约链接吗？此操作无法撤销。`);
+    const confirmed = window.confirm(
+      t`Delete this booking link permanently? This cannot be undone.`,
+    );
     if (!confirmed) return;
 
     try {
       const result = await deleteLink({ id: link.id });
       if (hasActionResultError(result)) return;
 
-      toastSuccess({ description: t`预约链接已删除` });
+      toastSuccess({ description: t`Booking link deleted` });
       onSaved();
     } catch (error) {
       toastError({
         description:
-          error instanceof Error ? error.message : t`删除预约链接失败`,
+          error instanceof Error
+            ? error.message
+            : t`Failed to delete booking link`,
       });
     }
   };
@@ -253,10 +262,12 @@ function AdvancedTab({ link, onClose, onSaved }: BookingLinkDialogProps) {
         <Item variant="outline">
           <ItemContent>
             <ItemTitle>
-              <Trans>删除预约链接</Trans>
+              <Trans>Delete booking link</Trans>
             </ItemTitle>
             <ItemDescription>
-              <Trans>永久移除此预约链接及其预约历史。</Trans>
+              <Trans>
+                Permanently remove this booking link and its booking history.
+              </Trans>
             </ItemDescription>
           </ItemContent>
           <ItemActions>
@@ -266,7 +277,7 @@ function AdvancedTab({ link, onClose, onSaved }: BookingLinkDialogProps) {
               loading={isDeleting}
               Icon={Trash2}
             >
-              <Trans>删除</Trans>
+              <Trans>Delete</Trans>
             </Button>
           </ItemActions>
         </Item>
@@ -274,7 +285,7 @@ function AdvancedTab({ link, onClose, onSaved }: BookingLinkDialogProps) {
 
       <BookingLinkDialogFooter>
         <Button variant="outline" onClick={onClose}>
-          <Trans>关闭</Trans>
+          <Trans>Close</Trans>
         </Button>
       </BookingLinkDialogFooter>
     </>
@@ -292,10 +303,10 @@ function DialogFooter({
   return (
     <BookingLinkDialogFooter>
       <Button variant="outline" onClick={onClose}>
-        <Trans>取消</Trans>
+        <Trans>Cancel</Trans>
       </Button>
       <Button onClick={onSave} loading={loading}>
-        <Trans>保存</Trans>
+        <Trans>Save</Trans>
       </Button>
     </BookingLinkDialogFooter>
   );

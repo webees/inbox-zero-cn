@@ -150,13 +150,13 @@ function ImageLightbox({
       }}
     >
       <DialogDescription className="sr-only">
-        <Trans>附件预览</Trans>
+        <Trans>Attachment preview</Trans>
       </DialogDescription>
       <LightboxFrame key={current.url} {...current} onClose={onClose} />
       {hasPrevious ? (
         <LightboxArrow
           side="left"
-          label={t`上一张图片`}
+          label={t`Previous image`}
           onClick={() => onNavigate(-1)}
         />
       ) : null}
@@ -191,7 +191,7 @@ function LightboxFrame({
             onClick={() => file && saveBlob(file, attachment.filename)}
           >
             <DownloadIcon className="mr-2 size-4" aria-hidden="true" />
-            <Trans>下载</Trans>
+            <Trans>Download</Trans>
           </Button>
         </div>
         <div className="flex min-w-0 items-center gap-2">
@@ -268,7 +268,7 @@ function DocumentPreviewDialogContent(attachment: AttachmentPreview) {
           {attachment.filename}
         </DialogTitle>
         <DialogDescription className="sr-only">
-          <Trans>附件预览</Trans>
+          <Trans>Attachment preview</Trans>
         </DialogDescription>
         <Button
           variant="outline"
@@ -278,7 +278,7 @@ function DocumentPreviewDialogContent(attachment: AttachmentPreview) {
           onClick={() => file && saveBlob(file, attachment.filename)}
         >
           <DownloadIcon className="mr-2 size-4" aria-hidden="true" />
-          <Trans>下载</Trans>
+          <Trans>Download</Trans>
         </Button>
       </div>
       <div className="flex min-h-0 flex-1 items-center justify-center bg-muted/40 text-muted-foreground text-sm">
@@ -305,9 +305,15 @@ function AttachmentPreviewBody({
   if (error)
     return (
       <p>
-        {error === "too_large" && <Trans>此文件过大，无法预览。</Trans>}
-        {error === "unavailable" && <Trans>此文件无法预览。</Trans>}
-        {error === "load_failed" && <Trans>无法加载此附件。</Trans>}
+        {error === "too_large" && (
+          <Trans>This file is too large to preview.</Trans>
+        )}
+        {error === "unavailable" && (
+          <Trans>Preview isn't available for this file.</Trans>
+        )}
+        {error === "load_failed" && (
+          <Trans>Couldn't load this attachment.</Trans>
+        )}
       </p>
     );
   if (!preview) return <Loader2 className="size-6 animate-spin" />;
@@ -339,9 +345,9 @@ function CsvTable({ rows, truncated }: CsvPreview) {
     return (
       <p>
         {truncated ? (
-          <Trans>此文件过大，无法预览。</Trans>
+          <Trans>This file is too large to preview.</Trans>
         ) : (
-          <Trans>此文件为空。</Trans>
+          <Trans>This file is empty.</Trans>
         )}
       </p>
     );

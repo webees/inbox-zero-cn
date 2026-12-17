@@ -148,7 +148,7 @@ export function OrgRuleDialog({
       return;
     }
 
-    toastSuccess({ description: editing ? t`规则已更新` : t`规则已创建` });
+    toastSuccess({ description: editing ? t`Rule updated` : t`Rule created` });
     onSuccess();
   });
 
@@ -163,13 +163,15 @@ export function OrgRuleDialog({
         <DialogHeader>
           <DialogTitle>
             {editing ? (
-              <Trans>编辑组织规则</Trans>
+              <Trans>Edit organization rule</Trans>
             ) : (
-              <Trans>新建组织规则</Trans>
+              <Trans>New organization rule</Trans>
             )}
           </DialogTitle>
           <DialogDescription>
-            <Trans>此规则适用于你组织中的所有成员。</Trans>
+            <Trans>
+              This rule applies to every member of your organization.
+            </Trans>
           </DialogDescription>
         </DialogHeader>
 
@@ -178,12 +180,12 @@ export function OrgRuleDialog({
             <Input
               type="text"
               name="name"
-              label={t`名称`}
+              label={t`Name`}
               registerProps={register("name", {
-                required: t`请输入名称`,
+                required: t`Please enter a name`,
               })}
               error={errors.name}
-              placeholder={t`例如：给发票添加标签`}
+              placeholder={t`e.g. Label invoices`}
             />
 
             <RuleSectionCard
@@ -205,7 +207,7 @@ export function OrgRuleDialog({
               />
             </RuleSectionCard>
 
-            <RuleSectionCard icon={ZapIcon} color="green" title={t`执行`}>
+            <RuleSectionCard icon={ZapIcon} color="green" title={t`Then`}>
               <OrgActionSteps
                 fields={actionFields}
                 register={register}
@@ -219,18 +221,19 @@ export function OrgRuleDialog({
 
             <Collapsible open={isAdvancedOpen} onOpenChange={setIsAdvancedOpen}>
               <CollapsibleHeading>
-                <Trans>高级选项</Trans>
+                <Trans>Advanced options</Trans>
               </CollapsibleHeading>
               <CollapsibleContent>
                 <div className="rounded-md border">
                   <div className="flex items-center justify-between gap-4 px-4 py-3">
                     <div>
                       <p className="text-sm font-medium">
-                        <Trans>应用于会话</Trans>
+                        <Trans>Apply to threads</Trans>
                       </p>
                       <p className="text-sm text-muted-foreground">
                         <Trans>
-                          在会话中的每次回复时运行，而不仅仅是第一条消息。
+                          Run on every reply in a conversation, not just the
+                          first message.
                         </Trans>
                       </p>
                     </div>
@@ -250,10 +253,14 @@ export function OrgRuleDialog({
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={onClose}>
-                <Trans>取消</Trans>
+                <Trans>Cancel</Trans>
               </Button>
               <Button type="submit" loading={isSubmitting}>
-                {editing ? <Trans>保存规则</Trans> : <Trans>创建规则</Trans>}
+                {editing ? (
+                  <Trans>Save rule</Trans>
+                ) : (
+                  <Trans>Create rule</Trans>
+                )}
               </Button>
             </DialogFooter>
           </form>

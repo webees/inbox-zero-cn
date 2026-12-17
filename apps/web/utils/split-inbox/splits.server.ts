@@ -31,7 +31,8 @@ export async function createMailSplit({
   matchAll: boolean;
   filters: MailSplitFilterDraft[];
 }) {
-  // 提前生成 id，以便在一个事务中写入拆分及其条件，无需中途往返。
+  // The id is chosen up front so the split and its conditions can be written in
+  // one transaction without a round trip in between.
   const splitId = randomUUID();
 
   const [, results] = await prisma.$transaction([
@@ -83,8 +84,8 @@ export async function createMailSplit({
       FROM split_state
       LEFT JOIN inserted ON TRUE
     `,
-    // 以拆分存在为前提，因此上方插入被拒（达到上限或名称重复）时，
-    // 条件不会指向不存在的拆分。
+    // Guarded on the split existing, so a rejected insert above (limit reached,
+    // duplicate name) can't leave conditions pointing at nothing.
     prisma.$executeRaw`
       INSERT INTO "MailSplitFilter" ("id", "kind", "value", "order", "mailSplitId")
       SELECT
@@ -148,7 +149,7 @@ export async function removeLabelFromMailSplits({
   ]);
 }
 
-/** 仅重排已选位置，使隐藏的拆分保持原有位置。 */
+/** Reorder only the selected slots so hidden splits keep their positions. */
 export async function reorderMailSplits({
   emailAccountId,
   ids,
@@ -201,20 +202,20 @@ export async function createMailSplitOrThrow({
     });
 
     if (!result) {
-      throw new SafeError("无法创建拆分，请重试。");
+      throw new SafeError("Could not create split. Please try again.");
     }
     if (result.status !== "created") {
       if (result.status === "duplicate") {
-        throw new SafeError(`你已经有一个名为“${name}”的拆分。`);
+        throw new SafeError(`You already have a "${name}" split.`);
       }
-      throw new SafeError(`你最多只能有 ${MAX_MAIL_SPLITS} 个拆分。`);
+      throw new SafeError(`You can only have ${MAX_MAIL_SPLITS} splits.`);
     }
 
     const { status: _, ...split } = result;
     return split;
   } catch (error) {
     if (isDuplicateError(error, "name")) {
-      throw new SafeError(`你已经有一个名为“${name}”的拆分。`);
+      throw new SafeError(`You already have a "${name}" split.`);
     }
     throw error;
   }
@@ -232,9 +233,9 @@ export async function addSendersToMailSplit({
   const result = await planSenderAdditions({ emailAccountId, id, senders });
   if (!result.added.length) return { added: 0 };
 
-  // 在账号锁下追加，而不是替换上面读取的列表，
-  // 因此期间发生的编辑（构建器保存、再次添加）不会被覆盖。
-  // 重复项和上限检查会基于已锁定的行重新执行。
+  // Appended under the account lock rather than replacing the list read above,
+  // so an edit that lands in between (a builder save, another add) isn't undone.
+  // The duplicate and limit guards are re-checked against the locked rows.
   const rows = toFilterRows(
     result.added.map((value) => ({ kind: MailSplitFilterKind.FROM, value })),
   );
@@ -326,16 +327,18 @@ async function planSenderAdditions({
       },
     },
   });
-  if (!split) throw new SafeError("未找到拆分");
+  if (!split) throw new SafeError("Split not found");
 
   const result = addSendersToSplitFilters(split, senders);
   if (result.status === "incompatible") {
     throw new SafeError(
-      `“${split.name}”只显示满足其全部条件的邮件，请编辑它以添加发件人。`,
+      `"${split.name}" only shows mail matching all of its conditions, so edit it to add senders.`,
     );
   }
   if (result.status === "limit") {
-    throw new SafeError(`一个拆分最多只能有 ${MAX_SPLIT_FILTERS} 个条件。`);
+    throw new SafeError(
+      `A split can have at most ${MAX_SPLIT_FILTERS} conditions.`,
+    );
   }
   return result;
 }
@@ -348,17 +351,18 @@ export async function updateMailSplit({
   matchAll,
 }: UpdateMailSplitBody & { emailAccountId: string }) {
   try {
-    // 使用单个事务，确保拆分不会出现已重命名却仍保留旧条件的情况。
-    // 条件采用整体替换而非差异更新：构建器会返回当前显示的条件，
-    // 因此列表中缺失的条件就是已被移除的条件。
+    // One transaction so a split can never end up renamed but still
+    // carrying its old conditions. Filters are replaced wholesale rather
+    // than diffed: the builder hands back the conditions it is showing, so
+    // anything missing from that list was removed.
     const [, { count }] = await prisma.$transaction([
       lockMailSplits(emailAccountId),
       prisma.mailSplit.updateMany({
         where: { id, emailAccountId },
         data: { name, matchAll },
       }),
-      // 通过拆分所属账号限定范围，因此即使 `id` 由调用方提供，
-      // 其他账号的 id 也无法访问这些行。
+      // Scoped through the split's owner, so another account's id can't
+      // reach these rows even though `id` is caller-supplied.
       prisma.mailSplitFilter.deleteMany({
         where: { mailSplitId: id, mailSplit: { emailAccountId } },
       }),
@@ -378,10 +382,10 @@ export async function updateMailSplit({
             )
           `,
     ]);
-    if (!count) throw new SafeError("未找到拆分");
+    if (!count) throw new SafeError("Split not found");
   } catch (error) {
     if (isDuplicateError(error, "name")) {
-      throw new SafeError(`你已经有一个名为“${name}”的拆分。`);
+      throw new SafeError(`You already have a "${name}" split.`);
     }
     throw error;
   }
@@ -391,7 +395,7 @@ export async function deleteMailSplit({
   emailAccountId,
   id,
 }: DeleteMailSplitBody & { emailAccountId: string }) {
-  // 使用 deleteMany 而不是 delete，确保其他账号的 id 绝不会被删除
+  // deleteMany rather than delete so another account's id can never be removed
   const [, { count }] = await prisma.$transaction([
     lockMailSplits(emailAccountId),
     prisma.mailSplit.deleteMany({

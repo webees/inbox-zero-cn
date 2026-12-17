@@ -101,28 +101,28 @@ export const useNavigation = () => {
   const manageItems: NavItem[] = useMemo(
     () => [
       {
-        name: "聊天",
-        label: msg`聊天`,
+        name: "Chat",
+        label: msg`Chat`,
         href: prefixPath(currentEmailAccountId, "/assistant"),
         icon: MessageSquareIcon,
       },
       {
-        name: "规则",
-        label: msg`规则`,
+        name: "Rules",
+        label: msg`Rules`,
         href: prefixPath(currentEmailAccountId, "/automation"),
         icon: SparklesIcon,
       },
       {
-        name: "渠道",
-        label: msg`渠道`,
+        name: "Channels",
+        label: msg`Channels`,
         href: prefixPath(currentEmailAccountId, "/channels"),
         icon: MessagesSquareIcon,
       },
       ...(showMeetingRecorder
         ? [
             {
-              name: "会议",
-              label: msg`会议`,
+              name: "Meetings",
+              label: msg`Meetings`,
               href: prefixPath(currentEmailAccountId, "/meetings"),
               icon: MicIcon,
             },
@@ -135,28 +135,28 @@ export const useNavigation = () => {
   const cleanupItems: NavItem[] = useMemo(
     () => [
       {
-        name: "批量退订",
-        label: msg`批量退订`,
+        name: "Bulk Unsubscribe",
+        label: msg`Bulk Unsubscribe`,
         href: prefixPath(currentEmailAccountId, "/bulk-unsubscribe"),
         icon: MailsIcon,
       },
       {
-        name: "批量归档",
-        label: msg`批量归档`,
+        name: "Bulk Archive",
+        label: msg`Bulk Archive`,
         href: prefixPath(currentEmailAccountId, "/bulk-archive"),
         icon: ArchiveIcon,
       },
       {
-        name: "分析",
-        label: msg`分析`,
+        name: "Analytics",
+        label: msg`Analytics`,
         href: prefixPath(currentEmailAccountId, "/stats"),
         icon: BarChartBigIcon,
       },
       ...(isGoogleProvider(provider) && showCleaner
         ? [
             {
-              name: "深度清理",
-              label: msg`深度清理`,
+              name: "Deep Clean",
+              label: msg`Deep Clean`,
               href: prefixPath(currentEmailAccountId, "/clean"),
               icon: BrushIcon,
               beta: true,
@@ -170,16 +170,16 @@ export const useNavigation = () => {
   const moreItems: NavItem[] = useMemo(
     () => [
       {
-        name: "日历",
-        label: msg`日历`,
+        name: "Calendars",
+        label: msg`Calendars`,
         href: prefixPath(currentEmailAccountId, "/calendars"),
         icon: CalendarIcon,
       },
       ...(showMeetingBriefs
         ? [
             {
-              name: "会议简报",
-              label: msg`会议简报`,
+              name: "Meeting Briefs",
+              label: msg`Meeting Briefs`,
               href: prefixPath(currentEmailAccountId, "/briefs"),
               icon: FileTextIcon,
             },
@@ -189,8 +189,8 @@ export const useNavigation = () => {
         ? []
         : [
             {
-              name: "附件",
-              label: msg`附件`,
+              name: "Attachments",
+              label: msg`Attachments`,
               href: prefixPath(currentEmailAccountId, "/drive"),
               icon: HardDriveIcon,
               new: false,
@@ -199,8 +199,8 @@ export const useNavigation = () => {
       ...(showIntegrations
         ? [
             {
-              name: "集成",
-              label: msg`集成`,
+              name: "Integrations",
+              label: msg`Integrations`,
               href: prefixPath(currentEmailAccountId, "/integrations"),
               icon: ZapIcon,
             },
@@ -209,8 +209,8 @@ export const useNavigation = () => {
       ...(hasTeam
         ? [
             {
-              name: "讨论",
-              label: msg`讨论`,
+              name: "Discussions",
+              label: msg`Discussions`,
               href: TEAM_HREF,
               icon: Users2Icon,
               count: teamUnreadCount ?? undefined,
@@ -237,8 +237,8 @@ export const useNavigation = () => {
 
 const getTheAppLinks: NavItem[] = [
   {
-    name: "获取应用",
-    label: msg`获取应用`,
+    name: "Get the app",
+    label: msg`Get the app`,
     icon: SmartphoneIcon,
     href: "/download",
     target: "_blank",
@@ -247,26 +247,26 @@ const getTheAppLinks: NavItem[] = [
 
 const topMailLinks: NavItem[] = [
   {
-    name: "收件箱",
-    label: msg`收件箱`,
+    name: "Inbox",
+    label: msg`Inbox`,
     icon: InboxIcon,
     href: "?type=inbox",
   },
   {
-    name: "草稿",
-    label: msg`草稿`,
+    name: "Drafts",
+    label: msg`Drafts`,
     icon: FileIcon,
     href: "?type=draft",
   },
   {
-    name: "已发送",
-    label: msg`已发送`,
+    name: "Sent",
+    label: msg`Sent`,
     icon: SendIcon,
     href: "?type=sent",
   },
   {
-    name: "已归档",
-    label: msg`已归档`,
+    name: "Archived",
+    label: msg`Archived`,
     icon: ArchiveIcon,
     href: "?type=archive",
   },
@@ -274,32 +274,32 @@ const topMailLinks: NavItem[] = [
 
 const bottomMailLinks: NavItem[] = [
   {
-    name: "个人",
-    label: msg`个人`,
+    name: "Personal",
+    label: msg`Personal`,
     icon: PersonStandingIcon,
     href: "?type=CATEGORY_PERSONAL",
   },
   {
-    name: "社交",
-    label: msg`社交`,
+    name: "Social",
+    label: msg`Social`,
     icon: Users2Icon,
     href: "?type=CATEGORY_SOCIAL",
   },
   {
-    name: "更新",
-    label: msg`更新`,
+    name: "Updates",
+    label: msg`Updates`,
     icon: AlertCircleIcon,
     href: "?type=CATEGORY_UPDATES",
   },
   {
-    name: "论坛",
-    label: msg`论坛`,
+    name: "Forums",
+    label: msg`Forums`,
     icon: MessagesSquareIcon,
     href: "?type=CATEGORY_FORUMS",
   },
   {
-    name: "推广",
-    label: msg`推广`,
+    name: "Promotions",
+    label: msg`Promotions`,
     icon: RatioIcon,
     href: "?type=CATEGORY_PROMOTIONS",
   },
@@ -326,8 +326,8 @@ export function SideNav({
       showMailNav
         ? [
             {
-              name: "返回",
-              label: msg`返回`,
+              name: "Back",
+              label: msg`Back`,
               href: "/automation",
               icon: ArrowLeftIcon,
             },
@@ -344,7 +344,7 @@ export function SideNav({
         <AppSidebarHeader
           active="assistant"
           emailAccountId={navigation.emailAccountId}
-          // 手机端面板始终显示完整侧边栏。
+          // The phone sheet always shows the full sidebar.
           collapsed={!isMobile && !state.includes("left-sidebar")}
         />
         <AccountSwitcher />
@@ -360,13 +360,13 @@ export function SideNav({
             <>
               <SidebarGroup>
                 <SidebarGroupLabel>
-                  <Trans>管理</Trans>
+                  <Trans>Manage</Trans>
                 </SidebarGroupLabel>
                 <SideNavMenu items={navigation.manageItems} activeHref={path} />
               </SidebarGroup>
               <SidebarGroup>
                 <SidebarGroupLabel>
-                  <Trans>清理</Trans>
+                  <Trans>Cleanup</Trans>
                 </SidebarGroupLabel>
                 <SideNavMenu
                   items={navigation.cleanupItems}
@@ -387,7 +387,7 @@ export function SideNav({
                       <ChevronRightIcon className="size-3.5" />
                     )}
                     <span>
-                      <Trans>工具</Trans>
+                      <Trans>Tools</Trans>
                     </span>
                   </button>
                 </SidebarGroupLabel>
@@ -436,7 +436,7 @@ function MailNav({ path }: { path: string }) {
 
   const [currentType] = useQueryState("type");
   const [currentLabelId] = useQueryState("labelId");
-  // 未选择类型时，邮件页面默认显示收件箱
+  // The mail page defaults to the inbox when no type is selected
   const activeType = currentLabelId ? null : (currentType ?? "inbox");
 
   const labelNavItems = useMemo(
@@ -461,7 +461,7 @@ function MailNav({ path }: { path: string }) {
             >
               <PenIcon className="size-4" />
               <span className="truncate font-semibold">
-                <Trans>撰写</Trans>
+                <Trans>Compose</Trans>
               </span>
               <CommandShortcut>C</CommandShortcut>
             </SidebarMenuButton>
@@ -478,7 +478,7 @@ function MailNav({ path }: { path: string }) {
       {isGoogleProvider(provider) && (
         <SidebarGroup>
           <SidebarGroupLabel>
-            <Trans>分类</Trans>
+            <Trans>Categories</Trans>
           </SidebarGroupLabel>
           <SideNavMenu
             items={markActiveType(bottomMailLinks, activeType)}
@@ -496,11 +496,15 @@ function MailNav({ path }: { path: string }) {
             <SideNavMenu items={labelNavItems} activeHref={path} />
           ) : (
             <div className="px-3 py-2 text-xs text-muted-foreground">
-              {isOutlook ? <Trans>暂无分类</Trans> : <Trans>暂无标签</Trans>}
+              {isOutlook ? (
+                <Trans>No categories</Trans>
+              ) : (
+                <Trans>No labels</Trans>
+              )}
             </div>
           )}
 
-          {/* 隐藏标签开关 */}
+          {/* Hidden labels toggle */}
           {hiddenLabels.length > 0 && (
             <>
               <button
@@ -514,7 +518,7 @@ function MailNav({ path }: { path: string }) {
                   <ChevronRightIcon className="mr-1 size-4" />
                 )}
                 <span>
-                  <Trans>更多</Trans>
+                  <Trans>More</Trans>
                 </span>
               </button>
 

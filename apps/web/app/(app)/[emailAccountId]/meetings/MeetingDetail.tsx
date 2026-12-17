@@ -146,7 +146,7 @@ export function MeetingDetail({
                     onSelect={() => setIsDeleteOpen(true)}
                   >
                     <Trash2Icon className="mr-2 size-4" />
-                    <Trans>删除会议笔记</Trans>
+                    <Trans>Delete notes</Trans>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -162,7 +162,7 @@ export function MeetingDetail({
           {state === "recording-failed" && (
             <Alert variant="destructive">
               <AlertTitle>
-                <Trans>本次会议未录制</Trans>
+                <Trans>This meeting was not recorded</Trans>
               </AlertTitle>
               <AlertDescription>
                 {data?.recording?.failureReason}
@@ -173,7 +173,7 @@ export function MeetingDetail({
           {state === "processing-failed" && (
             <Alert variant="destructive">
               <AlertTitle>
-                <Trans>无法生成会议笔记</Trans>
+                <Trans>The notes could not be written</Trans>
               </AlertTitle>
               <AlertDescription>
                 <Trans>
@@ -187,7 +187,7 @@ export function MeetingDetail({
           {state === "notes-unavailable" && (
             <Alert>
               <AlertTitle>
-                <Trans>未生成摘要</Trans>
+                <Trans>No summary was created</Trans>
               </AlertTitle>
               <AlertDescription>
                 {transcript?.length
@@ -208,13 +208,13 @@ export function MeetingDetail({
 
           {state === "not-recorded" && (
             <MutedText>
-              <Trans>本次会议尚未录制。</Trans>
+              <Trans>This meeting has not been recorded yet.</Trans>
             </MutedText>
           )}
 
           {!summary && state === "notes" && (
             <MutedText>
-              <Trans>摘要仍在生成中。</Trans>
+              <Trans>The summary is still being written.</Trans>
             </MutedText>
           )}
 
@@ -291,7 +291,7 @@ export function MeetingDetail({
                       )
                     }
                   >
-                    <Trans>前往草稿</Trans>
+                    <Trans>Go to drafts</Trans>
                   </a>
                 </Button>
               </CardContent>
@@ -304,7 +304,7 @@ export function MeetingDetail({
                 <CollapsibleTrigger className="group flex w-full items-center gap-3 p-4 text-left hover:bg-accent/50">
                   <TextQuoteIcon className="size-4 shrink-0 text-muted-foreground" />
                   <span className="text-sm font-medium">
-                    <Trans>逐字稿</Trans>
+                    <Trans>Transcript</Trans>
                   </span>
                   <span className="flex-1 text-sm text-muted-foreground">
                     <Plural
@@ -335,7 +335,7 @@ export function MeetingDetail({
 
           {recapSentAt && (
             <MutedText className="text-xs">
-              <Trans>会议笔记已发送至邮箱：{recapSentAt}</Trans>
+              <Trans>Notes emailed {recapSentAt}</Trans>
             </MutedText>
           )}
         </LoadingContent>
@@ -344,18 +344,19 @@ export function MeetingDetail({
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>
-                <Trans>删除会议笔记？</Trans>
+                <Trans>Delete meeting notes?</Trans>
               </AlertDialogTitle>
               <AlertDialogDescription>
                 <Trans>
-                  摘要和逐字稿将从 Inbox Zero
-                  永久删除。已发送的回顾邮件和邮箱中的跟进草稿会保留。
+                  The summary and transcript will be permanently deleted from
+                  Inbox Zero. Recap emails already sent and follow-up drafts in
+                  your mailbox will remain.
                 </Trans>
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel disabled={isDeleting}>
-                <Trans>取消</Trans>
+                <Trans>Cancel</Trans>
               </AlertDialogCancel>
               <AlertDialogAction
                 className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
@@ -365,7 +366,11 @@ export function MeetingDetail({
                   if (meetingId) deleteNotes({ meetingId });
                 }}
               >
-                {isDeleting ? <Trans>正在删除…</Trans> : <Trans>删除</Trans>}
+                {isDeleting ? (
+                  <Trans>Deleting...</Trans>
+                ) : (
+                  <Trans>Delete</Trans>
+                )}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

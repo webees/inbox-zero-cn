@@ -270,7 +270,7 @@ export const ListToolbar = memo(function ListToolbar({
               <button
                 type="button"
                 onClick={onLabelSelected}
-                aria-label={t`标签`}
+                aria-label={t`Label`}
                 className={cn(toolbarButton, "w-8 justify-center px-0")}
               >
                 <TagIcon className="size-3.5" />
@@ -283,7 +283,7 @@ export const ListToolbar = memo(function ListToolbar({
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  aria-label={t`更多选择操作`}
+                  aria-label={t`More selection actions`}
                   className={cn(toolbarButton, "w-8 justify-center px-0")}
                 >
                   <MoreHorizontalIcon className="size-3.5" />
@@ -292,17 +292,19 @@ export const ListToolbar = memo(function ListToolbar({
               <DropdownMenuContent align="end">
                 <DropdownMenuItem onSelect={onAddToSplitSelected}>
                   <SplitIcon className="mr-2 size-4" />
-                  <Trans>将发件人添加到拆分收件箱</Trans>
+                  <Trans>Add senders to split</Trans>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ) : null}
 
-          <Tooltip shortcuts={[{ id: "backToList", label: t`清除选择` }]}>
+          <Tooltip
+            shortcuts={[{ id: "backToList", label: t`Clear selection` }]}
+          >
             <button
               type="button"
               onClick={onClearSelection}
-              aria-label={t`清除选择`}
+              aria-label={t`Clear selection`}
               className={cn(toolbarButton, "w-8 justify-center px-0")}
             >
               <XIcon className="size-3.5" />
@@ -603,11 +605,11 @@ function ViewOptionsMenu({
   const { t } = useLingui();
   return (
     <DropdownMenu>
-      <Tooltip content={t`查看选项`}>
+      <Tooltip content={t`View options`}>
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            aria-label={t`查看选项`}
+            aria-label={t`View options`}
             className={cn(toolbarButton, "relative w-8 justify-center px-0")}
           >
             <SlidersHorizontalIcon className="size-3.5" />
@@ -626,7 +628,7 @@ function ViewOptionsMenu({
             checked={bundleInbox}
             onCheckedChange={onToggleBundleInbox}
           >
-            <Trans>归并低优先级邮件</Trans>
+            <Trans>Bundle low-priority emails</Trans>
           </DropdownMenuCheckboxItem>
         ) : null}
         {onToggleGroupBySender ? (
@@ -634,14 +636,14 @@ function ViewOptionsMenu({
             checked={groupBySender}
             onCheckedChange={onToggleGroupBySender}
           >
-            <Trans>按发件人分组</Trans>
+            <Trans>Group by sender</Trans>
           </DropdownMenuCheckboxItem>
         ) : null}
         <DropdownMenuCheckboxItem
           checked={expandedPreview}
           onCheckedChange={onTogglePreview}
         >
-          <Trans>展开预览文本</Trans>
+          <Trans>Expanded preview text</Trans>
           <DropdownMenuShortcut>
             {getShortcutHint("togglePreview")}
           </DropdownMenuShortcut>
@@ -650,7 +652,7 @@ function ViewOptionsMenu({
           checked={layout === "split"}
           onCheckedChange={onToggleLayout}
         >
-          <Trans>分栏视图</Trans>
+          <Trans>Split view</Trans>
           <DropdownMenuShortcut>
             {getShortcutHint("toggleLayout")}
           </DropdownMenuShortcut>
@@ -658,16 +660,16 @@ function ViewOptionsMenu({
         {(onOpenAllSettings || onOpenSetup) && <DropdownMenuSeparator />}
         {onOpenAllSettings && (
           <DropdownMenuItem onSelect={onOpenAllSettings} inset>
-            <Trans>选择“全部”显示的内容</Trans>
+            <Trans>Choose what All shows</Trans>
           </DropdownMenuItem>
         )}
         {onOpenSetup && (
           <DropdownMenuItem onSelect={onOpenSetup}>
             <SettingsIcon className="size-4" />
             {isSetupSuggested ? (
-              <Trans>设置你的收件箱</Trans>
+              <Trans>Set up your inbox</Trans>
             ) : (
-              <Trans>重新运行邮件设置</Trans>
+              <Trans>Run mail setup again</Trans>
             )}
           </DropdownMenuItem>
         )}
