@@ -6,5 +6,10 @@ set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
 
+targets=("$@")
+if [ "${#targets[@]}" -eq 0 ]; then
+  targets=(.)
+fi
+
 pnpm exec biome check --write --unsafe --files-ignore-unknown=true \
-  --only=lint/complexity/useLiteralKeys .
+  --only=lint/complexity/useLiteralKeys "${targets[@]}"

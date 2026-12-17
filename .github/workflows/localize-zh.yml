@@ -374,7 +374,7 @@ jobs:
                 --sandbox "${CODEX_SANDBOX}" \
                 -C "$GITHUB_WORKSPACE" \
                 "本次只做一件事：把下列文件里命中行附近的英文用户可见文案翻成简体中文。对每个文件只读命中行前后约 30 行，用 apply_patch 改完就结束；不要读取未列出的文件（包括测试文件），不要运行任何命令（biome、测试、全仓库 rg 扫描都不要跑）。本次忽略提示词中『测试文件同步』与『跑 biome/测试』的要求——测试断言与校验由后续独立步骤处理。文件与命中行：${file_list}。${base_prompt}" \
-                > "$batch_log" 2>&1
+                </dev/null > "$batch_log" 2>&1
               codex_exit=$?
               set -e
               if [ "$codex_exit" -eq 0 ] || [ "$codex_exit" -eq 124 ] || [ "$attempt" -ge 2 ]; then
@@ -404,9 +404,19 @@ jobs:
             echo "::endgroup::"
 
             # 每批结束后立即格式化、提交、推送，避免长跑丢进度
-            pnpm exec biome format --write >/dev/null 2>&1 || true
+            batch_format_files=()
+            while IFS= read -r -d '' path; do
+              case "$path" in
+                *.js|*.jsx|*.mjs|*.cjs|*.ts|*.tsx|*.json) batch_format_files+=("$path") ;;
+              esac
+            done < <(git diff --name-only --no-renames -z HEAD --)
+            if [ "${#batch_format_files[@]}" -gt 0 ]; then
+              pnpm exec biome format --write "${batch_format_files[@]}" >/dev/null 2>&1 || true
+            fi
             bash .github/scripts/protect-workflows.sh
-            bash .github/scripts/fix-literal-keys.sh
+            if [ "${#batch_format_files[@]}" -gt 0 ]; then
+              bash .github/scripts/fix-literal-keys.sh "${batch_format_files[@]}"
+            fi
             bash .github/scripts/stage-worktree.sh
             # 数据层文案是匹配/模型契约，禁止被翻译：检测到改动就自动还原
             protected=$(git diff --cached --name-only \
@@ -537,6 +547,17 @@ jobs:
           fi
           echo "收尾改动已推送到 ${TARGET_BRANCH}。"
 
+      - name: 准备桌面测试运行时
+        if: steps.config.outputs.configured == 'true' && steps.sync.outcome == 'success' && steps.sync.outputs.updated == 'true'
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+        run: |
+          set -euo pipefail
+          # 前面的安装会跳过 desktop；这里按 Run Tests 的 Electron job 补齐依赖与图形库。
+          pnpm install --frozen-lockfile
+          (cd apps/desktop && node node_modules/electron/install.js)
+          pnpm -F inbox-zero-ai exec playwright install-deps chromium
+
       - name: 运行单元测试与集成测试
         id: verify
         # 每轮都跑完整套件；失败不直接终止：先让 Codex 同步失效的测试断言，再复验。
@@ -566,6 +587,35 @@ jobs:
           # 否则链条中途 main 会一直红着（push 触发的 Run Tests 逐批失败），
           # 断言的积压只会越滚越大。多花约 7 分钟/轮换 main 常绿，值得。
           echo "队列剩余 ${REMAINING:-0} 个文件；本轮照常跑全量测试。"
+          db_exit=0
+          db_log="$RUNNER_TEMP/verify/db.log"
+          : > "$db_log"
+          # 与 Run Tests 一致：集成/数据库测试需要真实 Postgres；用独立容器避免宿主机状态干扰。
+          docker rm -f postgres >/dev/null 2>&1 || true
+          docker run -d --name postgres -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:15 >> "$db_log" 2>&1 || db_exit=$?
+          if [ "${db_exit:-0}" = "0" ]; then
+            db_ready=false
+            for attempt in $(seq 1 60); do
+              if docker exec postgres pg_isready -U postgres >/dev/null 2>&1; then
+                db_ready=true
+                break
+              fi
+              sleep 1
+            done
+            if [ "$db_ready" = "true" ]; then
+              pnpm -F inbox-zero-ai exec prisma migrate deploy >> "$db_log" 2>&1 || db_exit=$?
+            else
+              echo "Postgres 在 60 秒内未就绪。" >> "$db_log"
+              db_exit=1
+            fi
+          fi
+          if [ "${db_exit:-1}" != "0" ]; then
+            cat "$db_log" || true
+            echo "::error title=测试数据库启动失败::无法创建或迁移本地测试数据库，已阻断后续提交。"
+            exit 1
+          fi
+          pnpm -F inbox-zero-ai test-db __tests__/db/shared-conversations.test.ts --retry=1 > "$RUNNER_TEMP/verify/db-test.log" 2>&1
+          db_test_exit=$?
           # --retry=1：runner 负载下的偶发超时重跑一次即可通过，避免把抖动当成真实回归
           pnpm -F inbox-zero-ai test --run --retry=1 > "$RUNNER_TEMP/verify/unit.log" 2>&1
           unit_exit=$?
@@ -575,30 +625,34 @@ jobs:
           # email-editor / image-proxy 的问题会被藏住（历史上就是这样漏掉的）。
           pnpm -r --no-bail --filter '!inbox-zero-ai' --if-present test > "$RUNNER_TEMP/verify/packages.log" 2>&1
           packages_exit=$?
+          MAIL_REQUIRE_ELECTRON=1 xvfb-run -a pnpm -F @inboxzero/desktop test > "$RUNNER_TEMP/verify/desktop.log" 2>&1
+          desktop_exit=$?
           set -e
+          tail -n 15 "$RUNNER_TEMP/verify/db-test.log" || true
           tail -n 15 "$RUNNER_TEMP/verify/unit.log" || true
           tail -n 15 "$RUNNER_TEMP/verify/integration.log" || true
           tail -n 15 "$RUNNER_TEMP/verify/packages.log" || true
-          if [ "$unit_exit" = "0" ] && [ "$integration_exit" = "0" ] && [ "$packages_exit" = "0" ]; then
+          tail -n 15 "$RUNNER_TEMP/verify/desktop.log" || true
+          if [ "$db_test_exit" = "0" ] && [ "$unit_exit" = "0" ] && [ "$integration_exit" = "0" ] && [ "$packages_exit" = "0" ] && [ "$desktop_exit" = "0" ]; then
             echo "failed=false" >> "$GITHUB_OUTPUT"
-            echo "单元测试与集成测试通过。"
+            echo "数据库、单元、集成、packages 与桌面测试全部通过。"
             exit 0
           fi
-          logs=("$RUNNER_TEMP/verify/unit.log" "$RUNNER_TEMP/verify/integration.log" "$RUNNER_TEMP/verify/packages.log")
+          logs=("$RUNNER_TEMP/verify/db-test.log" "$RUNNER_TEMP/verify/unit.log" "$RUNNER_TEMP/verify/integration.log" "$RUNNER_TEMP/verify/packages.log" "$RUNNER_TEMP/verify/desktop.log")
 
-          # 提取「真正失败」的测试文件，供下一步用 Codex 同步断言。
-          # vitest 的失败行形如：
-          #   apps/desktop test:  FAIL  src/context-menu.test.ts > 套件 > 用例   （pnpm -r 各包）
-          #    FAIL  src/foo.test.ts > 套件 > 用例                              （在 apps/web 下跑）
-          # 旧实现把日志里出现过的所有 *.test.* 文件名都收进来（进度输出、汇总表、
-          # 已通过的文件全在内），一次给模型几百个无关文件，断言同步长期没有产出，
-          # main 也就一直红着。这里只取失败行，并把相对路径补成仓库内路径。
-          # 字符类里绝不能再放 \[ \]（GNU grep 下会让整个字符类失配，清单永远是空的）；
-          # 日志里可能混入非 UTF-8 字节，用 -a + LC_ALL=C 保证不会中途报错。
-          LC_ALL=C sed -E 's/\x1b\[[0-9;]*[a-zA-Z]//g' "${logs[@]}" 2>/dev/null \
-            | grep -aoE '([A-Za-z0-9_./@-]+ test: +)?FAIL +[^ ]+\.test\.(tsx?|mjs)' \
-            | sed -E -e 's/^([A-Za-z0-9_./@-]+) test: +FAIL +/\1\//' -e 's/^FAIL +/apps\/web\//' \
-            | sort -u > "$RUNNER_TEMP/verify/failing-tests.txt" || true
+          # 解析 FAIL、GitHub error annotation、Vitest 堆栈以及跨 apps/packages 相对路径。
+          # 只取真正失败的测试，避免把跳过的集成用例或已通过用例交给模型。
+          log_args=()
+          for log in "${logs[@]}"; do log_args+=(--log "$log"); done
+          if ! node .github/scripts/extract-failing-tests.mjs extract \
+            --root "$PWD" \
+            --out "$RUNNER_TEMP/verify/failing-tests.txt" \
+            --details-out "$RUNNER_TEMP/verify/failing-test-details.json" \
+            "${log_args[@]}"; then
+            echo "::warning title=失败测试解析异常::将保留兜底定位路径，不提交未经复验的改动。"
+            : > "$RUNNER_TEMP/verify/failing-tests.txt"
+            printf '{}\n' > "$RUNNER_TEMP/verify/failing-test-details.json"
+          fi
 
           # 纯超时是 runner 负载抖动，不是汉化回归：这种失败交给 Codex 只会白烧一轮预算。
           # 只有「失败用例数 > 超时数」时才认为存在需要同步的断言。
@@ -617,10 +671,7 @@ jobs:
 
       - name: 类型与构建校验
         id: buildcheck
-        # 汉化偶尔会把机器可读的字面量（联合类型成员、枚举值、对象键）翻成中文，
-        # 这类问题测试跑得过、只有 next build 的类型检查才会暴露。
-        # 失败不直接掐断链条：交给下一步的 Codex 把这些字面量改回英文。
-        # 同 verify：不依赖队列是否有待译文件，上游有更新就校验。
+        # 补齐 Run Tests 里的静态门禁，并把错误上下文拆成小批次交给 Codex。
         continue-on-error: true
         if: steps.config.outputs.configured == 'true' && steps.sync.outcome == 'success' && steps.sync.outputs.updated == 'true'
         env:
@@ -639,26 +690,62 @@ jobs:
           DEFAULT_LLMS: "openai:gpt-5.4-mini"
           INTERNAL_API_KEY: "secret"
           NEXT_PUBLIC_BASE_URL: "http://localhost:3000"
+          FIXUP_ERRORS_PER_BATCH: ${{ vars.FIXUP_ERRORS_PER_BATCH || '2' }}
         run: |
           set +e
           mkdir -p "$RUNNER_TEMP/verify"
-          pnpm -F inbox-zero-ai build:ci > "$RUNNER_TEMP/verify/build.log" 2>&1
+          build_log="$RUNNER_TEMP/verify/build.log"
+          : > "$build_log"
+          static_exit=0
+          run_check() {
+            local label="$1"
+            shift
+            printf '\n### %s\n' "$label" >> "$build_log"
+            "$@" >> "$build_log" 2>&1
+            local code=$?
+            if [ "$code" -ne 0 ]; then
+              printf '[退出码 %s] %s\n' "$code" "$label" >> "$build_log"
+              static_exit=1
+            fi
+          }
+          run_check "PR 监控测试" node --test .claude/skills/pr-watch/pr-digest.test.mjs
+          run_check "Lint 与格式检查" pnpm check
+          run_check "packages 类型检查" pnpm typecheck:packages
+          run_check "仓库结构约定" pnpm konsistent
+          run_check "Prisma 枚举导入" pnpm -F inbox-zero-ai check-enums
+          run_check "Server Action 导出" pnpm -F inbox-zero-ai check-server-actions
+          run_check "客户端重定向" pnpm -F inbox-zero-ai check-client-redirects
+          run_check "测试夹具卫生" pnpm -F inbox-zero-ai check-test-fixtures
+          printf '\n### 生产构建与类型检查\n' >> "$build_log"
+          pnpm -F inbox-zero-ai build:ci >> "$build_log" 2>&1
           build_exit=$?
           set -e
-          if [ "$build_exit" = "0" ]; then
+          if [ "${static_exit:-0}" = "0" ] && [ "$build_exit" = "0" ]; then
             echo "passed=true" >> "$GITHUB_OUTPUT"
-            echo "类型与构建校验通过。"
+            echo "静态检查与类型构建校验通过。"
             exit 0
           fi
           echo "passed=false" >> "$GITHUB_OUTPUT"
-          rg -n "Type error|Build error|Module not found|Failed to compile" "$RUNNER_TEMP/verify/build.log" | head -20 > "$RUNNER_TEMP/verify/build-errors.txt" || true
+          batch_size="${FIXUP_ERRORS_PER_BATCH:-2}"
+          if ! [[ "$batch_size" =~ ^[1-9][0-9]*$ ]]; then batch_size=2; fi
+          if ! node .github/scripts/extract-build-errors.mjs \
+            --log "$build_log" \
+            --out-dir "$RUNNER_TEMP/verify/build-error-batches" \
+            --batch-size "$batch_size" \
+            --max-blocks 20; then
+            echo "::warning title=构建错误提取异常::使用日志尾部作为单批兜底上下文。"
+            mkdir -p "$RUNNER_TEMP/verify/build-error-batches"
+            tail -n 300 "$build_log" > "$RUNNER_TEMP/verify/build-error-batches/batch-0001.txt"
+          fi
+          cp "$RUNNER_TEMP/verify/build-error-batches/batch-0001.txt" "$RUNNER_TEMP/verify/build-errors.txt" 2>/dev/null || : > "$RUNNER_TEMP/verify/build-errors.txt"
           {
-            echo "### 类型与构建校验未通过（已交给 Codex 修正）"
+            echo "### 静态检查或构建未通过（已交给 Codex 分批修正）"
             echo '```'
-            cat "$RUNNER_TEMP/verify/build-errors.txt" || true
+            head -c 6000 "$RUNNER_TEMP/verify/build-errors.txt" || true
+            echo
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-          echo "::warning title=类型与构建校验未通过::详情见 step summary；下一步会让 Codex 把被误译的机器可读字面量改回英文。"
+          echo "::warning title=静态检查或构建未通过::已提取错误上下文；下一步会按批修复并复验。"
           exit 0
 
       - name: 用 Codex 同步失效的测试断言
@@ -671,6 +758,8 @@ jobs:
           CODEX_HOME: ${{ runner.temp }}/codex-home
           CODEX_SANDBOX: ${{ vars.CODEX_SANDBOX || 'danger-full-access' }}
           CODEX_BATCH_SECONDS: ${{ vars.CODEX_BATCH_SECONDS || '1200' }}
+          CODEX_FIXUP_SECONDS: ${{ vars.CODEX_FIXUP_SECONDS || '600' }}
+          FIXUP_TEST_FILES_PER_BATCH: ${{ vars.FIXUP_TEST_FILES_PER_BATCH || '4' }}
           TARGET_BRANCH: ${{ github.ref_name }}
           ROUND: ${{ inputs.round }}
           # 指标标签要用到，缺了会拼出空的 cfg= 字段
@@ -678,80 +767,177 @@ jobs:
           CODEX_REASONING_EFFORT: ${{ vars.CODEX_REASONING_EFFORT || 'low' }}
           LOCALIZE_PROMPT_VARIANT: p2
           LOCALIZE_PROMPT_PATH: ${{ inputs.prompt_path }}
+          FIXUP_PROMPT_PATH: .github/codex/fix-i18n-regressions.prompt.md
         run: |
           set -euo pipefail
           echo "timed_out=false" >> "$GITHUB_OUTPUT"
-          instruction=""
-          if [ "${{ steps.verify.outputs.failed }}" = "true" ]; then
-            failing="$(tr '\n' ' ' < "$RUNNER_TEMP/verify/failing-tests.txt" 2>/dev/null | tr -s ' ' || true)"
-            if [ -z "${failing// /}" ]; then
-              echo "::warning title=未能提取失败测试::改为让 Codex 自行定位断言这些文案的测试。"
-              failing="本轮未能从日志提取具体失败测试文件，请自行用 rg 定位断言最近改动文案的测试文件"
-            fi
-            echo "需要同步断言的测试：${failing}"
-            instruction="以下测试因汉化改动而失败：${failing}。只更新这些测试里引用用户可见文案的断言，使其与源码中的中文文案逐字一致；不要改测试逻辑、data-testid、mock 名、函数名或测试名称，不要修改 apps/web/__tests__/playwright/**。"
-          fi
-          if [ "${{ steps.buildcheck.outputs.passed }}" = "false" ]; then
-            build_errors="$(cat "$RUNNER_TEMP/verify/build-errors.txt" 2>/dev/null || true)"
-            echo "类型与构建校验报错："
-            printf '%s\n' "$build_errors"
-            instruction="${instruction}$(printf '\n%s\n%s' "另外类型与构建校验失败，报错如下。这类问题几乎都是把机器可读的字面量（联合类型成员、枚举值、对象键、常量）误译成了中文：请把这些字面量改回英文，其余逻辑与用户可见文案保持不动。" "$build_errors")"
-          fi
-          fixup_log="$RUNNER_TEMP/codex-fixup.jsonl"
-          fixup_prompt="${LOCALIZE_PROMPT_PATH:-.github/codex/localize-zh.prompt.md}"
-          METRICS_DIR=".github/i18n-metrics"
-          METRICS_FILE="${METRICS_DIR}/${GITHUB_RUN_ID}.jsonl"
-          mkdir -p "$METRICS_DIR"
-          set +e
-          timeout --signal=TERM --kill-after=60 "$CODEX_BATCH_SECONDS" codex exec --json \
-            --sandbox "${CODEX_SANDBOX}" \
-            -C "$GITHUB_WORKSPACE" \
-            "${instruction}$(cat "$fixup_prompt")" \
-            > "$fixup_log" 2>&1
-          codex_exit=$?
-          set -e
-          timed_out=false
-          codex_failed=false
-          if [ "$codex_exit" -eq 124 ] || [ "$codex_exit" -eq 137 ]; then
-            timed_out=true
-            echo "::warning title=Codex 断言同步超时::已超过 ${CODEX_BATCH_SECONDS}s，不提交超时留下的半成品改动。"
-          elif [ "$codex_exit" -ne 0 ]; then
-            codex_failed=true
-            echo "::error title=Codex 断言同步失败::退出码 ${codex_exit}，不提交不完整的修复。"
-          fi
-
-          if [ "$timed_out" = "true" ]; then
-            echo "timed_out=true" >> "$GITHUB_OUTPUT"
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            node .github/scripts/i18n-token-metrics.mjs \
-              --append "${METRICS_FILE}" \
-              --label "round=${ROUND:-0} fixup-timeout cfg=b${QUEUE_BATCH_SIZE}-r${CODEX_REASONING_EFFORT}-${LOCALIZE_PROMPT_VARIANT}" \
-              --files 0 \
-              --changed 0 \
-              --summary "$fixup_log" | tee -a "$GITHUB_STEP_SUMMARY" || true
-            exit 0
-          fi
-          if [ "$codex_failed" = "true" ]; then
-            node .github/scripts/i18n-token-metrics.mjs \
-              --append "${METRICS_FILE}" \
-              --label "round=${ROUND:-0} fixup-error cfg=b${QUEUE_BATCH_SIZE}-r${CODEX_REASONING_EFFORT}-${LOCALIZE_PROMPT_VARIANT}" \
-              --files 0 \
-              --changed 0 \
-              --summary "$fixup_log" | tee -a "$GITHUB_STEP_SUMMARY" || true
+          echo "changed=false" >> "$GITHUB_OUTPUT"
+          fixup_prompt="${FIXUP_PROMPT_PATH:-.github/codex/fix-i18n-regressions.prompt.md}"
+          if [ ! -s "$fixup_prompt" ]; then
+            echo "::error title=缺少修复提示词::找不到 ${fixup_prompt}。"
             exit 1
           fi
 
-          pnpm exec biome format --write >/dev/null 2>&1 || true
-          bash .github/scripts/protect-workflows.sh
-          bash .github/scripts/fix-literal-keys.sh
+          METRICS_DIR=".github/i18n-metrics"
+          METRICS_FILE="${METRICS_DIR}/${GITHUB_RUN_ID}.jsonl"
+          mkdir -p "$METRICS_DIR"
+          FIXUP_LOG_DIR="$RUNNER_TEMP/fixup-logs"
+          FIXUP_STATE_ROOT="$RUNNER_TEMP/fixup-state"
+          rm -rf "$FIXUP_LOG_DIR" "$FIXUP_STATE_ROOT"
+          mkdir -p "$FIXUP_LOG_DIR" "$FIXUP_STATE_ROOT"
+          initial_state="$FIXUP_STATE_ROOT/initial"
+          bash .github/scripts/fixup-scope.sh snapshot "$initial_state"
+
+          record_fixup_metrics() {
+            local batch_log="$1"
+            local label="$2"
+            local files_count="$3"
+            local changed_count="$4"
+            node .github/scripts/i18n-token-metrics.mjs \
+              --append "${METRICS_FILE}" \
+              --label "round=${ROUND:-0} area=fixup batch=${label} cfg=b${QUEUE_BATCH_SIZE}-r${CODEX_REASONING_EFFORT}-${LOCALIZE_PROMPT_VARIANT}" \
+              --files "${files_count}" \
+              --changed "${changed_count}" \
+              --summary "$batch_log" | tee -a "$GITHUB_STEP_SUMMARY" || true
+          }
+
+          cleanup_failed_fixup() {
+            bash .github/scripts/fixup-scope.sh restore "$initial_state" || true
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          }
+
+          run_fixup_batch() {
+            local label="$1"
+            local mode="$2"
+            local allowed_file="$3"
+            local prompt_prefix="$4"
+            local files_count="${5:-0}"
+            local state_dir="$FIXUP_STATE_ROOT/${label}"
+            local batch_log="$FIXUP_LOG_DIR/${label}.jsonl"
+            local baseline
+            local changed_count
+            local prompt_text
+
+            rm -rf "$state_dir"
+            mkdir -p "$state_dir"
+            bash .github/scripts/fixup-scope.sh snapshot "$state_dir" || return 2
+            echo "运行修复批次 ${label}（范围=${mode}，文件=${files_count}）。"
+            prompt_text="$(printf '%s\n\n%s' "$prompt_prefix" "$(cat "$fixup_prompt")")"
+            set +e
+            timeout --signal=TERM --kill-after=60 "$CODEX_FIXUP_SECONDS" codex exec --json \
+              --sandbox "${CODEX_SANDBOX}" \
+              -C "$GITHUB_WORKSPACE" \
+              "$prompt_text" \
+              </dev/null > "$batch_log" 2>&1
+            codex_exit=$?
+            set -e
+
+            if [ "$codex_exit" -eq 124 ] || [ "$codex_exit" -eq 137 ]; then
+              timed_out=true
+              echo "::warning title=Codex 修复批次超时::${label} 超过 ${CODEX_FIXUP_SECONDS}s，已回滚本批与之前批次。"
+              tail -n 40 "$batch_log" || true
+              record_fixup_metrics "$batch_log" "$label" "$files_count" 0
+              bash .github/scripts/fixup-scope.sh restore "$state_dir" || true
+              return 2
+            fi
+            if [ "$codex_exit" -ne 0 ]; then
+              echo "::error title=Codex 修复批次失败::${label} 退出码 ${codex_exit}，已回滚，不提交半成品。"
+              tail -n 40 "$batch_log" || true
+              record_fixup_metrics "$batch_log" "$label" "$files_count" 0
+              bash .github/scripts/fixup-scope.sh restore "$state_dir" || true
+              return 1
+            fi
+            if ! bash .github/scripts/fixup-scope.sh enforce "$state_dir" "$mode" "$allowed_file"; then
+              echo "::error title=Codex 修复越权::${label} 修改了本批允许范围外的文件，已拒绝整组改动。"
+              record_fixup_metrics "$batch_log" "$label" "$files_count" 0
+              bash .github/scripts/fixup-scope.sh restore "$state_dir" || true
+              return 1
+            fi
+
+            baseline="$(cat "$state_dir/baseline")"
+            changed_count="$(git diff --name-only --no-renames "$baseline" -- | rg -c . || true)"
+            changed_count="${changed_count:-0}"
+            record_fixup_metrics "$batch_log" "$label" "$files_count" "$changed_count"
+            echo "批次 ${label} 完成（改动 ${changed_count} 个文件）。"
+            return 0
+          }
+
+          run_batch_or_abort() {
+            local status=0
+            run_fixup_batch "$@" || status=$?
+            if [ "$status" -eq 0 ]; then
+              return 0
+            fi
+            cleanup_failed_fixup
+            if [ "$timed_out" = "true" ]; then
+              echo "timed_out=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            exit 1
+          }
+
+          if [ "${{ steps.verify.outputs.failed }}" = "true" ]; then
+            failing_list="$RUNNER_TEMP/verify/failing-tests.txt"
+            test_batch_dir="$RUNNER_TEMP/fixup-test-batches"
+            rm -rf "$test_batch_dir"
+            mkdir -p "$test_batch_dir"
+            files_per_batch="${FIXUP_TEST_FILES_PER_BATCH:-4}"
+            if ! [[ "$files_per_batch" =~ ^[1-9][0-9]*$ ]]; then files_per_batch=4; fi
+            if [ -s "$failing_list" ]; then
+              split -l "$files_per_batch" -d -a 4 "$failing_list" "$test_batch_dir/files-"
+              test_batch_total=$(find "$test_batch_dir" -maxdepth 1 -type f -name 'files-*' | wc -l | tr -d ' ')
+              test_batch_index=0
+              for batch_files in "$test_batch_dir"/files-*; do
+                [ -e "$batch_files" ] || continue
+                test_batch_index=$((test_batch_index + 1))
+                batch_label="$(printf 'test-%04d' "$test_batch_index")"
+                batch_file_count=$(wc -l < "$batch_files" | tr -d ' ')
+                batch_context="$(node .github/scripts/extract-failing-tests.mjs batch \
+                  --details "$RUNNER_TEMP/verify/failing-test-details.json" \
+                  --files "$batch_files" \
+                  --max-chars 12000)"
+                batch_files_flat="$(tr '\n' ' ' < "$batch_files")"
+                batch_prompt="$(printf '这是测试断言修复批次 %s/%s，只允许修改以下失败测试文件：\n%s\n\n%s' "$test_batch_index" "$test_batch_total" "$batch_files_flat" "$batch_context")"
+                run_batch_or_abort "$batch_label" test-list "$batch_files" "$batch_prompt" "$batch_file_count"
+              done
+            else
+              echo "::warning title=未能提取失败测试::改为让 Codex 自行定位断言这些文案的测试。"
+              batch_prompt="本轮未能从日志提取具体失败测试文件。请只用 rg 定位失败的单元、集成、packages 或桌面测试断言，并逐文件同步为当前中文源码文案；禁止修改 apps/web/__tests__/playwright/**、任何生产源码或自动化文件。"
+              run_batch_or_abort "test-fallback" test-any "" "$batch_prompt" 0
+            fi
+          fi
+
+          if [ "${{ steps.buildcheck.outputs.passed }}" = "false" ]; then
+            build_error_dir="$RUNNER_TEMP/verify/build-error-batches"
+            if [ ! -d "$build_error_dir" ] || ! find "$build_error_dir" -maxdepth 1 -type f -name 'batch-*.txt' | grep -q .; then
+              mkdir -p "$build_error_dir"
+              tail -n 300 "$RUNNER_TEMP/verify/build.log" > "$build_error_dir/batch-0001.txt"
+            fi
+            build_batch_total=$(find "$build_error_dir" -maxdepth 1 -type f -name 'batch-*.txt' | wc -l | tr -d ' ')
+            build_batch_index=0
+            for batch_file in "$build_error_dir"/batch-*.txt; do
+              [ -e "$batch_file" ] || continue
+              build_batch_index=$((build_batch_index + 1))
+              batch_label="$(printf 'build-%04d' "$build_batch_index")"
+              batch_prompt="$(printf '这是静态检查或构建修复批次 %s/%s。请只修复下面日志中的根因，禁止修改 .github/**、pnpm-lock.yaml 与 Playwright 测试：\n\n%s' "$build_batch_index" "$build_batch_total" "$(cat "$batch_file")")"
+              run_batch_or_abort "$batch_label" build "" "$batch_prompt" 0
+            done
+          fi
+
+          format_baseline="$(cat "$initial_state/baseline")"
+          format_files=()
+          while IFS= read -r -d '' path; do
+            case "$path" in
+              *.js|*.jsx|*.mjs|*.cjs|*.ts|*.tsx|*.json) format_files+=("$path") ;;
+            esac
+          done < <(git diff --name-only --no-renames -z "$format_baseline" --)
+          if [ "${#format_files[@]}" -gt 0 ]; then
+            pnpm exec biome format --write "${format_files[@]}" >/dev/null 2>&1 || true
+            bash .github/scripts/fix-literal-keys.sh "${format_files[@]}"
+          fi
+          bash .github/scripts/protect-workflows.sh "${WORKFLOW_PROTECT_REF:-HEAD}"
           bash .github/scripts/stage-worktree.sh
           changed_count=$(git diff --cached --name-only | rg -v '^\.github/i18n-metrics/' | rg -c . || true)
-          node .github/scripts/i18n-token-metrics.mjs \
-            --append "${METRICS_FILE}" \
-            --label "round=${ROUND:-0} fixup cfg=b${QUEUE_BATCH_SIZE}-r${CODEX_REASONING_EFFORT}-${LOCALIZE_PROMPT_VARIANT}" \
-            --files "${changed_count:-0}" \
-            --changed "${changed_count:-0}" \
-            --summary "$fixup_log" | tee -a "$GITHUB_STEP_SUMMARY" || true
           if [ "${changed_count:-0}" = "0" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "没有产生需要提交的测试改动。"
@@ -761,7 +947,7 @@ jobs:
 
       - name: 复验单元测试与集成测试
         id: reverify
-        # 断言同步改动后必须同时复验测试与构建；两项都通过才允许压缩提交与推进链条。
+        # 修复后同时复验完整测试、静态检查与生产构建；全部通过才允许提交和推进链条。
         if: steps.config.outputs.configured == 'true' && steps.sync.outcome == 'success' && steps.sync.outputs.updated == 'true' && steps.fixup.outputs.changed == 'true' && (steps.verify.outputs.failed == 'true' || steps.buildcheck.outputs.passed == 'false')
         env:
           NODE_OPTIONS: "--max_old_space_size=16384"
@@ -783,31 +969,111 @@ jobs:
         run: |
           set +e
           mkdir -p "$RUNNER_TEMP/verify"
-          pnpm -F inbox-zero-ai test --run --retry=1 > "$RUNNER_TEMP/verify/re-unit.log" 2>&1
+
+          re_db_log="$RUNNER_TEMP/verify/re-db-start.log"
+          re_db_test_log="$RUNNER_TEMP/verify/re-db-test.log"
+          re_unit_log="$RUNNER_TEMP/verify/re-unit.log"
+          re_integration_log="$RUNNER_TEMP/verify/re-integration.log"
+          re_packages_log="$RUNNER_TEMP/verify/re-packages.log"
+          re_desktop_log="$RUNNER_TEMP/verify/re-desktop.log"
+          re_static_log="$RUNNER_TEMP/verify/re-static.log"
+          re_build_log="$RUNNER_TEMP/verify/re-build.log"
+          : > "$re_db_log"
+          : > "$re_static_log"
+
+          db_start_exit=0
+          docker rm -f postgres >/dev/null 2>&1 || true
+          docker run -d --name postgres -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:15 >> "$re_db_log" 2>&1 || db_start_exit=$?
+          if [ "${db_start_exit:-0}" = "0" ]; then
+            db_ready=false
+            for attempt in $(seq 1 60); do
+              if docker exec postgres pg_isready -U postgres >/dev/null 2>&1; then
+                db_ready=true
+                break
+              fi
+              sleep 1
+            done
+            if [ "$db_ready" = "true" ]; then
+              pnpm -F inbox-zero-ai exec prisma migrate deploy >> "$re_db_log" 2>&1 || db_start_exit=$?
+            else
+              echo "Postgres 在 60 秒内未就绪。" >> "$re_db_log"
+              db_start_exit=1
+            fi
+          fi
+
+          run_logged() {
+            local log_file="$1"
+            shift
+            "$@" > "$log_file" 2>&1
+            return $?
+          }
+          run_static_check() {
+            local label="$1"
+            shift
+            printf '\n### %s\n' "$label" >> "$re_static_log"
+            "$@" >> "$re_static_log" 2>&1
+            local code=$?
+            if [ "$code" -ne 0 ]; then
+              printf '[退出码 %s] %s\n' "$code" "$label" >> "$re_static_log"
+              static_exit=1
+            fi
+            return 0
+          }
+
+          if [ "${db_start_exit:-1}" = "0" ]; then
+            run_logged "$re_db_test_log" pnpm -F inbox-zero-ai test-db __tests__/db/shared-conversations.test.ts --retry=1
+            db_test_exit=$?
+          else
+            echo "测试数据库未就绪，跳过数据库测试。" > "$re_db_test_log"
+            db_test_exit=1
+          fi
+          run_logged "$re_unit_log" pnpm -F inbox-zero-ai test --run --retry=1
           unit_exit=$?
-          pnpm -F inbox-zero-ai test-integration --retry=1 > "$RUNNER_TEMP/verify/re-integration.log" 2>&1
+          run_logged "$re_integration_log" pnpm -F inbox-zero-ai test-integration --retry=1
           integration_exit=$?
-          pnpm -r --no-bail --filter '!inbox-zero-ai' --if-present test > "$RUNNER_TEMP/verify/re-packages.log" 2>&1
+          run_logged "$re_packages_log" pnpm -r --no-bail --filter '!inbox-zero-ai' --if-present test
           packages_exit=$?
-          pnpm -F inbox-zero-ai build:ci > "$RUNNER_TEMP/verify/re-build.log" 2>&1
+          run_logged "$re_desktop_log" env MAIL_REQUIRE_ELECTRON=1 xvfb-run -a pnpm -F @inboxzero/desktop test
+          desktop_exit=$?
+
+          static_exit=0
+          run_static_check "PR 监控测试" node --test .claude/skills/pr-watch/pr-digest.test.mjs
+          run_static_check "Lint 与格式检查" pnpm check
+          run_static_check "packages 类型检查" pnpm typecheck:packages
+          run_static_check "仓库结构约定" pnpm konsistent
+          run_static_check "Prisma 枚举导入" pnpm -F inbox-zero-ai check-enums
+          run_static_check "Server Action 导出" pnpm -F inbox-zero-ai check-server-actions
+          run_static_check "客户端重定向" pnpm -F inbox-zero-ai check-client-redirects
+          run_static_check "测试夹具卫生" pnpm -F inbox-zero-ai check-test-fixtures
+          run_logged "$re_build_log" pnpm -F inbox-zero-ai build:ci
           build_exit=$?
           set -e
-          tail -n 15 "$RUNNER_TEMP/verify/re-unit.log" || true
-          tail -n 15 "$RUNNER_TEMP/verify/re-integration.log" || true
-          tail -n 15 "$RUNNER_TEMP/verify/re-packages.log" || true
-          tail -n 20 "$RUNNER_TEMP/verify/re-build.log" || true
-          if [ "$unit_exit" = "0" ] && [ "$integration_exit" = "0" ] && [ "$packages_exit" = "0" ] && [ "$build_exit" = "0" ]; then
+
+          tail -n 15 "$re_db_log" || true
+          tail -n 15 "$re_db_test_log" || true
+          tail -n 15 "$re_unit_log" || true
+          tail -n 15 "$re_integration_log" || true
+          tail -n 15 "$re_packages_log" || true
+          tail -n 15 "$re_desktop_log" || true
+          tail -n 30 "$re_static_log" || true
+          tail -n 20 "$re_build_log" || true
+          if [ "$db_start_exit" = "0" ] && [ "$db_test_exit" = "0" ] && [ "$unit_exit" = "0" ] && [ "$integration_exit" = "0" ] && [ "$packages_exit" = "0" ] && [ "$desktop_exit" = "0" ] && [ "$static_exit" = "0" ] && [ "$build_exit" = "0" ]; then
             echo "passed=true" >> "$GITHUB_OUTPUT"
-            echo "测试与构建复验通过。"
+            echo "数据库、单元、集成、packages、桌面、静态检查与构建复验全部通过。"
             exit 0
           fi
           echo "passed=false" >> "$GITHUB_OUTPUT"
           {
             echo "### 复验未通过（质量门禁将阻断提交与后续调度）"
             echo '```'
-            tail -n 20 "$RUNNER_TEMP/verify/re-unit.log" || true
-            tail -n 20 "$RUNNER_TEMP/verify/re-integration.log" || true
-            tail -n 20 "$RUNNER_TEMP/verify/re-build.log" || true
+            tail -n 20 "$re_db_log" || true
+            tail -n 20 "$re_db_test_log" || true
+            tail -n 20 "$re_unit_log" || true
+            tail -n 20 "$re_integration_log" || true
+            tail -n 20 "$re_packages_log" || true
+            tail -n 20 "$re_desktop_log" || true
+            tail -n 40 "$re_static_log" || true
+            tail -n 30 "$re_build_log" || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           echo "::warning title=复验未通过::失败详情已写入 step summary；不会压缩提交、排队下一轮或触发镜像构建。"

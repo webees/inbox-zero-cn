@@ -488,10 +488,202 @@ assert_sync_tree_convergence() {
   printf '  ✓ 完整上游树、配置/锁文件、AST/键漂移、导出恢复、权限/链接/gitlink 与残留清理都能收敛\n'
 }
 
+assert_failure_extractors() {
+  local root="$WORK/extractors/root"
+  local logs="$WORK/extractors/logs"
+  local out="$WORK/extractors/failing.txt"
+  local details="$WORK/extractors/details.json"
+  local expected="$WORK/extractors/expected.txt"
+  local batch_files="$WORK/extractors/batch-files.txt"
+  local batch_dir="$WORK/extractors/build-batches"
+  local build_log="$WORK/extractors/build.log"
+  local batch_count batch_file saw_module saw_ts saw_lint saw_summary
+
+  mkdir -p \
+    "$root/apps/web/__tests__/unit" \
+    "$root/apps/web/__tests__/integration" \
+    "$root/apps/web/__tests__/playwright" \
+    "$root/apps/desktop/src" \
+    "$root/packages/foo/src" \
+    "$logs"
+  printf '{}\n' > "$root/apps/web/package.json"
+  printf '{}\n' > "$root/apps/desktop/package.json"
+  printf '{}\n' > "$root/packages/foo/package.json"
+  : > "$root/apps/web/__tests__/unit/example.test.ts"
+  : > "$root/apps/web/__tests__/unit/abs.test.ts"
+  : > "$root/apps/web/__tests__/unit/passing.test.ts"
+  : > "$root/apps/web/__tests__/integration/integration.test.ts"
+  : > "$root/apps/web/__tests__/playwright/e2e.test.ts"
+  : > "$root/apps/desktop/src/sidebar.test.ts"
+  : > "$root/apps/desktop/src/stack.test.ts"
+  : > "$root/packages/foo/src/foo.test.ts"
+
+  {
+    printf '\033[31m2026-12-17T01:02:03Z FAIL  apps/web/__tests__/unit/example.test.ts > 保存失败\033[0m\n'
+    printf '  Expected: "保存"\n  Received: "Save"\n'
+    printf '2026-12-17T01:02:04Z FAIL  apps/web/__tests__/unit/example.test.ts > 重复文件\n'
+    printf '2026-12-17T01:02:05Z FAIL  apps/web/__tests__/integration/integration.test.ts > 集成\n'
+    printf '\033[31m2026-12-17T01:02:06Z\033[0m ::error file=apps/desktop/src/sidebar.test.ts,line=12,col=3::expected sidebar copy\n'
+    printf '  ❯ apps/desktop/src/stack.test.ts:18:7\n'
+    printf '2026-12-17T01:02:07Z packages/foo test: FAIL packages/foo/src/foo.test.ts > 包测试\n'
+    printf '\033[31m2026-12-17T01:02:08Z FAIL  %s/apps/web/__tests__/unit/abs.test.ts\033[0m\n' "$root"
+    printf '2026-12-17T01:02:09Z FAIL  apps/web/__tests__/playwright/e2e.test.ts > 浏览器测试\n'
+    printf '2026-12-17T01:02:10Z FAIL  apps/web/__tests__/unit/missing.test.ts > 不存在\n'
+    printf '2026-12-17T01:02:11Z ✓ apps/web/__tests__/unit/passing.test.ts (2 tests)\n'
+  } > "$logs/tests.log"
+
+  if ! node "$SRC/.github/scripts/extract-failing-tests.mjs" extract \
+    --root "$root" --out "$out" --details-out "$details" --log "$logs/tests.log" >/dev/null; then
+    problem "失败测试提取：合法日志执行失败"
+    return 1
+  fi
+  printf '%s\n' \
+    'apps/desktop/src/sidebar.test.ts' \
+    'apps/desktop/src/stack.test.ts' \
+    'apps/web/__tests__/integration/integration.test.ts' \
+    'apps/web/__tests__/unit/abs.test.ts' \
+    'apps/web/__tests__/unit/example.test.ts' \
+    'packages/foo/src/foo.test.ts' > "$expected"
+  if ! diff -u "$expected" "$out" >/dev/null; then
+    problem "失败测试提取：FAIL、annotation、堆栈、绝对路径、包前缀或去重/过滤结果不正确"
+    return 1
+  fi
+  if ! grep -q '"apps/desktop/src/sidebar.test.ts"' "$details" || ! grep -q 'expected sidebar copy' "$details"; then
+    problem "失败测试提取：GitHub annotation 上下文没有保留"
+    return 1
+  fi
+
+  head -2 "$expected" > "$batch_files"
+  if ! node "$SRC/.github/scripts/extract-failing-tests.mjs" batch \
+    --details "$details" --files "$batch_files" --max-chars 12000 > "$WORK/extractors/batch.txt"; then
+    problem "失败测试批次：batch 模式执行失败"
+    return 1
+  fi
+  if ! grep -qF '只允许修改列表中明确列出的文件' "$WORK/extractors/batch.txt" || ! grep -qF 'apps/desktop/src/stack.test.ts' "$WORK/extractors/batch.txt"; then
+    problem "失败测试批次：没有输出允许文件清单或定位上下文"
+    return 1
+  fi
+
+  {
+    printf '2026-12-17T02:00:00Z Module not found: Can'\''t resolve "@/missing"\n'
+    printf '  at src/page.tsx:4:10\n'
+    for _ in $(seq 1 16); do printf 'context line\n'; done
+    printf '\033[31m2026-12-17T02:00:01Z src/broken.ts(9,2): error TS2322: Type string is not assignable.\033[0m\n'
+    for _ in $(seq 1 16); do printf 'context line\n'; done
+    printf '2026-12-17T02:00:02Z src/biome.ts:5:1 lint/suspicious/noExplicitAny FIXABLE\n'
+    printf '2026-12-17T02:00:03Z × Found 3 errors.\n'
+    printf '2026-12-17T02:00:04Z Command failed with exit code 1.\n'
+  } > "$build_log"
+  if ! node "$SRC/.github/scripts/extract-build-errors.mjs" \
+    --log "$build_log" --out-dir "$batch_dir" --batch-size 2 --max-blocks 6 >/dev/null; then
+    problem "构建错误提取：执行失败"
+    return 1
+  fi
+  batch_count=$(find "$batch_dir" -maxdepth 1 -type f -name 'batch-*.txt' | wc -l | tr -d ' ')
+  if [ "$batch_count" -lt 2 ]; then
+    problem "构建错误提取：错误没有按 batch-size 拆分为多批（实际 ${batch_count}）"
+    return 1
+  fi
+  saw_module=0
+  saw_ts=0
+  saw_lint=0
+  saw_summary=0
+  while IFS= read -r batch_file; do
+    grep -qF 'Module not found' "$batch_file" && saw_module=1
+    grep -qF 'TS2322' "$batch_file" && saw_ts=1
+    grep -qF 'lint/suspicious/noExplicitAny' "$batch_file" && saw_lint=1
+    grep -qF 'Found 3 errors' "$batch_file" && saw_summary=1
+  done < <(find "$batch_dir" -maxdepth 1 -type f -name 'batch-*.txt' | sort)
+  if [ "$saw_module" -ne 1 ] || [ "$saw_ts" -ne 1 ] || [ "$saw_lint" -ne 1 ] || [ "$saw_summary" -ne 1 ]; then
+    problem "构建错误提取：Next/TypeScript/Biome/错误汇总上下文有遗漏"
+    return 1
+  fi
+  printf '  ✓ 测试失败提取、去重过滤与构建错误分批均符合预期\n'
+}
+
+assert_fixup_scope_guard() {
+  local repo="$WORK/fixup-scope"
+  local allowed="$WORK/fixup-scope-allowed.txt"
+  local state="$WORK/fixup-scope-state"
+  local status=0
+
+  mkdir -p "$repo/apps/web/__tests__/playwright" "$repo/src" "$repo/.github/workflows"
+  cd "$repo" || return 1
+  git init -q .
+  git config user.email scope@example.com
+  git config user.name scope
+  printf 'original test\n' > apps/web/example.test.ts
+  printf 'original playwright\n' > apps/web/__tests__/playwright/e2e.test.ts
+  printf 'original source\n' > src/app.ts
+  printf 'original workflow\n' > .github/workflows/ci.yml
+  printf 'lockfileVersion: 9\n' > pnpm-lock.yaml
+  git add -A
+  git commit -qm base
+
+  printf 'apps/web/example.test.ts\n' > "$allowed"
+  bash "$SRC/.github/scripts/fixup-scope.sh" snapshot "$state"
+  printf 'changed test\n' >> apps/web/example.test.ts
+  printf 'changed source\n' >> src/app.ts
+  printf 'changed workflow\n' >> .github/workflows/ci.yml
+  printf 'changed lock\n' >> pnpm-lock.yaml
+  printf 'new stray\n' > stray.tmp
+  status=0
+  bash "$SRC/.github/scripts/fixup-scope.sh" enforce "$state" test-list "$allowed" || status=$?
+  if [ "$status" -eq 0 ]; then
+    problem "修复范围守卫：测试批次越权修改没有被拒绝"
+    return 1
+  fi
+  if ! grep -q 'changed test' apps/web/example.test.ts || grep -q 'changed source' src/app.ts || grep -q 'changed workflow' .github/workflows/ci.yml || grep -q 'changed lock' pnpm-lock.yaml || [ -e stray.tmp ]; then
+    problem "修复范围守卫：测试批次没有只保留允许文件并清理其他改动"
+    return 1
+  fi
+  bash "$SRC/.github/scripts/fixup-scope.sh" restore "$state"
+  if [ -n "$(git status --porcelain)" ]; then
+    problem "修复范围守卫：restore 没有恢复失败批次的全部改动"
+    return 1
+  fi
+
+  rm -rf "$state"
+  bash "$SRC/.github/scripts/fixup-scope.sh" snapshot "$state"
+  printf 'changed source\n' >> src/app.ts
+  printf 'changed workflow\n' >> .github/workflows/ci.yml
+  printf 'changed playwright\n' >> apps/web/__tests__/playwright/e2e.test.ts
+  printf 'new stray\n' > stray-build.tmp
+  status=0
+  bash "$SRC/.github/scripts/fixup-scope.sh" enforce "$state" build || status=$?
+  if [ "$status" -eq 0 ] || ! grep -q 'changed source' src/app.ts || grep -q 'changed workflow' .github/workflows/ci.yml || grep -q 'changed playwright' apps/web/__tests__/playwright/e2e.test.ts || [ -e stray-build.tmp ]; then
+    problem "修复范围守卫：构建批次没有保护自动化文件、Playwright 与新文件"
+    return 1
+  fi
+  bash "$SRC/.github/scripts/fixup-scope.sh" restore "$state"
+  if [ -n "$(git status --porcelain)" ]; then
+    problem "修复范围守卫：构建批次 restore 失败"
+    return 1
+  fi
+
+  rm -rf "$state"
+  bash "$SRC/.github/scripts/fixup-scope.sh" snapshot "$state"
+  printf 'changed test\n' >> apps/web/example.test.ts
+  printf 'changed source\n' >> src/app.ts
+  status=0
+  bash "$SRC/.github/scripts/fixup-scope.sh" enforce "$state" test-any || status=$?
+  if [ "$status" -eq 0 ] || ! grep -q 'changed test' apps/web/example.test.ts || grep -q 'changed source' src/app.ts; then
+    problem "修复范围守卫：兜底测试模式没有限制在测试文件"
+    return 1
+  fi
+  bash "$SRC/.github/scripts/fixup-scope.sh" restore "$state"
+  if [ -n "$(git status --porcelain)" ]; then
+    problem "修复范围守卫：兜底测试模式 restore 失败"
+    return 1
+  fi
+  printf '  ✓ Codex 每批改动都有机械范围限制，失败时可完整回滚\n'
+}
+
 assert_workflow_guards() {
   local workflow="$SRC/.github/workflows/localize-zh.yml"
   local setup_line sync_line step block quality_conditions
-  local fixup_line reverify_line commit_line fixup_block
+  local fixup_line reverify_line commit_line fixup_block reverify_block
+  local codex_calls required
 
   if [ ! -f "$workflow" ]; then
     problem "工作流静态验证：找不到 $workflow"
@@ -555,11 +747,88 @@ assert_workflow_guards() {
     problem "工作流静态验证：断言修复提交没有同时要求复验通过且非 dry-run"
     return 1
   fi
+
+  if ! grep -qF 'node .github/scripts/extract-failing-tests.mjs extract' "$workflow"; then
+    problem "工作流静态验证：测试失败日志没有使用多路径 extract-failing-tests 提取器"
+    return 1
+  fi
+  if ! grep -qF 'node .github/scripts/extract-build-errors.mjs' "$workflow"; then
+    problem "工作流静态验证：静态检查与构建失败没有使用分批错误提取器"
+    return 1
+  fi
+  if [ ! -f "$SRC/.github/scripts/fixup-scope.sh" ]; then
+    problem "工作流静态验证：缺少机械修复范围守卫"
+    return 1
+  fi
+  if ! printf '%s\n' "$fixup_block" | grep -qF 'fixup-scope.sh snapshot' || ! printf '%s\n' "$fixup_block" | grep -qF 'fixup-scope.sh enforce' || ! printf '%s\n' "$fixup_block" | grep -qF 'fixup-scope.sh restore'; then
+    problem "工作流静态验证：修复批次没有执行快照、范围校验和失败回滚"
+    return 1
+  fi
+  codex_calls="$(printf '%s\n' "$fixup_block" | grep -cF 'codex exec --json' || true)"
+  if [ "$codex_calls" -ne 1 ]; then
+    problem "工作流静态验证：修复步骤应通过单一批次函数调用 codex exec（实际 ${codex_calls}）"
+    return 1
+  fi
+  if ! printf '%s\n' "$fixup_block" | grep -qF '</dev/null' || ! printf '%s\n' "$fixup_block" | grep -qF 'CODEX_FIXUP_SECONDS'; then
+    problem "工作流静态验证：每个 Codex 批次必须关闭 stdin 并有独立超时"
+    return 1
+  fi
+  codex_stdin_closed="$(grep -cF '</dev/null' "$workflow" || true)"
+  if [ "$codex_stdin_closed" -lt 2 ]; then
+    problem "工作流静态验证：汉化与修复步骤的 Codex 调用都必须关闭 stdin"
+    return 1
+  fi
+  if grep -qF 're_db_start_log' "$workflow"; then
+    problem "工作流静态验证：复验日志引用了未定义变量"
+    return 1
+  fi
+  if ! printf '%s\n' "$fixup_block" | grep -qF 'fix-literal-keys.sh "${format_files[@]}"'; then
+    problem "工作流静态验证：修复后的格式化没有限定到本次改动文件"
+    return 1
+  fi
+  if grep -qF 'pnpm exec biome format --write >/dev/null' "$workflow" || grep -qF 'fix-literal-keys.sh$' "$workflow"; then
+    problem "工作流静态验证：格式化与字面量键修复不得扫描整个仓库"
+    return 1
+  fi
+  if ! printf '%s\n' "$fixup_block" | grep -qF 'split -l "$files_per_batch"' || ! printf '%s\n' "$fixup_block" | grep -qF 'for batch_file in "$build_error_dir"'; then
+    problem "工作流静态验证：测试断言与构建错误没有分别按批遍历"
+    return 1
+  fi
+  if ! printf '%s\n' "$fixup_block" | grep -qF 'run_batch_or_abort' || ! printf '%s\n' "$fixup_block" | grep -qF 'cleanup_failed_fixup'; then
+    problem "工作流静态验证：任一批失败时没有中止并回滚整组改动"
+    return 1
+  fi
+  if [ ! -s "$SRC/.github/codex/fix-i18n-regressions.prompt.md" ] || ! grep -qF '机械校验改动范围' "$SRC/.github/codex/fix-i18n-regressions.prompt.md"; then
+    problem "工作流静态验证：缺少针对汉化回归的独立修复提示词"
+    return 1
+  fi
+
+  reverify_block="$(sed -n "${reverify_line},$((commit_line - 1))p" "$workflow")"
+  for required in \
+    'test-db' \
+    'test --run' \
+    'test-integration' \
+    'xvfb-run -a pnpm -F @inboxzero/desktop test' \
+    'pnpm check' \
+    'pnpm typecheck:packages' \
+    'pnpm konsistent' \
+    'check-enums' \
+    'check-server-actions' \
+    'check-client-redirects' \
+    'check-test-fixtures' \
+    'pnpm -F inbox-zero-ai build:ci'; do
+    if ! printf '%s\n' "$reverify_block" | grep -qF "$required"; then
+      problem "工作流静态验证：复验步骤遗漏 ${required}，质量门禁可能放行回归"
+      return 1
+    fi
+  done
 }
 
 assert_merge_remote_resolution
 assert_sync_conflict_resolution
 assert_sync_tree_convergence
+assert_failure_extractors
+assert_fixup_scope_guard
 assert_workflow_guards
 
 # ---------- 造一个「上游」仓库：40 个带英文 JSX 文案的文件 ----------
