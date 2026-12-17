@@ -138,7 +138,7 @@ export function buildVercelEnvValues(config: {
 export async function runVercelSetup(
   options: SetupVercelOptions,
 ): Promise<void> {
-  p.intro("Inbox Zero Vercel Setup");
+  p.intro("Inbox Zero Vercel 设置");
 
   requireVercelCli();
   requireVercelLogin(options.scope);
@@ -160,10 +160,10 @@ export async function runVercelSetup(
     await runVercelCommand(["link", "--yes", "--project", projectName], {
       cwd: projectDir,
       scope: options.scope,
-      label: "Linking Vercel project",
+      label: "正在关联 Vercel 项目",
     });
   } else {
-    p.log.info(`Using existing Vercel link in ${projectDir}`);
+    p.log.info(`正在使用 ${projectDir} 中现有的 Vercel 关联`);
   }
 
   if (!options.skipNeon) {
@@ -181,7 +181,7 @@ export async function runVercelSetup(
       {
         cwd: projectDir,
         scope: options.scope,
-        label: "Provisioning Neon",
+        label: "正在配置 Neon",
       },
     );
   }
@@ -201,7 +201,7 @@ export async function runVercelSetup(
       {
         cwd: projectDir,
         scope: options.scope,
-        label: "Provisioning Upstash Redis",
+        label: "正在配置 Upstash Redis",
       },
     );
   }
@@ -214,7 +214,7 @@ export async function runVercelSetup(
   });
 
   const envSpinner = p.spinner();
-  envSpinner.start("Setting Vercel environment variables");
+  envSpinner.start("正在设置 Vercel 环境变量");
   let skippedEnvCount = 0;
   for (const envValue of envValues) {
     const inputValue = resolveEnvValue(envValue);
@@ -243,7 +243,7 @@ export async function runVercelSetup(
       }
 
       const overwrite = await p.confirm({
-        message: `${envValue.key} already exists for ${envValue.environment}. Overwrite it?`,
+        message: `${envValue.key} 已存在于 ${envValue.environment}。是否覆盖？`,
         initialValue: false,
       });
       if (p.isCancel(overwrite)) cancelSetup();
@@ -271,55 +271,47 @@ export async function runVercelSetup(
 
       if (updateResult.status === 0) continue;
 
-      envSpinner.stop("Failed to set Vercel environment variables");
+      envSpinner.stop("设置 Vercel 环境变量失败");
       p.log.error(
-        updateResult.stderr ||
-          updateResult.stdout ||
-          "Unknown Vercel CLI error",
+        updateResult.stderr || updateResult.stdout || "未知的 Vercel CLI 错误",
       );
       process.exit(1);
     }
 
-    envSpinner.stop("Failed to set Vercel environment variables");
-    p.log.error(result.stderr || result.stdout || "Unknown Vercel CLI error");
+    envSpinner.stop("设置 Vercel 环境变量失败");
+    p.log.error(result.stderr || result.stdout || "未知的 Vercel CLI 错误");
     process.exit(1);
   }
-  envSpinner.stop("Vercel environment variables configured");
+  envSpinner.stop("Vercel 环境变量已配置");
   if (skippedEnvCount > 0) {
-    p.log.info(
-      `Skipped ${skippedEnvCount} existing environment variable${skippedEnvCount === 1 ? "" : "s"}.`,
-    );
+    p.log.info(`已跳过 ${skippedEnvCount} 个现有环境变量。`);
   }
 
   if (deployNow) {
     await runVercelCommand(["deploy", "--prod"], {
       cwd: projectDir,
       scope: options.scope,
-      label: "Deploying to production",
+      label: "正在部署到生产环境",
     });
   }
 
   const nextSteps = [
-    `Base URL configured: ${baseUrl}`,
-    !options.skipNeon ? "Neon connected to the Vercel project" : null,
-    !options.skipUpstash
-      ? "Upstash Redis connected to the Vercel project"
-      : null,
+    `已配置基础 URL：${baseUrl}`,
+    !options.skipNeon ? "Neon 已连接到 Vercel 项目" : null,
+    !options.skipUpstash ? "Upstash Redis 已连接到 Vercel 项目" : null,
     google.clientId
-      ? `Google OAuth redirect URI: ${baseUrl}/api/auth/callback/google`
-      : "Google env vars were seeded with placeholders and still need real values",
+      ? `Google OAuth 重定向 URI：${baseUrl}/api/auth/callback/google`
+      : "Google 环境变量已预填占位值，仍需填入真实值",
     microsoft.clientId
-      ? `Microsoft OAuth redirect URI: ${baseUrl}/api/auth/callback/microsoft`
-      : "Microsoft OAuth is optional and can be added later",
-    deployNow
-      ? "Production deploy requested"
-      : "Run `vercel deploy --prod` when you are ready",
+      ? `Microsoft OAuth 重定向 URI：${baseUrl}/api/auth/callback/microsoft`
+      : "Microsoft OAuth 为可选项，可稍后添加",
+    deployNow ? "已请求生产部署" : "准备好后运行 `vercel deploy --prod`",
   ]
     .filter(Boolean)
     .join("\n");
 
-  p.note(nextSteps, "Next Steps");
-  p.outro("Vercel setup complete.");
+  p.note(nextSteps, "后续步骤");
+  p.outro("Vercel 设置完成。");
 }
 
 function checkVercelCli(): boolean {
@@ -330,9 +322,7 @@ function checkVercelCli(): boolean {
 function requireVercelCli() {
   if (checkVercelCli()) return;
 
-  p.log.error(
-    "Vercel CLI is not installed.\nInstall it first with `pnpm i -g vercel@latest`.",
-  );
+  p.log.error("未安装 Vercel CLI。\n请先运行 `pnpm i -g vercel@latest` 安装。");
   process.exit(1);
 }
 
@@ -341,9 +331,7 @@ function requireVercelLogin(scope?: string) {
   const result = spawnSync("vercel", args, { stdio: "pipe" });
   if (result.status === 0) return;
 
-  p.log.error(
-    "Vercel CLI is not authenticated.\nRun `vercel login` and try again.",
-  );
+  p.log.error("Vercel CLI 尚未登录。\n请运行 `vercel login` 后重试。");
   process.exit(1);
 }
 
@@ -372,10 +360,10 @@ async function resolveProjectName(
   if (options.yes) return defaultProjectName;
 
   const projectName = await p.text({
-    message: "Vercel project name",
+    message: "Vercel 项目名称",
     placeholder: "inbox-zero",
     initialValue: defaultProjectName,
-    validate: (value) => (value ? undefined : "Project name is required"),
+    validate: (value) => (value ? undefined : "必须填写项目名称"),
   });
 
   if (p.isCancel(projectName)) cancelSetup();
@@ -387,7 +375,7 @@ async function resolveRegion(options: SetupVercelOptions) {
   if (options.yes) return DEFAULT_VERCEL_REGION;
 
   const region = await p.select({
-    message: "Shared region for Neon and Upstash",
+    message: "Neon 与 Upstash 的共用区域",
     initialValue: DEFAULT_VERCEL_REGION,
     options: SHARED_VERCEL_REGIONS.map((value) => ({
       value,
@@ -409,16 +397,16 @@ async function resolveBaseUrl(
   if (options.yes) return defaultBaseUrl;
 
   const baseUrl = await p.text({
-    message: "Production base URL",
+    message: "生产环境基础 URL",
     placeholder: defaultBaseUrl,
     initialValue: defaultBaseUrl,
     validate: (value) => {
-      if (!value) return "Base URL is required";
+      if (!value) return "必须填写基础 URL";
       try {
         new URL(value);
         return;
       } catch {
-        return "Enter a full URL like https://your-app.vercel.app";
+        return "请输入完整 URL，例如 https://your-app.vercel.app";
       }
     },
   });
@@ -432,7 +420,7 @@ async function resolveDeployPreference(options: SetupVercelOptions) {
   if (options.yes) return false;
 
   const deployNow = await p.confirm({
-    message: "Deploy to production after setup?",
+    message: "设置完成后是否部署到生产环境？",
     initialValue: true,
   });
 
@@ -449,15 +437,15 @@ async function promptEmailProviders(
   }
 
   p.note(
-    "You can leave providers unconfigured for now. The CLI will seed safe placeholders so the project can deploy, and you can replace them later in Vercel.",
-    "Email Providers",
+    "你可以暂时不配置邮件服务商。CLI 会预填安全的占位值，使项目能够部署；之后可在 Vercel 中替换这些值。",
+    "邮件服务商",
   );
 
   const providers = await p.multiselect({
-    message: "Which email providers do you want to configure now?",
+    message: "你现在要配置哪些邮件服务商？",
     options: [
-      { value: "google", label: "Google (Gmail)" },
-      { value: "microsoft", label: "Microsoft (Outlook)" },
+      { value: "google", label: "Google（Gmail）" },
+      { value: "microsoft", label: "Microsoft（Outlook）" },
     ],
   });
 
@@ -476,11 +464,11 @@ async function promptEmailProviders(
 async function promptGoogleConfig(baseUrl: string): Promise<GoogleConfig> {
   p.note(
     [
-      "Use these Google OAuth redirect URIs:",
+      "请使用以下 Google OAuth 重定向 URI：",
       `${baseUrl}/api/auth/callback/google`,
       `${baseUrl}/api/google/linking/callback`,
       "",
-      "Paste the values now, or press Ctrl+C and come back later if you need to finish Google Cloud setup first.",
+      "现在粘贴这些值；如果你需要先完成 Google Cloud 设置，可按 Ctrl+C 稍后再回来。",
     ].join("\n"),
     "Google OAuth",
   );
