@@ -988,7 +988,7 @@ Full guide: https://docs.getinboxzero.com/self-hosting/google-oauth`,
       },
       {
         onCancel: () => {
-          p.cancel("Setup cancelled.");
+          p.cancel("设置已取消。");
           process.exit(0);
         },
       },
@@ -998,38 +998,38 @@ Full guide: https://docs.getinboxzero.com/self-hosting/google-oauth`,
     env.GOOGLE_CLIENT_SECRET =
       googleOAuth.clientSecret || "your-google-client-secret";
 
-    // Google Pub/Sub setup for real-time email notifications
+    // 用于实时邮件通知的 Google Pub/Sub 设置
     p.note(
-      `To receive real-time email notifications, you need to set up Google Pub/Sub:
+      `要接收实时邮件通知，需要设置 Google Pub/Sub：
 
-1. Go to Google Cloud Console: https://console.cloud.google.com/cloudpubsub/topic/list
-2. Create a new topic (e.g., "inbox-zero-emails")
-3. Add the Gmail API service account as a publisher:
-   - Click on the topic → Permissions → Add Principal
-   - Add: gmail-api-push@system.gserviceaccount.com
-   - Role: Pub/Sub Publisher
-4. Create a push subscription pointing to your webhook URL:
-   - Endpoint: https://yourdomain.com/api/google/webhook?token=${pubsubVerificationToken}
-5. Copy the full topic name (e.g., projects/my-project-123/topics/inbox-zero-emails)
+1. 前往 Google Cloud Console：https://console.cloud.google.com/cloudpubsub/topic/list
+2. 创建新主题（例如“inbox-zero-emails”）
+3. 将 Gmail API 服务账号添加为发布者：
+   - 点击主题 → 权限 → 添加主账号
+   - 添加：gmail-api-push@system.gserviceaccount.com
+   - 角色：Pub/Sub 发布者
+4. 创建指向你的 webhook URL 的推送订阅：
+   - 端点：https://yourdomain.com/api/google/webhook?token=${pubsubVerificationToken}
+5. 复制完整主题名称（例如 projects/my-project-123/topics/inbox-zero-emails）
 
-Full guide: https://docs.getinboxzero.com/self-hosting/google-pubsub`,
-      "Google Pub/Sub Setup (Required for Gmail)",
+完整指南：https://docs.getinboxzero.com/self-hosting/google-pubsub`,
+      "Google Pub/Sub 设置（使用 Gmail 必需）",
     );
 
     const pubsubTopic = await p.text({
-      message: "Google Pub/Sub Topic Name",
+      message: "Google Pub/Sub 主题名称",
       placeholder: "projects/your-project-id/topics/inbox-zero-emails",
       validate: (v) => {
-        if (!v) return; // Allow empty to skip
+        if (!v) return; // 允许留空以跳过
         if (!v.startsWith("projects/") || !v.includes("/topics/")) {
-          return "Topic name must be in format: projects/PROJECT_ID/topics/TOPIC_NAME";
+          return "主题名称格式必须为：projects/PROJECT_ID/topics/TOPIC_NAME";
         }
         return;
       },
     });
 
     if (p.isCancel(pubsubTopic)) {
-      p.cancel("Setup cancelled.");
+      p.cancel("设置已取消。");
       process.exit(0);
     }
 
@@ -1043,42 +1043,42 @@ Full guide: https://docs.getinboxzero.com/self-hosting/google-pubsub`,
   // Microsoft OAuth
   if (wantsMicrosoft) {
     p.note(
-      `1. Go to Azure Portal: https://portal.azure.com/
-2. Navigate to App registrations → New registration
-3. Set account type: "Accounts in any organizational directory and personal Microsoft accounts"
-4. Add redirect URIs:
+      `1. 前往 Azure Portal：https://portal.azure.com/
+2. 导航到“应用注册” → “新注册”
+3. 设置账户类型：“任何组织目录中的账户和个人 Microsoft accounts”
+4. 添加重定向 URI：
    - http://localhost:${webPort}/api/auth/callback/microsoft
    - http://localhost:${webPort}/api/outlook/linking/callback
-   - http://localhost:${webPort}/api/outlook/calendar/callback (only required for calendar integration)
-5. Go to Certificates & secrets → New client secret
-6. Copy Application (client) ID and the secret Value
+   - http://localhost:${webPort}/api/outlook/calendar/callback（仅在集成日历时需要）
+5. 前往“证书和密码” → “新建客户端密码”
+6. 复制应用程序（客户端）ID 和密码值
 
-Full guide: https://docs.getinboxzero.com/self-hosting/microsoft-oauth`,
-      "Microsoft OAuth Setup",
+完整指南：https://docs.getinboxzero.com/self-hosting/microsoft-oauth`,
+      "Microsoft OAuth 设置",
     );
 
     const microsoftOAuth = await p.group(
       {
         clientId: () =>
           p.text({
-            message: "Microsoft Client ID (press Enter to skip)",
+            message: "Microsoft 客户端 ID（按回车跳过）",
             placeholder: "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
           }),
         clientSecret: () =>
           p.text({
-            message: "Microsoft Client Secret (press Enter to skip)",
-            placeholder: "your-client-secret",
+            message: "Microsoft 客户端密码（按回车跳过）",
+            placeholder: "你的客户端密码",
           }),
         tenantId: () =>
           p.text({
-            message: "Microsoft Tenant ID",
+            message: "Microsoft 租户 ID",
             placeholder: "common",
             initialValue: "common",
           }),
       },
       {
         onCancel: () => {
-          p.cancel("Setup cancelled.");
+          p.cancel("设置已取消。");
           process.exit(0);
         },
       },
@@ -1093,16 +1093,13 @@ Full guide: https://docs.getinboxzero.com/self-hosting/microsoft-oauth`,
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // LLM Provider
+  // LLM 提供商
   // ═══════════════════════════════════════════════════════════════════════════
 
-  p.note(
-    "Choose your AI provider. You can change this later in settings.",
-    "LLM Configuration",
-  );
+  p.note("选择你的 AI 提供商。稍后可以在设置中更改。", "LLM 配置");
 
   const llmProvider = await p.select({
-    message: "LLM Provider",
+    message: "LLM 提供商",
     options: [...LLM_PROVIDER_OPTIONS],
   });
   if (p.isCancel(llmProvider)) cancelSetup();
@@ -1111,20 +1108,20 @@ Full guide: https://docs.getinboxzero.com/self-hosting/microsoft-oauth`,
   await promptLlmCredentials(selectedLlmProvider, env);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // Auto-generated values
+  // 自动生成的值
   // ═══════════════════════════════════════════════════════════════════════════
 
   const spinner = p.spinner();
-  spinner.start("Generating configuration...");
+  spinner.start("正在生成配置...");
 
-  // Set NODE_ENV based on environment mode
+  // 根据环境模式设置 NODE_ENV
   env.NODE_ENV = isDevMode ? "development" : "production";
 
-  // Redis token (used for Docker Redis)
+  // Redis 令牌（用于 Docker Redis）
   const redisToken = generateSecret(32);
 
   if (useDockerInfra) {
-    // Using Docker Compose for Postgres/Redis
+    // 使用 Docker Compose 运行 Postgres/Redis
     env.POSTGRES_USER = "postgres";
     env.POSTGRES_PASSWORD =
       existingEnv.POSTGRES_PASSWORD ||
@@ -1302,11 +1299,11 @@ http://localhost:${webPort}`;
 
   p.note(nextSteps, "Next Steps");
 
-  p.outro("Setup complete! 🎉");
+  p.outro("设置完成！🎉");
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// Start Command
+// 启动命令
 // ═══════════════════════════════════════════════════════════════════════════
 
 async function runStart(options: { detach: boolean }) {
@@ -1314,52 +1311,50 @@ async function runStart(options: { detach: boolean }) {
 
   if (!existsSync(STANDALONE_COMPOSE_FILE)) {
     p.log.error(
-      "Inbox Zero is not configured for production mode.\n" +
-        "Run 'inbox-zero setup' and choose Production (Docker) first.",
+      "Inbox Zero 尚未配置为生产模式。\n" +
+        "请先运行“inbox-zero setup”并选择生产模式（Docker）。",
     );
     process.exit(1);
   }
 
-  p.intro("🚀 Starting Inbox Zero");
+  p.intro("🚀 正在启动 Inbox Zero");
 
   const composeArgs = ["compose", "-f", STANDALONE_COMPOSE_FILE];
 
   if (checkContainersRunning(composeArgs)) {
     if (!isInteractive()) {
       throw new Error(
-        "Inbox Zero is already running. Stop it with inbox-zero stop before running inbox-zero start in non-interactive mode.",
+        "Inbox Zero 已在运行。在非交互模式下运行 inbox-zero start 前，请先使用 inbox-zero stop 停止它。",
       );
     }
     const restart = await p.confirm({
-      message: "Inbox Zero is already running. Restart?",
+      message: "Inbox Zero 已在运行。是否重启？",
       initialValue: true,
     });
     if (p.isCancel(restart) || !restart) {
-      p.outro("Inbox Zero is already running.");
+      p.outro("Inbox Zero 已在运行。");
       return;
     }
     const stopSpinner = p.spinner();
-    stopSpinner.start("Stopping existing containers...");
+    stopSpinner.start("正在停止现有容器...");
     const downResult = await runDockerCommand([...composeArgs, "down"]);
     if (downResult.status !== 0) {
-      stopSpinner.stop("Failed to stop existing containers");
-      throw new Error(
-        downResult.stderr || "Docker Compose shutdown failed. Not started.",
-      );
+      stopSpinner.stop("停止现有容器失败");
+      throw new Error(downResult.stderr || "Docker Compose 关闭失败。未启动。");
     }
-    stopSpinner.stop("Stopped");
+    stopSpinner.stop("已停止");
   }
 
   await resolveBusyPortsBeforeStart();
 
   const spinner = p.spinner();
-  spinner.start("Pulling latest image...");
+  spinner.start("正在拉取最新镜像...");
 
   const pullResult = await runDockerCommand([...composeArgs, "pull"]);
 
   if (pullResult.status !== 0) {
-    spinner.stop("Failed to pull image");
-    p.log.error(pullResult.stderr || "Unknown error");
+    spinner.stop("拉取镜像失败");
+    p.log.error(pullResult.stderr || "未知错误");
     process.exit(1);
   }
 
@@ -1520,14 +1515,14 @@ async function runUpdate() {
   requireDocker();
 
   if (!existsSync(STANDALONE_COMPOSE_FILE)) {
-    p.log.error("Inbox Zero is not configured.");
+    p.log.error("Inbox Zero 尚未配置。");
     process.exit(1);
   }
 
-  p.intro("Updating Inbox Zero");
+  p.intro("正在更新 Inbox Zero");
 
   const spinner = p.spinner();
-  spinner.start("Pulling latest image...");
+  spinner.start("正在拉取最新镜像...");
 
   const pullResult = await runDockerCommand([
     "compose",
@@ -1537,27 +1532,27 @@ async function runUpdate() {
   ]);
 
   if (pullResult.status !== 0) {
-    spinner.stop("Failed to pull");
-    p.log.error(pullResult.stderr || "Unknown error");
+    spinner.stop("拉取失败");
+    p.log.error(pullResult.stderr || "未知错误");
     process.exit(1);
   }
 
-  spinner.stop("Image updated");
+  spinner.stop("镜像已更新");
 
   const restart = isInteractive()
     ? await p.confirm({
-        message: "Restart with new image?",
+        message: "是否使用新镜像重启？",
         initialValue: true,
       })
     : checkContainersRunning(["compose", "-f", STANDALONE_COMPOSE_FILE]);
 
   if (p.isCancel(restart)) {
-    p.outro("Update complete. Run 'inbox-zero start' to use the new version.");
+    p.outro("更新完成。运行“inbox-zero start”以使用新版本。");
     return;
   }
 
   if (restart) {
-    spinner.start("Stopping...");
+    spinner.start("正在停止...");
     const downResult = await runDockerCommand([
       "compose",
       "-f",
@@ -1565,16 +1560,14 @@ async function runUpdate() {
       "down",
     ]);
     if (downResult.status !== 0) {
-      spinner.stop("Failed to stop existing containers");
-      throw new Error(
-        downResult.stderr || "Docker Compose shutdown failed. Not restarted.",
-      );
+      spinner.stop("停止现有容器失败");
+      throw new Error(downResult.stderr || "Docker Compose 关闭失败。未重启。");
     }
-    spinner.stop("Stopped");
+    spinner.stop("已停止");
 
     await resolveBusyPortsBeforeStart();
 
-    spinner.start("Restarting...");
+    spinner.start("正在重启...");
     const upResult = await runDockerCommand([
       "compose",
       "-f",
@@ -1587,32 +1580,32 @@ async function runUpdate() {
 
     if (upResult.status !== 0) {
       const portError = parsePortConflict(upResult.stderr);
-      spinner.stop("Failed to restart");
+      spinner.stop("重启失败");
       if (portError) {
         p.log.error(portError);
         logPortConflictGuidance();
       } else {
-        p.log.error(upResult.stderr || "Unknown error");
+        p.log.error(upResult.stderr || "未知错误");
       }
       process.exit(1);
     }
 
-    spinner.stop("Restarted");
+    spinner.stop("已重启");
   }
 
-  p.outro("Update complete! 🎉");
+  p.outro("更新完成！🎉");
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// Config Command
+// 配置命令
 // ═══════════════════════════════════════════════════════════════════════════
 
 const CONFIG_CATEGORIES: Record<
   string,
   { description: string; keys: string[] }
 > = {
-  "Google (OAuth & Pub/Sub)": {
-    description: "Gmail integration and real-time notifications",
+  "Google（OAuth 和 Pub/Sub）": {
+    description: "Gmail 集成和实时通知",
     keys: [
       "GOOGLE_CLIENT_ID",
       "GOOGLE_CLIENT_SECRET",
@@ -1620,16 +1613,16 @@ const CONFIG_CATEGORIES: Record<
       "GOOGLE_PUBSUB_VERIFICATION_TOKEN",
     ],
   },
-  "Microsoft (OAuth)": {
-    description: "Outlook / Microsoft 365 integration",
+  "Microsoft（OAuth）": {
+    description: "Outlook / Microsoft 365 集成",
     keys: [
       "MICROSOFT_CLIENT_ID",
       "MICROSOFT_CLIENT_SECRET",
       "MICROSOFT_TENANT_ID",
     ],
   },
-  "AI Provider": {
-    description: "LLM provider and API keys",
+  "AI 提供商": {
+    description: "LLM 提供商和 API 密钥",
     keys: [
       "DEFAULT_LLMS",
       "ECONOMY_LLMS",
@@ -1642,8 +1635,8 @@ const CONFIG_CATEGORIES: Record<
       "BEDROCK_REGION",
     ],
   },
-  "Database & Redis": {
-    description: "Database and cache connections",
+  "数据库和 Redis": {
+    description: "数据库和缓存连接",
     keys: [
       "DATABASE_URL",
       "DIRECT_URL",
@@ -1653,12 +1646,12 @@ const CONFIG_CATEGORIES: Record<
       "UPSTASH_REDIS_TOKEN",
     ],
   },
-  "Local Ports": {
-    description: "Docker host port bindings",
+  本地端口: {
+    description: "Docker 主机端口绑定",
     keys: ["WEB_PORT", "POSTGRES_PORT", "REDIS_PORT", "REDIS_HTTP_PORT"],
   },
-  "App Settings": {
-    description: "Application URL and feature flags",
+  应用设置: {
+    description: "应用 URL 和功能标志",
     keys: [
       "NEXT_PUBLIC_BASE_URL",
       "NEXT_PUBLIC_BYPASS_PREMIUM_CHECKS",
@@ -1672,7 +1665,7 @@ function requireEnvFile(name?: string): { envFile: string; content: string } {
   if (!envFile) {
     const suffix = name ? ` (${name})` : "";
     p.log.error(
-      `No .env file found${suffix}.\nRun 'inbox-zero setup' first to create one.`,
+      `未找到 .env 文件${suffix}。\n请先运行“inbox-zero setup”创建文件。`,
     );
     process.exit(1);
   }
@@ -1680,7 +1673,7 @@ function requireEnvFile(name?: string): { envFile: string; content: string } {
 }
 
 async function runConfigInteractive(name?: string) {
-  p.intro("Inbox Zero Configuration");
+  p.intro("Inbox Zero 配置");
 
   const { envFile, content } = requireEnvFile(name);
   const env = parseEnvFile(content);

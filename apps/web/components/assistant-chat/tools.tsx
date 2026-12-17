@@ -1682,7 +1682,7 @@ export function UpdatedRule({
         {nameChanged && output.updatedName && (
           <div className="flex gap-4 text-sm">
             <FieldLabel className="pt-0.5">
-              <Trans>Name</Trans>
+              <Trans>名称</Trans>
             </FieldLabel>
             <p>{output.updatedName}</p>
           </div>
@@ -1691,7 +1691,7 @@ export function UpdatedRule({
         {conditionText && (
           <div className="flex gap-4 text-sm">
             <FieldLabel className="pt-0.5">
-              <Trans>When</Trans>
+              <Trans>当</Trans>
             </FieldLabel>
             <RuleSummaryText>{conditionText}</RuleSummaryText>
           </div>
@@ -1700,16 +1700,16 @@ export function UpdatedRule({
         {enabledChanged && output.updatedEnabled !== undefined && (
           <div className="flex gap-4 text-sm">
             <FieldLabel className="pt-0.5">
-              <Trans>Status</Trans>
+              <Trans>状态</Trans>
             </FieldLabel>
-            <p>{output.updatedEnabled ? t`Enabled` : t`Disabled`}</p>
+            <p>{output.updatedEnabled ? t`已启用` : t`已禁用`}</p>
           </div>
         )}
 
         {actions && (
           <div className="flex gap-4 text-sm">
             <FieldLabel className="pt-0.5">
-              <Trans>Then</Trans>
+              <Trans>则</Trans>
             </FieldLabel>
             <ActionBadgeList actions={actions} />
           </div>
@@ -1718,7 +1718,7 @@ export function UpdatedRule({
         {nameChanged && output.originalName && output.updatedName && (
           <ViewChangesCollapsible>
             <CollapsibleDiffContent
-              title={t`Name:`}
+              title={t`名称：`}
               originalText={output.originalName}
               updatedText={output.updatedName}
             />
@@ -1793,7 +1793,7 @@ export function UpdatedRuleState({
   const ruleId = output.ruleId;
   const ruleName = output.ruleName || args.ruleName;
   const enabled = output.enabled ?? args.operation === "enable";
-  const label = enabled ? t`Enabled` : t`Disabled`;
+  const label = enabled ? t`已启用` : t`已禁用`;
 
   return (
     <Card>
@@ -1813,7 +1813,7 @@ export function UpdatedRuleState({
       <CardContent className="space-y-3 px-4 py-3.5">
         <div className="flex items-center gap-2 text-sm">
           <FieldLabel>
-            <Trans>Status</Trans>
+            <Trans>状态</Trans>
           </FieldLabel>
           <Badge color={enabled ? "green" : "gray"}>{label}</Badge>
         </div>
@@ -1842,7 +1842,7 @@ export function PendingDeleteRuleToolCard({
 
   const handleDelete = async () => {
     if (!ruleId) {
-      toastError({ description: t`Could not delete this rule.` });
+      toastError({ description: t`无法删除此规则。` });
       return;
     }
 
@@ -1855,9 +1855,9 @@ export function PendingDeleteRuleToolCard({
       }
 
       setDeleted(true);
-      toastSuccess({ description: t`The rule has been deleted.` });
+      toastSuccess({ description: t`此规则已删除。` });
     } catch {
-      toastError({ description: t`Failed to delete rule.` });
+      toastError({ description: t`删除规则失败。` });
     } finally {
       setIsDeleting(false);
     }
@@ -1870,12 +1870,12 @@ export function PendingDeleteRuleToolCard({
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-base font-semibold">{ruleName}</h3>
           <p className="mt-1 text-xs text-muted-foreground">
-            {deleted ? t`Deleted rule` : t`Pending deletion`}
+            {deleted ? t`规则已删除` : t`待删除`}
           </p>
         </div>
         {deleted && (
           <Badge color="green" className="shrink-0">
-            <Trans>Deleted</Trans>
+            <Trans>已删除</Trans>
           </Badge>
         )}
       </CardHeader>
@@ -1888,12 +1888,10 @@ export function PendingDeleteRuleToolCard({
           >
             <AlertTriangleIcon className="size-4 text-amber-600" />
             <AlertTitle>
-              <Trans>Confirm rule deletion</Trans>
+              <Trans>确认删除规则</Trans>
             </AlertTitle>
             <AlertDescription className="text-sm text-muted-foreground">
-              <Trans>
-                This will permanently delete the rule and its actions.
-              </Trans>
+              <Trans>这将永久删除该规则及其操作。</Trans>
             </AlertDescription>
           </Alert>
 
@@ -1908,10 +1906,10 @@ export function PendingDeleteRuleToolCard({
               {isDeleting ? (
                 <>
                   <Loader2 className="size-4 animate-spin" />
-                  <Trans>Deleting...</Trans>
+                  <Trans>正在删除……</Trans>
                 </>
               ) : (
-                t`Delete rule`
+                t`删除规则`
               )}
             </Button>
           </div>
@@ -1939,12 +1937,12 @@ export function PendingDeleteRulePreviewCard({
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-base font-semibold">{ruleName}</h3>
           <p className="mt-1 text-xs text-muted-foreground">
-            {deleted ? t`Deleted rule` : t`Pending deletion`}
+            {deleted ? t`规则已删除` : t`待删除`}
           </p>
         </div>
         {deleted && (
           <Badge color="green" className="shrink-0">
-            <Trans>Deleted</Trans>
+            <Trans>已删除</Trans>
           </Badge>
         )}
       </CardHeader>
@@ -1957,18 +1955,16 @@ export function PendingDeleteRulePreviewCard({
           >
             <AlertTriangleIcon className="size-4 text-amber-600" />
             <AlertTitle>
-              <Trans>Confirm rule deletion</Trans>
+              <Trans>确认删除规则</Trans>
             </AlertTitle>
             <AlertDescription className="text-sm text-muted-foreground">
-              <Trans>
-                This will permanently delete the rule and its actions.
-              </Trans>
+              <Trans>这将永久删除该规则及其操作。</Trans>
             </AlertDescription>
           </Alert>
 
           <div className="flex justify-end">
             <Button variant="destructive" size="sm" disabled>
-              <Trans>Delete rule</Trans>
+              <Trans>删除规则</Trans>
             </Button>
           </div>
         </CardContent>
@@ -1985,7 +1981,7 @@ export function UpdatePersonalInstructions({
   const { t } = useLingui();
 
   return (
-    <ExpandedToolCard title={t`Updated Personal Instructions`}>
+    <ExpandedToolCard title={t`已更新个人说明`}>
       <ToolPanel className="text-sm leading-relaxed">
         {args.personalInstructions}
       </ToolPanel>

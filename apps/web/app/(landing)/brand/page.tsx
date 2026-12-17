@@ -18,19 +18,18 @@ import { getBrandTitle, HAS_BRAND_KIT } from "@/utils/branding";
 import { LandingLinguiProvider } from "@/providers/LandingLinguiProvider";
 import { initLandingLingui } from "@/utils/i18n/server";
 
-// The root layout reads the landing locale header, which would skip prerender.
-// This URL is English and has no request data.
+// 根布局会读取落地页语言请求头，从而跳过预渲染。
+// 此 URL 为英文且不包含请求数据。
 export const dynamic = "force-static";
 
 export const metadata: Metadata = {
-  title: getBrandTitle("Brand Kit"),
-  description:
-    "Logos, colors, and guidelines for presenting the Inbox Zero brand consistently.",
+  title: getBrandTitle("品牌资料包"),
+  description: "用于一致呈现 Inbox Zero 品牌的标志、颜色和指南。",
   alternates: { canonical: "/brand" },
 };
 
 const BOILERPLATE =
-  "Inbox Zero is an open source AI email assistant and Superhuman alternative. It organizes your inbox, drafts replies in your voice, and helps you reach inbox zero fast, with a full email client for Gmail and Outlook.";
+  "Inbox Zero 是一款开源的 AI 邮件助手，也是 Superhuman 的替代方案。它可以整理你的收件箱、用你的语气起草回复，并帮助你快速实现收件箱清零；它还提供适用于 Gmail 和 Outlook 的完整邮件客户端。";
 
 const SCREENSHOT_SRC = "/images/new-landing/inbox-zero-mail.webp";
 
@@ -41,7 +40,7 @@ const logos: {
   downloads: { label: string; href: string }[];
 }[] = [
   {
-    name: "Wordmark on dark",
+    name: "深色背景上的文字标志",
     theme: "dark",
     preview: <Logo className="h-7 w-auto text-white" />,
     downloads: [
@@ -50,7 +49,7 @@ const logos: {
     ],
   },
   {
-    name: "Wordmark on light",
+    name: "浅色背景上的文字标志",
     theme: "light",
     preview: <Logo className="h-7 w-auto text-gray-900" />,
     downloads: [
@@ -59,13 +58,13 @@ const logos: {
     ],
   },
   {
-    name: "App icon on dark",
+    name: "深色背景上的应用图标",
     theme: "dark",
     preview: <AppIcon size={88} />,
     downloads: [{ label: ".png", href: "/brand/inbox-zero-icon.png" }],
   },
   {
-    name: "App icon on light",
+    name: "浅色背景上的应用图标",
     theme: "light",
     preview: <AppIcon size={88} />,
     downloads: [{ label: ".png", href: "/brand/inbox-zero-icon.png" }],
@@ -73,15 +72,15 @@ const logos: {
 ];
 
 const colors = [
-  { name: "Sky Blue", hex: "#67B0F2" },
-  { name: "Inbox Blue", hex: "#3478F6" },
-  { name: "Ink", hex: "#111827" },
-  { name: "White", hex: "#FFFFFF" },
+  { name: "天空蓝", hex: "#67B0F2" },
+  { name: "收件箱蓝", hex: "#3478F6" },
+  { name: "墨黑", hex: "#111827" },
+  { name: "白色", hex: "#FFFFFF" },
 ];
 
 export default function BrandPage() {
   if (!HAS_BRAND_KIT) notFound();
-  // The shared landing sections (CTA, footer) are translated components.
+  // 共享的落地页区块（CTA、页脚）是已翻译的组件。
   initLandingLingui("en");
 
   return (
@@ -92,36 +91,33 @@ export default function BrandPage() {
         <div className="flex flex-col items-center pt-20 text-center">
           <AppIcon size={112} />
           <div className="mt-6">
-            <PageHeading>Brand Kit</PageHeading>
+            <PageHeading>品牌资料包</PageHeading>
           </div>
           <Paragraph className="mt-4" size="lg">
-            Guidelines and assets for presenting the Inbox Zero brand
-            consistently.
+            一致呈现 Inbox Zero 品牌所需的指南和素材。
           </Paragraph>
           <div className="mt-8">
             <Button size="lg" asChild>
               <a href="/brand/inbox-zero-brand-assets.zip" download>
-                Download all assets
+                下载全部素材
               </a>
             </Button>
           </div>
         </div>
 
-        <BrandSection title="Naming">
+        <BrandSection title="命名">
           <BrandText>
-            “Inbox Zero” is the brand name. It is always two words, each
-            starting with a capital letter.
+            “Inbox
+            Zero”是品牌名称。它始终由两个单词组成，且每个单词都以大写字母开头。
           </BrandText>
           <BrandText>
-            It should not be written as “InboxZero”, “Inbox-Zero”, “inbox zero”,
-            or any other variation.
+            不得写作“InboxZero”“Inbox-Zero”“inbox zero”或任何其他变体。
           </BrandText>
         </BrandSection>
 
-        <BrandSection title="Logo">
+        <BrandSection title="标志">
           <BrandText>
-            Use the wordmark wherever there is room for it, and the app icon
-            where space is tight. Do not alter these files in any way.
+            空间充足时使用文字标志，空间局促时使用应用图标。请勿以任何方式修改这些文件。
           </BrandText>
           <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
             {logos.map((logo) => (
@@ -142,7 +138,7 @@ export default function BrandPage() {
                       key={download.label}
                       href={download.href}
                       download
-                      aria-label={`Download ${logo.name} as ${download.label}`}
+                      aria-label={`下载 ${logo.name}，格式为 ${download.label}`}
                       className={cn(
                         "inline-flex items-center gap-1 rounded-md px-2 py-1 font-medium text-xs",
                         logo.theme === "dark"
@@ -160,10 +156,9 @@ export default function BrandPage() {
           </div>
         </BrandSection>
 
-        <BrandSection title="Colors">
+        <BrandSection title="颜色">
           <BrandText>
-            Our blues come from the app icon gradient. Pair them with Ink and
-            White.
+            我们的蓝色源自应用图标渐变。请将它们与墨黑和白色搭配使用。
           </BrandText>
           <div className="mt-6 grid grid-cols-2 gap-6 sm:grid-cols-4">
             {colors.map((color) => (
@@ -183,7 +178,7 @@ export default function BrandPage() {
                   </div>
                   <CopyButton
                     value={color.hex}
-                    label={`Copy ${color.name} hex`}
+                    label={`复制 ${color.name} 的十六进制色值`}
                     iconOnly
                   />
                 </div>
@@ -192,10 +187,10 @@ export default function BrandPage() {
           </div>
         </BrandSection>
 
-        <BrandSection title="Screenshots">
+        <BrandSection title="截图">
           <BrandText>
-            Use this product screenshot when presenting Inbox Zero. It uses demo
-            data, so no real inbox is shown.
+            在展示 Inbox Zero
+            时使用此产品截图。图中使用演示数据，因此未显示任何真实收件箱。
           </BrandText>
           <a
             href={SCREENSHOT_SRC}
@@ -204,7 +199,7 @@ export default function BrandPage() {
           >
             <Image
               src={SCREENSHOT_SRC}
-              alt="Inbox Zero Mail on desktop and mobile"
+              alt="桌面端和移动端的 Inbox Zero Mail"
               width={2540}
               height={1520}
               className="h-auto w-full"
@@ -212,25 +207,24 @@ export default function BrandPage() {
           </a>
         </BrandSection>
 
-        <BrandSection title="Description">
-          <BrandText>Use this description when writing about us.</BrandText>
+        <BrandSection title="描述">
+          <BrandText>撰写关于我们的内容时请使用此描述。</BrandText>
           <div className="mt-4 flex flex-col items-start gap-4 rounded-2xl border border-gray-200 p-6">
             <Paragraph color="dark">{BOILERPLATE}</Paragraph>
-            <CopyButton value={BOILERPLATE} label="Copy text" />
+            <CopyButton value={BOILERPLATE} label="复制文本" />
           </div>
         </BrandSection>
 
-        <BrandSection title="Questions">
+        <BrandSection title="问题">
           <BrandText>
-            Please{" "}
+            如果你需要其他素材，或对如何使用 Inbox Zero 品牌有疑问，请
             <a
               href={`mailto:${env.NEXT_PUBLIC_SUPPORT_EMAIL}`}
               className="font-medium text-gray-900 underline underline-offset-4"
             >
-              contact us
-            </a>{" "}
-            if you need additional assets or have questions about using the
-            Inbox Zero brand.
+              联系我们
+            </a>
+            。
           </BrandText>
         </BrandSection>
       </div>

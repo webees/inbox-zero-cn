@@ -96,7 +96,7 @@ function itemMatchesFilter(
   }
 }
 
-// Generic bulk operation handler to reduce duplication
+// 用于减少重复代码的通用批量操作处理程序
 async function executeBulkOperation<T extends Row>({
   items,
   mutate,
@@ -128,7 +128,7 @@ async function executeBulkOperation<T extends Row>({
   const total = items.length;
   let completed = 0;
   const toastId = toast.loading(loadingMessage(total), {
-    description: i18n._(msg`${completed} of ${total} completed`),
+    description: i18n._(msg`已完成 ${completed}/${total}`),
   });
 
   let failureCount = 0;
@@ -172,7 +172,7 @@ async function executeBulkOperation<T extends Row>({
       completed++;
       toast.loading(loadingMessage(total), {
         id: toastId,
-        description: i18n._(msg`${completed} of ${total} completed`),
+        description: i18n._(msg`已完成 ${completed}/${total}`),
       });
     }
 
@@ -195,7 +195,7 @@ async function executeBulkOperation<T extends Row>({
     toast.error(rateLimitError.message, {
       id: toastId,
       description: i18n._(
-        msg`${successful} of ${total} completed; stopped to avoid more requests`,
+        msg`已完成 ${successful}/${total}；为避免更多请求已停止`,
       ),
     });
     return {
@@ -211,7 +211,7 @@ async function executeBulkOperation<T extends Row>({
     const succeeded = total - failureCount;
     toast.error(errorMessage(failureCount), {
       id: toastId,
-      description: i18n._(msg`${succeeded} of ${total} succeeded`),
+      description: i18n._(msg`${total} 项中已成功 ${succeeded} 项`),
     });
   } else {
     toast.success(successMessage(total), {
@@ -1030,17 +1030,17 @@ async function deleteAllFromSender({
   })();
 
   toast.promise(deletion, {
-    loading: i18n._(msg`Deleting all emails from ${name}`),
+    loading: i18n._(msg`正在删除来自 ${name} 的所有邮件`),
     success: (count: number) =>
       count
         ? i18n._(
-            msg`Queued ${plural(count, {
-              one: "# email",
-              other: "# emails",
-            })} from ${name} for deletion`,
+            msg`已将来自 ${name} 的 ${plural(count, {
+              one: "# 封邮件",
+              other: "# 封邮件",
+            })} 加入删除队列`,
           )
-        : i18n._(msg`No emails to delete from ${name}`),
-    error: i18n._(msg`There was an error deleting the emails from ${name} :(`),
+        : i18n._(msg`没有需要从 ${name} 删除的邮件`),
+    error: i18n._(msg`删除来自 ${name} 的邮件时出错 :(`),
   });
 
   try {
@@ -1112,13 +1112,10 @@ export function useBulkDelete<T extends Row>({
     const displayNames = formatSenderNames(items);
 
     toast.promise(promise, {
-      loading: t`Deleting emails from ${displayNames}...`,
-      success: t`Deleted emails from ${displayNames}`,
+      loading: t`正在删除来自 ${displayNames} 的邮件……`,
+      success: t`已删除来自 ${displayNames} 的邮件`,
       error: (error: unknown) =>
-        getBulkActionErrorMessage(
-          error,
-          t`There was an error trashing the emails`,
-        ),
+        getBulkActionErrorMessage(error, t`删除这些邮件时出错`),
     });
   };
 
@@ -1151,15 +1148,15 @@ export function useBulkUnsubscribeShortcuts<T extends Row>({
   const { queueArchiveSenders } = useArchiveSenderQueueActions(emailAccountId);
   const [archiveOnUnsubscribe] = useArchiveOnUnsubscribe();
 
-  // perform actions using keyboard shortcuts
-  // TODO make this available to command-K dialog too
+  // 使用键盘快捷键执行操作
+  // TODO 也将其提供给 command-K 对话框
   useEffect(() => {
     const down = async (e: KeyboardEvent) => {
       try {
         const item = selectedRow;
         if (!item) return;
 
-        // to prevent when typing in an input such as Crisp support
+        // 防止在 Crisp 支持等输入框中输入时触发
         if (document?.activeElement?.tagName !== "BODY") return;
 
         if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -1173,7 +1170,7 @@ export function useBulkUnsubscribeShortcuts<T extends Row>({
           return;
         }
         if (e.key === "Enter") {
-          // open modal
+          // 打开弹窗
           e.preventDefault();
           onOpenNewsletter(item);
           return;
@@ -1374,33 +1371,33 @@ function getBulkUnsubscribeMessages<T extends Row>(
         ),
       successMessage: (count) =>
         i18n._(
-          msg`${plural(count, { one: "# sender blocked", other: "# senders blocked" })}`,
+          msg`${plural(count, { one: "# 位发件人已屏蔽", other: "# 位发件人已屏蔽" })}`,
         ),
       errorMessage: (count) =>
         i18n._(
-          msg`Failed to block ${plural(count, { one: "# sender", other: "# senders" })}`,
+          msg`屏蔽 ${plural(count, { one: "# 位发件人", other: "# 位发件人" })}失败`,
         ),
     };
   }
   return {
     loadingMessage: (count) =>
       i18n._(
-        msg`Unsubscribing from ${plural(count, { one: "# sender", other: "# senders" })}...`,
+        msg`正在退订 ${plural(count, { one: "# 位发件人", other: "# 位发件人" })}……`,
       ),
     successMessage: (count) =>
       i18n._(
-        msg`${plural(count, { one: "# sender unsubscribed", other: "# senders unsubscribed" })}`,
+        msg`${plural(count, { one: "# 位发件人已退订", other: "# 位发件人已退订" })}`,
       ),
     errorMessage: (count) =>
       i18n._(
-        msg`Failed to unsubscribe from ${plural(count, { one: "# sender", other: "# senders" })}`,
+        msg`退订 ${plural(count, { one: "# 位发件人", other: "# 位发件人" })}失败`,
       ),
   };
 }
 
 /**
- * A stale premium count is cosmetic, so refreshing it must never turn an
- * operation that already succeeded into a failure toast.
+ * 高级版数量过期只影响显示，因此刷新它绝不能将已经成功的
+ * 操作变成失败提示消息。
  */
 async function refreshPremium(
   refetchPremium: () => Promise<UserResponse | null | undefined>,
@@ -1430,8 +1427,8 @@ function getBulkActionErrorMessage(error: unknown, fallback: string) {
   return fallback;
 }
 
-// An expected outcome (the sender's endpoint rejected or needs a person), not
-// a bug: the server logs the reason and the toast reports the failure count.
+// 这是预期结果（发件人的 endpoint 被拒绝或需要人工处理），并非
+// 程序缺陷：服务器会记录原因，提示消息会报告失败数量。
 class AutomaticUnsubscribeFailedError extends Error {
   constructor() {
     super("Automatic unsubscribe did not succeed");
