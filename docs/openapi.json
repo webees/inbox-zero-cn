@@ -22,12 +22,12 @@
         "type": "apiKey",
         "in": "header",
         "name": "API-Key",
-        "description": "在设置中创建的账号级 API 密钥。\n各操作会声明其所需的权限范围。\n可用范围：\n- RULES_READ: 列出并查看此收件箱的自动化规则。\n- RULES_WRITE: 为此收件箱创建、更新和删除自动化规则。\n- STATS_READ: 读取此收件箱的汇总统计信息。\n- SENDERS_UNSUBSCRIBE: 为此收件箱退订发件人。",
+        "description": "在设置中创建的账号级 API 密钥。\n各操作会声明其所需的权限范围。\n可用范围：\n- RULES_READ: 列出并查看此收件箱的自动化规则\n- RULES_WRITE: 为此收件箱创建、更新和删除自动化规则\n- STATS_READ: 读取此收件箱的汇总统计信息\n- SENDERS_UNSUBSCRIBE: 为此收件箱退订发件人",
         "x-scopes": {
-          "RULES_READ": "列出并查看此收件箱的自动化规则。",
-          "RULES_WRITE": "为此收件箱创建、更新和删除自动化规则。",
-          "STATS_READ": "读取此收件箱的汇总统计信息。",
-          "SENDERS_UNSUBSCRIBE": "为此收件箱退订发件人。"
+          "RULES_READ": "列出并查看此收件箱的自动化规则",
+          "RULES_WRITE": "为此收件箱创建、更新和删除自动化规则",
+          "STATS_READ": "读取此收件箱的汇总统计信息",
+          "SENDERS_UNSUBSCRIBE": "为此收件箱退订发件人"
         }
       }
     },
