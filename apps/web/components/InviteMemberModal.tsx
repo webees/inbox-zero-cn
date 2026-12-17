@@ -72,7 +72,7 @@ export function InviteMemberModal({
         (trigger ?? (
           <DialogTrigger asChild>
             <Button size="sm">
-              <Trans>Invite Members</Trans>
+              <Trans>邀请成员</Trans>
             </Button>
           </DialogTrigger>
         ))}
@@ -80,12 +80,12 @@ export function InviteMemberModal({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>
-            <Trans>Invite teammates</Trans>
+            <Trans>邀请队友</Trans>
           </DialogTitle>
           <DialogDescription>
             {organizationId
-              ? t`We'll send each teammate an email with a link to join your organization. The link expires in two weeks.`
-              : t`Enter email addresses to invite team members.`}
+              ? t`我们会向每位队友发送一封包含加入组织链接的邮件。该链接将在两周后过期。`
+              : t`输入要邀请的团队成员的邮箱地址。`}
           </DialogDescription>
         </DialogHeader>
 
@@ -199,7 +199,7 @@ function InviteForm({
                   validate: (v) =>
                     !v.trim() ||
                     isValidEmail(v.trim()) ||
-                    t`Please enter a valid email address`,
+                    t`请输入有效的邮箱地址`,
                 })}
                 error={errors.invitations?.[index]?.email}
               />
@@ -218,10 +218,10 @@ function InviteForm({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="member">
-                    <Trans>Member</Trans>
+                    <Trans>成员</Trans>
                   </SelectItem>
                   <SelectItem value="admin">
-                    <Trans>Admin</Trans>
+                    <Trans>管理员</Trans>
                   </SelectItem>
                 </SelectContent>
               </Select>
@@ -232,7 +232,7 @@ function InviteForm({
               size="icon"
               onClick={() => remove(index)}
               disabled={fields.length === 1}
-              aria-label={t`Remove invitation`}
+              aria-label={t`移除邀请`}
             >
               <XIcon className="size-4" />
             </Button>
@@ -248,17 +248,17 @@ function InviteForm({
         className="px-2 -ml-2"
       >
         <PlusIcon className="size-4 mr-2" />
-        <Trans>Add another email</Trans>
+        <Trans>添加另一个邮箱</Trans>
       </Button>
 
       <DialogFooter>
         <DialogClose asChild>
           <Button variant="outline">
-            <Trans>Cancel</Trans>
+            <Trans>取消</Trans>
           </Button>
         </DialogClose>
         <Button type="submit" loading={isSubmitting}>
-          <Trans>Send invites</Trans>
+          <Trans>发送邀请</Trans>
         </Button>
       </DialogFooter>
     </form>
@@ -283,13 +283,13 @@ function CreateOrgAndInviteForm({
 
   const handleSubmit = useCallback(async () => {
     if (emails.length === 0) {
-      toastError({ description: t`Please enter at least one email address` });
+      toastError({ description: t`请至少输入一个邮箱地址` });
       return;
     }
 
     if (emails.length > MAX_BULK_INVITES) {
       toastError({
-        description: t`You can invite up to ${MAX_BULK_INVITES} people at a time`,
+        description: t`一次最多可邀请 ${MAX_BULK_INVITES} 人`,
       });
       return;
     }
@@ -304,7 +304,7 @@ function CreateOrgAndInviteForm({
 
     if (result?.serverError) {
       toastError({
-        description: t`Failed to create organization and send invitations`,
+        description: t`创建组织并发送邀请失败`,
       });
     } else if (result?.data) {
       const successCount = result.data.results.filter((r) => r.success).length;
@@ -312,12 +312,12 @@ function CreateOrgAndInviteForm({
 
       if (successCount > 0) {
         toastSuccess({
-          description: t`${plural(successCount, { one: "# invitation sent successfully!", other: "# invitations sent successfully!" })}`,
+          description: t`${plural(successCount, { one: "已成功发送 # 个邀请！", other: "已成功发送 # 个邀请！" })}`,
         });
       }
       if (errorCount > 0) {
         toastError({
-          description: t`${plural(errorCount, { one: "Failed to send # invitation", other: "Failed to send # invitations" })}`,
+          description: t`${plural(errorCount, { one: "发送 # 个邀请失败", other: "发送 # 个邀请失败" })}`,
         });
       }
 
@@ -333,17 +333,17 @@ function CreateOrgAndInviteForm({
         value={emails}
         onChange={handleEmailsChange}
         validate={(email) =>
-          isValidEmail(email) ? null : t`Please enter a valid email address`
+          isValidEmail(email) ? null : t`请输入有效的邮箱地址`
         }
-        label={t`Email addresses`}
+        label={t`邮箱地址`}
         id="email-input"
-        placeholder={t`Enter email addresses separated by commas`}
+        placeholder={t`输入以逗号分隔的邮箱地址`}
       />
 
       <DialogFooter>
         <DialogClose asChild>
           <Button variant="outline">
-            <Trans>Cancel</Trans>
+            <Trans>取消</Trans>
           </Button>
         </DialogClose>
         <Button
@@ -354,9 +354,9 @@ function CreateOrgAndInviteForm({
         >
           <Plural
             value={emails.length}
-            _0="Send Invitation"
-            one="Send Invitation"
-            other="Send Invitations"
+            _0="发送邀请"
+            one="发送邀请"
+            other="发送邀请"
           />
         </Button>
       </DialogFooter>
