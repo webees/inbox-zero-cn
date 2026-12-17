@@ -1538,7 +1538,7 @@ async function getAuthorizedTelegramNotificationContext({
       await postNotificationFeedback({
         event,
         logger,
-        text: "This notification is no longer active.",
+        text: "此通知已失效。",
       });
     }
     return null;
@@ -1552,7 +1552,7 @@ async function getAuthorizedTelegramNotificationContext({
       await postNotificationFeedback({
         event,
         logger,
-        text: "You don't have permission to act on this notification.",
+        text: "你没有权限对此通知执行操作。",
       });
     }
     return null;
@@ -1569,7 +1569,7 @@ async function getAuthorizedTelegramNotificationContext({
       await postNotificationFeedback({
         event,
         logger,
-        text: "This notification no longer matches this chat.",
+        text: "此通知已不再与此聊天匹配。",
       });
     }
     return null;
@@ -1879,17 +1879,17 @@ function buildNotificationContent({
 
     const lines = [
       calendarEvent.eventTitle
-        ? `Event: ${calendarEvent.eventTitle}`
-        : `Subject: ${email.headers.subject}`,
+        ? `事件：${calendarEvent.eventTitle}`
+        : `主题：${email.headers.subject}`,
       calendarEvent.eventDateString
-        ? `When: ${calendarEvent.eventDateString}`
+        ? `时间：${calendarEvent.eventDateString}`
         : null,
-      calendarEvent.organizer ? `Organizer: ${calendarEvent.organizer}` : null,
+      calendarEvent.organizer ? `组织者：${calendarEvent.organizer}` : null,
       buildEmailPreview(email, { format }),
     ].filter(Boolean);
 
     return {
-      title: "📅 Calendar invite for you",
+      title: "📅 给你的日历邀请",
       summary: lines.join("\n"),
     };
   }
@@ -1899,7 +1899,7 @@ function buildNotificationContent({
     summary: buildEmailSummary(email),
     details: [
       buildNotificationDetailSection({
-        label: "Preview",
+        label: "预览",
         value: buildEmailPreview(email, { format }),
       }),
     ].filter(Boolean) as string[],
@@ -1916,14 +1916,14 @@ function getDraftReplyButtons({
   return {
     send: Button({
       id: RULE_DRAFT_SEND_ACTION_ID,
-      label: "Send reply",
+      label: "发送回复",
       style: "primary",
       value: actionId,
     }),
     open: openLink ? LinkButton(openLink) : null,
     dismiss: Button({
       id: RULE_DRAFT_DISMISS_ACTION_ID,
-      label: "Dismiss",
+      label: "忽略",
       value: actionId,
     }),
   };
@@ -1950,7 +1950,7 @@ function buildNotificationCard({
             draftButtons.send,
             Button({
               id: RULE_DRAFT_EDIT_ACTION_ID,
-              label: "Edit draft",
+              label: "编辑草稿",
               value: actionId,
             }),
             ...(draftButtons.open ? [draftButtons.open] : []),
@@ -1959,32 +1959,32 @@ function buildNotificationCard({
         : [
             Button({
               id: RULE_NOTIFY_ARCHIVE_ACTION_ID,
-              label: "Archive",
+              label: "归档",
               style: "primary",
               value: actionId,
             }),
             Button({
               id: RULE_NOTIFY_MARK_READ_ACTION_ID,
-              label: "Mark read",
+              label: "标记为已读",
               value: actionId,
             }),
             ...(openLink ? [LinkButton(openLink)] : []),
             Button({
               id: RULE_DRAFT_DISMISS_ACTION_ID,
-              label: "Dismiss",
+              label: "忽略",
               value: actionId,
             }),
             Select({
               id: RULE_NOTIFY_MORE_ACTION_ID,
-              label: "More",
-              placeholder: "More",
+              label: "更多",
+              placeholder: "更多",
               options: [
                 SelectOption({
-                  label: "Delete",
+                  label: "删除",
                   value: `${RULE_NOTIFY_TRASH_ACTION_ID}:${actionId}`,
                 }),
                 SelectOption({
-                  label: "Spam",
+                  label: "垃圾邮件",
                   value: `${RULE_NOTIFY_MARK_SPAM_ACTION_ID}:${actionId}`,
                 }),
               ],

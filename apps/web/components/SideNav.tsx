@@ -237,8 +237,8 @@ export const useNavigation = () => {
 
 const getTheAppLinks: NavItem[] = [
   {
-    name: "Get the app",
-    label: msg`Get the app`,
+    name: "获取应用",
+    label: msg`获取应用`,
     icon: SmartphoneIcon,
     href: "/download",
     target: "_blank",
@@ -247,26 +247,26 @@ const getTheAppLinks: NavItem[] = [
 
 const topMailLinks: NavItem[] = [
   {
-    name: "Inbox",
-    label: msg`Inbox`,
+    name: "收件箱",
+    label: msg`收件箱`,
     icon: InboxIcon,
     href: "?type=inbox",
   },
   {
-    name: "Drafts",
-    label: msg`Drafts`,
+    name: "草稿",
+    label: msg`草稿`,
     icon: FileIcon,
     href: "?type=draft",
   },
   {
-    name: "Sent",
-    label: msg`Sent`,
+    name: "已发送",
+    label: msg`已发送`,
     icon: SendIcon,
     href: "?type=sent",
   },
   {
-    name: "Archived",
-    label: msg`Archived`,
+    name: "已归档",
+    label: msg`已归档`,
     icon: ArchiveIcon,
     href: "?type=archive",
   },
@@ -274,32 +274,32 @@ const topMailLinks: NavItem[] = [
 
 const bottomMailLinks: NavItem[] = [
   {
-    name: "Personal",
-    label: msg`Personal`,
+    name: "个人",
+    label: msg`个人`,
     icon: PersonStandingIcon,
     href: "?type=CATEGORY_PERSONAL",
   },
   {
-    name: "Social",
-    label: msg`Social`,
+    name: "社交",
+    label: msg`社交`,
     icon: Users2Icon,
     href: "?type=CATEGORY_SOCIAL",
   },
   {
-    name: "Updates",
-    label: msg`Updates`,
+    name: "更新",
+    label: msg`更新`,
     icon: AlertCircleIcon,
     href: "?type=CATEGORY_UPDATES",
   },
   {
-    name: "Forums",
-    label: msg`Forums`,
+    name: "论坛",
+    label: msg`论坛`,
     icon: MessagesSquareIcon,
     href: "?type=CATEGORY_FORUMS",
   },
   {
-    name: "Promotions",
-    label: msg`Promotions`,
+    name: "促销",
+    label: msg`促销`,
     icon: RatioIcon,
     href: "?type=CATEGORY_PROMOTIONS",
   },
@@ -326,8 +326,8 @@ export function SideNav({
       showMailNav
         ? [
             {
-              name: "Back",
-              label: msg`Back`,
+              name: "返回",
+              label: msg`返回`,
               href: "/automation",
               icon: ArrowLeftIcon,
             },
@@ -360,13 +360,13 @@ export function SideNav({
             <>
               <SidebarGroup>
                 <SidebarGroupLabel>
-                  <Trans>Manage</Trans>
+                  <Trans>管理</Trans>
                 </SidebarGroupLabel>
                 <SideNavMenu items={navigation.manageItems} activeHref={path} />
               </SidebarGroup>
               <SidebarGroup>
                 <SidebarGroupLabel>
-                  <Trans>Cleanup</Trans>
+                  <Trans>清理</Trans>
                 </SidebarGroupLabel>
                 <SideNavMenu
                   items={navigation.cleanupItems}
@@ -387,7 +387,7 @@ export function SideNav({
                       <ChevronRightIcon className="size-3.5" />
                     )}
                     <span>
-                      <Trans>Tools</Trans>
+                      <Trans>工具</Trans>
                     </span>
                   </button>
                 </SidebarGroupLabel>
