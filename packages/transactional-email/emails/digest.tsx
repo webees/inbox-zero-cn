@@ -135,7 +135,7 @@ export default function DigestEmail(props: DigestEmailProps) {
         </div>
       );
     } else {
-      // Single line content
+      // 单行内容
       return (
         <Text className="text-[14px] text-gray-800 mt-[4px] mb-0 leading-[1.5]">
           {contentText}
@@ -160,19 +160,20 @@ export default function DigestEmail(props: DigestEmailProps) {
             <div className="text-left mb-[8px]">
               <div className="px-4 py-3">
                 <Text className="text-[16px] text-gray-700 mt-0 mb-0">
-                  {categoryData.count}{" "}
+                  {categoryData.count}
+                  {" 封"}
                   <span className={`${colors.text} font-semibold`}>
                     {ruleNames?.[categoryKey] || categoryKey}
                   </span>
-                  {" from "}
+                  {"，来自 "}
                   {categoryData.senders.map((sender, index) => {
                     if (index === 0) {
                       return sender;
                     } else {
-                      return `, ${sender}`;
+                      return `、${sender}`;
                     }
                   })}
-                  {categoryData.count > 5 && " and more"}
+                  {categoryData.count > 5 && " 等发件人"}
                 </Text>
               </div>
             </div>
@@ -183,24 +184,24 @@ export default function DigestEmail(props: DigestEmailProps) {
               {categoryData.items.map((item, index) => (
                 <div key={index}>
                   <div className="p-[20px]">
-                    {/* Email Header */}
+                    {/* 邮件头部 */}
                     <div className="mb-[12px]">
                       <Text className="text-[16px] font-bold text-gray-900 mt-0 mb-0">
                         {item.subject}
                       </Text>
                       <Text className="text-[14px] text-gray-700 mt-[2px] mb-0">
-                        From:{" "}
+                        发件人：
                         <span className="font-medium text-gray-800">
                           {item.from}
                         </span>
                       </Text>
                     </div>
 
-                    {/* Email Content */}
+                    {/* 邮件内容 */}
                     {renderEmailContent(item)}
                   </div>
 
-                  {/* Separator line - don't show after the last item */}
+                  {/* 分隔线 - 最后一项之后不显示 */}
                   {index < categoryData.items.length - 1 && (
                     <Hr className="border-solid border-gray-200 my-0 mx-[20px]" />
                   )}
@@ -211,24 +212,25 @@ export default function DigestEmail(props: DigestEmailProps) {
         </Section>
       );
     } else {
-      // Categories with no highlights - much more compact
+      // 没有重点内容的分类 - 更紧凑
       return (
         <div className="mb-[4px]" id={categoryKey}>
           <div className="px-4 py-2">
             <Text className="text-[16px] text-gray-700 mt-0 mb-0">
-              {categoryData.count}{" "}
+              {categoryData.count}
+              {" 封"}
               <span className={`${colors.text} font-semibold`}>
                 {ruleNames?.[categoryKey] || categoryKey}
               </span>
-              {" from "}
+              {"，来自 "}
               {categoryData.senders.map((sender, index) => {
                 if (index === 0) {
                   return sender;
                 } else {
-                  return `, ${sender}`;
+                  return `、${sender}`;
                 }
               })}
-              {categoryData.count > 5 && " and more"}
+              {categoryData.count > 5 && " 等发件人"}
             </Text>
           </div>
         </div>
@@ -260,10 +262,10 @@ export default function DigestEmail(props: DigestEmailProps) {
               </Text>
 
               <Heading className="my-4 text-4xl font-medium leading-tight">
-                Your Digest
+                你的邮件摘要
               </Heading>
               <Text className="mb-8 text-lg leading-8">
-                Here's a summary of what's happened in your inbox.
+                以下是你收件箱中近期动态的摘要。
               </Text>
             </Section>
 
@@ -286,10 +288,10 @@ export default function DigestEmail(props: DigestEmailProps) {
             ) : (
               <Section className="mb-8 text-center">
                 <Text className="text-gray-500 text-lg">
-                  No emails to summarize in this digest.
+                  此邮件摘要中没有可总结的邮件。
                 </Text>
                 <Text className="text-gray-400 text-sm mt-2">
-                  We'll send you a summary when there are emails to report.
+                  有需要汇报的邮件时，我们会向你发送摘要。
                 </Text>
               </Section>
             )}
@@ -311,60 +313,58 @@ DigestEmail.PreviewProps = {
   unsubscribeToken: "123",
   emailAccountId: "123",
   ruleNames: {
-    newsletter: "Newsletter",
-    receipt: "Receipt",
-    marketing: "Marketing",
-    calendar: "Calendar",
-    coldEmail: "Cold Email",
-    notification: "Notification",
-    toReply: "To Reply",
-    travel: "Travel",
-    funnyStuff: "Funny Stuff",
-    orders: "Orders",
+    newsletter: "新闻简报",
+    receipt: "收据",
+    marketing: "营销",
+    calendar: "日历",
+    coldEmail: "冷邮件",
+    notification: "通知",
+    toReply: "待回复",
+    travel: "旅行",
+    funnyStuff: "趣味内容",
+    orders: "订单",
   },
   newsletter: [
     {
       from: "Morning Brew",
-      subject: "🔥 Today's top business stories",
-      content:
-        "Apple unveils Vision Pro 2 with 40% lighter design and $2,499 price tag",
+      subject: "🔥 今日热门商业新闻",
+      content: "Apple 发布 Vision Pro 2，设计轻了 40%，售价 $2,499",
     },
     {
       from: "The New York Times",
-      subject: "Breaking News: Latest developments",
-      content:
-        "Fed signals potential rate cuts as inflation shows signs of cooling to 3.2%",
+      subject: "突发新闻：最新进展",
+      content: "随着通胀显示出降温至 3.2% 的迹象，美联储暗示可能降息",
     },
     {
       from: "Product Hunt Daily",
-      subject: "🚀 Today's hottest tech products",
+      subject: "🚀 今日最热门的科技产品",
       content:
-        "Claude Projects: Anthropic's new workspace for organizing AI conversations (847 upvotes)",
+        "Claude Projects：Anthropic 用于整理 AI 对话的新工作区（847 票赞成）",
     },
     {
       from: "TechCrunch",
-      subject: "Startup funding roundup: Q1 2024",
-      content: "AI startups raised $12B in Q1, up 45% from last year",
+      subject: "初创公司融资汇总：2024 年第一季度",
+      content: "AI 初创公司在第一季度融资 $12B，较去年增长 45%",
     },
     {
       from: "The Verge",
-      subject: "CES 2024: The best gadgets and announcements",
-      content: "Samsung unveils transparent MicroLED displays",
+      subject: "CES 2024：最佳设备和发布内容",
+      content: "Samsung 发布透明 MicroLED 显示屏",
     },
     {
       from: "Ars Technica",
-      subject: "SpaceX Starship achieves orbital milestone",
-      content: "Successful launch and landing of Starship prototype",
+      subject: "SpaceX Starship 达成轨道里程碑",
+      content: "Starship 原型机成功发射并着陆",
     },
     {
       from: "Wired",
-      subject: "The future of quantum computing",
-      content: "IBM reaches 1,000+ qubit milestone",
+      subject: "量子计算的未来",
+      content: "IBM 达成 1,000+ 量子比特里程碑",
     },
     {
       from: "MIT Technology Review",
-      subject: "Climate tech innovations to watch",
-      content: "Direct air capture technology breakthrough",
+      subject: "值得关注的气候科技创新",
+      content: "直接空气捕获技术取得突破",
     },
   ],
   receipt: [
@@ -415,158 +415,156 @@ DigestEmail.PreviewProps = {
       from: "Walmart",
       subject: "Online order shipped",
       content:
-        "Order #WM-456789\nItems: 3 items\nTotal: $89.99\nCarrier: FedEx\nTracking: 123456789012",
+        "订单号 #WM-456789\n商品：3 件\n总计：$89.99\n承运商：FedEx\n追踪号：123456789012",
     },
     {
       from: "Costco",
-      subject: "Monthly membership renewal",
+      subject: "月度会员续费",
       content:
-        "Executive Membership renewed\nAnnual fee: $120.00\nNext renewal: March 15, 2025\nBenefits: 2% cashback, travel discounts",
+        "高级会员已续费\n年费：$120.00\n下次续费：2025 年 3 月 15 日\n权益：2% 返现、旅行折扣",
     },
   ],
   marketing: [
     {
       from: "Spotify",
-      subject: "Limited offer: 3 months premium for $0.99",
-      content: "Upgrade your music experience with this exclusive deal",
+      subject: "限时优惠：高级版 3 个月仅需 $0.99",
+      content: "通过此专属优惠升级你的音乐体验",
     },
     {
       from: "Nike",
-      subject: "JUST IN: New Summer Collection 🔥",
-      content: "Be the first to shop our latest styles before they sell out",
+      subject: "新品上市：全新夏季系列 🔥",
+      content: "在售罄前抢先选购我们的最新款式",
     },
     {
       from: "Airbnb",
-      subject: "Weekend getaway ideas near you",
-      content: "Discover unique stays within a 2-hour drive from your location",
+      subject: "你附近的周末度假灵感",
+      content: "探索距离你所在位置 2 小时车程内的独特住宿",
     },
   ],
   calendar: [
     {
-      from: "Sarah Johnson",
-      subject: "Team Weekly Sync",
+      from: "莎拉·约翰逊",
+      subject: "团队每周同步会",
       content:
-        "Title: Team Weekly Sync\nDate: Tomorrow, 10:00 AM - 11:00 AM • Meeting Room 3 / Zoom",
+        "标题：团队每周同步会\n日期：明天上午 10:00 - 11:00 • 3 号会议室 / Zoom",
     },
     {
-      from: "Michael Chen",
-      subject: "Quarterly Review",
+      from: "迈克尔·陈",
+      subject: "季度回顾",
       content:
-        "Title: Quarterly Review\nDate: Friday, May 26, 2:00 PM - 4:00 PM • Conference Room A",
+        "标题：季度回顾\n日期：5 月 26 日星期五下午 2:00 - 4:00 • A 会议室",
     },
     {
-      from: "Personal Calendar",
-      subject: "Dentist Appointment",
+      from: "个人日历",
+      subject: "牙医预约",
       content:
-        "Title: Dentist Appointment\nDate: Monday, May 29, 9:30 AM • Downtown Dental Clinic",
+        "标题：牙医预约\n日期：5 月 29 日星期一上午 9:30 • 市中心牙科诊所",
     },
   ],
   coldEmail: [
     {
-      from: "David Williams",
-      subject: "Partnership opportunity for your business",
-      content: "Growth Solutions Inc.",
+      from: "大卫·威廉姆斯",
+      subject: "面向你企业的合作机会",
+      content: "增长解决方案公司",
     },
     {
-      from: "Jennifer Lee",
-      subject: "Request for a quick call this week",
-      content: "Venture Capital Partners",
+      from: "詹妮弗·李",
+      subject: "请求本周快速通话",
+      content: "风险投资伙伴公司",
     },
     {
-      from: "Robert Taylor",
-      subject: "Introducing our new B2B solution",
-      content: "Enterprise Tech Solutions",
+      from: "罗伯特·泰勒",
+      subject: "隆重介绍我们的全新 B2B 解决方案",
+      content: "企业技术解决方案公司",
     },
   ],
   notification: [
     {
       from: "LinkedIn",
-      subject: "New connection request from Sarah M.",
-      content: "Sarah M. wants to connect with you on LinkedIn.",
+      subject: "来自莎拉·M. 的新连接请求",
+      content: "莎拉·M. 想在 LinkedIn 上与你建立联系。",
     },
     {
       from: "Slack",
-      subject: "New message in #general",
-      content: "Alex: Can someone help me with the deployment?",
+      subject: "#general 中有新消息",
+      content: "亚历克斯：有人能帮我处理部署吗？",
     },
     {
       from: "GitHub",
-      subject: "Pull request #1234 needs your review",
-      content:
-        "Repository: myapp\nBranch: feature/new-feature\nFiles changed: 15",
+      subject: "拉取请求 #1234 需要你审查",
+      content: "仓库：myapp\n分支：feature/new-feature\n已更改文件：15",
     },
     {
       from: "Twitter",
-      subject: "New follower: @techguru",
-      content: "You have a new follower on Twitter.",
+      subject: "新关注者：@techguru",
+      content: "你在 Twitter 上有了一位新关注者。",
     },
     {
       from: "Discord",
-      subject: "New message in #development",
-      content: "Mike: The new API endpoint is working great!",
+      subject: "#development 中有新消息",
+      content: "迈克：新的 API endpoint 运行得很好！",
     },
   ],
   toReply: [
     {
-      from: "John Smith",
-      subject: "Re: Project proposal feedback",
-      content: "Received: Yesterday, 4:30 PM • Due: Today",
+      from: "约翰·史密斯",
+      subject: "回复：项目提案反馈",
+      content: "收到时间：昨天下午 4:30 • 截止时间：今天",
     },
     {
-      from: "Client XYZ",
-      subject: "Questions about the latest deliverable",
-      content: "Received: Monday, 10:15 AM • Due: Tomorrow",
+      from: "XYZ 客户",
+      subject: "关于最新交付物的问题",
+      content: "收到时间：星期一上午 10:15 • 截止时间：明天",
     },
     {
-      from: "HR Department",
-      subject: "Annual review scheduling",
-      content: "Received: Tuesday, 9:00 AM • Due: Friday",
+      from: "人力资源部",
+      subject: "年度评估安排",
+      content: "收到时间：星期二上午 9:00 • 截止时间：星期五",
     },
   ],
-  // --- Custom categories for testing ---
+  // --- 用于测试的自定义分类 ---
   travel: [
     {
       from: "Expedia",
-      subject: "Your flight to Paris is booked!",
-      content: "Flight departs July 10th at 7:00 PM. Confirmation #ABC123.",
+      subject: "你飞往巴黎的航班已预订！",
+      content: "航班将于 7 月 10 日下午 7:00 起飞。确认号 #ABC123。",
     },
     {
       from: "Airbnb",
-      subject: "Upcoming stay in Montmartre",
-      content: "Check-in: July 11th, Check-out: July 18th. Host: Marie.",
+      subject: "即将入住蒙马特",
+      content: "入住：7 月 11 日，退房：7 月 18 日。房东：玛丽。",
     },
   ],
   funnyStuff: [
     {
       from: "The Onion",
-      subject: "Area Man Unsure If He's Living In Simulation Or Just Milwaukee",
-      content:
-        "Local man questions reality after seeing three people in cheese hats.",
+      subject: "当地男子不确定自己生活在模拟中还是只是身处密尔沃基",
+      content: "当地男子在见到三名戴奶酪帽的人后开始质疑现实。",
     },
     {
       from: "Reddit",
-      subject: "Top meme of the day",
-      content: "A cat wearing sunglasses and riding a Roomba.",
+      subject: "今日热门梗图",
+      content: "一只戴着墨镜、骑着 Roomba 的猫。",
     },
   ],
   orders: [
     {
       from: "Shopify",
-      subject: "Order #SHOP-2024-001",
+      subject: "订单 #SHOP-2024-001",
       content:
-        "Order ID: SHOP-2024-001\nTotal: $89.99\nStatus: Shipped\nTracking: 1Z999AA1234567890",
+        "订单 ID：SHOP-2024-001\n总计：$89.99\n状态：已发货\n追踪号：1Z999AA1234567890",
     },
     {
       from: "Etsy",
-      subject: "Your handmade jewelry order",
+      subject: "你的手工珠宝订单",
       content:
-        "Seller: HandmadeCrafts\nItem: Sterling Silver Necklace\nPrice: $45.00\nEstimated Delivery: March 15-20",
+        "卖家：HandmadeCrafts\n商品：纯银项链\n价格：$45.00\n预计送达：3 月 15 日至 20 日",
     },
     {
       from: "Amazon",
-      subject: "Order #114-1234567-8901234",
+      subject: "订单 #114-1234567-8901234",
       content:
-        "Order Number: 114-1234567-8901234\nItems: 3 items\nTotal: $156.78\nDelivery: Tomorrow by 8 PM",
+        "订单号：114-1234567-8901234\n商品：3 件\n总计：$156.78\n送达时间：明天晚上 8 点前",
     },
   ],
 };
@@ -583,21 +581,20 @@ function Footer({
   return (
     <Section className="mt-8 text-center text-sm text-gray-500">
       <Text className="m-0">
-        You're receiving this email because you enabled digest emails in your
-        Inbox Zero settings.
+        你收到这封邮件，是因为你在 Inbox Zero 设置中启用了邮件摘要。
       </Text>
       <div className="mt-[8px]">
         <Link
           href={`${baseUrl}/api/unsubscribe?token=${unsubscribeToken}`}
           className="text-gray-500 underline mr-[16px]"
         >
-          Unsubscribe
+          退订
         </Link>
         <Link
           href={`${baseUrl}/${emailAccountId}/automation?tab=settings`}
           className="text-gray-500 underline"
         >
-          Customize what you receive
+          自定义接收内容
         </Link>
       </div>
     </Section>
