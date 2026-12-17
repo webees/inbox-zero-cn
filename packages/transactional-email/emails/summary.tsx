@@ -44,8 +44,8 @@ export default function SummaryEmail(props: SummaryEmailProps) {
     unsubscribeToken,
   } = props;
 
-  const archiveTitle = `${archivedEmailCount} 封邮件已归档`;
-  const coldTitle = `${coldEmailCount} 封冷邮件已标记`;
+  const archiveTitle = `${archivedEmailCount} ${pluralize(archivedEmailCount, "email")} archived`;
+  const coldTitle = `${coldEmailCount} cold ${pluralize(coldEmailCount, "email")} flagged`;
   const preview = [
     archivedEmailCount ? archiveTitle : "",
     coldEmailCount ? coldTitle : "",
@@ -61,7 +61,7 @@ export default function SummaryEmail(props: SummaryEmailProps) {
       unsubscribeToken={unsubscribeToken}
       preview={preview || "Your week in email"}
       eyebrow={<>Weekly Update &middot; {formatPeriod(periodEnd)}</>}
-      title="你本周的邮件"
+      title="Your week in email"
       subtitle="Here's how your assistant handled your inbox this week."
     >
       <ArchivedEmails
@@ -159,15 +159,15 @@ function ArchivedEmails({
   return (
     <StatsEmailCard
       title={title}
-      description="由你的规则移出收件箱。"
+      description="Moved out of your inbox by your rules."
       footnote={
         archivedEmails.length > 0 && hiddenCount > 0
-          ? `另有 ${hiddenCount} 封已归档邮件。`
+          ? `And ${hiddenCount} more archived ${pluralize(hiddenCount, "email")}.`
           : undefined
       }
       cta={{
         href: `${accountUrl}/automation?tab=history`,
-        label: "查看规则活动",
+        label: "View rule activity",
       }}
     >
       {archivedEmailGroups.map((group) => (
@@ -199,15 +199,15 @@ function ColdEmails({
   return (
     <StatsEmailCard
       title={title}
-      description="如果某个发件人被误标记，你可以将其标记为非冷邮件。"
+      description="If a sender was flagged by mistake, you can mark them as not cold."
       footnote={
         coldEmailers.length > 0 && hiddenCount > 0
-          ? `另有 ${hiddenCount} 封冷邮件。`
+          ? `And ${hiddenCount} more cold ${pluralize(hiddenCount, "email")}.`
           : undefined
       }
       cta={{
         href: `${accountUrl}/cold-email-blocker`,
-        label: "审核冷邮件",
+        label: "Review cold emails",
       }}
     >
       <EmailList emails={coldEmailers} />
@@ -303,9 +303,9 @@ function SenderRow({
         <Text className="m-0 pt-1.5 text-[12px] leading-6 text-[#6D6E70]">
           {formatDay(latest.sentAt)}
           {latest.notColdUrl && (
-            <RowAction href={latest.notColdUrl}>标记为非冷邮件</RowAction>
+            <RowAction href={latest.notColdUrl}>Mark not cold</RowAction>
           )}
-          {senderHref && <RowAction href={senderHref}>查看</RowAction>}
+          {senderHref && <RowAction href={senderHref}>View</RowAction>}
         </Text>
       </Column>
     </Row>
@@ -397,7 +397,7 @@ function formatDay(date: Date) {
 function formatPeriod(end: Date) {
   // Subtract in UTC milliseconds so local DST transitions cannot shift the day.
   const start = new Date(new Date(end).getTime() - 6 * 24 * 60 * 60 * 1000);
-  return `${formatDay(start)} 至 ${formatDay(end)}`;
+  return `${formatDay(start)} to ${formatDay(end)}`;
 }
 
 function pluralize(count: number, word: string) {

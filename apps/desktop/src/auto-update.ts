@@ -5,10 +5,11 @@ import { isTransientNetworkError } from "./network-errors";
 import { getDesktopUpdateFeedUrl } from "./update-feed";
 
 export const DESKTOP_UPDATE_INTERVAL_MS = 6 * 60 * 60 * 1000;
-// 邮件客户端经常会连续打开数天，因此如果等待退出，下载好的更新可能永远
-// 不会应用。连续十五分钟没有键盘或鼠标输入（或屏幕已锁定）说明没有人正
-// 在任务中途，而且这个时间足够短，能在大多数机器的默认休眠计时器之前触发。
-// 每分钟轮询一次可让重启时机接近这个时间点，而且几乎没有性能开销。
+// A mail client is often left open for days, so waiting for a quit means a
+// downloaded update may never apply. Fifteen minutes without keyboard or mouse
+// input (or a locked screen) means nobody is mid-task, and it is short enough
+// to fire before most machines' default sleep timers. Polling each minute
+// keeps the restart close to that point without measurable cost.
 export const DESKTOP_IDLE_INSTALL_THRESHOLD_SECONDS = 15 * 60;
 export const DESKTOP_IDLE_INSTALL_CHECK_MS = 60 * 1000;
 
@@ -27,7 +28,9 @@ let onDownloadProgress:
 export type DesktopDownloadProgress = { version: string; percent: number };
 
 export function logDesktopUpdateError(error: unknown) {
-  console.error(error instanceof Error ? error.message : "桌面端更新检查失败");
+  console.error(
+    error instanceof Error ? error.message : "Desktop update check failed",
+  );
   if (!isTransientNetworkError(error)) {
     captureDesktopError(error, { area: "auto-update" });
   }
@@ -55,7 +58,7 @@ export async function startDesktopAutoUpdate(
   handlers?: {
     onUpdateReady?: (version: string) => void;
     onDownloadProgress?: (progress: DesktopDownloadProgress | null) => void;
-    /** 启用后，一旦计算机空闲就安装已下载的更新。 */
+    /** Enables installing a downloaded update once the computer is idle. */
     prepareToQuit?: () => void;
   },
 ): Promise<boolean> {
@@ -94,8 +97,8 @@ export async function checkForDesktopUpdatesManually(
   if (!isPackaged) {
     await dialog.showMessageBox({
       type: "info",
-      message: "开发版本中无法使用更新",
-      detail: "请安装 Inbox Zero 的正式发布版本以接收更新。",
+      message: "Updates are unavailable in development builds",
+      detail: "Install a released version of Inbox Zero to receive updates.",
     });
     return false;
   }
@@ -108,7 +111,7 @@ export async function checkForDesktopUpdatesManually(
 
     reportDownloadProgress = true;
     const result = await autoUpdater.checkForUpdates();
-    if (!result) throw new Error("桌面端更新程序不可用");
+    if (!result) throw new Error("Desktop updater is unavailable");
     observeDownload(result, stopReportingDownloadProgress);
 
     if (downloadedVersion) {
@@ -120,8 +123,8 @@ export async function checkForDesktopUpdatesManually(
       stopReportingDownloadProgress();
       await dialog.showMessageBox({
         type: "info",
-        message: "已是最新版本",
-        detail: `Inbox Zero ${app.getVersion()} 已是最新版本。`,
+        message: "You're up to date",
+        detail: `Inbox Zero ${app.getVersion()} is the latest version.`,
       });
       return true;
     }
@@ -136,9 +139,9 @@ export async function checkForDesktopUpdatesManually(
 
     await dialog.showMessageBox({
       type: "info",
-      message: `正在下载 Inbox Zero ${result.updateInfo.version}`,
+      message: `Downloading Inbox Zero ${result.updateInfo.version}`,
       detail:
-        "你可以继续使用 Inbox Zero。更新就绪后，应用菜单中会出现“重启以更新”。",
+        "You can keep using Inbox Zero. Restart to Update will appear in the app menu when it's ready.",
     });
     return true;
   } catch (error) {
@@ -146,8 +149,8 @@ export async function checkForDesktopUpdatesManually(
     logDesktopUpdateError(error);
     await dialog.showMessageBox({
       type: "error",
-      message: "无法检查更新",
-      detail: "请稍后重试。",
+      message: "Couldn't check for updates",
+      detail: "Please try again later.",
     });
     return false;
   }
@@ -198,16 +201,16 @@ function installWhenIdle() {
       DESKTOP_IDLE_INSTALL_THRESHOLD_SECONDS,
     );
     if (state !== "idle" && state !== "locked") return;
-    // 继续轮询：成功安装会退出应用，而 electron-updater 会通过
-    // `error` 事件报告大多数安装失败并正常返回，
-    // 因此下一次空闲检查会进行重试。
+    // Keep polling: a successful install exits the app, while electron-updater
+    // reports most install failures on its `error` event and returns normally,
+    // so the next idle check is the retry.
     installDownloadedDesktopUpdate(prepareToQuit).catch(logDesktopUpdateError);
   }, DESKTOP_IDLE_INSTALL_CHECK_MS);
   idleInstallTimer.unref();
 }
 
-// 在检查完成前到达的事件还没有版本号；检查程序一旦知道
-// 正在下载的版本，就会报告最新百分比。
+// Events that arrive before the check resolves have no version yet; the check
+// reports the latest percent once it knows which version is downloading.
 function reportProgress(percent: number) {
   if (percent === lastReportedPercent) return;
   lastReportedPercent = percent;
@@ -227,8 +230,8 @@ function notifyUpdateReady(version: string) {
   try {
     if (!Notification.isSupported()) return;
     new Notification({
-      title: "更新已准备好安装",
-      body: `请重启 Inbox Zero 以完成更新到 ${version}。`,
+      title: "Update ready to install",
+      body: `Restart Inbox Zero to finish updating to ${version}.`,
     }).show();
   } catch (error) {
     logDesktopUpdateError(error);
@@ -241,11 +244,11 @@ async function promptToInstallDownloadedUpdate(
 ) {
   const { response } = await dialog.showMessageBox({
     type: "info",
-    buttons: ["重启以更新", "稍后"],
+    buttons: ["Restart to Update", "Later"],
     defaultId: 0,
     cancelId: 1,
-    message: "更新已准备好安装",
-    detail: `Inbox Zero ${downloadedVersion} 已下载完成。请立即重启以完成更新。`,
+    message: "An update is ready to install",
+    detail: `Inbox Zero ${downloadedVersion} has been downloaded. Restart now to finish updating.`,
   });
   if (response === 0) {
     prepareToQuit();

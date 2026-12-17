@@ -172,7 +172,7 @@ export function ConnectedAppsSection({
         emailAccountId,
       });
       if (!res.ok) {
-        throw new Error("获取 Slack 授权 URL 失败");
+        throw new Error("Failed to get Slack auth URL");
       }
       const data: GetSlackAuthUrlResponse = await res.json();
 
@@ -186,13 +186,13 @@ export function ConnectedAppsSection({
       if (data.url) {
         redirectToSafeUrl(data.url, { allowExternal: true });
       } else {
-        throw new Error("未返回授权 URL");
+        throw new Error("No auth URL returned");
       }
     } catch (error) {
       captureException(error, {
-        extra: { context: "发起 Slack OAuth 授权" },
+        extra: { context: "Slack OAuth initiation" },
       });
-      toastError({ description: t`连接 Slack 失败` });
+      toastError({ description: t`Failed to connect Slack` });
       setConnectingSlack(false);
     }
   };
@@ -212,7 +212,7 @@ export function ConnectedAppsSection({
       <Item size="sm">
         <ItemContent>
           <ItemTitle>
-            <Trans>已连接的应用</Trans>
+            <Trans>Connected Apps</Trans>
           </ItemTitle>
         </ItemContent>
         <ItemActions>
@@ -229,8 +229,8 @@ export function ConnectedAppsSection({
                   >
                     <MessagesSquareIcon className="mr-2 h-4 w-4" />
                     {linkStatus === "executing"
-                      ? t`关联中…`
-                      : t`关联到 ${existingWorkspace.teamName}`}
+                      ? t`Linking...`
+                      : t`Link to ${existingWorkspace.teamName}`}
                   </Button>
                   <button
                     type="button"
@@ -241,7 +241,7 @@ export function ConnectedAppsSection({
                       }
                     }}
                   >
-                    <Trans>手动安装</Trans>
+                    <Trans>Install manually</Trans>
                   </button>
                 </div>
               ) : (
@@ -252,7 +252,7 @@ export function ConnectedAppsSection({
                   onClick={handleConnectSlack}
                 >
                   <MessagesSquareIcon className="mr-2 h-4 w-4" />
-                  {connectingSlack ? t`连接中…` : t`连接 Slack`}
+                  {connectingSlack ? t`Connecting...` : t`Connect Slack`}
                 </Button>
               ))}
 
@@ -264,7 +264,7 @@ export function ConnectedAppsSection({
                 onClick={() => handleCreateLinkCode("TEAMS")}
               >
                 <MessageCircleIcon className="mr-2 h-4 w-4" />
-                <Trans>连接 Teams</Trans>
+                <Trans>Connect Teams</Trans>
               </Button>
             )}
 
@@ -341,13 +341,16 @@ function ConnectedChannelRow({
       onSuccess: () => {
         const providerName = config?.name ?? channel.provider;
         toastSuccess({
-          description: t`${providerName} 已断开连接`,
+          description: t`${providerName} disconnected`,
         });
         onUpdate();
       },
       onError: (error) => {
         toastError({
-          description: getActionErrorMessage(error.error, t`断开连接失败`),
+          description: getActionErrorMessage(
+            error.error,
+            t`Failed to disconnect`,
+          ),
         });
       },
     },
@@ -395,7 +398,7 @@ function ConnectedChannelRow({
             </Button>
           </TooltipTrigger>
           <TooltipContent>
-            <Trans>断开连接</Trans>
+            <Trans>Disconnect</Trans>
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
@@ -426,19 +429,19 @@ function MessagingConnectCodeDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            <Trans>连接 {providerName}</Trans>
+            <Trans>Connect {providerName}</Trans>
           </DialogTitle>
           <DialogDescription>
             <Trans>
-              请在 {providerName} 上向 Inbox Zero
-              机器人发送私信，并在私信中发送此命令。该验证码仅可使用一次，且将在
-              10 分钟后过期。
+              Send this command in a direct message with the Inbox Zero bot on{" "}
+              {providerName}. The code is one-time use and expires in 10
+              minutes.
             </Trans>
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-2">
           <div className="text-xs text-muted-foreground">
-            <Trans>命令</Trans>
+            <Trans>Command</Trans>
           </div>
           <CopyInput value={command} />
         </div>
@@ -446,7 +449,7 @@ function MessagingConnectCodeDialog({
           <div className="pt-1">
             <Button asChild size="sm">
               <a href={botUrl} target="_blank" rel="noopener noreferrer">
-                <Trans>打开 Telegram 机器人</Trans>
+                <Trans>Open Telegram bot</Trans>
               </a>
             </Button>
           </div>
