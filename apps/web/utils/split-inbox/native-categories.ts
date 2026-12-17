@@ -15,11 +15,11 @@ import {
 import type { ThreadsQuery } from "@/utils/threads/validation";
 
 const GMAIL_CATEGORIES = [
-  { name: "Personal", type: GmailLabel.PERSONAL },
-  { name: "Social", type: GmailLabel.SOCIAL },
-  { name: "Updates", type: GmailLabel.UPDATES },
-  { name: "Forums", type: GmailLabel.FORUMS },
-  { name: "Promotions", type: GmailLabel.PROMOTIONS },
+  { name: "个人", type: GmailLabel.PERSONAL },
+  { name: "社交", type: GmailLabel.SOCIAL },
+  { name: "更新", type: GmailLabel.UPDATES },
+  { name: "论坛", type: GmailLabel.FORUMS },
+  { name: "推广", type: GmailLabel.PROMOTIONS },
 ] as const;
 
 const MAILBOX_TYPES = new Set([
@@ -119,14 +119,14 @@ export async function listNativeMailSplits({
   } else if (emailProvider.name === "microsoft") {
     categories.push(
       {
-        name: "Focused",
+        name: "重点",
         type: "inbox",
         inboxSection: "focused",
         labelId: null,
         folderId: null,
       },
       {
-        name: "Other",
+        name: "其他",
         type: "inbox",
         inboxSection: "other",
         labelId: null,
