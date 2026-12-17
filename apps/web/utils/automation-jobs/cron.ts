@@ -117,14 +117,12 @@ function parseCronField({
   for (const segment of segments) {
     const token = segment.trim();
     if (!token) {
-      throw new Error(`Invalid empty segment in ${label} field`);
+      throw new Error(`在 ${label} 字段中存在无效的空段`);
     }
 
     const stepParts = token.split("/");
     if (stepParts.length > 2) {
-      throw new Error(
-        `Invalid ${label} token ${token}: too many step delimiters`,
-      );
+      throw new Error(`${label} 令牌 ${token} 无效：步长分隔符过多`);
     }
 
     const [rangeToken, stepToken] = stepParts;
@@ -142,7 +140,7 @@ function parseCronField({
 
       if (normalized < min || normalized > max) {
         throw new Error(
-          `Invalid value ${normalized} in ${label} field. Expected ${min}-${max}`,
+          `${label} 字段中的值 ${normalized} 无效，预期范围为 ${min}-${max}`,
         );
       }
 
@@ -151,7 +149,7 @@ function parseCronField({
   }
 
   if (!values.size) {
-    throw new Error(`No values resolved for ${label} field`);
+    throw new Error(`${label} 字段未解析出任何值`);
   }
 
   return values;
@@ -173,23 +171,21 @@ function parseRangeToken({
   if (token.includes("-")) {
     const rangeParts = token.split("-");
     if (rangeParts.length !== 2) {
-      throw new Error(
-        `Invalid ${label} token ${token}: too many range delimiters`,
-      );
+      throw new Error(`${label} 令牌 ${token} 无效：范围分隔符过多`);
     }
 
     const [startToken, endToken] = rangeParts;
-    const start = parsePositiveInt(startToken, `${label} range start`);
-    const end = parsePositiveInt(endToken, `${label} range end`);
+    const start = parsePositiveInt(startToken, `${label} 范围起始值`);
+    const end = parsePositiveInt(endToken, `${label} 范围结束值`);
 
     if (start > end) {
-      throw new Error(`Invalid ${label} range ${token}: start must be <= end`);
+      throw new Error(
+        `${label} 范围 ${token} 无效：起始值必须小于或等于结束值`,
+      );
     }
 
     if (start < min || end > max) {
-      throw new Error(
-        `Invalid ${label} range ${token}: expected ${min}-${max}`,
-      );
+      throw new Error(`${label} 范围 ${token} 无效：预期范围为 ${min}-${max}`);
     }
 
     return [start, end];
@@ -198,7 +194,7 @@ function parseRangeToken({
   const value = parsePositiveInt(token, label);
 
   if (value < min || value > max) {
-    throw new Error(`Invalid ${label} value ${value}: expected ${min}-${max}`);
+    throw new Error(`${label} 值 ${value} 无效：预期范围为 ${min}-${max}`);
   }
 
   return [value, value];
@@ -206,25 +202,25 @@ function parseRangeToken({
 
 function parsePositiveInt(value: string, label: string) {
   if (!/^\d+$/.test(value)) {
-    throw new Error(`Invalid ${label}: ${value}`);
+    throw new Error(`${label} 无效：${value}`);
   }
 
   const parsed = Number.parseInt(value, 10);
 
   if (!Number.isSafeInteger(parsed)) {
-    throw new Error(`Invalid ${label}: ${value}`);
+    throw new Error(`${label} 无效：${value}`);
   }
 
   if (parsed <= 0 && value !== "0") {
-    throw new Error(`Invalid ${label}: ${value}`);
+    throw new Error(`${label} 无效：${value}`);
   }
 
   return parsed;
 }
 
 function parseStep(value: string, label: string) {
-  const step = parsePositiveInt(value, `${label} step`);
-  if (step <= 0) throw new Error(`Invalid ${label} step: ${value}`);
+  const step = parsePositiveInt(value, `${label} 步长`);
+  if (step <= 0) throw new Error(`${label} 步长无效：${value}`);
   return step;
 }
 
