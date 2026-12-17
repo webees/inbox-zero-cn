@@ -1040,8 +1040,8 @@ async function sendDraftReplyFromNotification({
 
       await editMessage(
         buildTerminalCard({
-          title: "Draft unavailable",
-          message: "This draft is no longer available.",
+          title: "草稿不可用",
+          message: "此草稿已不可用。",
         }),
       );
 
@@ -1087,7 +1087,7 @@ async function sendDraftReplyFromNotification({
         : []),
     ]);
   } catch (error) {
-    logger.warn("Failed to mark notification draft reply as sent", {
+    logger.warn("将通知草稿回复标记为已发送失败", {
       executedActionId: context.id,
       mailboxDraftActionId: mailboxDraftAction?.id,
       error,
@@ -1105,7 +1105,7 @@ async function sendDraftReplyFromNotification({
         context,
         sourceMessageSummary.externalUrl,
       ),
-      status: "Reply sent. ✅",
+      status: "回复已发送。✅",
     }),
   });
 
@@ -1133,7 +1133,7 @@ async function updateSentDraftNotificationMessage({
     await editMessage(card);
     return;
   } catch (error) {
-    logger.warn("Failed to update sent draft notification message", {
+    logger.warn("更新已发送草稿通知消息失败", {
       executedActionId: context.id,
       error,
     });
@@ -1257,7 +1257,7 @@ export function buildNotificationReplySendBody({
     cc: cc ?? undefined,
     bcc: bcc ?? undefined,
     subject: subject || formatReplySubject(sourceMessage.headers.subject),
-    // Stored draft content is already HTML-safe, like the mailbox draft body.
+    // 已存储的草稿内容已经是 HTML 安全的，与邮箱中的草稿正文相同。
     messageHtml: convertNewlinesToBr(content),
     ...(formattedFrom ? { from: formattedFrom } : {}),
     attachments,
@@ -1277,7 +1277,7 @@ async function handleDraftEdit({
     await postNotificationFeedback({
       event,
       logger,
-      text: "That draft has already been handled.",
+      text: "该草稿已处理。",
     });
     return;
   }
@@ -1294,14 +1294,14 @@ async function handleDraftEdit({
   await event.openModal({
     type: "modal",
     callbackId: SLACK_DRAFT_EDIT_MODAL_ID,
-    title: "Edit draft",
-    submitLabel: "Send reply",
+    title: "编辑草稿",
+    submitLabel: "发送回复",
     privateMetadata: context.id,
     children: [
       {
         type: "text_input",
         id: SLACK_DRAFT_EDIT_FIELD_ID,
-        label: "Draft",
+        label: "草稿",
         multiline: true,
         initialValue: initialContent,
       },
@@ -1323,8 +1323,8 @@ async function handleDismissNotification({
       event,
       logger,
       text: isDraftReplyActionType(context.type)
-        ? "That draft has already been handled."
-        : "That notification has already been handled.",
+        ? "该草稿已处理。"
+        : "该通知已处理。",
     });
     return;
   }
@@ -1341,11 +1341,11 @@ async function handleDismissNotification({
     event.messageId,
     buildTerminalCard({
       title: isDraftReplyActionType(context.type)
-        ? "Draft reply"
+        ? "草稿回复"
         : getInfoNotificationTitle(
             context.executedRule.rule?.systemType ?? null,
           ),
-      message: "Dismissed.",
+      message: "已忽略。",
     }),
   );
 }
@@ -1373,7 +1373,7 @@ async function handleArchiveNotification({
       title: getInfoNotificationTitle(
         context.executedRule.rule?.systemType ?? null,
       ),
-      message: "Archived.",
+      message: "已归档。",
     }),
   );
 }
@@ -1398,7 +1398,7 @@ async function handleMarkReadNotification({
       title: getInfoNotificationTitle(
         context.executedRule.rule?.systemType ?? null,
       ),
-      message: "Marked as read.",
+      message: "已标记为已读。",
     }),
   );
 }
@@ -1427,7 +1427,7 @@ async function handleTrashNotification({
       title: getInfoNotificationTitle(
         context.executedRule.rule?.systemType ?? null,
       ),
-      message: "Moved to trash.",
+      message: "已移至回收站。",
     }),
   );
 }
@@ -1452,7 +1452,7 @@ async function handleMarkSpamNotification({
       title: getInfoNotificationTitle(
         context.executedRule.rule?.systemType ?? null,
       ),
-      message: "Marked as spam.",
+      message: "已标记为垃圾邮件。",
     }),
   );
 }
@@ -1480,7 +1480,7 @@ async function getAuthorizedSlackNotificationContext({
       await postNotificationFeedback({
         event,
         logger,
-        text: "This notification is no longer active.",
+        text: "此通知已失效。",
       });
     }
     return null;
@@ -1494,7 +1494,7 @@ async function getAuthorizedSlackNotificationContext({
       await postNotificationFeedback({
         event,
         logger,
-        text: "You don't have permission to act on this notification.",
+        text: "你无权操作此通知。",
       });
     }
     return null;
@@ -1505,7 +1505,7 @@ async function getAuthorizedSlackNotificationContext({
       await postNotificationFeedback({
         event,
         logger,
-        text: "This notification no longer matches this workspace.",
+        text: "此通知不再对应当前工作区。",
       });
     }
     return null;

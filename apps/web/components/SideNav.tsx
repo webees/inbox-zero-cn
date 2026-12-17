@@ -101,28 +101,28 @@ export const useNavigation = () => {
   const manageItems: NavItem[] = useMemo(
     () => [
       {
-        name: "Chat",
-        label: msg`Chat`,
+        name: "聊天",
+        label: msg`聊天`,
         href: prefixPath(currentEmailAccountId, "/assistant"),
         icon: MessageSquareIcon,
       },
       {
-        name: "Rules",
-        label: msg`Rules`,
+        name: "规则",
+        label: msg`规则`,
         href: prefixPath(currentEmailAccountId, "/automation"),
         icon: SparklesIcon,
       },
       {
-        name: "Channels",
-        label: msg`Channels`,
+        name: "渠道",
+        label: msg`渠道`,
         href: prefixPath(currentEmailAccountId, "/channels"),
         icon: MessagesSquareIcon,
       },
       ...(showMeetingRecorder
         ? [
             {
-              name: "Meetings",
-              label: msg`Meetings`,
+              name: "会议",
+              label: msg`会议`,
               href: prefixPath(currentEmailAccountId, "/meetings"),
               icon: MicIcon,
             },
@@ -135,28 +135,28 @@ export const useNavigation = () => {
   const cleanupItems: NavItem[] = useMemo(
     () => [
       {
-        name: "Bulk Unsubscribe",
-        label: msg`Bulk Unsubscribe`,
+        name: "批量退订",
+        label: msg`批量退订`,
         href: prefixPath(currentEmailAccountId, "/bulk-unsubscribe"),
         icon: MailsIcon,
       },
       {
-        name: "Bulk Archive",
-        label: msg`Bulk Archive`,
+        name: "批量归档",
+        label: msg`批量归档`,
         href: prefixPath(currentEmailAccountId, "/bulk-archive"),
         icon: ArchiveIcon,
       },
       {
-        name: "Analytics",
-        label: msg`Analytics`,
+        name: "分析",
+        label: msg`分析`,
         href: prefixPath(currentEmailAccountId, "/stats"),
         icon: BarChartBigIcon,
       },
       ...(isGoogleProvider(provider) && showCleaner
         ? [
             {
-              name: "Deep Clean",
-              label: msg`Deep Clean`,
+              name: "深度清理",
+              label: msg`深度清理`,
               href: prefixPath(currentEmailAccountId, "/clean"),
               icon: BrushIcon,
               beta: true,
@@ -170,16 +170,16 @@ export const useNavigation = () => {
   const moreItems: NavItem[] = useMemo(
     () => [
       {
-        name: "Calendars",
-        label: msg`Calendars`,
+        name: "日历",
+        label: msg`日历`,
         href: prefixPath(currentEmailAccountId, "/calendars"),
         icon: CalendarIcon,
       },
       ...(showMeetingBriefs
         ? [
             {
-              name: "Meeting Briefs",
-              label: msg`Meeting Briefs`,
+              name: "会议简报",
+              label: msg`会议简报`,
               href: prefixPath(currentEmailAccountId, "/briefs"),
               icon: FileTextIcon,
             },
@@ -189,8 +189,8 @@ export const useNavigation = () => {
         ? []
         : [
             {
-              name: "Attachments",
-              label: msg`Attachments`,
+              name: "附件",
+              label: msg`附件`,
               href: prefixPath(currentEmailAccountId, "/drive"),
               icon: HardDriveIcon,
               new: false,
@@ -199,8 +199,8 @@ export const useNavigation = () => {
       ...(showIntegrations
         ? [
             {
-              name: "Integrations",
-              label: msg`Integrations`,
+              name: "集成",
+              label: msg`集成`,
               href: prefixPath(currentEmailAccountId, "/integrations"),
               icon: ZapIcon,
             },
@@ -209,8 +209,8 @@ export const useNavigation = () => {
       ...(hasTeam
         ? [
             {
-              name: "Discussions",
-              label: msg`Discussions`,
+              name: "讨论",
+              label: msg`讨论`,
               href: TEAM_HREF,
               icon: Users2Icon,
               count: teamUnreadCount ?? undefined,

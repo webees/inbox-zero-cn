@@ -246,14 +246,14 @@ function SearchInboxResultDetails({ output }: { output: unknown }) {
     <>
       {queryUsed && (
         <ToolDetailRow
-          label={t`Query`}
+          label={t`查询`}
           value={<span className="font-mono text-xs">{queryUsed}</span>}
         />
       )}
       {error && (
         <div className="space-y-1 text-sm text-muted-foreground">
           <p>
-            <Trans>Search results were unavailable for that request.</Trans>
+            <Trans>无法获取该请求的搜索结果。</Trans>
           </p>
           <p className="text-xs">{error}</p>
         </div>
@@ -352,7 +352,7 @@ export function ManageInboxResult({
       {isInProgress && (
         <ToolPanel className="border-blue-200 bg-blue-50/60 text-blue-700 dark:border-blue-900 dark:bg-blue-950/20 dark:text-blue-200">
           <div className="text-sm">
-            <Trans>Processing senders now.</Trans>
+            <Trans>正在处理发件人。</Trans>
           </div>
         </ToolPanel>
       )}
@@ -363,14 +363,14 @@ export function ManageInboxResult({
             {isSenderAction ? (
               <Plural
                 value={failedCount}
-                one="Failed on # sender."
-                other="Failed on # senders."
+                one="有 # 个发件人处理失败。"
+                other="有 # 个发件人处理失败。"
               />
             ) : (
               <Plural
                 value={failedCount}
-                one="Failed on # item."
-                other="Failed on # items."
+                one="有 # 个项目处理失败。"
+                other="有 # 个项目处理失败。"
               />
             )}
           </div>
@@ -384,7 +384,7 @@ export function ManageInboxResult({
       )}
 
       {senders && senders.length > 0 && (
-        <ToolSection label={t`Senders`}>
+        <ToolSection label={t`发件人`}>
           <div className="space-y-2">
             {senders.map((sender) => (
               <ToolPanel
@@ -399,7 +399,7 @@ export function ManageInboxResult({
                   target="_blank"
                   rel="noopener noreferrer"
                   className="shrink-0 text-muted-foreground hover:text-foreground"
-                  aria-label={t`View ${sender} in ${providerName}`}
+                  aria-label={t`在 ${providerName} 中查看 ${sender}`}
                 >
                   <ExternalLinkIcon className="size-3.5" />
                 </a>
@@ -426,12 +426,10 @@ export function ManageSenderCategoryResult({ output }: { output: unknown }) {
     "archivedMessagesCount",
   );
   const senders = getOutputField<string[]>(output, "senders") ?? [];
-  const categoryName = category?.name?.trim() || t`Category`;
+  const categoryName = category?.name?.trim() || t`分类`;
 
   if (senders.length === 0) {
-    return (
-      <BasicToolInfo text={t`No senders to archive in "${categoryName}"`} />
-    );
+    return <BasicToolInfo text={t`没有可归档到“${categoryName}”的发件人`} />;
   }
 
   const hiddenCount = Math.max(sendersCount - senders.length, 0);
@@ -440,8 +438,8 @@ export function ManageSenderCategoryResult({ output }: { output: unknown }) {
     <CollapsibleToolCard
       title={
         archivedMessagesCount === 0
-          ? t`No messages archived in "${categoryName}"`
-          : t`Archived "${categoryName}" category`
+          ? t`没有归档“${categoryName}”中的邮件`
+          : t`已归档“${categoryName}”分类`
       }
       badge={
         typeof archivedMessagesCount === "number" ? (
@@ -451,18 +449,18 @@ export function ManageSenderCategoryResult({ output }: { output: unknown }) {
           >
             <Plural
               value={archivedMessagesCount}
-              one="# message"
-              other="# messages"
+              one="# 封邮件"
+              other="# 封邮件"
             />
           </Badge>
         ) : (
           <Badge color="green" className="text-[10px]">
-            <Plural value={sendersCount} one="# sender" other="# senders" />
+            <Plural value={sendersCount} one="# 个发件人" other="# 个发件人" />
           </Badge>
         )
       }
     >
-      <ToolSection label={t`Senders`}>
+      <ToolSection label={t`发件人`}>
         <div className="max-h-96 space-y-2 overflow-y-auto pr-1">
           {senders.map((sender) => (
             <ToolPanel
@@ -477,7 +475,7 @@ export function ManageSenderCategoryResult({ output }: { output: unknown }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="shrink-0 text-muted-foreground hover:text-foreground"
-                aria-label={t`View ${sender} in ${providerName}`}
+                aria-label={t`在 ${providerName} 中查看 ${sender}`}
               >
                 <ExternalLinkIcon className="size-3.5" />
               </a>
@@ -488,8 +486,8 @@ export function ManageSenderCategoryResult({ output }: { output: unknown }) {
           <div className="text-xs text-muted-foreground">
             <Plural
               value={hiddenCount}
-              one="+ # more sender not shown"
-              other="+ # more senders not shown"
+              one="另有 # 个发件人未显示"
+              other="另有 # 个发件人未显示"
             />
           </div>
         )}
@@ -533,7 +531,7 @@ export function ReadEmailResult({ output }: { output: unknown }) {
     : null;
 
   return (
-    <SubtleToolCollapsible title={t`Read Email`}>
+    <SubtleToolCollapsible title={t`读取邮件`}>
       <div className="space-y-3 text-sm">
         {(subject || from || to || formattedDate) && (
           <div className="space-y-1">
@@ -543,10 +541,10 @@ export function ReadEmailResult({ output }: { output: unknown }) {
               </div>
             )}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-              {from && <InlineMetadataItem label={t`From`} value={from} />}
-              {to && <InlineMetadataItem label={t`To`} value={to} />}
+              {from && <InlineMetadataItem label={t`发件人`} value={from} />}
+              {to && <InlineMetadataItem label={t`收件人`} value={to} />}
               {formattedDate && (
-                <InlineMetadataItem label={t`Date`} value={formattedDate} />
+                <InlineMetadataItem label={t`日期`} value={formattedDate} />
               )}
             </div>
           </div>
@@ -558,7 +556,7 @@ export function ReadEmailResult({ output }: { output: unknown }) {
         )}
         {externalUrl && (
           <ToolExternalLink href={externalUrl}>
-            <Trans>Open in {providerName}</Trans>
+            <Trans>在 {providerName} 中打开</Trans>
           </ToolExternalLink>
         )}
       </div>
@@ -781,19 +779,19 @@ function EmailActionResult({
           <div className="text-sm font-semibold leading-tight">{heading}</div>
           {cc && (
             <div className="mt-0.5 text-xs text-muted-foreground">
-              <Trans>CC: {cc}</Trans>
+              <Trans>抄送：{cc}</Trans>
             </div>
           )}
           {bcc && (
             <div className="mt-0.5 text-xs text-muted-foreground">
-              <Trans>BCC: {bcc}</Trans>
+              <Trans>密送：{bcc}</Trans>
             </div>
           )}
         </div>
         {isConfirmed && (
           <div className="flex items-center gap-1 text-xs font-medium text-green-600">
             <CheckIcon className="size-3.5" />
-            <Trans>Sent</Trans>
+            <Trans>已发送</Trans>
           </div>
         )}
       </CardHeader>
@@ -802,7 +800,7 @@ function EmailActionResult({
         {displaySubject && (
           <div className="flex items-center gap-2 border-b px-4 py-2.5">
             <FieldLabel>
-              <Trans>Subject</Trans>
+              <Trans>主题</Trans>
             </FieldLabel>
             <span className="truncate text-sm font-medium text-foreground">
               {getPendingEmailSubjectPrefix(actionType)}
@@ -830,10 +828,10 @@ function EmailActionResult({
                     setIsEditing(false);
                   }}
                 >
-                  <Trans>Cancel</Trans>
+                  <Trans>取消</Trans>
                 </Button>
                 <Button size="sm" onClick={() => setIsEditing(false)}>
-                  <Trans>Save changes</Trans>
+                  <Trans>保存更改</Trans>
                 </Button>
               </div>
             </div>
@@ -857,7 +855,7 @@ function EmailActionResult({
               >
                 <PencilIcon className="size-3.5" />
                 <span className="hidden sm:inline">
-                  <Trans>Edit</Trans>
+                  <Trans>编辑</Trans>
                 </span>
               </Button>
             )}
@@ -2255,7 +2253,7 @@ function ViewChangesCollapsible({ children }: { children: React.ReactNode }) {
     <Collapsible>
       <CollapsibleTrigger className="flex items-center gap-1.5 text-sm text-muted-foreground">
         <ChevronRightIcon className="size-4 transition-transform [[data-state=open]>&]:rotate-90" />
-        <Trans>View changes</Trans>
+        <Trans>查看更改</Trans>
       </CollapsibleTrigger>
       <CollapsibleContent className="mt-2">{children}</CollapsibleContent>
     </Collapsible>
@@ -2811,9 +2809,9 @@ export function PendingDeleteSplitCard({
       }
       if (activeSplitId === split.id) setActiveSplitId(null);
       await mutate();
-      toastSuccess({ description: t`The split has been deleted.` });
+      toastSuccess({ description: t`拆分已删除。` });
     } catch {
-      toastError({ description: t`Failed to delete split.` });
+      toastError({ description: t`删除拆分失败。` });
     } finally {
       setIsDeleting(false);
     }
@@ -2826,12 +2824,12 @@ export function PendingDeleteSplitCard({
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-base font-semibold">{split.name}</h3>
           <p className="mt-1 text-xs text-muted-foreground">
-            {deleted ? t`Deleted split` : t`Pending deletion`}
+            {deleted ? t`拆分已删除` : t`待删除`}
           </p>
         </div>
         {deleted && (
           <Badge color="green" className="shrink-0">
-            <Trans>Deleted</Trans>
+            <Trans>已删除</Trans>
           </Badge>
         )}
       </CardHeader>
@@ -2839,7 +2837,7 @@ export function PendingDeleteSplitCard({
       {!deleted && (
         <CardContent className="flex items-center justify-between gap-3 px-4 py-3.5">
           <p className="text-sm text-muted-foreground">
-            <Trans>Removes this tab. Your mail isn't changed.</Trans>
+            <Trans>移除此标签页，不会更改你的邮件。</Trans>
           </p>
           <Button
             variant="destructive"
@@ -2851,10 +2849,10 @@ export function PendingDeleteSplitCard({
             {isDeleting ? (
               <>
                 <Loader2 className="size-4 animate-spin" />
-                <Trans>Deleting...</Trans>
+                <Trans>正在删除...</Trans>
               </>
             ) : (
-              t`Delete split`
+              t`删除拆分`
             )}
           </Button>
         </CardContent>
