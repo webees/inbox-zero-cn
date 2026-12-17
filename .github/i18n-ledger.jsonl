@@ -63,7 +63,7 @@
 {"path":"apps/web/app/(app)/[emailAccountId]/assistant/settings/ProactiveUpdatesSetting.tsx","hash":"d68128661050742098e214faa40bf22fa420470196c69b7bd2cea55e05ce4f59","status":"clean","hits":6,"updatedAt":"2026-11-12T00:01:15.709Z"}
 {"path":"apps/web/app/(app)/[emailAccountId]/assistant/settings/RuleImportExportSetting.tsx","hash":"d583e7f69a73d21b5c3249b6b98dff2dcd1498f935b309ac9443e0e2a8c0730c","status":"clean","hits":2,"updatedAt":"2026-11-12T00:06:52.513Z"}
 {"path":"apps/web/app/(app)/[emailAccountId]/assistant/settings/SettingsTab.tsx","hash":"ab4b02468780deaa5f2da7feedca26b7553d9c255eef3bd932885c2a6005dee5","status":"clean","hits":4,"updatedAt":"2026-11-12T00:05:27.590Z"}
-{"path":"apps/web/app/(app)/[emailAccountId]/assistant/settings/SignaturesSetting.tsx","hash":"bb653ce2de7af5788c0aa458582742a6d7754b1b4310854cbbeaf1253772af99","status":"clean","hits":14,"updatedAt":"2026-12-17T14:49:06.782Z"}
+{"path":"apps/web/app/(app)/[emailAccountId]/assistant/settings/SignaturesSetting.tsx","hash":"0dd339e027da8c46ef2114787582331b77bbef1973fb94e5b1e9fad6478b67f1","status":"clean","hits":14,"updatedAt":"2026-12-17T16:56:40.410Z"}
 {"path":"apps/web/app/(app)/[emailAccountId]/assistant/settings/SnippetsSetting.tsx","hash":"f16fc78a84a1892dfb33b5f396026c1f31cc443e861b310a2d0bb368e3657f7a","status":"clean","hits":3,"updatedAt":"2026-11-12T00:06:08.696Z"}
 {"path":"apps/web/app/(app)/[emailAccountId]/assistant/settings/SyncToExtensionSetting.tsx","hash":"c6f700805678837a9f10b73067bfd64d4299594c0830281eb09282eede6e14b3","status":"clean","hits":4,"updatedAt":"2026-11-12T00:05:27.590Z"}
 {"path":"apps/web/app/(app)/[emailAccountId]/assistant/settings/WritingStyleSetting.tsx","hash":"c928b507d735c5f85f7438fae2a8a24edf94e8c25320212f14bb73d7cfb72795","status":"clean","hits":4,"updatedAt":"2026-11-12T00:06:08.696Z"}
@@ -99,7 +99,7 @@
 {"path":"apps/web/app/(app)/[emailAccountId]/calendars/CreateBookingLinkDialog.tsx","hash":"636302f92b741597cbbfee798e782197a8a283341715bfa14c16c09ab983aa95","status":"skipped","hits":1,"updatedAt":"2026-12-14T08:35:01.823Z"}
 {"path":"apps/web/app/(app)/[emailAccountId]/calendars/VideoConferencingItem.tsx","hash":"53b96fdc53b30399a38dfc3237337b12a678e33d72b33efe7b98e185d21b156c","status":"clean","hits":2,"updatedAt":"2026-11-12T01:31:38.401Z"}
 {"path":"apps/web/app/(app)/[emailAccountId]/calendars/WeeklyHoursEditor.tsx","hash":"5b38aad5e74787fac15c46c4f921a9cffc3de0c30cfd780884cc91a01382d4e7","status":"clean","hits":1,"updatedAt":"2026-11-12T01:31:38.401Z"}
-{"path":"apps/web/app/(app)/[emailAccountId]/channels/Channels.tsx","hash":"7e5ac3c9e3b84cc3cf81a2887f0eec76d3a82339f1eb666286e483d25424eef2","status":"residual","hits":15,"updatedAt":"2026-12-17T14:34:46.486Z"}
+{"path":"apps/web/app/(app)/[emailAccountId]/channels/Channels.tsx","hash":"874952eee31f51d281db19539e925874c6d4a80247b66a0b50cae85bd714a454","status":"residual","hits":15,"updatedAt":"2026-12-17T16:56:40.448Z"}
 {"path":"apps/web/app/(app)/[emailAccountId]/clean/ActionSelectionStep.tsx","hash":"0561c7b00b664cd47cc57372eba762de097c56a096a11e345d7b5ac0ecd02e45","status":"clean","hits":1,"updatedAt":"2026-11-12T03:11:58.378Z"}
 {"path":"apps/web/app/(app)/[emailAccountId]/clean/CleanHistory.tsx","hash":"805a50584c8059f8eca152738b6494ca215a445c05a553ed2dec5a7cdff98945","status":"clean","hits":1,"updatedAt":"2026-11-12T03:11:58.378Z"}
 {"path":"apps/web/app/(app)/[emailAccountId]/clean/CleanInstructionsStep.tsx","hash":"51805f4fb5a9c59ddc6df825f78205cc0e046e2d9a4de5e2100840f2f9b9a00e","status":"clean","hits":2,"updatedAt":"2026-11-12T03:10:12.386Z"}
@@ -177,14 +177,14 @@
 {"path":"apps/web/app/(app)/[emailAccountId]/mail/snooze-command-palette.ts","hash":"723b6b582f9364c66f0a3bdbb4f15583adbc2ddbcd0861fec3f56cd1d8f61c30","status":"clean","hits":4,"updatedAt":"2026-11-02T22:48:22.887Z"}
 {"path":"apps/web/app/(app)/[emailAccountId]/mail/SplitPickerDialog.tsx","hash":"8c79ac845f367741fdb1b3de14945ed5b8aef68f146db086bdbd6337b36dd1e8","status":"clean","hits":5,"updatedAt":"2026-11-11T23:18:39.276Z"}
 {"path":"apps/web/app/(app)/[emailAccountId]/mail/SplitTabs.tsx","hash":"07b527032225df2df28d52788ce60270a38273ca414b8e3fc837b9399d5a2478","status":"clean","hits":5,"updatedAt":"2026-11-18T22:15:15.173Z"}
-{"path":"apps/web/app/(app)/[emailAccountId]/mail/ThreadActionsMenu.tsx","hash":"316f9b3ed6f23b43f68d274174f6b0018d2d4e7d5ededacfca66e544a8d14fd7","status":"clean","hits":13,"updatedAt":"2026-12-17T14:49:06.782Z"}
+{"path":"apps/web/app/(app)/[emailAccountId]/mail/ThreadActionsMenu.tsx","hash":"45c7d77ef175596602f5b8f4980284d320a2875a51250190cb378d60951eae4a","status":"clean","hits":13,"updatedAt":"2026-12-17T16:56:40.410Z"}
 {"path":"apps/web/app/(app)/[emailAccountId]/mail/ThreadList.tsx","hash":"2417b25bab97062a051545e39674abf85748b0da25f52be78d3f2d3170c669ea","status":"clean","hits":3,"updatedAt":"2026-12-03T16:24:34.291Z"}
 {"path":"apps/web/app/(app)/[emailAccountId]/mail/ThreadReader.tsx","hash":"2f76aae02e99a74a72b74e574df3937563a8194ddbcd36d104534eed007623ae","status":"skipped","hits":5,"updatedAt":"2026-11-13T02:58:48.379Z"}
 {"path":"apps/web/app/(app)/[emailAccountId]/mail/ThreadRow.tsx","hash":"b292e0a2e9fdb9faf3c726cc9d0f12ffaf40883c4d43ce26ca9ad48c694a1ca4","status":"clean","hits":1,"updatedAt":"2026-11-15T02:08:08.901Z"}
 {"path":"apps/web/app/(app)/[emailAccountId]/mail/use-optimistic-archive.ts","hash":"634a5c6d9ba94de1577e6ddb6adc9f3786a2a3ed35804978499dfe35edf18901","status":"skipped","hits":1,"updatedAt":"2026-11-11T23:28:16.524Z"}
 {"path":"apps/web/app/(app)/[emailAccountId]/mail/use-thread-actions.ts","hash":"d9c54393b5de77ea65f56b56a332f74aa8dde08e4f9e6fb912cc1b7975336a2d","status":"clean","hits":8,"updatedAt":"2026-11-12T02:10:18.941Z"}
 {"path":"apps/web/app/(app)/[emailAccountId]/mail/use-unsubscribe-sender.ts","hash":"706629c408c5ee60f9f9f14832d461baca4dab4c71dc8b5e9ba9dd85d4aeb119","status":"clean","hits":2,"updatedAt":"2026-11-11T23:20:43.595Z"}
-{"path":"apps/web/app/(app)/[emailAccountId]/meetings/MeetingDetail.tsx","hash":"d2411469288db848cb4e753b47bf9cb461a055bc059aad8a672b9425275d3e65","status":"clean","hits":13,"updatedAt":"2026-12-17T14:49:06.782Z"}
+{"path":"apps/web/app/(app)/[emailAccountId]/meetings/MeetingDetail.tsx","hash":"5aae131c464a3154dc71f01fd71c3fecf29de876c5afa51e3d7a5a2cb606ddae","status":"clean","hits":13,"updatedAt":"2026-12-17T16:56:40.410Z"}
 {"path":"apps/web/app/(app)/[emailAccountId]/meetings/MeetingRecorderOnboarding.tsx","hash":"b24ec386c7f784f127f8d57d179c64ebabfa8da2e1715b0731ff5bd67e7f11a6","status":"clean","hits":6,"updatedAt":"2026-11-12T01:30:04.389Z"}
 {"path":"apps/web/app/(app)/[emailAccountId]/meetings/MeetingRecorderSettingsDialog.tsx","hash":"b395eaa285200528875c0245f88cc3229ae565fc6e17eb95c997ebd7033383c9","status":"clean","hits":6,"updatedAt":"2026-11-12T01:30:04.389Z"}
 {"path":"apps/web/app/(app)/[emailAccountId]/meetings/MeetingsList.tsx","hash":"930466318e1babbd4a53ef9f4d5c82ca1e92f028c4ae3fe7f4d145fea6a6a4d0","status":"clean","hits":3,"updatedAt":"2026-11-12T01:30:59.552Z"}
@@ -249,7 +249,7 @@
 {"path":"apps/web/app/(app)/[emailAccountId]/stats/StatsOnboarding.tsx","hash":"9979b057ad01ac5aa85553306d39492b80fd362d967c61525ebd0280fd5af304","status":"clean","hits":5,"updatedAt":"2026-11-12T03:09:05.345Z"}
 {"path":"apps/web/app/(app)/[emailAccountId]/usage/usage.tsx","hash":"6189782a24332656bfd4a5456927cf373f79f805b903fb48285f5dbdee85d55e","status":"skipped","hits":1,"updatedAt":"2026-10-14T23:06:15.093Z"}
 {"path":"apps/web/app/(app)/accounts/AddAccount.tsx","hash":"58e0ebcf87202e81d951480d7a6abec9c8e45b0ec44213a9dabbd68b5cbe2443","status":"clean","hits":1,"updatedAt":"2026-11-12T02:50:38.285Z"}
-{"path":"apps/web/app/(app)/accounts/page.tsx","hash":"4343d0ad8bae5197cae9718d2c92cf0afb52e7b6ae03521ecad08c99238d6ee2","status":"clean","hits":14,"updatedAt":"2026-12-17T14:49:06.782Z"}
+{"path":"apps/web/app/(app)/accounts/page.tsx","hash":"38f78758110c89dc9e3f2ffd5fbc3abcbcf2713748472a8adfc781086823b29f","status":"clean","hits":14,"updatedAt":"2026-12-17T16:56:40.410Z"}
 {"path":"apps/web/app/(app)/admin/AdminScimCredentials.tsx","hash":"7d9c700618ce0325acd38744a6e30364e9b03440433b8e6ad043e3c6e9e5bed7","status":"skipped","hits":0,"updatedAt":"2026-10-14T22:15:01.609Z"}
 {"path":"apps/web/app/(app)/admin/AdminUpgradeUserForm.tsx","hash":"bf441443755614d31493e7e42e79bb204cd095e8fd8e2667972f5144eb1348d4","status":"clean","hits":1,"updatedAt":"2026-10-14T23:06:15.047Z"}
 {"path":"apps/web/app/(app)/admin/AdminUserControls.tsx","hash":"0582718acd8ac93870c7fc0669c61275b605bbf6384ba8abea84f193be541282","status":"skipped","hits":0,"updatedAt":"2026-10-14T22:15:01.609Z"}
@@ -543,7 +543,7 @@
 {"path":"apps/web/utils/attachments/read-stream.ts","hash":"abc8bf03d598a4a7ce13cbe7851ffb4afbce0cb9fca76820c1f1f258f0e9bc15","status":"clean","hits":1,"updatedAt":"2026-12-15T23:46:13.525Z"}
 {"path":"apps/web/utils/audit/prisma-extension.ts","hash":"c3dda369a34e6d182b70d8990baaffea464dc5769b023ca50299d4c73935931b","status":"skipped","hits":1,"updatedAt":"2026-12-15T23:46:13.570Z"}
 {"path":"apps/web/utils/auth/cleanup-invalid-tokens.ts","hash":"b2c2c2aa719ed919f69fe6581a94f24c66a7abe3447474a9312f2262e1ca1ecb","status":"clean","hits":4,"updatedAt":"2026-12-14T09:50:24.187Z"}
-{"path":"apps/web/utils/automation-jobs/cron.ts","hash":"9ef52dc9125acb47d3fabe1ea7599cbb3e38c9e87ea764e7537e867b3ddd563f","status":"residual","hits":14,"updatedAt":"2026-12-17T14:49:06.817Z"}
+{"path":"apps/web/utils/automation-jobs/cron.ts","hash":"090c6a1872ec9c5df3c41f75f150979b0ee6563823fc5207d91f9c97365d62c3","status":"residual","hits":14,"updatedAt":"2026-12-17T16:56:40.448Z"}
 {"path":"apps/web/utils/automation-jobs/describe.ts","hash":"7ad5d9a784de09c73d386ca134a2b505616a816f1b59e371cfbef3ca30083ec3","status":"clean","hits":2,"updatedAt":"2026-11-12T00:07:59.241Z"}
 {"path":"apps/web/utils/booking/public.ts","hash":"fb3c95f65ea9c3df1a6333c68c37ba67178900202cabaca2504d60daf5b083c2","status":"clean","hits":1,"updatedAt":"2026-11-27T20:13:47.027Z"}
 {"path":"apps/web/utils/calendar/availability-error.ts","hash":"a891b8b56a7df253fd144830ba4f586b222a2a559df595f2b3c7308b2b9974ba","status":"clean","hits":1,"updatedAt":"2026-10-14T23:31:09.909Z"}
@@ -806,9 +806,9 @@
 {"path":"packages/transactional-email/emails/guest-booking-rescheduled.tsx","hash":"747ecef335abfae7471a77e231a92aceef10cb713dfe367b0f317eed6cee9802","status":"clean","hits":1,"updatedAt":"2026-12-14T07:29:06.394Z"}
 {"path":"packages/transactional-email/emails/host-booking-confirmation.tsx","hash":"87a4b3b392d167ab01c00e97c1331506a0fec93788f0c329ad5427b8fac75e7c","status":"clean","hits":2,"updatedAt":"2026-12-14T07:29:06.394Z"}
 {"path":"packages/transactional-email/emails/host-booking-rescheduled.tsx","hash":"df3b7e779a9ba1bd100a04a000931ebcb47bb056fcd323df64d0354501636bc8","status":"clean","hits":2,"updatedAt":"2026-12-14T07:29:06.394Z"}
-{"path":"packages/transactional-email/emails/inbox-health.tsx","hash":"08b06be68934dcee5d550afd1104d5b411a90de881a54cc83c2471f21968978e","status":"clean","hits":11,"updatedAt":"2026-12-17T14:49:06.782Z"}
+{"path":"packages/transactional-email/emails/inbox-health.tsx","hash":"f82ab253b22c0b38e1dd7604f0d7e3f30a80babfedd9e8de9820408d92105595","status":"clean","hits":11,"updatedAt":"2026-12-17T16:56:40.410Z"}
 {"path":"packages/transactional-email/emails/meeting-briefing.tsx","hash":"f393e061363ce5d77fb28b873a59a314d6ce96d0c4efca7d305e851518eef026","status":"clean","hits":7,"updatedAt":"2026-12-17T15:35:53.769Z"}
-{"path":"packages/transactional-email/emails/summary.tsx","hash":"6117243140485bff4c16ef6e66dc9dfad18bbb6007cc31d0f4d1fdce9075a7e2","status":"clean","hits":13,"updatedAt":"2026-12-17T14:49:06.782Z"}
+{"path":"packages/transactional-email/emails/summary.tsx","hash":"7500ac10a54dd3a0351c9bdaf45eb345202fcb0b23517e4e4a1336220af5450e","status":"clean","hits":13,"updatedAt":"2026-12-17T16:56:40.410Z"}
 {"path":"packages/transactional-email/src/send.tsx","hash":"6b8eef71faaf2f3ce076fab9b34382726c5daaf311a28d23517a1392ea8ce9a9","status":"clean","hits":3,"updatedAt":"2026-11-01T02:43:44.478Z"}
 {"path":"plugins/inbox-zero-mcp/README.md","hash":"876a83761023d19f00fc6c71296c5005fd299287dbe2b85a540ecc7ae28a0fbd","status":"clean","hits":1,"updatedAt":"2026-12-11T04:26:02.780Z"}
 {"path":"README.md","hash":"d63a68e51b72e1f3e604133fea07f3498a521fda3f0e109997e59b559feecf7c","status":"skipped","hits":1,"updatedAt":"2026-10-22T18:04:31.772Z"}
