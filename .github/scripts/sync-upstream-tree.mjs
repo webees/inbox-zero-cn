@@ -397,6 +397,7 @@ function readBlobs(shas) {
 
 function loadTypeScript() {
   // 工作流会把预装的 TypeScript 目录通过这个变量传给同步器。
+  // biome-ignore lint/suspicious/noUndeclaredEnvVars: 工作流临时注入，不参与 Turbo 任务缓存。
   const configured = process.env.I18N_TYPESCRIPT_PATH?.trim();
 
   if (configured) {

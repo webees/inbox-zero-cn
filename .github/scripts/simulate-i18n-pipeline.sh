@@ -60,7 +60,7 @@ assert_merge_remote_resolution() {
   local base_sha="1111111111111111111111111111111111111111"
   local local_sha="2222222222222222222222222222222222222222"
   local remote_sha="3333333333333333333333333333333333333333"
-  local base_workflow head_before ff_tip actual_entry
+  local base_commit remote_workflow head_before ff_tip actual_entry
 
   mkdir -p "$root"
   git init -q --bare "$remote"
@@ -79,7 +79,7 @@ assert_merge_remote_resolution() {
   git -C "$work" add -A
   git -C "$work" update-index --add --cacheinfo "160000,${base_sha},${gitlink}"
   git -C "$work" commit -qm base
-  base_workflow="$(git -C "$work" show HEAD:.github/workflows/ci.yml)"
+  base_commit="$(git -C "$work" rev-parse HEAD)"
   git -C "$work" push -q -u origin main
 
   git clone -q "$remote" "$other" 2>/dev/null || true
@@ -100,6 +100,7 @@ assert_merge_remote_resolution() {
   git -C "$other" add -A
   git -C "$other" update-index --add --cacheinfo "160000,${remote_sha},${gitlink}"
   git -C "$other" commit -qm remote-batch
+  remote_workflow="$(git -C "$other" show HEAD:.github/workflows/ci.yml)"
   git -C "$other" push -q origin main
 
   if git -C "$work" push -q origin main 2>/dev/null; then
@@ -120,9 +121,9 @@ assert_merge_remote_resolution() {
     problem "远端合并验证：gitlink 冲突没有采用远端指针（实际：${actual_entry:-<缺失>}）"
     return 1
   fi
-  if [ "$(git -C "$work" show HEAD:.github/workflows/ci.yml)" != "$base_workflow" ] ||
-    git -C "$work" cat-file -e HEAD:.github/workflows/new.yml 2>/dev/null; then
-    problem "远端合并验证：工作流文件没有恢复为本地受保护版本"
+  if [ "$(git -C "$work" show HEAD:.github/workflows/ci.yml)" != "$remote_workflow" ] ||
+    ! git -C "$work" cat-file -e HEAD:.github/workflows/new.yml 2>/dev/null; then
+    problem "远端合并验证：没有保留远端合并进来的受保护工作流"
     return 1
   fi
   git -C "$work" cat-file -e HEAD:remote-only.txt 2>/dev/null ||
@@ -132,6 +133,17 @@ assert_merge_remote_resolution() {
     return 1
   fi
   git -C "$work" push -q origin main || problem "远端合并验证：合并后仍无法推送"
+
+  printf 'stale workflow edit\n' >> "$work/.github/workflows/ci.yml"
+  if ! (cd "$work" && WORKFLOW_PROTECT_REF="$base_commit" bash .github/scripts/protect-workflows.sh "$base_commit" >/dev/null); then
+    problem "远端合并验证：旧快照保护调用执行失败"
+    return 1
+  fi
+  if [ "$(git -C "$work" show HEAD:.github/workflows/ci.yml)" != "$remote_workflow" ] ||
+    [ -n "$(git -C "$work" status --porcelain -- .github/workflows)" ]; then
+    problem "远端合并验证：旧快照把已合并的新工作流回退了"
+    return 1
+  fi
 
   head_before="$(git -C "$work" rev-parse HEAD)"
   if ! (cd "$work" && RUNNER_TEMP="$root" bash "$SRC/.github/scripts/merge-remote.sh" main >/dev/null); then
