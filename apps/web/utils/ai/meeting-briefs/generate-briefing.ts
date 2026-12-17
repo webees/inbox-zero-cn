@@ -94,9 +94,7 @@ export async function aiGenerateMeetingBriefing({
   });
 
   if (Object.keys(searchTools).length === 0) {
-    logger.info(
-      "No search tools configured - will use existing email/meeting context only",
-    );
+    logger.info("未配置搜索工具，将仅使用现有邮件和会议上下文");
   }
 
   const availableSearchTools = ["perplexitySearch", "webSearch"].filter(
@@ -110,7 +108,7 @@ export async function aiGenerateMeetingBriefing({
 
   const generateText = createGenerateText({
     emailAccount,
-    label: "Meeting Briefing",
+    label: "会议简报",
     modelOptions,
     redactLogs: true,
     promptHardening: { trust: "untrusted", level: "full" },
@@ -129,7 +127,7 @@ export async function aiGenerateMeetingBriefing({
         ) || stepResult.steps.length > MAX_AGENT_STEPS,
       onStepEnd: async ({ toolCalls }) => {
         if (toolCalls.length > 0) {
-          logger.info("Tool calls", {
+          logger.info("工具调用", {
             tools: toolCalls.map((call) => call.toolName),
           });
         }
@@ -166,15 +164,13 @@ export async function aiGenerateMeetingBriefing({
         "The AI provider could not generate the meeting brief.",
       );
     }
-    throw new Error("Meeting briefing generation failed");
+    throw new Error("会议简报生成失败");
   } finally {
     await cleanup();
   }
 
   if (!result) {
-    logger.warn(
-      "Agent did not finalize briefing, generating fallback from guest list",
-    );
+    logger.warn("智能体未完成简报，正在根据来宾列表生成备用简报");
     return generateFallbackBriefing(briefingData.externalGuests);
   }
 
@@ -189,7 +185,7 @@ function generateFallbackBriefing(
     guests: guests.map((guest) => ({
       name: guest.name || guest.email.split("@")[0],
       email: guest.email,
-      bullets: ["Research incomplete - meeting guest"],
+      bullets: ["调研未完成 - 会议来宾"],
     })),
   };
 }
@@ -216,7 +212,7 @@ async function buildSearchTools({
       description: "Search for information using Perplexity",
       inputSchema: searchInputSchema,
       execute: async ({ query, email, name }) => {
-        logger.info("Perplexity search");
+        logger.info("Perplexity 搜索");
 
         const research: ResearchRequest = {
           userId: emailAccount.userId,
@@ -227,7 +223,7 @@ async function buildSearchTools({
         };
         const cached = await getCachedResearch(research);
         if (cached) {
-          logger.info("Using cached Perplexity result");
+          logger.info("使用缓存的 Perplexity 结果");
           return cached;
         }
 
@@ -236,7 +232,7 @@ async function buildSearchTools({
 
           const perplexityGenerateText = createGenerateText({
             emailAccount,
-            label: "Perplexity Search",
+            label: "Perplexity 搜索",
             modelOptions: {
               modelName: model.modelId,
               model,
@@ -255,10 +251,10 @@ async function buildSearchTools({
 
           return cacheResearchResult(research, searchResult.text, logger);
         } catch (error) {
-          logger.error("Perplexity search failed", {
+          logger.error("Perplexity 搜索失败", {
             errorType: error instanceof Error ? error.name : "unknown",
           });
-          return "Search failed. Try another search tool.";
+          return "搜索失败，请尝试其他搜索工具。";
         }
       },
     });
@@ -295,12 +291,12 @@ async function buildSearchTools({
     const mcpToolCount = Object.keys(mcpResult.tools).length;
     if (mcpToolCount > 0) {
       Object.assign(tools, mcpResult.tools);
-      logger.info("MCP tools added for meeting briefs", {
+      logger.info("已为会议简报添加 MCP 工具", {
         toolCount: mcpToolCount,
       });
     }
   } catch (error) {
-    logger.warn("Failed to load MCP tools for meeting briefs", { error });
+    logger.warn("无法为会议简报加载 MCP 工具", { error });
   }
 
   return {
@@ -328,7 +324,7 @@ function createWebSearchTool({
     description: "Search the web for information",
     inputSchema: searchInputSchema,
     execute: async ({ query, email, name }) => {
-      logger.info(`Web search (${providerName})`);
+      logger.info(`网络搜索（${providerName}）`);
 
       const research: ResearchRequest = {
         userId: emailAccount.userId,
@@ -339,14 +335,14 @@ function createWebSearchTool({
       };
       const cached = await getCachedResearch(research);
       if (cached) {
-        logger.info("Using cached web search result");
+        logger.info("使用缓存的网络搜索结果");
         return cached;
       }
 
       try {
         const webGenerateText = createGenerateText({
           emailAccount,
-          label: "Web Search",
+          label: "网络搜索",
           modelOptions,
           redactLogs: true,
           promptHardening: { trust: "untrusted", level: "full" },
@@ -361,10 +357,10 @@ function createWebSearchTool({
 
         return cacheResearchResult(research, searchResult.text, logger);
       } catch (error) {
-        logger.error("Web search failed", {
+        logger.error("网络搜索失败", {
           errorType: error instanceof Error ? error.name : "unknown",
         });
-        return "Search failed. Try another search tool.";
+        return "搜索失败，请尝试其他搜索工具。";
       }
     },
   });
@@ -375,7 +371,7 @@ function cacheResearchResult(
   text: string,
   logger: Logger,
 ) {
-  if (!text.trim()) throw new Error("Empty research response");
+  if (!text.trim()) throw new Error("调研结果为空");
   setCachedResearch(research, text).catch(() => {
     logger.warn("Failed to cache meeting research", {
       source: research.source,
