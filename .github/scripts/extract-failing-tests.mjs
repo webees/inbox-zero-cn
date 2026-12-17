@@ -1,0 +1,370 @@
+#!/usr/bin/env node
+// 从 Vitest / GitHub Actions 日志中提取真正失败的测试文件及其错误摘要。
+//
+// 用法：
+//   node extract-failing-tests.mjs extract --root "$PWD" --out tests.txt \
+//     --details-out details.json --log unit.log --log integration.log
+//   node extract-failing-tests.mjs batch --details details.json \
+//     --files batch-files.txt --max-chars 12000
+
+import fs from "node:fs";
+import path from "node:path";
+
+const ANSI_RE = /\u001b\[[0-?]*[ -/]*[@-~]/g;
+const TIMESTAMP_RE = /^\d{4}-\d{2}-\d{2}T\S+\s+/;
+const TEST_FILE_RE = /\.test\.(?:[cm]?[jt]sx?)$/;
+const REPO_PREFIX_RE = /^(?:apps|packages|scripts|\.github)\//;
+const PACKAGE_LABEL_RE = /^((?:apps|packages)\/[^\s]+)\s+test:\s*/;
+const MAX_SNIPPETS_PER_FILE = 6;
+const MAX_SNIPPET_CHARS = 1800;
+
+function parseArgs(argv) {
+  const parsed = {
+    mode: "extract",
+    logs: [],
+    details: "",
+    files: "",
+    out: "",
+    detailsOut: "",
+    root: process.cwd(),
+    maxChars: 12000,
+  };
+
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (!arg.startsWith("--") && parsed.mode === "extract" && i === 0) {
+      parsed.mode = arg;
+      continue;
+    }
+    const readValue = () => {
+      const value = argv[i + 1];
+      if (!value) throw new Error(`缺少参数值：${arg}`);
+      i += 1;
+      return value;
+    };
+    switch (arg) {
+      case "--log":
+        parsed.logs.push(readValue());
+        break;
+      case "--details":
+        parsed.details = readValue();
+        break;
+      case "--files":
+        parsed.files = readValue();
+        break;
+      case "--out":
+        parsed.out = readValue();
+        break;
+      case "--details-out":
+        parsed.detailsOut = readValue();
+        break;
+      case "--root":
+        parsed.root = readValue();
+        break;
+      case "--max-chars":
+        parsed.maxChars = Number(readValue());
+        break;
+      default:
+        if (parsed.mode === "extract" && !arg.startsWith("--")) {
+          parsed.logs.push(arg);
+          break;
+        }
+        throw new Error(`未知参数：${arg}`);
+    }
+  }
+  return parsed;
+}
+
+function cleanLine(line) {
+  return line
+    .replace(ANSI_RE, "")
+    .replace(/^\uFEFF/, "")
+    .replace(TIMESTAMP_RE, "")
+    .replace(/\r$/, "");
+}
+
+function decodeAnnotation(value) {
+  const prepared = value
+    .replace(/%0D/gi, "\n")
+    .replace(/%0A/gi, "\n")
+    .replace(/%25/g, "%");
+  try {
+    return decodeURIComponent(prepared);
+  } catch {
+    return prepared;
+  }
+}
+
+function splitPackageLabel(line) {
+  const trimmed = line.trimStart();
+  const match = trimmed.match(PACKAGE_LABEL_RE);
+  if (!match) return { pkg: "", rest: trimmed };
+  return { pkg: match[1], rest: trimmed.slice(match[0].length).trimStart() };
+}
+
+const packageRootCache = new Map();
+
+function listPackageRoots(root) {
+  if (packageRootCache.has(root)) return packageRootCache.get(root);
+  const roots = ["apps/web", "apps/desktop"];
+  for (const parent of ["apps", "packages", "packages/plugins"]) {
+    let entries = [];
+    try {
+      entries = fs.readdirSync(path.join(root, parent), { withFileTypes: true });
+    } catch {
+      continue;
+    }
+    for (const entry of entries) {
+      if (!entry.isDirectory()) continue;
+      const relative = `${parent}/${entry.name}`;
+      if (fs.existsSync(path.join(root, relative, "package.json"))) roots.push(relative);
+    }
+  }
+  for (const entry of roots) {
+    try {
+      const nested = fs.readdirSync(path.join(root, entry), { withFileTypes: true });
+      for (const child of nested) {
+        if (!child.isDirectory()) continue;
+        const relative = `${entry}/${child.name}`;
+        if (fs.existsSync(path.join(root, relative, "package.json"))) roots.push(relative);
+      }
+    } catch {
+      // Some top-level entries are app directories rather than package roots.
+    }
+  }
+  const unique = [...new Set(roots)];
+  packageRootCache.set(root, unique);
+  return unique;
+}
+
+function resolveTestPath(rawPath, root, pkg) {
+  let file = decodeAnnotation(rawPath.trim()).replaceAll("\\", "/");
+  if (file.startsWith("file://")) file = file.slice("file://".length);
+  if (file.startsWith("/")) {
+    const rootAbs = path.resolve(root).replaceAll("\\", "/");
+    const normalized = path.posix.normalize(file);
+    if (normalized.startsWith(`${rootAbs}/`)) {
+      file = normalized.slice(rootAbs.length + 1);
+    } else {
+      const marker = normalized.match(/\/(apps|packages|scripts|\.github)\/.+$/);
+      if (!marker) return null;
+      file = marker[0].slice(1);
+    }
+  } else {
+    file = file.replace(/^\.\//, "");
+    if (!REPO_PREFIX_RE.test(file)) {
+      if (pkg) {
+        file = `${pkg}/${file}`;
+      } else {
+        const candidates = listPackageRoots(root)
+          .map((candidateRoot) => `${candidateRoot}/${file}`)
+          .filter((candidate) => {
+            try {
+              return fs.statSync(path.join(root, candidate)).isFile();
+            } catch {
+              return false;
+            }
+          });
+        if (!candidates.length) return null;
+        file = candidates[0];
+      }
+    }
+  }
+  file = path.posix.normalize(file);
+  if (file.startsWith("../") || !TEST_FILE_RE.test(file)) return null;
+  if (file.startsWith("apps/web/__tests__/playwright/")) return null;
+  try {
+    if (!fs.statSync(path.join(root, file)).isFile()) return null;
+  } catch {
+    return null;
+  }
+  return file;
+}
+
+function parseFailureLine(line) {
+  const { pkg, rest } = splitPackageLabel(line);
+  const match = rest.match(/^\s*(?:❯\s*)?FAIL\s+([^\s]+?\.test\.[cm]?[jt]sx?)(?:\s|$)/i);
+  if (!match) return null;
+  return { pkg, fileToken: match[1] };
+}
+
+function parseErrorAnnotation(line) {
+  const { pkg, rest } = splitPackageLabel(line);
+  const start = rest.indexOf("::error");
+  if (start < 0) return null;
+  const annotation = rest.slice(start + "::error".length).trimStart();
+  const fileMatch = annotation.match(/(?:^|\s)file=([^,]+)/);
+  if (!fileMatch) return null;
+  return { pkg, fileToken: fileMatch[1], annotation };
+}
+
+function parseStackLine(line) {
+  const { pkg, rest } = splitPackageLabel(line);
+  if (!/^\s*(?:❯|at\s+)/.test(rest)) return null;
+  const match = rest.match(
+    /(?:^|\s)(\(?[^\s]+?\.test\.[cm]?[jt]sx?)(?=:\d+(?::\d+)?(?:\s|$))/,
+  );
+  if (!match) return null;
+  return {
+    pkg,
+    fileToken: match[1].replace(/^\(+/, "").replace(/\)+$/, ""),
+  };
+}
+
+function annotationSummary(annotation) {
+  const delimiter = annotation.indexOf("::");
+  if (delimiter < 0) return annotation;
+  return annotation.slice(delimiter + 2).trim();
+}
+
+function truncate(value, maxLength) {
+  if (value.length <= maxLength) return value;
+  return `${value.slice(0, maxLength)}…`;
+}
+
+function addSnippet(details, file, snippet) {
+  const entry = details[file] ?? { snippets: [] };
+  const normalized = truncate(snippet.trim(), MAX_SNIPPET_CHARS);
+  if (normalized && !entry.snippets.includes(normalized)) {
+    entry.snippets.push(normalized);
+    if (entry.snippets.length > MAX_SNIPPETS_PER_FILE) {
+      entry.snippets = entry.snippets.slice(0, MAX_SNIPPETS_PER_FILE);
+    }
+  }
+  details[file] = entry;
+}
+
+function extractLogs(options) {
+  const root = path.resolve(options.root);
+  const details = Object.create(null);
+  const failingFiles = new Set();
+
+  for (const logPath of options.logs) {
+    if (!fs.existsSync(logPath)) continue;
+    const lines = fs.readFileSync(logPath, "utf8").split("\n").map(cleanLine);
+    for (let index = 0; index < lines.length; index += 1) {
+      const line = lines[index];
+      if (!line.trim()) continue;
+
+      const failure = parseFailureLine(line);
+      if (failure) {
+        const file = resolveTestPath(failure.fileToken, root, failure.pkg);
+        if (file) {
+          failingFiles.add(file);
+          const excerpt = [truncate(line.trim(), 500)];
+          for (let offset = 1; offset < 16 && index + offset < lines.length; offset += 1) {
+            const next = lines[index + offset];
+            if (/^\s*(?:FAIL\b|⎯|Test Files\b|Tests\s+\d|Start at\b|Duration\b)/.test(next)) break;
+            if (!next.trim() && offset > 3) break;
+            excerpt.push(truncate(next, 400));
+          }
+          addSnippet(details, file, excerpt.join("\n"));
+        }
+        continue;
+      }
+
+      const annotation = parseErrorAnnotation(line);
+      if (annotation) {
+        const file = resolveTestPath(annotation.fileToken, root, annotation.pkg);
+        if (file) {
+          failingFiles.add(file);
+          const summary = annotationSummary(annotation.annotation);
+          addSnippet(details, file, summary || line);
+        }
+        continue;
+      }
+
+      const stack = parseStackLine(line);
+      if (stack) {
+        const file = resolveTestPath(stack.fileToken, root, stack.pkg);
+        if (file) {
+          failingFiles.add(file);
+          const start = Math.max(0, index - 18);
+          const excerpt = [];
+          for (let offset = start; offset <= index; offset += 1) {
+            const excerptLine = lines[offset];
+            if (
+              offset > start &&
+              /^\s*(?:FAIL\b|Test Files\b|Tests\s+\d|Start at\b|Duration\b)/.test(
+                excerptLine,
+              )
+            ) {
+              excerpt.length = 0;
+            }
+            excerpt.push(truncate(excerptLine, 500));
+          }
+          addSnippet(details, file, excerpt.join("\n"));
+        }
+      }
+    }
+  }
+
+  return {
+    files: [...failingFiles].sort(),
+    details,
+  };
+}
+
+function writeExtraction(options) {
+  if (!options.out || !options.detailsOut) {
+    throw new Error("extract 模式需要 --out 与 --details-out");
+  }
+  const result = extractLogs(options);
+  fs.mkdirSync(path.dirname(path.resolve(options.out)), { recursive: true });
+  fs.mkdirSync(path.dirname(path.resolve(options.detailsOut)), { recursive: true });
+  fs.writeFileSync(options.out, result.files.length ? `${result.files.join("\n")}\n` : "");
+  fs.writeFileSync(options.detailsOut, `${JSON.stringify(result.details, null, 2)}\n`);
+  console.log(`已提取 ${result.files.length} 个失败测试文件。`);
+}
+
+function writeBatch(options) {
+  if (!options.details || !options.files) {
+    throw new Error("batch 模式需要 --details 与 --files");
+  }
+  const detailsPath = path.resolve(options.details);
+  const details = fs.existsSync(detailsPath)
+    ? JSON.parse(fs.readFileSync(detailsPath, "utf8"))
+    : {};
+  const files = fs
+    .readFileSync(path.resolve(options.files), "utf8")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  if (!files.length) throw new Error("失败测试批次为空");
+
+  const sections = [];
+  const header = [
+    "以下失败测试文件属于本批，只允许修改列表中明确列出的文件：",
+    ...files.map((file) => `- ${file}`),
+    "",
+    "失败摘要（只作为定位线索，请以当前仓库源码与实际测试为准）：",
+  ].join("\n");
+  sections.push(header);
+
+  let remaining = Math.max(2000, options.maxChars) - header.length;
+  for (const file of files) {
+    const snippets = details[file]?.snippets ?? [];
+    if (!snippets.length) continue;
+    for (const snippet of snippets) {
+      const block = `\n--- ${file} ---\n${snippet}\n`;
+      if (block.length > remaining) {
+        if (remaining > 350) {
+          sections.push(`\n--- ${file} ---\n${truncate(snippet, remaining - 40)}\n`);
+        }
+        sections.push("\n（其余失败上下文因提示词长度限制已省略。）\n");
+        process.stdout.write(sections.join(""));
+        return;
+      }
+      sections.push(block);
+      remaining -= block.length;
+    }
+  }
+  process.stdout.write(sections.join(""));
+}
+
+const parsed = parseArgs(process.argv.slice(2));
+if (parsed.mode === "extract") writeExtraction(parsed);
+else if (parsed.mode === "batch") writeBatch(parsed);
+else {
+  throw new Error(`未知模式：${parsed.mode}`);
+}
