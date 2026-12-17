@@ -61,25 +61,23 @@ export function registerMailClient(
   server.registerTool(
     "open_mail",
     {
-      title: "Open Inbox Zero",
+      title: "打开 Inbox Zero",
       description:
-        "Open the mail client to browse, read, compose, and organize linked mailboxes. Link an Inbox Zero account first. Does not change mail.",
+        "打开邮件客户端，以浏览、阅读、撰写和整理已关联的邮箱。请先关联 Inbox Zero 账号。不会更改邮件。",
       inputSchema: {
         emailAccountId: z
           .string()
           .optional()
           .describe(
-            "Linked mailbox ID from list_email_accounts; defaults to the first linked mailbox.",
+            "来自 list_email_accounts 的已关联邮箱 ID；默认使用第一个已关联邮箱。",
           ),
         threadId: z
           .string()
           .optional()
-          .describe(
-            "Thread ID in the selected mailbox to open; omit to browse the inbox.",
-          ),
+          .describe("要在所选邮箱中打开的会话 ID；省略则浏览收件箱。"),
       },
       annotations: {
-        title: "Open Inbox Zero",
+        title: "打开 Inbox Zero",
         readOnlyHint: true,
         destructiveHint: false,
         openWorldHint: false,
@@ -102,9 +100,9 @@ export function registerMailClient(
 
   register({
     name: "browse_mail",
-    title: "Browse mailbox",
+    title: "浏览邮箱",
     description:
-      "List paginated mailbox threads and sidebar navigation. Browse a system view or a provider label/folder ID returned in navigation. Search uses the mailbox provider's syntax. Account ID comes from list_email_accounts.",
+      "列出分页的邮箱会话和侧边栏导航。浏览系统视图，或导航中返回的提供商标签/文件夹 ID。搜索使用邮箱提供商的语法。账号 ID 来自 list_email_accounts。",
     schema: browseMailSchema,
     scope: "mcp:read",
     handler: browseMailForMcp,
@@ -114,9 +112,9 @@ export function registerMailClient(
   });
   register({
     name: "read_mail",
-    title: "Read mail in client",
+    title: "在邮件客户端中读取邮件",
     description:
-      "Read a complete thread for the mail interface, including mailbox draft references. Use browse_mail to obtain its thread ID.",
+      "在邮件界面中读取完整会话，包括邮箱草稿引用。使用 browse_mail 获取其会话 ID。",
     schema: readMailSchema,
     scope: "mcp:read",
     handler: readMailForMcp,
@@ -126,9 +124,9 @@ export function registerMailClient(
   });
   register({
     name: "save_mail_draft",
-    title: "Save mail draft",
+    title: "保存邮件草稿",
     description:
-      "Create or update a mailbox draft for review; never sends. Body is plain text. Use replyToMessageId from read_thread to thread a reply. Use its returned draftId for subsequent edits. Requires account write permission.",
+      "创建或更新邮箱草稿以供审阅；不会发送。正文为纯文本。使用 read_thread 中的 replyToMessageId 将会话串联为回复。使用返回的 draftId 进行后续编辑。需要账号写入权限。",
     schema: editorSchema,
     scope: "mcp:write",
     handler: saveMailDraftForMcp,
@@ -139,9 +137,9 @@ export function registerMailClient(
   if (isMcpSendAvailable()) {
     register({
       name: "send_mail",
-      title: "Send mail",
+      title: "发送邮件",
       description:
-        "Send email using the connected application’s mcp:send capability. The mail client UI asks the user to confirm recipients and content before invoking this tool; callers must obtain that confirmation. Body is plain text. Reuse mutationId, queuedAt, and the exact payload on retries to avoid duplicate sends. An uncertain result must be reconciled in Sent before another send. Requires mcp:send permission.",
+        "使用已连接应用的 mcp:send 能力发送邮件。邮件客户端界面会在调用此工具前要求用户确认收件人和内容；调用方必须获得该确认。正文为纯文本。重试时复用 mutationId、queuedAt 和完全相同的载荷，以避免重复发送。结果不确定时，必须先到“已发送”中核对，再进行另一次发送。需要 mcp:send 权限。",
       schema: sendMailSchema,
       scope: "mcp:send",
       handler: sendMailForMcp,
@@ -152,9 +150,9 @@ export function registerMailClient(
   }
   register({
     name: "change_mail",
-    title: "Organize mail",
+    title: "整理邮件",
     description:
-      "Archive, undo archive, or set read state on a thread in the selected mailbox. Requires account write permission. Archive is recoverable using unarchive.",
+      "在所选邮箱中对会话执行归档、撤销归档或设置已读状态。需要账号写入权限。可使用 unarchive 恢复归档。",
     schema: changeMailSchema,
     scope: "mcp:write",
     handler: changeMailForMcp,

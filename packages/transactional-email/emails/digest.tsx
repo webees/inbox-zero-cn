@@ -619,21 +619,21 @@ export const generateDigestSubject = (props: DigestEmailProps): string => {
     .slice(0, 3);
 
   if (topCategories.length === 0) {
-    return "Your email digest";
+    return "你的邮件摘要";
   }
 
   if (topCategories.length === 1) {
     const { name, count } = topCategories[0];
-    return `Summary of ${count} ${name} email${count === 1 ? "" : "s"}`;
+    return `${name}邮件摘要（${count} 封）`;
   }
 
   if (topCategories.length === 2) {
     const [first, second] = topCategories;
-    return `Summary of ${first.count} ${first.name} and ${second.count} ${second.name} emails`;
+    return `共 ${first.count} 封${first.name}邮件和 ${second.count} 封${second.name}邮件的摘要`;
   }
 
   const [first, second, third] = topCategories;
-  return `Summary of ${first.count} ${first.name}, ${second.count} ${second.name} and ${third.count} ${third.name} emails`;
+  return `共 ${first.count} 封${first.name}、${second.count} 封${second.name}和 ${third.count} 封${third.name}邮件的摘要`;
 };
 
 const normalizeCategoryData = (
