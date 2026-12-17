@@ -83,14 +83,14 @@ export function useCommandPaletteCommands({
           ]
         : []),
     ];
-    // Kept even while a conversation is selected: jumping to another mailbox
-    // is as likely then as from anywhere else.
+    // 即使已选中一个会话也会保留：转到其他邮箱
+    // 的可能性与从其他任何位置转到时相同。
     const mailboxItems = env.NEXT_PUBLIC_MAIL_APP_ENABLED ? MAILBOX_ITEMS : [];
     const mailboxCommands: Command[] = mailboxItems.map((item, index) => {
       const mailbox = i18n._(item.label);
       return {
         id: `nav-mailbox-${item.type}`,
-        label: t`Go to ${mailbox}`,
+        label: t`前往${mailbox}`,
         icon: item.Icon,
         section: "navigation",
         priority: index + 30,
@@ -111,7 +111,7 @@ export function useCommandPaletteCommands({
         ? [
             {
               name: "Mail",
-              label: t`Go to Mail`,
+              label: t`前往邮件`,
               href: prefixPath(emailAccountId, "/mail"),
               icon: InboxIcon,
               keywords: ["mail", "inbox", "email"],
@@ -120,28 +120,28 @@ export function useCommandPaletteCommands({
         : []),
       {
         name: "Assistant",
-        label: t`Go to Assistant`,
+        label: t`前往 AI 助手`,
         href: prefixPath(emailAccountId, "/automation"),
         icon: SparklesIcon,
         keywords: ["ai", "assistant", "rules", "auto"],
       },
       {
         name: "Bulk Unsubscribe",
-        label: t`Go to Bulk Unsubscribe`,
+        label: t`前往批量退订`,
         href: prefixPath(emailAccountId, "/bulk-unsubscribe"),
         icon: MailsIcon,
         keywords: ["unsubscribe", "newsletters", "spam"],
       },
       {
         name: "Analytics",
-        label: t`Go to Analytics`,
+        label: t`前往分析`,
         href: prefixPath(emailAccountId, "/stats"),
         icon: BarChartBigIcon,
         keywords: ["statistics", "charts", "data"],
       },
       {
         name: "Calendars",
-        label: t`Go to Calendars`,
+        label: t`前往日历`,
         href: prefixPath(emailAccountId, "/calendars"),
         icon: CalendarIcon,
         keywords: ["calendar", "scheduling", "meetings"],
@@ -150,7 +150,7 @@ export function useCommandPaletteCommands({
         ? [
             {
               name: "Integrations",
-              label: t`Go to Integrations`,
+              label: t`前往集成`,
               href: prefixPath(emailAccountId, "/integrations"),
               icon: ZapIcon,
               keywords: ["integrations", "apps", "connect"],
@@ -161,7 +161,7 @@ export function useCommandPaletteCommands({
         ? [
             {
               name: "Meeting Briefs",
-              label: t`Go to Meeting Briefs`,
+              label: t`前往会议简报`,
               href: prefixPath(emailAccountId, "/briefs"),
               icon: FileTextIcon,
               keywords: ["briefs", "meeting", "summaries"],
@@ -172,7 +172,7 @@ export function useCommandPaletteCommands({
         ? [
             {
               name: "Deep Clean",
-              label: t`Go to Deep Clean`,
+              label: t`前往深度清理`,
               href: prefixPath(emailAccountId, "/clean"),
               icon: BrushIcon,
               keywords: ["clean", "organize", "tidy"],
@@ -181,7 +181,7 @@ export function useCommandPaletteCommands({
         : []),
       {
         name: "Cold Email Blocker",
-        label: t`Go to Cold Email Blocker`,
+        label: t`前往冷邮件拦截器`,
         href: prefixPath(emailAccountId, "/cold-email-blocker"),
         icon: ShieldCheckIcon,
         keywords: ["block", "cold", "spam", "filter"],
@@ -202,8 +202,8 @@ export function useCommandPaletteCommands({
     const settingsCommands: Command[] = [
       {
         id: "settings-assistant",
-        label: t`Assistant Settings`,
-        description: t`Configure AI assistant behavior`,
+        label: t`AI 助手设置`,
+        description: t`配置 AI 助手行为`,
         icon: SparklesIcon,
         section: "settings",
         priority: 2,
