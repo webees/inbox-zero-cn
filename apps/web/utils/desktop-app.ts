@@ -3,24 +3,24 @@ export type DesktopAuthProvider = "apple" | "google" | "microsoft";
 
 export const DESKTOP_WEB_UPDATE_CHECK_INTERVAL_MS = 15 * 60 * 1000;
 export type InboxZeroDesktopApi = {
-  /** 告知外壳此页面已水合完成；否则外壳会重新加载页面。 */
+  /** Tells the shell this page hydrated; without it the shell reloads the page. */
   signalReady?: () => void;
   setUnreadCount?: (count: number) => void;
   openWindow?: (path: string) => Promise<void>;
   /**
-   * 为 false 时将导航交给渲染进程。为 true 表示外壳正在加载
-   * 收件箱。"current" 保留现有视图，"reused" 显示
-   * 已加载的视图。
+   * False delegates navigation to the renderer. True means the shell is loading
+   * the inbox. "current" leaves the existing view in place, and "reused" shows
+   * an already-loaded view.
    */
   switchInbox?: (path: string) => Promise<boolean | "current" | "reused">;
   signalInboxReady?: (accountId: string) => void;
-  /** 在后台加载这些收件箱，以便切换到其中一个时立即完成。 */
+  /** Loads these inboxes in the background so switching to one is instant. */
   warmInboxes?: (paths: string[]) => void;
-  /** 请求复用的收件箱以搜索形式显示自身的另一个视图。 */
+  /** Asks a reused inbox to show another view of itself, given as a search. */
   onApplyInboxView?: (listener: (search: string) => void) => () => void;
   /**
-   * 此页面的收件箱被带到前台；`requestedAt` 是 epoch 毫秒，
-   * `fromAccountId` 是此前显示在屏幕上的账号收件箱。
+   * This page's inbox was brought to the front; `requestedAt` is epoch ms and
+   * `fromAccountId` is the account inbox that was on screen before it.
    */
   onInboxShown?: (
     listener: (shown: {
@@ -47,7 +47,7 @@ export type InboxZeroDesktopApi = {
   onUpdateStatus?: (
     listener: (status: DesktopUpdateStatus) => void,
   ) => () => void;
-  /** 应用打开本地邮箱期间为 true，包括执行任何迁移时。 */
+  /** True while the app opens the local mailbox, including any migrations. */
   onMailEngineOpening?: (listener: (opening: boolean) => void) => () => void;
   installUpdate?: () => Promise<void>;
   wipeMailbox?: () => Promise<unknown>;
@@ -73,10 +73,11 @@ type DesktopMailSyncFreshness = {
   streams: number;
   streamsBehind: number;
   streamsPaused: number;
+  oldestPausedStreamCaughtUpAgeMs?: number | null;
   oldestStreamCaughtUpAgeMs: number | null;
 };
 
-/** 自任意窗口上一次调用以来汇总的数据。 */
+/** Aggregated since the previous call from any window. */
 export type DesktopHealth = {
   version: string;
   intervalMs: number;

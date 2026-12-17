@@ -1,9 +1,9 @@
 import {
   app,
   type BaseWindow,
-  BrowserWindow,
   Menu,
   type MenuItemConstructorOptions,
+  type WebContents,
 } from "electron";
 
 const PRODUCT_NAME = "Inbox Zero";
@@ -11,6 +11,7 @@ const PRODUCT_NAME = "Inbox Zero";
 export function configureDesktopApplicationMenu({
   checkForUpdates,
   createWindow,
+  getActiveContents,
   openSettings,
   recordDiagnostics,
   updateReady = false,
@@ -19,6 +20,9 @@ export function configureDesktopApplicationMenu({
 }: {
   checkForUpdates: () => void;
   createWindow: () => void;
+  getActiveContents: (
+    window: BaseWindow | undefined,
+  ) => WebContents | undefined;
   openSettings: () => void;
   recordDiagnostics: () => void;
   updateReady?: boolean;
@@ -35,12 +39,12 @@ export function configureDesktopApplicationMenu({
     click: checkForUpdates,
   };
   const settingsItem: MenuItemConstructorOptions = {
-    label: "设置…",
+    label: "Settings…",
     accelerator: "CommandOrControl+,",
     click: openSettings,
   };
   const recordDiagnosticsItem: MenuItemConstructorOptions = {
-    label: "记录诊断信息…",
+    label: "Record Diagnostics…",
     click: recordDiagnostics,
   };
   const helpSubmenu: MenuItemConstructorOptions[] =
@@ -51,7 +55,7 @@ export function configureDesktopApplicationMenu({
           recordDiagnosticsItem,
           { type: "separator" },
           {
-            label: `关于 ${PRODUCT_NAME}`,
+            label: `About ${PRODUCT_NAME}`,
             click: () => app.showAboutPanel(),
           },
         ];
@@ -61,7 +65,7 @@ export function configureDesktopApplicationMenu({
           {
             label: PRODUCT_NAME,
             submenu: [
-              { label: `关于 ${PRODUCT_NAME}`, role: "about" },
+              { label: `About ${PRODUCT_NAME}`, role: "about" },
               { type: "separator" },
               checkForUpdatesItem,
               { type: "separator" },
@@ -69,20 +73,20 @@ export function configureDesktopApplicationMenu({
               { type: "separator" },
               { role: "services" },
               { type: "separator" },
-              { label: `隐藏 ${PRODUCT_NAME}`, role: "hide" },
+              { label: `Hide ${PRODUCT_NAME}`, role: "hide" },
               { role: "hideOthers" },
               { role: "unhide" },
               { type: "separator" },
-              { label: `退出 ${PRODUCT_NAME}`, role: "quit" },
+              { label: `Quit ${PRODUCT_NAME}`, role: "quit" },
             ],
           } satisfies MenuItemConstructorOptions,
         ]
       : []),
     {
-      label: "文件",
+      label: "File",
       submenu: [
         {
-          label: "新建窗口",
+          label: "New Window",
           accelerator: "CommandOrControl+N",
           click: createWindow,
         },
@@ -99,17 +103,19 @@ export function configureDesktopApplicationMenu({
     },
     platform === "darwin" ? macEditMenu : { role: "editMenu" },
     {
-      label: "视图",
+      label: "View",
       submenu: [
         {
-          label: "后退",
+          label: "Back",
           accelerator: "CommandOrControl+[",
-          click: (_item, window) => navigationHistory(window)?.goBack(),
+          click: (_item, window) =>
+            getActiveContents(window)?.navigationHistory.goBack(),
         },
         {
-          label: "前进",
+          label: "Forward",
           accelerator: "CommandOrControl+]",
-          click: (_item, window) => navigationHistory(window)?.goForward(),
+          click: (_item, window) =>
+            getActiveContents(window)?.navigationHistory.goForward(),
         },
         { type: "separator" },
         { role: "reload" },
@@ -133,7 +139,7 @@ export function configureDesktopApplicationMenu({
 // Electron's macOS Edit menu, except Paste and Match Style: Electron binds it
 // to ⌘⌥⇧V, but browsers use ⌘⇧V.
 const macEditMenu: MenuItemConstructorOptions = {
-  label: "编辑",
+  label: "Edit",
   submenu: [
     { role: "undo" },
     { role: "redo" },
@@ -146,7 +152,7 @@ const macEditMenu: MenuItemConstructorOptions = {
     { role: "selectAll" },
     { type: "separator" },
     {
-      label: "替换",
+      label: "Substitutions",
       submenu: [
         { role: "showSubstitutions" },
         { type: "separator" },
@@ -156,20 +162,14 @@ const macEditMenu: MenuItemConstructorOptions = {
       ],
     },
     {
-      label: "语音",
+      label: "Speech",
       submenu: [{ role: "startSpeaking" }, { role: "stopSpeaking" }],
     },
   ],
 };
 
 function updateMenuLabel(updateReady: boolean, downloadPercent: number | null) {
-  if (updateReady) return "重启以更新";
-  if (downloadPercent === null) return "检查更新…";
-  return `正在下载更新… ${downloadPercent}%`;
-}
-
-function navigationHistory(window: BaseWindow | undefined) {
-  return window instanceof BrowserWindow
-    ? window.webContents.navigationHistory
-    : null;
+  if (updateReady) return "Restart to Update";
+  if (downloadPercent === null) return "Check for Updates…";
+  return `Downloading update… ${downloadPercent}%`;
 }

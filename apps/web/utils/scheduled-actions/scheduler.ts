@@ -36,12 +36,14 @@ export async function createScheduledAction({
   scheduledFor: Date;
 }) {
   if (!canActionBeDelayed(actionItem.type)) {
-    throw new Error(`操作类型 ${actionItem.type} 不支持延迟执行`);
+    throw new Error(
+      `Action type ${actionItem.type} is not supported for delayed execution`,
+    );
   }
 
   if (actionItem.delayInMinutes == null || actionItem.delayInMinutes <= 0) {
     throw new Error(
-      `无效的 delayInMinutes：${actionItem.delayInMinutes}。必须为正数。`,
+      `Invalid delayInMinutes: ${actionItem.delayInMinutes}. Must be a positive number.`,
     );
   }
 
@@ -55,7 +57,7 @@ export async function createScheduledAction({
         emailAccountId,
         scheduledFor,
         status: ScheduledActionStatus.PENDING,
-        // 存储 ActionItem 数据，供稍后执行
+        // Store ActionItem data for later execution
         label: actionItem.label,
         labelId: actionItem.labelId,
         subject: actionItem.subject,

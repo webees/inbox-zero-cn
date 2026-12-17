@@ -1,5 +1,6 @@
 "use client";
 
+import { useLingui } from "@lingui/react/macro";
 import { AudioLinesIcon, MicIcon } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -29,6 +30,7 @@ export function VoiceInput({
   onSend: (text: string) => void;
   className?: string;
 }) {
+  const { t } = useLingui();
   const analytics = useProductAnalytics();
   const { status: voiceStatus } = useVoiceStatus();
   const dictation = useVoiceDictation();
@@ -89,14 +91,14 @@ export function VoiceInput({
     <>
       <div className={cn("flex items-center gap-1", className)}>
         {canDictate ? (
-          <Tooltip content="听写">
+          <Tooltip content={t`Dictate`}>
             <Button
-              aria-label="听写"
+              aria-label={t`Dictate`}
               className="size-9 rounded-full"
               data-testid="voice-dictate-button"
               onClick={() => {
                 beginDictation().catch((error) => {
-                  toastVoiceError(error, "无法启动麦克风。");
+                  toastVoiceError(error, t`Could not start the microphone.`);
                 });
               }}
               size="icon"
@@ -108,14 +110,17 @@ export function VoiceInput({
           </Tooltip>
         ) : null}
         {canLive ? (
-          <Tooltip content="实时对话">
+          <Tooltip content={t`Live conversation`}>
             <Button
-              aria-label="开始实时对话"
+              aria-label={t`Start live conversation`}
               className="size-9 rounded-full"
               data-testid="voice-live-button"
               onClick={() => {
                 beginLive().catch((error) => {
-                  toastVoiceError(error, "无法开始实时对话。");
+                  toastVoiceError(
+                    error,
+                    t`Could not start a live conversation.`,
+                  );
                 });
               }}
               size="icon"
@@ -149,14 +154,14 @@ export function VoiceInput({
             if (mode === "live") finishLive(true);
             else
               finishDictation(true).catch((error) => {
-                toastVoiceError(error, "无法完成听写。");
+                toastVoiceError(error, t`Could not finish dictation.`);
               });
           }}
           onStop={() => {
             if (mode === "live") finishLive(false);
             else
               finishDictation(false).catch((error) => {
-                toastVoiceError(error, "无法完成听写。");
+                toastVoiceError(error, t`Could not finish dictation.`);
               });
           }}
           transcript={mode === "live" ? live.userTranscript : ""}
@@ -167,7 +172,7 @@ export function VoiceInput({
 }
 
 function toastVoiceError(error: unknown, fallback: string) {
-  logger.error("语音界面错误", {
+  logger.error("Voice UI error", {
     error: error instanceof Error ? error.message : String(error),
   });
   toastError({ description: fallback });

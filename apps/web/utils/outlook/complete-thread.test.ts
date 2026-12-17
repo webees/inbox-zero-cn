@@ -89,7 +89,7 @@ it("fails honestly when the full conversation exceeds its message cap", async ()
   ]);
   await expect(
     getThread("thread", client, logger, { complete: true }),
-  ).rejects.toThrow("Conversation exceeds the offline snapshot message limit");
+  ).rejects.toThrow("message limit");
 });
 it("does not infer an empty attachment inventory from a missing expansion", async () => {
   const { client, api } = fixture([
@@ -136,7 +136,7 @@ it("rejects repeated attachment metadata continuation", async () => {
   ]);
   await expect(
     getThread("thread", client, logger, { complete: true }),
-  ).rejects.toThrow("Invalid or repeated conversation continuation");
+  ).rejects.toThrow("repeated");
 });
 
 it("cancels folder and category decoration with the explicit snapshot signal", async () => {

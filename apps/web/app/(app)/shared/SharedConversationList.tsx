@@ -38,20 +38,20 @@ export function SharedConversationList() {
             >
               <span>
                 <span className="block font-medium">
-                  <Trans>{conversation.publisher} 分享的会话</Trans>
+                  <Trans>Conversation shared by {conversation.publisher}</Trans>
                 </span>
                 <span className="text-muted-foreground text-xs">
                   <Plural
                     value={conversation.commentCount}
-                    one="# 条评论"
-                    other="# 条评论"
+                    one="# comment"
+                    other="# comments"
                   />{" "}
                   · {new Date(conversation.updatedAt).toLocaleString()}
                 </span>
               </span>
               {conversation.unread && (
                 <Badge>
-                  <Trans>未读</Trans>
+                  <Trans>Unread</Trans>
                 </Badge>
               )}
             </Link>

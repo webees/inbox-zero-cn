@@ -6,7 +6,6 @@ import {
 } from "@/generated/prisma/enums";
 import { getDefaultMailSplitDrafts } from "@/utils/split-inbox/default-splits";
 import {
-  getRuleLabel,
   isOptInSystemType,
   STANDARD_CATEGORY_SYSTEM_TYPES,
 } from "@/utils/rule/consts";
@@ -33,24 +32,24 @@ describe("getDefaultMailSplitDrafts", () => {
 
     expect(getDefaultMailSplitDrafts(rules)).toEqual([
       {
-        name: getRuleLabel(SystemType.TO_REPLY),
+        name: "To Reply",
         labelId: "reply-label",
         filters: [{ kind: MailSplitFilterKind.LABEL, value: "reply-label" }],
       },
       {
-        name: getRuleLabel(SystemType.NEWSLETTER),
+        name: "Newsletter",
         labelId: "newsletter-label",
         filters: [
           { kind: MailSplitFilterKind.LABEL, value: "newsletter-label" },
         ],
       },
       {
-        name: getRuleLabel(SystemType.RECEIPT),
+        name: "Receipt",
         labelId: "receipt-label",
         filters: [{ kind: MailSplitFilterKind.LABEL, value: "receipt-label" }],
       },
       {
-        name: getRuleLabel(SystemType.OTP),
+        name: "OTP",
         labelId: "otp-label",
         filters: [{ kind: MailSplitFilterKind.LABEL, value: "otp-label" }],
       },
@@ -73,7 +72,7 @@ describe("getDefaultMailSplitDrafts", () => {
 
     expect(getDefaultMailSplitDrafts(rules)).toEqual([
       {
-        name: getRuleLabel(SystemType.NOTIFICATION),
+        name: "Notification",
         labelId: "notification-label",
         filters: [
           { kind: MailSplitFilterKind.LABEL, value: "notification-label" },

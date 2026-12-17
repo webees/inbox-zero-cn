@@ -7,8 +7,7 @@ import {
   toMockMessages,
   toRuleRows,
 } from "@/__tests__/fixtures/inboxes/adapters";
-import { ActionType, SystemType } from "@/generated/prisma/enums";
-import { getRuleLabel } from "@/utils/rule/consts";
+import { ActionType } from "@/generated/prisma/enums";
 
 describe("demo inbox fixture adapters", () => {
   test("converts every fixture message into Gmail seed data", () => {
@@ -106,11 +105,7 @@ describe("demo inbox fixture adapters", () => {
     });
 
     expect(rules.map((rule) => rule.name)).toEqual(
-      expect.arrayContaining([
-        getRuleLabel(SystemType.TO_REPLY),
-        getRuleLabel(SystemType.NEWSLETTER),
-        "VIP Customers",
-      ]),
+      expect.arrayContaining(["To Reply", "Newsletter", "VIP Customers"]),
     );
     expect(
       buildRuleFixtureRow({

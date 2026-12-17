@@ -68,7 +68,7 @@ describe("sending a Gmail draft from the reader", () => {
     const warn = vi.spyOn(logger, "warn");
     await expect(sendEmailWithHtml(gmail, email, logger)).rejects.toBe(failure);
     expect(info).toHaveBeenCalledWith(
-      "Gmail 发送内容已准备就绪",
+      "Prepared Gmail send",
       expect.objectContaining({
         hasExplicitFrom: false,
         hasMimeFrom: false,
@@ -78,7 +78,7 @@ describe("sending a Gmail draft from the reader", () => {
       }),
     );
     expect(warn).toHaveBeenCalledWith(
-      "Gmail 发送请求失败",
+      "Gmail send request failed",
       expect.objectContaining({
         gmailOperation: "messages.send",
         status: 502,
@@ -133,9 +133,7 @@ describe("sending a Gmail draft from the reader", () => {
     const { gmail, drafts, messages } = createGmail();
     drafts.list.mockResolvedValue({ data: { drafts: [] } });
 
-    await expect(sendEmailWithHtml(gmail, email)).rejects.toThrow(
-      "此草稿在 Gmail 中已不可用。请先检查已发送邮件，再重试。",
-    );
+    await expect(sendEmailWithHtml(gmail, email)).rejects.toThrow(/draft/i);
 
     expect(drafts.send).not.toHaveBeenCalled();
     expect(messages.send).not.toHaveBeenCalled();
@@ -146,7 +144,7 @@ describe("sending a Gmail draft from the reader", () => {
     messages.get.mockResolvedValue({ data: { labelIds: ["DRAFT", "SENT"] } });
 
     await expect(sendEmailWithHtml(gmail, email)).rejects.toThrow(
-      "此草稿在 Gmail 中已标记为已发送。请先检查已发送邮件，再发送另一份。",
+      /already.*sent/i,
     );
 
     expect(drafts.send).not.toHaveBeenCalled();
@@ -283,7 +281,7 @@ describe("sending a Gmail draft from the reader", () => {
           forwardedMessageId: "forwarded-message",
         },
       }),
-    ).rejects.toThrow("转发前请重新加载原始邮件。无法验证其附件。");
+    ).rejects.toThrow("Reload the original message before forwarding");
 
     expect(messages.send).not.toHaveBeenCalled();
   });

@@ -74,7 +74,7 @@ describe("createRuleBody", () => {
       });
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0].message).toContain("至少需要一项操作");
+        expect(result.error.issues[0].message).toContain("at least one action");
       }
     });
 
@@ -95,7 +95,9 @@ describe("createRuleBody", () => {
       });
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0].message).toContain("至少需要一个条件");
+        expect(result.error.issues[0].message).toContain(
+          "at least one condition",
+        );
       }
     });
 
@@ -132,7 +134,7 @@ describe("createRuleBody", () => {
       });
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0].message).toContain("重复");
+        expect(result.error.issues[0].message).toContain("duplicate");
       }
     });
 
@@ -162,7 +164,7 @@ describe("createRuleBody", () => {
         });
         expect(result.success).toBe(false);
         if (!result.success) {
-          expect(result.error.issues[0].message).toContain("标签名称");
+          expect(result.error.issues[0].message).toContain("label name");
         }
       });
 
@@ -201,7 +203,7 @@ describe("createRuleBody", () => {
         });
         expect(result.success).toBe(false);
         if (!result.success) {
-          expect(result.error.issues[0].message).toContain("邮箱地址");
+          expect(result.error.issues[0].message).toContain("email address");
         }
       });
 
@@ -233,7 +235,7 @@ describe("createRuleBody", () => {
         });
         expect(result.success).toBe(false);
         if (!result.success) {
-          expect(result.error.issues[0].message).toContain("发送到");
+          expect(result.error.issues[0].message).toContain("send to");
         }
       });
 
@@ -262,7 +264,9 @@ describe("createRuleBody", () => {
 
         expect(result.success).toBe(false);
         if (!result.success) {
-          expect(result.error.issues[0].message).toBe("请选择聊天目标");
+          expect(result.error.issues[0].message).toBe(
+            "Please choose a chat destination",
+          );
         }
       });
 
@@ -290,7 +294,7 @@ describe("createRuleBody", () => {
         });
         expect(result.success).toBe(false);
         if (!result.success) {
-          expect(result.error.issues[0].message).toContain("Webhook URL");
+          expect(result.error.issues[0].message).toContain("webhook URL");
         }
       });
 
@@ -380,7 +384,7 @@ describe("createRuleBody", () => {
         });
         expect(result.success).toBe(false);
         if (!result.success) {
-          expect(result.error.issues[0].message).toContain("文件夹");
+          expect(result.error.issues[0].message).toContain("folder");
         }
       });
 
@@ -463,7 +467,7 @@ describe("INTEGRATION action validation", () => {
     });
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toContain("未知参数");
+      expect(result.error.issues[0].message).toContain("Unknown argument");
     }
   });
 
@@ -474,7 +478,7 @@ describe("INTEGRATION action validation", () => {
     });
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toContain("未知集成");
+      expect(result.error.issues[0].message).toContain("Unknown integration");
     }
   });
 
@@ -485,7 +489,9 @@ describe("INTEGRATION action validation", () => {
     });
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toContain("不支持的集成工具");
+      expect(result.error.issues[0].message).toContain(
+        "Unsupported integration tool",
+      );
     }
   });
 });

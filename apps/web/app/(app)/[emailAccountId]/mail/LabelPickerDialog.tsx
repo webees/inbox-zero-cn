@@ -33,11 +33,11 @@ import { getLabelTree, type SidebarLabel } from "./label-tree";
 import { splitLabelsByListVisibility } from "./label-visibility";
 
 const GMAIL_CATEGORY_NAMES: Record<string, MessageDescriptor> = {
-  CATEGORY_PERSONAL: msg`个人`,
-  CATEGORY_SOCIAL: msg`社交`,
-  CATEGORY_PROMOTIONS: msg`促销`,
-  CATEGORY_UPDATES: msg`更新`,
-  CATEGORY_FORUMS: msg`论坛`,
+  CATEGORY_PERSONAL: msg`Personal`,
+  CATEGORY_SOCIAL: msg`Social`,
+  CATEGORY_PROMOTIONS: msg`Promotions`,
+  CATEGORY_UPDATES: msg`Updates`,
+  CATEGORY_FORUMS: msg`Forums`,
 };
 
 export function LabelPickerDialog({
@@ -48,7 +48,7 @@ export function LabelPickerDialog({
 }: {
   threadKeys: string[];
   onClose: () => void;
-  /** 将变更加入队列，并以已排队的会话键完成。 */
+  /** Queues the change and resolves with the thread keys it was queued for. */
   onApply: (
     threadKeys: string[],
     target: { kind: "label" | "folder"; id: string },
@@ -58,7 +58,7 @@ export function LabelPickerDialog({
   const { t, i18n } = useLingui();
   const { emailAccountId, provider } = useAccount();
   const isMove = mode === "move";
-  // Outlook 类别不会改变邮件所在位置，因此移动操作以真实文件夹为目标。
+  // Outlook categories don't change where a message lives, so moves target real folders.
   const isFolderMove = isMove && isMicrosoftProvider(provider);
   const {
     userLabels,
@@ -153,8 +153,8 @@ export function LabelPickerDialog({
         error instanceof Error
           ? error.message
           : isMove
-            ? t`无法移动会话。请重试。`
-            : t`无法应用标签。请重试。`,
+            ? t`Couldn't move conversations. Please try again.`
+            : t`Couldn't apply label. Please try again.`,
       );
     } finally {
       pending.current = false;
@@ -176,13 +176,17 @@ export function LabelPickerDialog({
         onEscapeKeyDown={(event) => event.stopPropagation()}
       >
         <DialogTitle className="sr-only">
-          {isMove ? <Trans>移动会话</Trans> : <Trans>为会话添加标签</Trans>}
+          {isMove ? (
+            <Trans>Move conversations</Trans>
+          ) : (
+            <Trans>Label conversations</Trans>
+          )}
         </DialogTitle>
         <Command className="[&_[cmdk-input-wrapper]>svg]:hidden">
           <CommandInput
-            aria-label={isFolderMove ? t`搜索文件夹` : t`搜索标签`}
+            aria-label={isFolderMove ? t`Search folders` : t`Search labels`}
             className="pr-8"
-            placeholder={isMove ? t`移动到…` : t`添加标签…`}
+            placeholder={isMove ? t`Move to…` : t`Label as…`}
             value={search}
             onValueChange={setSearch}
             disabled={isPending}
@@ -194,9 +198,9 @@ export function LabelPickerDialog({
             <CommandList aria-busy={isPending}>
               <CommandEmpty>
                 {isFolderMove ? (
-                  <Trans>没有匹配的文件夹。</Trans>
+                  <Trans>No matching folders.</Trans>
                 ) : (
-                  <Trans>没有匹配的标签。</Trans>
+                  <Trans>No matching labels.</Trans>
                 )}
               </CommandEmpty>
               <CommandGroup>
@@ -218,7 +222,7 @@ export function LabelPickerDialog({
                     disabled={isPending}
                   >
                     <span className="break-all">
-                      <Trans>创建“{name}”</Trans>
+                      <Trans>Create “{name}”</Trans>
                     </span>
                   </CommandItem>
                 )}
@@ -233,7 +237,7 @@ export function LabelPickerDialog({
           >
             <Loader2Icon aria-hidden className="size-4 animate-spin" />
             <span className="sr-only">
-              {isMove ? <Trans>正在移动…</Trans> : <Trans>正在应用标签…</Trans>}
+              {isMove ? <Trans>Moving…</Trans> : <Trans>Applying label…</Trans>}
             </span>
           </div>
         )}

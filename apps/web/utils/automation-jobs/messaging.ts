@@ -63,7 +63,9 @@ export async function sendAutomationMessage({
       });
     }
     default: {
-      throw new AutomationJobConfigurationError("自动化任务不支持该消息服务商");
+      throw new AutomationJobConfigurationError(
+        "Unsupported messaging provider for automation job",
+      );
     }
   }
 }
@@ -78,7 +80,9 @@ async function sendAutomationMessageToTeams({
   logger: Logger;
 }) {
   if (!providerUserId) {
-    throw new AutomationJobConfigurationError("Teams 频道缺少服务商用户 ID");
+    throw new AutomationJobConfigurationError(
+      "Teams channel is missing provider user ID",
+    );
   }
 
   let teamsAdapter: ReturnType<
@@ -87,11 +91,15 @@ async function sendAutomationMessageToTeams({
   try {
     teamsAdapter = getMessagingAdapterRegistry().typedAdapters.teams;
   } catch {
-    throw new AutomationJobConfigurationError("Teams 适配器未配置");
+    throw new AutomationJobConfigurationError(
+      "Teams adapter is not configured",
+    );
   }
 
   if (!teamsAdapter) {
-    throw new AutomationJobConfigurationError("Teams 适配器未配置");
+    throw new AutomationJobConfigurationError(
+      "Teams adapter is not configured",
+    );
   }
 
   const teamsLogger = logger.with({
@@ -99,12 +107,12 @@ async function sendAutomationMessageToTeams({
     destination: providerUserId,
   });
 
-  teamsLogger.info("正在发送 Teams 自动化消息");
+  teamsLogger.info("Sending Teams automation message");
 
   const threadId = await teamsAdapter.openDM(providerUserId);
   const response = await teamsAdapter.postMessage(threadId, text);
 
-  teamsLogger.info("Teams 自动化消息已发送");
+  teamsLogger.info("Teams automation message sent");
 
   return {
     channelId: threadId,
@@ -126,7 +134,9 @@ async function sendAutomationMessageToTelegram({
   const destination = teamId || providerUserId;
 
   if (!destination) {
-    throw new AutomationJobConfigurationError("Telegram 频道缺少私信目标");
+    throw new AutomationJobConfigurationError(
+      "Telegram channel is missing a direct-message target",
+    );
   }
 
   let telegramAdapter: ReturnType<
@@ -135,11 +145,15 @@ async function sendAutomationMessageToTelegram({
   try {
     telegramAdapter = getMessagingAdapterRegistry().typedAdapters.telegram;
   } catch {
-    throw new AutomationJobConfigurationError("Telegram 适配器未配置");
+    throw new AutomationJobConfigurationError(
+      "Telegram adapter is not configured",
+    );
   }
 
   if (!telegramAdapter) {
-    throw new AutomationJobConfigurationError("Telegram 适配器未配置");
+    throw new AutomationJobConfigurationError(
+      "Telegram adapter is not configured",
+    );
   }
 
   const telegramLogger = logger.with({
@@ -147,12 +161,12 @@ async function sendAutomationMessageToTelegram({
     destination,
   });
 
-  telegramLogger.info("正在发送 Telegram 自动化消息");
+  telegramLogger.info("Sending Telegram automation message");
 
   const threadId = await telegramAdapter.openDM(destination);
   const response = await telegramAdapter.postMessage(threadId, text);
 
-  telegramLogger.info("Telegram 自动化消息已发送");
+  telegramLogger.info("Telegram automation message sent");
 
   return {
     channelId: threadId,

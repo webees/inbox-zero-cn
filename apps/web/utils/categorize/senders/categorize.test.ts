@@ -119,14 +119,8 @@ describe("categorizeWithAi", () => {
       emailAccount,
       sendersWithEmails,
       categories: [
-        {
-          name: defaultCategory.NEWSLETTER.name,
-          description: defaultCategory.NEWSLETTER.description,
-        },
-        {
-          name: defaultCategory.RECEIPT.name,
-          description: defaultCategory.RECEIPT.description,
-        },
+        { name: "Newsletter", description: "Editorial" },
+        { name: "Receipt", description: "Purchase confirmations" },
       ],
     });
 
@@ -136,11 +130,8 @@ describe("categorizeWithAi", () => {
       }),
     );
     expect(result).toEqual([
-      {
-        sender: "newsletter@substack.com",
-        category: defaultCategory.NEWSLETTER.name,
-      },
-      { sender: "receipt@example.com", category: defaultCategory.RECEIPT.name },
+      { sender: "newsletter@substack.com", category: "Newsletter" },
+      { sender: "receipt@example.com", category: "Receipt" },
       { sender: "other@example.com", category: undefined },
     ]);
   });

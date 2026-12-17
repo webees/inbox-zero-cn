@@ -55,24 +55,24 @@ const ReconnectionEmail: ReconnectionEmailComponent = ({
               </Text>
 
               <Text className="mx-0 mb-8 mt-0 p-0 text-center text-2xl font-normal text-gray-900">
-                需要操作：你的邮箱账号已断开连接
+                Action Required: Your email account was disconnected
               </Text>
             </Section>
 
             {/* Main Content */}
             <Section className="px-4 pb-4">
-              <Text className="text-[16px] text-gray-700 mb-6 mt-0">
-                你好，
-              </Text>
+              <Text className="text-[16px] text-gray-700 mb-6 mt-0">Hi,</Text>
 
               <Text className="text-[16px] text-gray-700 mb-6 mt-0">
-                <strong>{email}</strong> 与 Inbox Zero 的连接已断开。
-                这通常发生在更改密码之后、访问权限被撤销，或你的 6
-                个月授权期已过期时。
+                The connection for <strong>{email}</strong> to Inbox Zero was
+                disconnected. This usually happens after a password change, if
+                access was revoked, or if your 6-month approval period has
+                expired.
               </Text>
 
               <Text className="text-[16px] text-gray-700 mb-8 mt-0">
-                请重新连接你的账号，以恢复自动邮件规则和 AI 助手功能。
+                Please reconnect your account to resume your automated email
+                rules and AI assistant features.
               </Text>
 
               {/* CTA Button */}
@@ -81,13 +81,14 @@ const ReconnectionEmail: ReconnectionEmailComponent = ({
                   href={reconnectUrl}
                   className="bg-blue-600 text-white px-8 py-4 rounded-[8px] text-[16px] font-semibold no-underline box-border inline-block"
                 >
-                  立即重新连接
+                  Reconnect Now
                 </Button>
               </Section>
 
               <Text className="text-[14px] text-gray-500 mb-8 mt-0">
-                如果你没有预料到这一点，这很可能是你的邮件服务商采取的安全措施。
-                重新连接是安全的，只需几秒钟。
+                If you didn't expect this, it's likely a security measure from
+                your email provider. Reconnecting is safe and only takes a few
+                seconds.
               </Text>
             </Section>
 
@@ -113,23 +114,24 @@ function Footer({
   return (
     <Section className="mt-8 text-center text-sm text-gray-500">
       <Text className="m-0">
-        你收到这封邮件，是因为你的邮箱账号已连接到 Inbox Zero。
+        You're receiving this email because your email account is connected to
+        Inbox Zero.
       </Text>
       <div className="mt-2">
         <Link
           href={`${baseUrl}/api/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`}
           className="text-gray-500 underline mr-4"
         >
-          退订
+          Unsubscribe
         </Link>
         <Link
           href={`${baseUrl}/support`}
           className="text-gray-500 underline mr-4"
         >
-          支持
+          Support
         </Link>
         <Link href={`${baseUrl}/privacy`} className="text-gray-500 underline">
-          隐私政策
+          Privacy Policy
         </Link>
       </div>
     </Section>

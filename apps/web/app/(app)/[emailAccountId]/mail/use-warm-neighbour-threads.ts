@@ -164,9 +164,7 @@ function releaseAll(observations: Map<string, WarmObservation>) {
   observations.clear();
 }
 
-function releaseHovered(held: {
-  hovered: (WarmObservation & { key: string }) | null;
-}) {
+function releaseHovered(held: { hovered: WarmObservation | null }) {
   if (!held.hovered) return;
   release(held.hovered);
   held.hovered = null;

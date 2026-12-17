@@ -10,7 +10,7 @@ import { isGoogleVirtualCalendarId } from "./providers/google-calendar-id";
 import { isGoogleProvider } from "@/utils/email/provider-types";
 
 /**
- * 获取所有已连接日历（Google 和 Microsoft）的日历可用性
+ * Fetch calendar availability across all connected calendars (Google and Microsoft)
  */
 export async function getUnifiedCalendarAvailability({
   emailAccountId,
@@ -20,6 +20,7 @@ export async function getUnifiedCalendarAvailability({
   logger,
   failClosed = false,
   excludeGoogleVirtualCalendars = false,
+  exactRange = false,
 }: {
   emailAccountId: string;
   startDate: Date | string;
@@ -28,16 +29,21 @@ export async function getUnifiedCalendarAvailability({
   logger: Logger;
   failClosed?: boolean;
   excludeGoogleVirtualCalendars?: boolean;
+  /**
+   * Query exactly startDate..endDate instead of the whole days they fall on.
+   * For callers that pass real instants, such as a booking slot: the whole-day
+   * window is built from the UTC date, so it can cover the wrong local day.
+   */
+  exactRange?: boolean;
 }): Promise<BusyPeriod[]> {
-  // 在用户时区中计算天的边界
-  // 将日期解析为目标时区中的日历日期以避免 UTC 偏移问题
-  const startDateInTZ = parseDateInTimezone(startDate, timezone);
-  const endDateInTZ = parseDateInTimezone(endDate, timezone);
+  const { timeMin, timeMax } = exactRange
+    ? {
+        timeMin: new Date(startDate).toISOString(),
+        timeMax: new Date(endDate).toISOString(),
+      }
+    : getDayRange({ startDate, endDate, timezone });
 
-  const timeMin = startOfDay(startDateInTZ).toISOString();
-  const timeMax = endOfDay(endDateInTZ).toISOString();
-
-  logger.trace("统一日历可用性请求", {
+  logger.trace("Unified calendar availability request", {
     timezone,
     emailAccountId,
     startDate: startDate instanceof Date ? startDate.toISOString() : startDate,
@@ -46,7 +52,7 @@ export async function getUnifiedCalendarAvailability({
     timeMax,
   });
 
-  // 获取所有日历连接及其日历
+  // Fetch all calendar connections with their calendars
   const calendarConnections = await prisma.calendarConnection.findMany({
     where: {
       emailAccountId,
@@ -63,11 +69,11 @@ export async function getUnifiedCalendarAvailability({
   });
 
   if (!calendarConnections.length) {
-    logger.info("未找到日历连接", { emailAccountId });
+    logger.info("No calendar connections found", { emailAccountId });
     return [];
   }
 
-  // 按服务商分组日历
+  // Group calendars by provider
   const googleConnections = calendarConnections.filter((conn) =>
     isGoogleProvider(conn.provider),
   );
@@ -77,7 +83,7 @@ export async function getUnifiedCalendarAvailability({
 
   const promises: Promise<BusyPeriod[]>[] = [];
 
-  // 获取 Google 日历可用性
+  // Fetch Google calendar availability
   for (const connection of googleConnections) {
     const calendarIds = connection.calendars.map((cal) => cal.calendarId);
     const availabilityCalendarIds = excludeGoogleVirtualCalendars
@@ -103,7 +109,7 @@ export async function getUnifiedCalendarAvailability({
           failOnCalendarError: failClosed,
         })
         .catch((error) => {
-          logger.error("获取 Google 日历可用性出错", {
+          logger.error("Error fetching Google calendar availability", {
             error,
             connectionId: connection.id,
             ...getCalendarAvailabilityErrorLogContext(error),
@@ -114,12 +120,12 @@ export async function getUnifiedCalendarAvailability({
     );
   }
 
-  // 获取 Microsoft 日历可用性
+  // Fetch Microsoft calendar availability
   for (const connection of microsoftConnections) {
     const calendarIds = connection.calendars.map((cal) => cal.calendarId);
 
     if (!calendarIds.length) {
-      logger.warn("Microsoft 连接没有已启用的日历", {
+      logger.warn("No enabled calendars for Microsoft connection", {
         connectionId: connection.id,
       });
       continue;
@@ -141,7 +147,7 @@ export async function getUnifiedCalendarAvailability({
           failOnCalendarError: failClosed,
         })
         .catch((error) => {
-          logger.error("获取 Microsoft 日历可用性出错", {
+          logger.error("Error fetching Microsoft calendar availability", {
             error,
             connectionId: connection.id,
             ...getCalendarAvailabilityErrorLogContext(error),
@@ -152,19 +158,19 @@ export async function getUnifiedCalendarAvailability({
     );
   }
 
-  // 等待所有服务商返回结果
+  // Wait for all providers to return results
   const results = await Promise.all(promises);
 
-  // 展平并合并所有忙碌时段
+  // Flatten and merge all busy periods
   const allBusyPeriods = results.flat();
 
-  // 将所有忙碌时段从 UTC 转换为用户时区
+  // Convert all busy periods from UTC to user timezone
   const convertedBusyPeriods = convertBusyPeriodsToTimezone(
     allBusyPeriods,
     timezone,
   );
 
-  logger.trace("统一日历可用性结果", {
+  logger.trace("Unified calendar availability results", {
     totalBusyPeriods: convertedBusyPeriods.length,
     googleConnectionsCount: googleConnections.length,
     microsoftConnectionsCount: microsoftConnections.length,
@@ -174,7 +180,7 @@ export async function getUnifiedCalendarAvailability({
 }
 
 /**
- * 将忙碌时段从 UTC 转换为指定时区
+ * Converts busy periods from UTC to specified timezone
  */
 function convertBusyPeriodsToTimezone(
   busyPeriods: BusyPeriod[],
@@ -191,25 +197,45 @@ function convertBusyPeriodsToTimezone(
   });
 }
 
+// Compute day boundaries in the user's timezone. Dates are parsed as calendar
+// dates in the target timezone to avoid UTC shift issues.
+function getDayRange({
+  startDate,
+  endDate,
+  timezone,
+}: {
+  startDate: Date | string;
+  endDate: Date | string;
+  timezone: string;
+}) {
+  const startDateInTZ = parseDateInTimezone(startDate, timezone);
+  const endDateInTZ = parseDateInTimezone(endDate, timezone);
+
+  return {
+    timeMin: startOfDay(startDateInTZ).toISOString(),
+    timeMax: endOfDay(endDateInTZ).toISOString(),
+  };
+}
+
 /**
- * 解析日期字符串（YYYY-MM-DD）或 ISO 日期字符串，并在目标时区创建 TZDate。
- * 这确保日期被解释为目标时区中的该日历日期，
- * 而不是被偏移的 UTC 时间戳。
+ * Parse a date string (YYYY-MM-DD) or ISO date string and create a TZDate in the target timezone.
+ * This ensures the date is interpreted as that calendar date in the target timezone,
+ * not as a UTC timestamp that gets shifted.
  */
 function parseDateInTimezone(
   dateInput: string | Date,
   timezone: string,
 ): TZDate {
   if (dateInput instanceof Date) {
-    // 为向后兼容：如果传入 Date 对象，则使用其 UTC 日期组成部分
-    // 在目标时区中构造日期
+    // For backwards compatibility: if a Date object is passed, use its UTC date components
+    // to construct the date in the target timezone
     const year = dateInput.getUTCFullYear();
     const month = dateInput.getUTCMonth();
     const day = dateInput.getUTCDate();
     return new TZDate(year, month, day, 0, 0, 0, 0, timezone);
   }
 
-  // 处理 ISO 日期字符串（YYYY-MM-DD）或日期时间字符串
+  // Handle ISO date strings (YYYY-MM-DD) or datetime strings
   const dateStr = dateInput.includes("T") ? dateInput.split("T")[0] : dateInput;
   const [year, month, day] = dateStr.split("-").map(Number);
   return new TZDate(year, month - 1, day, 0, 0, 0, 0, timezone);

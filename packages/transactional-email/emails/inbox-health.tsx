@@ -39,30 +39,30 @@ export default function InboxHealthEmail(props: InboxHealthEmailProps) {
     <StatsEmailLayout
       baseUrl={baseUrl}
       unsubscribeToken={unsubscribeToken}
-      preview={`我们发现 ${senderCountText} 是你很少阅读的。一键清理它们。`}
-      eyebrow="收件箱健康度"
-      title={`我们发现 ${senderCountText} 是你很少阅读的`}
+      preview={`We found ${senderCountText} you rarely read. Clean them up in one click.`}
+      eyebrow="Inbox Health"
+      title={`We found ${senderCountText} you rarely read`}
       subtitle={
         <>
-          退订它们每年大约可以为你节省{" "}
+          Unsubscribing from them could save you around{" "}
           <span className="font-semibold text-[#242424]">
-            {yearlyEmailsAvoided.toLocaleString("en-US")} 封邮件
-          </span>
-          。
+            {yearlyEmailsAvoided.toLocaleString("en-US")} emails
+          </span>{" "}
+          a year.
         </>
       }
     >
       <StatsEmailCard
-        title="很少阅读的发件人"
-        description="基于你收件箱最近 3 个月的数据。"
+        title="Rarely read senders"
+        description="Based on the last 3 months of your inbox."
         footnote={
           hiddenCount > 0
-            ? `还有 ${hiddenCount} 位${hiddenCount === 1 ? "发件人" : "发件人"}。`
+            ? `And ${hiddenCount} more ${hiddenCount === 1 ? "sender" : "senders"}.`
             : undefined
         }
         cta={{
           href: selectSuggestedUrl,
-          label: "一键退订",
+          label: "Unsubscribe in one click",
           primary: true,
         }}
       >
@@ -89,31 +89,31 @@ InboxHealthEmail.PreviewProps = {
   yearlyEmailsAvoided: 1248,
   senders: [
     {
-      name: "每日优惠",
+      name: "Daily Deals",
       email: "deals@shopping.example.com",
       count: 92,
       readPercentage: 2,
     },
     {
-      name: "科技通讯",
+      name: "Tech Newsletter",
       email: "newsletter@technews.example.com",
       count: 64,
       readPercentage: 8,
     },
     {
-      name: "促销动态",
+      name: "Promo Updates",
       email: "promo@retailer.example.com",
       count: 48,
       readPercentage: 0,
     },
     {
-      name: "网络研讨会邀请",
+      name: "Webinar Invites",
       email: "events@saas.example.com",
       count: 35,
       readPercentage: 11,
     },
     {
-      name: "职位提醒",
+      name: "Job Alerts",
       email: "alerts@jobs.example.com",
       count: 26,
       readPercentage: 15,
@@ -121,7 +121,7 @@ InboxHealthEmail.PreviewProps = {
   ],
 } satisfies InboxHealthEmailProps;
 
-// 整行都是一个链接，这样邮件客户端不会自动链接裸露的地址。
+// The whole row is a link so mail clients don't auto-link the bare address.
 function SenderRow({
   sender,
   href,
@@ -155,10 +155,10 @@ function SenderRow({
         className="w-[110px] whitespace-nowrap py-3 align-top"
       >
         <Text className="m-0 text-[14px] font-medium leading-5 text-[#242424]">
-          {sender.count.toLocaleString("en-US")} 封邮件
+          {sender.count.toLocaleString("en-US")} emails
         </Text>
         <Text className="m-0 pt-0.5 text-[13px] leading-5 text-[#848484]">
-          {sender.readPercentage}% 已读
+          {sender.readPercentage}% read
         </Text>
       </Column>
     </Row>
@@ -166,5 +166,5 @@ function SenderRow({
 }
 
 export function getSenderCountText(count: number) {
-  return `${count} 位发件人`;
+  return `${count} ${count === 1 ? "sender" : "senders"}`;
 }

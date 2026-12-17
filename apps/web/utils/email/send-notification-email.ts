@@ -22,10 +22,13 @@ export async function sendNotificationEmail({
   if (env.RESEND_API_KEY) {
     try {
       await sendViaResend();
-      logger.info("已通过 Resend 发送通知邮件");
+      logger.info("Sent notification email via Resend");
       return;
     } catch (error) {
-      logger.error("通过 Resend 发送通知邮件失败，回退为自发自收", { error });
+      logger.error(
+        "Failed to send notification email via Resend, falling back to self-send",
+        { error },
+      );
     }
   }
 
@@ -41,5 +44,5 @@ export async function sendNotificationEmail({
     messageHtml: await renderHtml(),
   });
 
-  logger.info("已通过用户自己的邮箱发送通知邮件");
+  logger.info("Sent notification email via the user's own mailbox");
 }

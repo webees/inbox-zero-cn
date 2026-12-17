@@ -96,7 +96,7 @@ function itemMatchesFilter(
   }
 }
 
-// 通用的批量操作处理程序，用于减少重复代码
+// Generic bulk operation handler to reduce duplication
 async function executeBulkOperation<T extends Row>({
   items,
   mutate,
@@ -128,7 +128,7 @@ async function executeBulkOperation<T extends Row>({
   const total = items.length;
   let completed = 0;
   const toastId = toast.loading(loadingMessage(total), {
-    description: i18n._(msg`已完成 ${completed}/${total}`),
+    description: i18n._(msg`${completed} of ${total} completed`),
   });
 
   let failureCount = 0;
@@ -172,7 +172,7 @@ async function executeBulkOperation<T extends Row>({
       completed++;
       toast.loading(loadingMessage(total), {
         id: toastId,
-        description: i18n._(msg`已完成 ${completed}/${total}`),
+        description: i18n._(msg`${completed} of ${total} completed`),
       });
     }
 
@@ -195,7 +195,7 @@ async function executeBulkOperation<T extends Row>({
     toast.error(rateLimitError.message, {
       id: toastId,
       description: i18n._(
-        msg`已完成 ${successful}/${total}；为避免发出更多请求已停止`,
+        msg`${successful} of ${total} completed; stopped to avoid more requests`,
       ),
     });
     return {
@@ -211,7 +211,7 @@ async function executeBulkOperation<T extends Row>({
     const succeeded = total - failureCount;
     toast.error(errorMessage(failureCount), {
       id: toastId,
-      description: i18n._(msg`成功 ${succeeded}/${total}`),
+      description: i18n._(msg`${succeeded} of ${total} succeeded`),
     });
   } else {
     toast.success(successMessage(total), {
@@ -326,10 +326,11 @@ export function useUnsubscribe<T extends Row>({
 
     setUnsubscribeLoading(true);
 
-    // 无论尝试如何失败，发件人自己的页面始终可用，读者总有一种方式完成操作。
+    // However the attempt fails, the sender's own page stays available, so the
+    // reader is never left without a way to finish.
     const openPageAction = userFacingUnsubscribeLink
       ? {
-          label: t`打开页面`,
+          label: t`Open page`,
           onClick: () =>
             window.open(
               userFacingUnsubscribeLink,
@@ -365,7 +366,7 @@ export function useUnsubscribe<T extends Row>({
             outcome: "blocked_sender",
           });
           toastSuccess({
-            description: t`发件人已屏蔽。将来的邮件会被归档。`,
+            description: t`Sender blocked. Future emails will be archived.`,
           });
           await mutate();
           await refreshPremium(refetchPremium);
@@ -387,7 +388,7 @@ export function useUnsubscribe<T extends Row>({
           analytics.captureAction("unsubscribe_sender_failed", {
             reason: "automatic_unsubscribe_failed",
           });
-          toast.error(t`无法退订 ${item.name}`, {
+          toast.error(t`Could not unsubscribe from ${item.name}`, {
             action: openPageAction,
           });
         } else {
@@ -403,7 +404,7 @@ export function useUnsubscribe<T extends Row>({
         toast.error(error.message, { action: openPageAction });
       } else {
         captureException(error);
-        toast.error(t`无法退订 ${item.name}`, {
+        toast.error(t`Could not unsubscribe from ${item.name}`, {
           action: openPageAction,
         });
       }
@@ -583,7 +584,7 @@ async function autoArchive({
     labelName,
     queueArchiveSenders,
   });
-  toastSuccess({ description: i18n._(msg`已启用自动归档！`) });
+  toastSuccess({ description: i18n._(msg`Auto archive enabled!`) });
   await mutate();
   await refreshPremium(refetchPremium);
 }
@@ -627,7 +628,7 @@ export function useAutoArchive<T extends Row>({
       posthog.capture("Clicked Auto Archive");
     } catch (error) {
       captureException(error);
-      toast.error(t`启用自动归档失败`);
+      toast.error(t`Failed to enable auto archive`);
     } finally {
       setAutoArchiveLoading(false);
     }
@@ -652,11 +653,11 @@ export function useAutoArchive<T extends Row>({
         status: null,
       });
       assertActionSucceeded(statusResult);
-      toastSuccess({ description: t`已禁用自动归档！` });
+      toastSuccess({ description: t`Auto archive disabled!` });
       await mutate();
     } catch (error) {
       captureException(error);
-      toast.error(t`禁用自动归档失败`);
+      toast.error(t`Failed to disable auto archive`);
     } finally {
       setAutoArchiveLoading(false);
     }
@@ -681,7 +682,7 @@ export function useAutoArchive<T extends Row>({
         });
       } catch (error) {
         captureException(error);
-        toast.error(t`启用自动归档失败`);
+        toast.error(t`Failed to enable auto archive`);
       } finally {
         setAutoArchiveLoading(false);
       }
@@ -737,19 +738,19 @@ export function useBulkAutoArchive<T extends Row>({
         onDeselectItem,
         newStatus: NewsletterStatus.AUTO_ARCHIVED,
         loadingMessage: (count) =>
-          t`正在为 ${plural(count, {
-            one: "# 个发件人",
-            other: "# 个发件人",
+          t`Setting auto archive for ${plural(count, {
+            one: "# sender",
+            other: "# senders",
           })}...`,
         successMessage: (count) =>
           t`${plural(count, {
-            one: "# 个发件人已设为自动归档",
-            other: "# 个发件人已设为自动归档",
+            one: "# sender set to auto archive",
+            other: "# senders set to auto archive",
           })}`,
         errorMessage: (count) =>
-          t`为 ${plural(count, {
-            one: "# 个发件人",
-            other: "# 个发件人",
+          t`Failed to set auto archive for ${plural(count, {
+            one: "# sender",
+            other: "# senders",
           })}`,
         processItem: async (item) => {
           await blockSender({
@@ -836,36 +837,36 @@ export function useApproveButton<T extends Row>({
       };
     };
 
-    // 乐观地显示提示
+    // Show toast optimistically
     if (newStatus === NewsletterStatus.APPROVED) {
-      toast.success(t`发件人已保留`, {
+      toast.success(t`Sender kept`, {
         description: item.name,
       });
     } else {
-      toast.success(t`发件人已移至审核`, {
+      toast.success(t`Sender moved to review`, {
         description: item.name,
       });
     }
 
-    // 立即开始乐观更新（不要 await：对 UI 而言发出即可）
+    // Start optimistic update immediately (don't await - fire and forget for UI)
     mutate(optimisticUpdate, { revalidate: false });
 
     posthog.capture("Clicked Approve Sender");
 
     try {
-      // 同时移除该发件人已有的自动归档过滤器
+      // Also removes any existing auto-archive filter for the sender
       const result = await setSenderStatusAction(emailAccountId, {
         senderEmail: item.name,
         status: newStatus,
       });
       assertActionSucceeded(result);
-      // 不要重新验证：乐观更新是正确的
+      // Don't revalidate - the optimistic update is correct
     } catch (error) {
-      // 出错时通过重新验证回滚
+      // Revert on error by revalidating
       setOptimisticStatus(previousStatus);
       await mutate();
       captureException(error);
-      toast.error(t`更新发件人状态失败`);
+      toast.error(t`Failed to update sender status`);
     }
   };
 
@@ -904,36 +905,36 @@ export function useBulkApprove<T extends Row>({
     const messages: BulkOperationMessages = unapprove
       ? {
           loadingMessage: (count) =>
-            t`正在移至审核 ${plural(count, {
-              one: "# 个发件人",
-              other: "# 个发件人",
+            t`Moving to review ${plural(count, {
+              one: "# sender",
+              other: "# senders",
             })}...`,
           successMessage: (count) =>
             t`${plural(count, {
-              one: "# 个发件人已移至审核",
-              other: "# 个发件人已移至审核",
+              one: "# sender moved to review",
+              other: "# senders moved to review",
             })}`,
           errorMessage: (count) =>
-            t`移至审核 ${plural(count, {
-              one: "# 个发件人",
-              other: "# 个发件人",
+            t`Failed to move to review ${plural(count, {
+              one: "# sender",
+              other: "# senders",
             })}`,
         }
       : {
           loadingMessage: (count) =>
-            t`正在保留 ${plural(count, {
-              one: "# 个发件人",
-              other: "# 个发件人",
+            t`Keeping ${plural(count, {
+              one: "# sender",
+              other: "# senders",
             })}...`,
           successMessage: (count) =>
             t`${plural(count, {
-              one: "# 个发件人已保留",
-              other: "# 个发件人已保留",
+              one: "# sender kept",
+              other: "# senders kept",
             })}`,
           errorMessage: (count) =>
-            t`保留 ${plural(count, {
-              one: "# 个发件人",
-              other: "# 个发件人",
+            t`Failed to keep ${plural(count, {
+              one: "# sender",
+              other: "# senders",
             })}`,
         };
 
@@ -988,10 +989,13 @@ export function useBulkArchive<T extends Row>({
     const displayNames = formatSenderNames(items);
 
     toast.promise(promise, {
-      loading: t`正在归档来自 ${displayNames} 的邮件...`,
-      success: () => t`已归档来自 ${displayNames} 的邮件`,
+      loading: t`Archiving emails from ${displayNames}...`,
+      success: () => t`Archived emails from ${displayNames}`,
       error: (error: unknown) =>
-        getBulkActionErrorMessage(error, t`归档邮件时出错`),
+        getBulkActionErrorMessage(
+          error,
+          t`There was an error archiving the emails`,
+        ),
     });
   };
 
@@ -1026,17 +1030,17 @@ async function deleteAllFromSender({
   })();
 
   toast.promise(deletion, {
-    loading: i18n._(msg`正在删除来自 ${name} 的所有邮件`),
+    loading: i18n._(msg`Deleting all emails from ${name}`),
     success: (count: number) =>
       count
         ? i18n._(
             msg`Queued ${plural(count, {
-              one: "# 封邮件",
-              other: "# 封邮件",
-            })} 来自 ${name}，已加入删除队列`,
+              one: "# email",
+              other: "# emails",
+            })} from ${name} for deletion`,
           )
-        : i18n._(msg`没有需要删除的来自 ${name} 的邮件`),
-    error: i18n._(msg`删除来自 ${name} 的邮件时出错 :(`),
+        : i18n._(msg`No emails to delete from ${name}`),
+    error: i18n._(msg`There was an error deleting the emails from ${name} :(`),
   });
 
   try {
@@ -1108,10 +1112,13 @@ export function useBulkDelete<T extends Row>({
     const displayNames = formatSenderNames(items);
 
     toast.promise(promise, {
-      loading: t`正在删除来自 ${displayNames} 的邮件...`,
-      success: t`已删除来自 ${displayNames} 的邮件`,
+      loading: t`Deleting emails from ${displayNames}...`,
+      success: t`Deleted emails from ${displayNames}`,
       error: (error: unknown) =>
-        getBulkActionErrorMessage(error, t`将邮件移入垃圾箱时出错`),
+        getBulkActionErrorMessage(
+          error,
+          t`There was an error trashing the emails`,
+        ),
     });
   };
 
@@ -1144,15 +1151,15 @@ export function useBulkUnsubscribeShortcuts<T extends Row>({
   const { queueArchiveSenders } = useArchiveSenderQueueActions(emailAccountId);
   const [archiveOnUnsubscribe] = useArchiveOnUnsubscribe();
 
-  // 使用键盘快捷键执行操作
-  // TODO 让命令-K 对话框也能使用这些操作
+  // perform actions using keyboard shortcuts
+  // TODO make this available to command-K dialog too
   useEffect(() => {
     const down = async (e: KeyboardEvent) => {
       try {
         const item = selectedRow;
         if (!item) return;
 
-        // 防止在 Crisp 客服等输入框中输入时触发
+        // to prevent when typing in an input such as Crisp support
         if (document?.activeElement?.tagName !== "BODY") return;
 
         if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -1166,7 +1173,7 @@ export function useBulkUnsubscribeShortcuts<T extends Row>({
           return;
         }
         if (e.key === "Enter") {
-          // 打开弹窗
+          // open modal
           e.preventDefault();
           onOpenNewsletter(item);
           return;
@@ -1175,21 +1182,21 @@ export function useBulkUnsubscribeShortcuts<T extends Row>({
         if (!hasUnsubscribeAccess) return;
 
         if (e.key === "e") {
-          // 自动归档
+          // auto archive
           e.preventDefault();
           const statusResult = await setSenderStatusAction(emailAccountId, {
             senderEmail: item.name,
             status: NewsletterStatus.AUTO_ARCHIVED,
           });
           assertActionSucceeded(statusResult);
-          toastSuccess({ description: t`已启用自动归档！` });
+          toastSuccess({ description: t`Auto archive enabled!` });
           await mutate();
           await decrementUnsubscribeCreditAction();
           await refreshPremium(refetchPremium);
           return;
         }
         if (e.key === "u") {
-          // 退订
+          // unsubscribe
           e.preventDefault();
           const automaticUnsubscribeLink = getAutomaticUnsubscribeLink(
             item.unsubscribeLink,
@@ -1205,7 +1212,7 @@ export function useBulkUnsubscribeShortcuts<T extends Row>({
               queueArchiveSenders,
             });
             toastSuccess({
-              description: t`发件人已屏蔽。将来的邮件会被归档。`,
+              description: t`Sender blocked. Future emails will be archived.`,
             });
             await mutate();
             await refreshPremium(refetchPremium);
@@ -1347,15 +1354,15 @@ function getBulkUnsubscribeMessages<T extends Row>(
     return {
       loadingMessage: (count) =>
         i18n._(
-          msg`正在处理 ${plural(count, { one: "# 个发件人", other: "# 个发件人" })}...`,
+          msg`Processing ${plural(count, { one: "# sender", other: "# senders" })}...`,
         ),
       successMessage: (count) =>
         i18n._(
-          msg`${plural(count, { one: "# 个发件人已处理", other: "# 个发件人已处理" })}`,
+          msg`${plural(count, { one: "# sender processed", other: "# senders processed" })}`,
         ),
       errorMessage: (count) =>
         i18n._(
-          msg`处理 ${plural(count, { one: "# 个发件人", other: "# 个发件人" })}失败`,
+          msg`Failed to process ${plural(count, { one: "# sender", other: "# senders" })}`,
         ),
     };
   }
@@ -1363,36 +1370,37 @@ function getBulkUnsubscribeMessages<T extends Row>(
     return {
       loadingMessage: (count) =>
         i18n._(
-          msg`正在屏蔽 ${plural(count, { one: "# 个发件人", other: "# 个发件人" })}...`,
+          msg`Blocking ${plural(count, { one: "# sender", other: "# senders" })}...`,
         ),
       successMessage: (count) =>
         i18n._(
-          msg`${plural(count, { one: "# 个发件人已屏蔽", other: "# 个发件人已屏蔽" })}`,
+          msg`${plural(count, { one: "# sender blocked", other: "# senders blocked" })}`,
         ),
       errorMessage: (count) =>
         i18n._(
-          msg`屏蔽 ${plural(count, { one: "# 个发件人", other: "# 个发件人" })}失败`,
+          msg`Failed to block ${plural(count, { one: "# sender", other: "# senders" })}`,
         ),
     };
   }
   return {
     loadingMessage: (count) =>
       i18n._(
-        msg`正在退订 ${plural(count, { one: "# 个发件人", other: "# 个发件人" })}...`,
+        msg`Unsubscribing from ${plural(count, { one: "# sender", other: "# senders" })}...`,
       ),
     successMessage: (count) =>
       i18n._(
-        msg`${plural(count, { one: "# 个发件人已退订", other: "# 个发件人已退订" })}`,
+        msg`${plural(count, { one: "# sender unsubscribed", other: "# senders unsubscribed" })}`,
       ),
     errorMessage: (count) =>
       i18n._(
-        msg`退订 ${plural(count, { one: "# 个发件人", other: "# 个发件人" })}失败`,
+        msg`Failed to unsubscribe from ${plural(count, { one: "# sender", other: "# senders" })}`,
       ),
   };
 }
 
 /**
- * 过期的 premium 计数只影响显示，因此刷新它绝不能把已经成功的操作变成失败提示。
+ * A stale premium count is cosmetic, so refreshing it must never turn an
+ * operation that already succeeded into a failure toast.
  */
 async function refreshPremium(
   refetchPremium: () => Promise<UserResponse | null | undefined>,
@@ -1426,18 +1434,18 @@ function getBulkActionErrorMessage(error: unknown, fallback: string) {
 // a bug: the server logs the reason and the toast reports the failure count.
 class AutomaticUnsubscribeFailedError extends Error {
   constructor() {
-    super("自动退订未成功");
+    super("Automatic unsubscribe did not succeed");
     this.name = "AutomaticUnsubscribeFailedError";
   }
 }
 
-// 批量操作会比页面导航存活更久，而 SWR 绑定的 mutate 在 SWRConfig 缓存
-// provider 卸载后会抛错。缓存会在下次挂载时重新获取。
+// Bulk runs outlive navigation, and SWR's bound mutate throws once its
+// SWRConfig cache provider has unmounted. The cache refetches on next mount.
 function useMountedMutate(mutate: MutateFn): MutateFn {
   const isMountedRef = useRef(true);
 
-  // Layout effect：SWRConfig 在 layout effect 清理时才丢弃 provider，而被动的
-  // 清理可能在待处理的 await 已经恢复之后才运行。
+  // Layout effect: SWRConfig drops its provider in a layout-effect cleanup, and
+  // passive cleanups can run after pending awaits have already resumed.
   useLayoutEffect(() => {
     isMountedRef.current = true;
     return () => {
@@ -1445,7 +1453,7 @@ function useMountedMutate(mutate: MutateFn): MutateFn {
     };
   }, []);
 
-  // 原样转发参数：SWR 对 `mutate()` 和 `mutate(undefined)` 的处理不同。
+  // Forward args as-is: SWR treats `mutate()` and `mutate(undefined)` differently.
   return useCallback(
     async (...args: Parameters<MutateFn>) => {
       if (isMountedRef.current) return mutate(...args);

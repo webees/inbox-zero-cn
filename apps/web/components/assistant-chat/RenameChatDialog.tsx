@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { type SubmitHandler, useForm } from "react-hook-form";
 import { useAction } from "next-safe-action/hooks";
 import { useSWRConfig } from "swr";
@@ -38,6 +39,7 @@ export function RenameChatDialog({
   defaultLabel: string;
   onRenamed: () => void;
 }) {
+  const { t } = useLingui();
   const { emailAccountId } = useAccount();
   const { mutate: globalMutate } = useSWRConfig();
 
@@ -60,7 +62,7 @@ export function RenameChatDialog({
     renameChatAction.bind(null, emailAccountId),
     {
       onSuccess: () => {
-        toastSuccess({ description: "聊天已重命名。" });
+        toastSuccess({ description: t`Chat renamed.` });
         onRenamed();
         globalMutate(`/api/chats/${chatId}`);
         onOpenChange(false);
@@ -68,7 +70,7 @@ export function RenameChatDialog({
       onError: (error) => {
         toastError({
           description: getActionErrorMessage(error.error, {
-            prefix: "重命名聊天失败",
+            prefix: t`Failed to rename chat`,
           }),
         });
       },
@@ -83,7 +85,9 @@ export function RenameChatDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>重命名聊天</DialogTitle>
+          <DialogTitle>
+            <Trans>Rename chat</Trans>
+          </DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)}>
           <Input
@@ -100,14 +104,14 @@ export function RenameChatDialog({
               onClick={() => onOpenChange(false)}
               disabled={isExecuting}
             >
-              取消
+              <Trans>Cancel</Trans>
             </Button>
             <Button
               type="submit"
               loading={isExecuting}
               disabled={!isDirty || !isValid}
             >
-              保存
+              <Trans>Save</Trans>
             </Button>
           </DialogFooter>
         </form>

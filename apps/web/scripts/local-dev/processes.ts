@@ -25,7 +25,7 @@ export function createProcessManager(cwd: string, env: NodeJS.ProcessEnv) {
       child.once("exit", (code, signal) => {
         if (!persistent) children.delete(child);
         if (!persistent && code === 0) resolve();
-        else reject(new Error(`${name} 已退出（${signal ?? code}）`));
+        else reject(new Error(`${name} exited (${signal ?? code})`));
       });
     });
     exited.catch((error) => {
@@ -46,7 +46,9 @@ export function createProcessManager(cwd: string, env: NodeJS.ProcessEnv) {
     ) {
       const { child, exited } = start(name, command, args, false);
       const timer = setTimeout(() => {
-        controller.abort(new Error(`${name} 在 ${timeout / 1000} 秒后超时`));
+        controller.abort(
+          new Error(`${name} timed out after ${timeout / 1000}s`),
+        );
         signalChild(child, "SIGTERM");
       }, timeout);
       let onAbort: () => void;
@@ -73,7 +75,7 @@ export function createProcessManager(cwd: string, env: NodeJS.ProcessEnv) {
         controller.signal.throwIfAborted();
         try {
           await probe();
-          console.log(`[local] ${name} 已就绪`);
+          console.log(`[local] ${name} ready`);
           return;
         } catch (error) {
           lastError = error;
@@ -85,7 +87,7 @@ export function createProcessManager(cwd: string, env: NodeJS.ProcessEnv) {
           throw error;
         }
       }
-      throw new Error(`${name} 未能就绪：${String(lastError)}`);
+      throw new Error(`${name} did not become ready: ${String(lastError)}`);
     },
     async stop() {
       const pending = [...children];

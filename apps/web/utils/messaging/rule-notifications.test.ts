@@ -186,25 +186,25 @@ describe("handleRuleNotificationAction", () => {
     const [, , card] = editMessage.mock.calls[0];
     const cardText = JSON.stringify(card);
 
-    expect(cardText).toContain("我已为你起草了一封回复");
+    expect(cardText).toContain("I drafted a reply for you");
     expect(cardText).not.toContain("📩 You got an email");
     expect(cardText).toContain("*sender@example.com*");
-    expect(cardText).toContain("*主题：* Test subject");
-    expect(cardText).toContain("他们写道：");
+    expect(cardText).toContain("*Subject:* Test subject");
+    expect(cardText).toContain("They wrote:");
     expect(cardText).toContain("Original message body");
-    expect(cardText).toContain("我已为你起草了一封回复：");
+    expect(cardText).toContain("I drafted a reply for you:");
     expect(cardText).toContain('Try opening the \\"Test\\" tab.');
     expect(cardText).toContain(
       "Drafted by <https://getinboxzero.com/?ref=ABC|Inbox Zero>.",
     );
-    expect(cardText).toContain("Status: 回复已发送。✅");
+    expect(cardText).toContain("Status: Reply sent. ✅");
     if (accountProvider === "microsoft") {
-      expect(cardText).toContain("在 Outlook 中打开");
+      expect(cardText).toContain("Open in Outlook");
       expect(cardText).toContain(
         "https://outlook.office.com/owa/?ItemID=received-1&ispopout=0",
       );
     } else {
-      expect(cardText).toContain("在 Gmail 中打开");
+      expect(cardText).toContain("Open in Gmail");
       expect(cardText).toContain(
         "https://mail.google.com/mail/u/?authuser=user%40example.com#all/message-1",
       );
@@ -323,9 +323,11 @@ describe("handleRuleNotificationAction", () => {
     await handleRuleNotificationAction({ event, logger });
 
     expect(provider.sendDraft).not.toHaveBeenCalled();
-    expect(postEphemeral).toHaveBeenCalledWith(event.user, "该草稿已处理过。", {
-      fallbackToDM: false,
-    });
+    expect(postEphemeral).toHaveBeenCalledWith(
+      event.user,
+      "That draft has already been handled.",
+      { fallbackToDM: false },
+    );
   });
 
   it("does not send when another notification for the rule already claimed the reply", async () => {
@@ -362,9 +364,11 @@ describe("handleRuleNotificationAction", () => {
       },
       data: { messagingMessageStatus: null },
     });
-    expect(postEphemeral).toHaveBeenCalledWith(event.user, "该草稿已处理过。", {
-      fallbackToDM: false,
-    });
+    expect(postEphemeral).toHaveBeenCalledWith(
+      event.user,
+      "That draft has already been handled.",
+      { fallbackToDM: false },
+    );
   });
 
   it("tells the user when an edited draft was already sent", async () => {
@@ -399,7 +403,7 @@ describe("handleRuleNotificationAction", () => {
     expect(provider.sendDraft).not.toHaveBeenCalled();
     expect(response).toEqual({
       action: "errors",
-      errors: { draft_content: "该草稿已处理过。" },
+      errors: { draft_content: "That draft has already been handled." },
     });
   });
 
@@ -669,7 +673,7 @@ describe("handleRuleNotificationAction", () => {
     expect(mockTelegramEditMessage).toHaveBeenCalledWith(
       "telegram-thread-1",
       "telegram-message-1",
-      "草稿已发送，无需操作",
+      "Draft already sent. No action needed.",
     );
   });
 
@@ -755,12 +759,12 @@ describe("handleRuleNotificationAction", () => {
     expect(mockSlackUpdate).toHaveBeenCalledWith(
       expect.objectContaining({
         ts: "slack-ts-1",
-        text: expect.stringContaining("回复已发送。✅"),
+        text: expect.stringContaining("Reply sent. ✅"),
         blocks: expect.any(Array),
       }),
     );
     const blocks = JSON.stringify(mockSlackUpdate.mock.calls[0][0].blocks);
-    expect(blocks).toContain("在 Outlook 中打开");
+    expect(blocks).toContain("Open in Outlook");
     expect(blocks).not.toContain("rule_draft_send");
     expect(blocks).not.toContain("rule_draft_edit");
     expect(blocks).not.toContain("rule_draft_dismiss");
@@ -858,12 +862,12 @@ describe("handleRuleNotificationAction", () => {
       expect.objectContaining({
         channel: "C123",
         ts: "slack-ts-1",
-        text: expect.stringContaining("回复已发送。✅"),
+        text: expect.stringContaining("Reply sent. ✅"),
       }),
     );
     expect(
       JSON.stringify(mockSlackUpdate.mock.calls[0]?.[0]?.blocks),
-    ).not.toContain("发送回复");
+    ).not.toContain("Send reply");
   });
 
   it("sends Telegram draft replies from the notification Send button", async () => {
@@ -958,21 +962,23 @@ describe("handleRuleNotificationAction", () => {
     const [, , card] = editMessage.mock.calls[0];
     const cardText = JSON.stringify(card);
 
-    expect(cardText).toContain("Status: 回复已发送。✅");
-    expect(cardText).toContain("在 Gmail 中打开");
+    expect(cardText).toContain("Status: Reply sent. ✅");
+    expect(cardText).toContain("Open in Gmail");
 
     const editedMessage = await renderTelegramEditedMessageForTest(card);
-    expect(editedMessage.text).toContain("Status: 回复已发送。✅");
+    expect(editedMessage.text).toContain("Reply sent\\. ✅");
     expect(editedMessage.text).toContain("Sender\\_Name");
     expect(editedMessage.text).toContain("\\[billing\\]\\_status");
     expect(editedMessage.text).toContain("account\\_name");
     expect(editedMessage.text).not.toContain("*✍️");
-    expect(editedMessage.text).not.toContain("_他们写道：_");
+    expect(editedMessage.text).not.toContain("_They wrote:_");
     expect(JSON.stringify(editedMessage.replyMarkup)).toContain(
-      "在 Gmail 中打开",
+      "Open in Gmail",
     );
-    expect(JSON.stringify(editedMessage.replyMarkup)).not.toContain("发送回复");
-    expect(JSON.stringify(editedMessage.replyMarkup)).not.toContain("忽略");
+    expect(JSON.stringify(editedMessage.replyMarkup)).not.toContain(
+      "Send reply",
+    );
+    expect(JSON.stringify(editedMessage.replyMarkup)).not.toContain("Dismiss");
   });
 
   it("authorizes Telegram send actions against the notification route target", async () => {
@@ -1112,7 +1118,9 @@ describe("handleRuleNotificationAction", () => {
     });
     expect(mockCreateEmailProvider).not.toHaveBeenCalled();
     expect(editMessage).toHaveBeenCalledTimes(1);
-    expect(JSON.stringify(editMessage.mock.calls[0][2])).toContain("已忽略。");
+    expect(JSON.stringify(editMessage.mock.calls[0][2])).toContain(
+      "Dismissed.",
+    );
   });
 
   it("moves Slack notification messages to trash from the More menu", async () => {
@@ -1150,7 +1158,7 @@ describe("handleRuleNotificationAction", () => {
     );
     expect(editMessage).toHaveBeenCalledTimes(1);
     expect(JSON.stringify(editMessage.mock.calls[0][2])).toContain(
-      "已移至垃圾箱。",
+      "Moved to trash.",
     );
   });
 
@@ -1185,7 +1193,7 @@ describe("handleRuleNotificationAction", () => {
     expect(provider.markSpam).toHaveBeenCalledWith("thread-1");
     expect(editMessage).toHaveBeenCalledTimes(1);
     expect(JSON.stringify(editMessage.mock.calls[0][2])).toContain(
-      "已标记为垃圾邮件。",
+      "Marked as spam.",
     );
   });
 
@@ -1223,7 +1231,9 @@ describe("handleRuleNotificationAction", () => {
     expect(JSON.stringify(editMessage.mock.calls[0][2])).toContain(
       "Email notification",
     );
-    expect(JSON.stringify(editMessage.mock.calls[0][2])).toContain("已忽略。");
+    expect(JSON.stringify(editMessage.mock.calls[0][2])).toContain(
+      "Dismissed.",
+    );
   });
 
   it("rejects unsupported Slack More menu selections before loading context", async () => {
@@ -1247,7 +1257,7 @@ describe("handleRuleNotificationAction", () => {
     expect(mockCreateEmailProvider).not.toHaveBeenCalled();
     expect(postEphemeral).toHaveBeenCalledWith(
       event.user,
-      "该通知已失效或已过期。",
+      "That notification is invalid or expired.",
       { fallbackToDM: false },
     );
   });
@@ -1287,7 +1297,7 @@ describe("handleRuleNotificationAction", () => {
     );
     expect(editMessage).toHaveBeenCalledTimes(1);
     expect(JSON.stringify(editMessage.mock.calls[0][2])).toContain(
-      "已移至垃圾箱。",
+      "Moved to trash.",
     );
   });
 });
@@ -1401,7 +1411,7 @@ describe("sendMessagingRuleNotification", () => {
     const [args] = mockSlackPostMessage.mock.calls[0];
     const serializedBlocks = JSON.stringify(args.blocks);
 
-    expect(serializedBlocks).toContain("在 Gmail 中打开");
+    expect(serializedBlocks).toContain("Open in Gmail");
     expect(serializedBlocks).toContain(
       "https://mail.google.com/mail/u/?authuser=user%40example.com#all/message-1",
     );
@@ -1653,7 +1663,7 @@ describe("sendMessagingRuleNotification", () => {
         ? mockSlackPostMessage.mock.calls[0][0].blocks
         : mockTelegramPostMessage.mock.calls[0][1];
     const serialized = JSON.stringify(payload);
-    expect(serialized).toContain("在 Outlook 中打开");
+    expect(serialized).toContain("Open in Outlook");
     expect(serialized).toContain(
       "https://outlook.office.com/owa/?ItemID=received-1&exvsurl=1&ispopout=0",
     );
@@ -1683,7 +1693,7 @@ describe("sendMessagingRuleNotification", () => {
     ).toBe(true);
     expect(
       JSON.stringify(mockSlackPostMessage.mock.calls[0][0].blocks),
-    ).not.toContain("在 Outlook 中打开");
+    ).not.toContain("Open in Outlook");
   });
 
   it("does not add a mailbox link for unsupported account providers", async () => {
@@ -1717,8 +1727,8 @@ describe("sendMessagingRuleNotification", () => {
     const [args] = mockSlackPostMessage.mock.calls[0];
     const serializedBlocks = JSON.stringify(args.blocks);
 
-    expect(serializedBlocks).not.toContain("在 Gmail 中打开");
-    expect(serializedBlocks).not.toContain("在 Outlook 中打开");
+    expect(serializedBlocks).not.toContain("Open in Gmail");
+    expect(serializedBlocks).not.toContain("Open in Outlook");
   });
 
   it("shows consistent standalone Slack notification actions", async () => {
@@ -1758,24 +1768,24 @@ describe("sendMessagingRuleNotification", () => {
       .map((element: { text: { text: string } }) => element.text.text);
 
     expect(buttonLabels).toEqual([
-      "归档",
-      "标为已读",
-      "在 Gmail 中打开",
-      "忽略",
+      "Archive",
+      "Mark read",
+      "Open in Gmail",
+      "Dismiss",
     ]);
     expect(elements).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
           type: "static_select",
           action_id: "rule_notify_more",
-          placeholder: { type: "plain_text", text: "更多" },
+          placeholder: { type: "plain_text", text: "More" },
           options: [
             expect.objectContaining({
-              text: { type: "plain_text", text: "删除" },
+              text: { type: "plain_text", text: "Delete" },
               value: "rule_notify_trash:action-1",
             }),
             expect.objectContaining({
-              text: { type: "plain_text", text: "垃圾邮件" },
+              text: { type: "plain_text", text: "Spam" },
               value: "rule_notify_mark_spam:action-1",
             }),
           ],
@@ -2069,7 +2079,7 @@ describe("sendMessagingRuleNotification", () => {
         targetType: MessagingRouteTargetType.DIRECT_MESSAGE,
       },
       text: expect.stringContaining(
-        "归档和标记已读等快捷操作目前仅在 Slack 中可用",
+        "Quick actions like archive and mark read are Slack-only right now",
       ),
       logger: expect.anything(),
     });
@@ -2186,14 +2196,14 @@ describe("sendMessagingRuleNotification", () => {
         targetId: "29:teams-user",
         targetType: MessagingRouteTargetType.DIRECT_MESSAGE,
       },
-      text: expect.stringContaining("💬 他们写道：\nFirst line\nSecond line"),
+      text: expect.stringContaining("💬 They wrote:\nFirst line\nSecond line"),
       logger: expect.anything(),
     });
 
     const [{ text }] = mockSendAutomationMessage.mock.calls[0];
     expect(text).not.toContain("\n> First line");
     expect(text).toContain(
-      "Microsoft Teams 暂不支持一键编辑和发送草稿。请在 Inbox Zero 中查看或发送此草稿。",
+      "One-click draft editing and sending aren't available in Teams yet.",
     );
   });
 
@@ -2289,10 +2299,10 @@ describe("sendMessagingRuleNotification", () => {
     const [, card] = mockTelegramPostMessage.mock.calls[0];
     const serializedCard = JSON.stringify(card);
 
-    expect(serializedCard).toContain("发送回复");
-    expect(serializedCard).toContain("在 Gmail 中打开");
-    expect(serializedCard).toContain("忽略");
-    expect(serializedCard).not.toContain("编辑草稿");
+    expect(serializedCard).toContain("Send reply");
+    expect(serializedCard).toContain("Open in Gmail");
+    expect(serializedCard).toContain("Dismiss");
+    expect(serializedCard).not.toContain("Edit draft");
     expect(prisma.executedAction.update).toHaveBeenCalledWith({
       where: { id: "action-1" },
       data: {
@@ -2566,7 +2576,7 @@ describe("sendMessagingRuleNotification", () => {
 
     expect(card).not.toMatchObject({ title: expect.any(String) });
     expect(JSON.stringify(card)).not.toContain("**");
-    expect(cardText).not.toContain("*他们写道：*");
+    expect(cardText).not.toContain("*They wrote:*");
     expect(cardText).toContain("Sender_Name");
     expect(cardText).toContain("[billing]_status");
     expect(cardText).toContain("5 * 6");
@@ -2716,22 +2726,20 @@ describe("buildMessagingRuleNotificationText", () => {
     const text = buildMessagingRuleNotificationText({
       actionType: ActionType.DRAFT_MESSAGING_CHANNEL,
       content: {
-        title: "✍️ 我已为你起草了一封回复",
-        summary: "你收到了来自 *Sender* 的邮件。\n*主题：* Test",
+        title: "✍️ I drafted a reply for you",
+        summary: "You got an email from *Sender*.\n*Subject:* Test",
         details: [
-          "✍️ *我已为你起草了一封回复：*\nSee <https://example.com|details>.",
+          "✍️ *I drafted a reply for you:*\nSee <https://example.com|details>.",
         ],
       },
       provider: MessagingProvider.TELEGRAM,
     });
 
-    expect(text).toContain("我已为你起草了一封回复");
-    expect(text).toContain("你收到了来自 Sender 的邮件。");
-    expect(text).toContain("主题： Test");
+    expect(text).toContain("I drafted a reply for you");
+    expect(text).toContain("You got an email from Sender.");
+    expect(text).toContain("Subject: Test");
     expect(text).toContain("details: https://example.com");
-    expect(text).toContain(
-      "Telegram 暂不支持编辑草稿。您可以直接在 Telegram 中发送此草稿，或先在 Inbox Zero 中修改。",
-    );
+    expect(text).toContain("Draft editing isn't available in Telegram yet.");
   });
 
   it("unescapes Slack entities for Teams fallback", async () => {
@@ -2742,10 +2750,10 @@ describe("buildMessagingRuleNotificationText", () => {
     const text = buildMessagingRuleNotificationText({
       actionType: ActionType.DRAFT_MESSAGING_CHANNEL,
       content: {
-        title: "✍️ 我已为你起草了一封回复",
+        title: "✍️ I drafted a reply for you",
         summary:
-          "你收到了来自 *Tom &amp; Jerry* 的邮件。\n*主题：* A &lt;B&gt;",
-        details: ["💬 *他们写道：*\nHello &amp; welcome"],
+          "You got an email from *Tom &amp; Jerry*.\n*Subject:* A &lt;B&gt;",
+        details: ["💬 *They wrote:*\nHello &amp; welcome"],
       },
       provider: MessagingProvider.TEAMS,
     });
@@ -2813,13 +2821,15 @@ describe("replaceMessagingDraftNotificationsWithHandledOnWebState", () => {
       expect.objectContaining({
         channel: "C123",
         ts: "slack-ts-1",
-        text: expect.stringContaining("已在网页端回复。"),
+        text: expect.stringContaining("Already replied on the web."),
       }),
     );
 
     const [args] = mockSlackUpdate.mock.calls[0];
-    expect(JSON.stringify(args.blocks)).toContain("已在网页端回复。");
-    expect(JSON.stringify(args.blocks)).not.toContain("发送回复");
+    expect(JSON.stringify(args.blocks)).toContain(
+      "Already replied on the web.",
+    );
+    expect(JSON.stringify(args.blocks)).not.toContain("Send reply");
   });
 
   it("collapses a Teams draft notification after a web reply", async () => {
@@ -2856,7 +2866,7 @@ describe("replaceMessagingDraftNotificationsWithHandledOnWebState", () => {
     expect(mockTeamsEditMessage).toHaveBeenCalledWith(
       "teams-thread-1",
       "teams-message-1",
-      "已在网页端回复。",
+      "Already replied on the web.",
     );
   });
 
@@ -2901,7 +2911,7 @@ describe("replaceMessagingDraftNotificationsWithHandledOnWebState", () => {
     expect(mockTelegramEditMessage).toHaveBeenCalledWith(
       "telegram-thread-1",
       "telegram-message-1",
-      "已在网页端回复。",
+      "Already replied on the web.",
     );
   });
 
@@ -3037,7 +3047,7 @@ describe("replaceMessagingDraftNotificationsWithHandledOnWebState", () => {
     expect(mockTeamsEditMessage).toHaveBeenCalledWith(
       "teams-thread-1",
       "teams-message-1",
-      "已在网页端回复。",
+      "Already replied on the web.",
     );
   });
 
@@ -3088,7 +3098,7 @@ describe("replaceMessagingDraftNotificationsWithHandledOnWebState", () => {
     expect(mockTeamsEditMessage).toHaveBeenCalledWith(
       "teams-thread-1",
       "teams-message-1",
-      "已在网页端回复。",
+      "Already replied on the web.",
     );
   });
 });

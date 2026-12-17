@@ -71,7 +71,7 @@ describe("updateMemberRoleAction", () => {
       role: "member",
     });
 
-    expect(result?.serverError).toBe("你不能更改自己的角色。");
+    expect(result?.serverError).toBe("You cannot change your own role.");
     expect(prisma.member.update).not.toHaveBeenCalled();
   });
 
@@ -92,7 +92,9 @@ describe("updateMemberRoleAction", () => {
       role: "admin",
     });
 
-    expect(result?.serverError).toBe("组织所有者无法被重新分配。");
+    expect(result?.serverError).toBe(
+      "Organization owners cannot be reassigned.",
+    );
     expect(prisma.member.update).not.toHaveBeenCalled();
   });
 });
@@ -196,7 +198,9 @@ describe("removeMemberAction", () => {
       memberId: "member-1",
     });
 
-    expect(result?.serverError).toBe("你不能将自己从组织中移除。");
+    expect(result?.serverError).toBe(
+      "You cannot remove yourself from the organization.",
+    );
     expect(prisma.member.delete).not.toHaveBeenCalled();
   });
 
@@ -216,7 +220,7 @@ describe("removeMemberAction", () => {
       memberId: "member-2",
     });
 
-    expect(result?.serverError).toBe("只有所有者可以移除其他所有者。");
+    expect(result?.serverError).toBe("Only owners can remove other owners.");
     expect(prisma.member.delete).not.toHaveBeenCalled();
   });
 });
@@ -275,7 +279,9 @@ describe("transferOwnershipAction", () => {
       memberId: "member-2",
     });
 
-    expect(result?.serverError).toBe("只有组织所有者可以转移所有权。");
+    expect(result?.serverError).toBe(
+      "Only organization owners can transfer ownership.",
+    );
     expect(prisma.member.update).not.toHaveBeenCalled();
     expect(prisma.$transaction).not.toHaveBeenCalled();
   });
@@ -298,7 +304,7 @@ describe("transferOwnershipAction", () => {
       memberId: "member-1",
     });
 
-    expect(result?.serverError).toBe("你已经拥有此组织。");
+    expect(result?.serverError).toBe("You already own this organization.");
     expect(prisma.member.update).not.toHaveBeenCalled();
   });
 });

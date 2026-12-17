@@ -45,14 +45,15 @@ export function HomePage({ locale }: { locale: Locale }) {
       <Hero
         badge={
           <SectionLink sectionId={EMAIL_CLIENT_SECTION_ID}>
-            <Trans>新功能：Inbox Zero Mail 应用 →</Trans>
+            <Trans>New: Inbox Zero Mail app →</Trans>
           </SectionLink>
         }
         title={<HeroTitle />}
         subtitle={
           <Trans>
-            {BRAND_NAME}{" "}
-            可整理你的收件箱和日历，以你的语气起草回复，并帮助你快速实现收件箱清零。再也不会错过重要邮件。
+            {BRAND_NAME} organizes your inbox and calendar, drafts replies in
+            your voice, and helps you reach inbox zero fast. Never miss an
+            important email again.
           </Trans>
         }
       >
@@ -61,31 +62,36 @@ export function HomePage({ locale }: { locale: Locale }) {
       <OrganizedInbox
         title={
           <Trans>
-            自动整理。
+            Automatically organized.
             <br />
-            再也不会错过重要邮件。
+            Never miss an important email again.
           </Trans>
         }
         subtitle={
           <Trans>
-            被邮件淹没了吗？不要把精力浪费在手动给邮件排优先级上。我们的 AI
-            助手会自动为所有内容添加标签。
+            Drowning in emails? Don't waste energy trying to prioritize your
+            emails. Our AI assistant will label everything automatically.
           </Trans>
         }
       />
       <PreWrittenDrafts
-        title={<Trans>收件箱里已有预先写好的草稿</Trans>}
+        title={<Trans>Pre-written drafts waiting in your inbox</Trans>}
         subtitle={
           <Trans>
-            当你查看收件箱时，每封需要回复的邮件都会有一份以你的语气预先起草的回复，随时可以发送。
+            When you check your inbox, every email needing a response will have
+            a pre-drafted reply in your tone, ready for you to send.
           </Trans>
         }
       />
       <ManageFromAnywhere />
       <EmailClient />
       <StartedInMinutes
-        title={<Trans>几分钟即可开始</Trans>}
-        subtitle={<Trans>一键设置。几分钟内即可开始整理邮件和起草回复。</Trans>}
+        title={<Trans>Get started in minutes</Trans>}
+        subtitle={
+          <Trans>
+            One-click setup. Start organizing and drafting replies in minutes.
+          </Trans>
+        }
       />
       <BulkUnsubscribe />
       <EverythingElseSection />

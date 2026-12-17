@@ -21,10 +21,13 @@ export function sendEmailToDraftContent(
     ...(email.providerDraftId
       ? { providerDraftId: email.providerDraftId }
       : {}),
+    ...(email.replacesDraftOfSession
+      ? { replacesDraftOfSession: email.replacesDraftOfSession }
+      : {}),
     ...(providerDraftMessageIds.length
       ? { providerDraftMessageIds: providerDraftMessageIds.slice(-50) }
       : {}),
-    // 为编辑而恢复发送时会列出这些，而无需询问邮箱。
+    // Restoring the send for editing lists these without asking the mailbox.
     ...(attachments.length
       ? { clientState: JSON.stringify({ attachments }) }
       : {}),

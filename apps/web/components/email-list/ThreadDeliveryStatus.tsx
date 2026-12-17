@@ -128,13 +128,15 @@ export function ThreadDeliveryStatus({
       await action();
       await mutate();
       await refreshOutbox();
-      // 草稿是否隐藏取决于其发送是否仍在等待处理。
+      // Which drafts are hidden follows whether their sends are still pending.
       await mutateCache(upcomingScheduledEmailsKey(emailAccountId)).catch(
         () => {},
       );
     } catch (failure) {
       setActionError(
-        failure instanceof Error ? failure.message : t`无法更新投递状态`,
+        failure instanceof Error
+          ? failure.message
+          : t`Could not update delivery.`,
       );
     } finally {
       setBusy(false);
@@ -190,12 +192,12 @@ export function ThreadDeliveryStatus({
                 className="underline underline-offset-4"
                 href={`/${emailAccountId}/mail?type=sent`}
               >
-                <Trans>检查已发送邮件</Trans>
+                <Trans>Check Sent</Trans>
               </a>
             )}
             {row.status === "failed" && (
               <InlineActionButton
-                aria-label={t`忽略发送失败的回复`}
+                aria-label={t`Dismiss failed reply`}
                 disabled={busy}
                 onClick={() =>
                   setDismissedSendIds((current) => [
@@ -204,7 +206,7 @@ export function ThreadDeliveryStatus({
                   ])
                 }
               >
-                <Trans>忽略</Trans>
+                <Trans>Dismiss</Trans>
               </InlineActionButton>
             )}
             {canEditReply && canEditEngineSend(row.status, online) && (
@@ -227,7 +229,7 @@ export function ThreadDeliveryStatus({
                       });
                       if (result && result.status !== "cancelled") {
                         throw new Error(
-                          t`此回复的状态已发生变化，请刷新会话后重试`,
+                          t`This reply's status changed. Refresh the thread and try again.`,
                         );
                       }
                     }
@@ -254,7 +256,7 @@ export function ThreadDeliveryStatus({
                   })
                 }
               >
-                <Trans>编辑回复</Trans>
+                <Trans>Edit reply</Trans>
               </InlineActionButton>
             )}
           </div>
@@ -276,20 +278,20 @@ export function ThreadDeliveryStatus({
             {["PENDING", "BLOCKED_AUTH", "FAILED"].includes(row.status) &&
               !isUnconfirmedScheduledEmail(row) && (
                 <InlineActionButton
-                  aria-label={t`取消发送`}
+                  aria-label={t`Cancel send`}
                   disabled={!online}
                   onClick={() => cancelSend(row.id)}
                 >
-                  <Trans>取消</Trans>
+                  <Trans>Cancel</Trans>
                 </InlineActionButton>
               )}
             {["BLOCKED_AUTH", "FAILED"].includes(row.status) && (
               <InlineActionButton
-                aria-label={t`重试发送`}
+                aria-label={t`Retry send`}
                 disabled={!online}
                 onClick={() => retrySend(row.id)}
               >
-                <Trans>重试</Trans>
+                <Trans>Retry</Trans>
               </InlineActionButton>
             )}
             {row.status === "UNCERTAIN" && (
@@ -297,7 +299,7 @@ export function ThreadDeliveryStatus({
                 className="underline underline-offset-4"
                 href={`/${emailAccountId}/mail?type=sent`}
               >
-                <Trans>检查已发送邮件</Trans>
+                <Trans>Check Sent</Trans>
               </a>
             )}
           </div>
@@ -308,18 +310,18 @@ export function ThreadDeliveryStatus({
                 <p className="flex items-center gap-2">
                   <BellIcon aria-hidden className="size-3.5 shrink-0" />
                   <Trans>
-                    若到时仍未回复则提醒：
+                    Reminder if no reply by{" "}
                     {formatTime(row.remindAt, i18n.locale)}
                   </Trans>
                 </p>
                 {row.reminderStatus === "PENDING" &&
                   !isUnconfirmedScheduledEmail(row) && (
                     <InlineActionButton
-                      aria-label={t`取消提醒`}
+                      aria-label={t`Cancel reminder`}
                       disabled={!online}
                       onClick={() => cancelReminder(row.id)}
                     >
-                      <Trans>取消</Trans>
+                      <Trans>Cancel</Trans>
                     </InlineActionButton>
                   )}
               </div>
@@ -328,19 +330,19 @@ export function ThreadDeliveryStatus({
       ))}
       {!online && scheduledRows.length > 0 && (
         <p role="status" className="text-muted-foreground text-xs">
-          <Trans>当前离线，显示最近一次已知状态</Trans>
+          <Trans>Offline. Showing the last known status.</Trans>
         </p>
       )}
       {online && error && scheduledRows.length > 0 && (
         <div className="flex items-center gap-2 text-muted-foreground text-xs">
           <p role="status">
-            <Trans>无法刷新，显示最近一次已知状态</Trans>
+            <Trans>Could not refresh. Showing the last known status.</Trans>
           </p>
           <InlineActionButton
             disabled={isValidating}
             onClick={() => mutate().catch(() => undefined)}
           >
-            <Trans>重试</Trans>
+            <Trans>Retry</Trans>
           </InlineActionButton>
         </div>
       )}

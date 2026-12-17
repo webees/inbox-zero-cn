@@ -30,7 +30,7 @@ export async function listMcpTools(
     await client.connect(transport);
     const result = await client.listTools();
 
-    logger.info("已列出 MCP 工具", {
+    logger.info("Listed MCP tools", {
       integration: integration.name,
       toolCount: result.tools.length,
     });
@@ -42,12 +42,13 @@ export async function listMcpTools(
       readOnlyHint: tool.annotations?.readOnlyHint,
     }));
   } catch (error) {
-    logger.error("列出 MCP 工具失败", {
+    logger.error("Failed to list MCP tools", {
       error,
       integration: integration.name,
     });
     throw new Error(
-      `列出工具失败：${error instanceof Error ? error.message : "未知错误"}`,
+      `Failed to list tools: ${error instanceof Error ? error.message : "Unknown error"}`,
+      { cause: error },
     );
   } finally {
     await client.close();

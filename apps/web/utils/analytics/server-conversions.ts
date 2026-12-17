@@ -72,20 +72,20 @@ export async function trackRegistrationCompletedConversion({
     ]);
 
     if (facebookResult.status === "rejected") {
-      logger.error("Facebook 跟踪失败", {
+      logger.error("Facebook tracking failed", {
         error: facebookResult.reason,
         userId,
       });
     }
 
     if (posthogResult.status === "rejected") {
-      logger.error("Posthog 跟踪失败", {
+      logger.error("Posthog tracking failed", {
         error: posthogResult.reason,
         userId,
       });
     }
   } catch (error) {
-    logger.error("注册转化跟踪失败", {
+    logger.error("Registration conversion tracking failed", {
       error,
       userId,
     });
@@ -101,9 +101,12 @@ export async function getRegistrationCompletedConversionEligibility(
     select: { createdAt: true },
   });
   if (!userCreatedAt) {
-    logger.error("getRegistrationCompletedConversionEligibility：未找到用户", {
-      userId,
-    });
+    logger.error(
+      "getRegistrationCompletedConversionEligibility: User not found",
+      {
+        userId,
+      },
+    );
     return { eligible: false };
   }
 
@@ -111,7 +114,7 @@ export async function getRegistrationCompletedConversionEligibility(
 
   if (userCreatedAt.createdAt < ONE_HOUR_AGO) {
     logger.warn(
-      "getRegistrationCompletedConversionEligibility：用户创建已超过一小时",
+      "getRegistrationCompletedConversionEligibility: User created more than an hour ago",
       { userId },
     );
     return { eligible: false };
@@ -188,7 +191,7 @@ async function reserveConversionTracking({
 
     return reserved ? { shouldTrack: true, key } : { shouldTrack: false };
   } catch (error) {
-    logger.error("转化跟踪去重失败", {
+    logger.error("Conversion tracking dedupe failed", {
       error,
       provider,
       eventName,
@@ -214,7 +217,7 @@ async function releaseConversionTrackingReservation({
   try {
     await redis.del(key);
   } catch (error) {
-    logger.error("转化跟踪去重释放失败", {
+    logger.error("Conversion tracking dedupe release failed", {
       error,
       provider,
       eventName,

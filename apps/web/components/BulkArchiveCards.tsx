@@ -92,7 +92,7 @@ export function BulkArchiveCards({
     [categories],
   );
 
-  // 获取默认分类的名称，以确定哪些分类应显示为单独的标签页
+  // Get the names of default categories to determine which categories to show as separate tabs
   const defaultCategoryNames = useMemo(
     () => new Set<string>(Object.values(defaultCategory).map((c) => c.name)),
     [],
@@ -103,8 +103,8 @@ export function BulkArchiveCards({
       const categoryName =
         categoryMap[group.category?.name || ""]?.name || "Uncategorized";
 
-      // 如果分类不是默认分类之一，就将其归入“其他”
-      // 这处理了 4+其他分类体系之前的旧分类
+      // If the category is not one of the default categories, group it under "Other"
+      // This handles legacy categories from before the 4+Other category system
       if (
         categoryName !== "Uncategorized" &&
         !defaultCategoryNames.has(categoryName)
@@ -115,7 +115,7 @@ export function BulkArchiveCards({
       return categoryName;
     });
 
-    // 始终显示默认分类（即使没有发件人）
+    // Always show default categories (even with 0 senders)
     for (const cat of Object.values(defaultCategory)) {
       if (!grouped[cat.name]) {
         grouped[cat.name] = [];
@@ -125,7 +125,7 @@ export function BulkArchiveCards({
     return grouped;
   }, [emailGroups, categoryMap, defaultCategoryNames]);
 
-  // 按字母顺序排序分类，但始终将“其他”和“未分类”放在最后
+  // Sort categories alphabetically, but always put Other and Uncategorized last
   const sortedCategoryEntries = useMemo(
     () =>
       Object.entries(groupedEmails).sort(([a], [b]) => {
@@ -268,7 +268,7 @@ export function BulkArchiveCards({
         }
       }
 
-      if (failedToQueue) throw new Error("部分发件人操作未能加入队列");
+      if (failedToQueue) throw new Error("Some sender actions were not queued");
 
       if (bulkAction === "archive") {
         await queueArchiveSenders({
@@ -352,7 +352,7 @@ export function BulkArchiveCards({
                       )}
                     >
                       {categoryName === "Uncategorized"
-                        ? t`未分类`
+                        ? t`Uncategorized`
                         : categoryName}
                     </h2>
                     <p className="text-sm text-muted-foreground">
@@ -408,20 +408,20 @@ export function BulkArchiveCards({
               </div>
             </div>
 
-            {/* 展开的发件人列表 */}
+            {/* Expanded sender list */}
             {isExpanded && (
               <div className="border-t">
                 <div className="divide-y">
                   {senders.length === 0 ? (
                     <div className="p-4 text-center text-sm text-muted-foreground">
-                      <Trans>此分类中没有发件人</Trans>
+                      <Trans>No senders in this category</Trans>
                     </div>
                   ) : (
                     <>
-                      {/* 全选行 */}
+                      {/* Select all row */}
                       <div className="flex items-center gap-3 bg-muted/30 px-4 py-3">
                         <ButtonCheckbox
-                          label={t`选择 ${categoryName} 中的所有发件人`}
+                          label={t`Select all senders in ${categoryName}`}
                           checked={areAllSelectedInCategory(categoryName)}
                           indeterminate={areSomeSelectedInCategory(
                             categoryName,
@@ -432,7 +432,7 @@ export function BulkArchiveCards({
                         />
                         <span className="text-sm text-muted-foreground">
                           <Trans>
-                            已选择 {selectedCount}/{senders.length}
+                            {selectedCount} of {senders.length} selected
                           </Trans>
                         </span>
                       </div>
@@ -514,7 +514,7 @@ function SenderRow({
         tabIndex={0}
       >
         <ButtonCheckbox
-          label={t`选择 ${senderName}`}
+          label={t`Select ${senderName}`}
           checked={isSelected}
           onChange={() => onToggleSelection()}
         />
@@ -544,7 +544,7 @@ function SenderRow({
         >
           <PencilIcon className="size-4" />
           <span className="sr-only">
-            <Trans>编辑分类</Trans>
+            <Trans>Edit category</Trans>
           </span>
         </Button>
         <ChevronDownIcon
@@ -555,12 +555,12 @@ function SenderRow({
         />
       </div>
 
-      {/* 展开的邮件列表 */}
+      {/* Expanded email list */}
       {isExpanded && (
         <ExpandedEmails sender={sender.address} userEmail={userEmail} />
       )}
 
-      {/* 编辑分类对话框 */}
+      {/* Edit category dialog */}
       <EditCategoryDialog
         open={editDialogOpen}
         onOpenChange={setEditDialogOpen}
@@ -607,7 +607,7 @@ function EditCategoryDialog({
       toastError({ description: result.serverError });
       setIsLoading(false);
     } else {
-      toastSuccess({ description: t`分类已更新` });
+      toastSuccess({ description: t`Category updated` });
       await onCategoryChange?.();
       setIsLoading(false);
       onOpenChange(false);
@@ -624,10 +624,10 @@ function EditCategoryDialog({
           <div className="flex items-center justify-between gap-8">
             <div className="space-y-1">
               <p className="font-medium">
-                <Trans>分类</Trans>
+                <Trans>Category</Trans>
               </p>
               <p className="text-sm text-muted-foreground">
-                <Trans>选择此发件人所属的分类</Trans>
+                <Trans>Choose which category this sender belongs to</Trans>
               </p>
             </div>
             <Select
@@ -635,7 +635,7 @@ function EditCategoryDialog({
               onValueChange={setSelectedCategoryId}
             >
               <SelectTrigger className="w-[180px] shrink-0">
-                <SelectValue placeholder={t`选择分类`} />
+                <SelectValue placeholder={t`Select category`} />
               </SelectTrigger>
               <SelectContent>
                 {categories.map((category) => (
@@ -652,10 +652,10 @@ function EditCategoryDialog({
               onClick={() => onOpenChange(false)}
               disabled={isLoading}
             >
-              <Trans>取消</Trans>
+              <Trans>Cancel</Trans>
             </Button>
             <Button onClick={handleSave} disabled={isLoading}>
-              {isLoading ? <Trans>保存中...</Trans> : <Trans>保存</Trans>}
+              {isLoading ? <Trans>Saving...</Trans> : <Trans>Save</Trans>}
             </Button>
           </div>
         </div>
@@ -711,7 +711,7 @@ function ArchiveSenderStatus({
     case "pending":
       return (
         <span className="text-sm text-muted-foreground">
-          <Trans>已排队</Trans>
+          <Trans>Queued</Trans>
         </span>
       );
     case "processing":
@@ -720,7 +720,7 @@ function ArchiveSenderStatus({
           {status.threadsTotal ? (
             `${status.threadsTotal - status.threadIds.length} / ${status.threadsTotal}`
           ) : (
-            <Trans>正在归档...</Trans>
+            <Trans>Archiving...</Trans>
           )}
         </span>
       );
@@ -730,18 +730,18 @@ function ArchiveSenderStatus({
           {status.threadsTotal ? (
             <Plural
               value={status.threadsTotal}
-              one="已归档 # 个会话"
-              other="已归档 # 个会话"
+              one="Archived #!"
+              other="Archived #!"
             />
           ) : (
-            <Trans>已归档</Trans>
+            <Trans>Archived</Trans>
           )}
         </span>
       );
     case "failed":
       return (
         <span className="text-sm text-red-600">
-          <Trans>失败</Trans>
+          <Trans>Failed</Trans>
         </span>
       );
     default:
@@ -761,11 +761,11 @@ function MarkReadSenderStatus({
           {status.threadsTotal ? (
             <Plural
               value={status.threadsTotal}
-              one="已将 # 个标记为已读！"
-              other="已将 # 个标记为已读！"
+              one="Marked # read!"
+              other="Marked # read!"
             />
           ) : (
-            <Trans>已标记为已读</Trans>
+            <Trans>Marked read</Trans>
           )}
         </span>
       );
@@ -779,13 +779,13 @@ function MarkReadSenderStatus({
     case "pending":
       return (
         <span className="text-sm text-muted-foreground">
-          <Trans>等待中...</Trans>
+          <Trans>Pending...</Trans>
         </span>
       );
     case "failed":
       return (
         <span className="text-sm text-red-600">
-          <Trans>失败</Trans>
+          <Trans>Failed</Trans>
         </span>
       );
     default:
@@ -805,11 +805,11 @@ function DeleteSenderStatus({
           {status.threadsTotal ? (
             <Plural
               value={status.threadsTotal}
-              one="已删除 # 个！"
-              other="已删除 # 个！"
+              one="Deleted #!"
+              other="Deleted #!"
             />
           ) : (
-            <Trans>已删除</Trans>
+            <Trans>Deleted</Trans>
           )}
         </span>
       );
@@ -823,13 +823,13 @@ function DeleteSenderStatus({
     case "pending":
       return (
         <span className="text-sm text-muted-foreground">
-          <Trans>等待中...</Trans>
+          <Trans>Pending...</Trans>
         </span>
       );
     case "failed":
       return (
         <span className="text-sm text-red-600">
-          <Trans>失败</Trans>
+          <Trans>Failed</Trans>
         </span>
       );
     default:
@@ -846,28 +846,29 @@ function CompletedSenderCount({
 }) {
   if (bulkAction === "delete") {
     return (
-      <Plural value={count} one="已删除 # 个发件人" other="已删除 # 个发件人" />
+      <Plural value={count} one="# sender deleted" other="# senders deleted" />
     );
   }
   if (bulkAction === "markRead") {
     return (
       <Plural
         value={count}
-        one="# 个发件人已标记为已读"
-        other="# 个发件人已标记为已读"
+        one="# sender marked as read"
+        other="# senders marked as read"
       />
     );
   }
   return (
-    <Plural value={count} one="已归档 # 个发件人" other="已归档 # 个发件人" />
+    <Plural value={count} one="# sender archived" other="# senders archived" />
   );
 }
 
 function getBulkActionFailedMessage(action: BulkActionType, i18n: I18n) {
   if (action === "markRead")
-    return coreT(i18n)`部分发件人标记为已读失败。请重试。`;
-  if (action === "delete") return coreT(i18n)`部分发件人删除失败。请重试。`;
-  return coreT(i18n)`部分发件人归档失败。请重试。`;
+    return coreT(i18n)`Failed to mark as read some senders. Please try again.`;
+  if (action === "delete")
+    return coreT(i18n)`Failed to delete some senders. Please try again.`;
+  return coreT(i18n)`Failed to archive some senders. Please try again.`;
 }
 
 function ExpandedEmails({
@@ -896,7 +897,7 @@ function ExpandedEmails({
   if (error) {
     return (
       <div className="border-t bg-muted/30 p-4 text-sm text-muted-foreground">
-        <Trans>加载邮件时出错</Trans>
+        <Trans>Error loading emails</Trans>
       </div>
     );
   }
@@ -904,7 +905,7 @@ function ExpandedEmails({
   if (!data?.threads.length) {
     return (
       <div className="border-t bg-muted/30 p-4 text-sm text-muted-foreground">
-        <Trans>未找到邮件</Trans>
+        <Trans>No emails found</Trans>
       </div>
     );
   }

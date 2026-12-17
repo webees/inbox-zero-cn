@@ -1,4 +1,4 @@
-// 从 PostHog 复制而来
+// copy pasted from PostHog
 import { USER_ROLES } from "@/utils/constants/user-roles";
 import { BRAND_NAME } from "@/utils/branding";
 
@@ -7,54 +7,58 @@ export const survey = {
     {
       key: "features",
       type: "multiple_choice",
-      question: "你最感兴趣的功能有哪些？",
+      question: "Which features are you most interested in?",
       choices: [
-        "AI 个人助手",
-        "批量退订",
-        "冷邮件拦截器",
-        "回复/跟进追踪器",
-        "邮件分析",
+        "AI Personal Assistant",
+        "Bulk Unsubscriber",
+        "Cold Email Blocker",
+        "Reply/Follow-up Tracker",
+        "Email Analytics",
       ],
     },
     {
       key: "role",
       type: "single_choice",
-      question: "哪个角色最能描述你？",
+      question: "Which role best describes you?",
       choices: USER_ROLES.map((role) => role.value),
       skippable: true,
     },
     {
       key: "goal",
       type: "single_choice",
-      question: `你希望借助 ${BRAND_NAME} 达成什么目标？`,
-      choices: ["清理我现有的邮件", "更好地管理日后的收件箱", "两者都要"],
+      question: `What are you looking to achieve with ${BRAND_NAME}?`,
+      choices: [
+        "Clean up my existing emails",
+        "Manage my inbox better going forward",
+        "Both",
+      ],
     },
     // {
     //   key: "company_size",
     //   type: "single_choice",
-    //   question: "你的公司规模有多大？",
+    //   question: "What is the size of your company?",
     //   choices: [
-    //     "只有我",
-    //     "2-10 人",
-    //     "11-100 人",
-    //     "101-1000 人",
-    //     "1000+ 人",
+    //     "Only me",
+    //     "2-10 people",
+    //     "11-100 people",
+    //     "101-1000 people",
+    //     "1000+ people",
     //   ],
     //   skippable: false,
     // },
     {
       key: "source",
       type: "single_choice",
-      question: `你是如何听说 ${BRAND_NAME} 的？`,
+      question: `How did you hear about ${BRAND_NAME}?`,
       choices: [
-        "搜索",
-        "朋友",
+        "Search",
+        "Friend",
         "Twitter",
         "GitHub",
         "YouTube",
         "Reddit",
         "Facebook",
-        "邮件简报",
+        "Newsletter",
         "Product Hunt",
         "HackerNews",
         "TikTok",
@@ -67,7 +71,7 @@ export const survey = {
       key: "improvements",
       type: "open",
       question:
-        "最后一个问题！如果你有一根魔法棒，你希望改善邮件体验的哪一点？",
+        "Last question! If you had a magic wand, what would you want to improve about your email experience?",
     },
   ],
 };

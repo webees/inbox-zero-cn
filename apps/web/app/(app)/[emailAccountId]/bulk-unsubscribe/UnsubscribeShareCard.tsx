@@ -14,22 +14,23 @@ export const UnsubscribeShareCard = forwardRef<
   }
 >(function UnsubscribeShareCard({ senderCount, yearlyEmails, className }, ref) {
   const { i18n } = useLingui();
-  // 优先展示未来省下的邮件（真正的收益）；无法预测年度数据时回退到发件人数量。
+  // Lead with the future emails avoided (the real win); fall back to the
+  // sender count when we can't project a yearly figure.
   const hero = yearlyEmails
     ? {
         number: yearlyEmails,
         label: (
           <Plural
             value={yearlyEmails}
-            one="每年少收一封邮件"
-            other="每年少收 # 封邮件"
+            one="fewer email a year"
+            other="fewer emails a year"
           />
         ),
         caption: (
           <Plural
             value={senderCount}
-            one="退订了 # 个发件人后"
-            other="退订了 # 个发件人后"
+            one="after unsubscribing from # sender"
+            other="after unsubscribing from # senders"
           />
         ),
       }
@@ -38,8 +39,8 @@ export const UnsubscribeShareCard = forwardRef<
         label: (
           <Plural
             value={senderCount}
-            one="个发件人已退订"
-            other="个发件人已退订"
+            one="sender unsubscribed"
+            other="senders unsubscribed"
           />
         ),
         caption: null,
@@ -53,7 +54,7 @@ export const UnsubscribeShareCard = forwardRef<
         className,
       )}
     >
-      {/* 装饰性光晕与闪光，让卡片更有庆祝氛围 */}
+      {/* Decorative glow + sparkles to make the card feel celebratory */}
       <div className="pointer-events-none absolute -right-12 -top-16 size-44 rounded-full bg-sky-300/25 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-20 -left-12 size-52 rounded-full bg-indigo-400/25 blur-3xl" />
       <SparklesIcon className="pointer-events-none absolute right-7 top-7 size-6 text-white/50" />
@@ -78,7 +79,7 @@ export const UnsubscribeShareCard = forwardRef<
       )}
 
       <div className="relative mt-7 text-sm font-medium text-white/70">
-        <Trans>使用 {BRAND_NAME} 清理</Trans>
+        <Trans>Cleaned up with {BRAND_NAME}</Trans>
       </div>
     </div>
   );

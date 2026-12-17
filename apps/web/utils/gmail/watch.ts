@@ -10,7 +10,9 @@ import {
 
 export async function watchGmail(gmail: gmail_v1.Gmail, logger: Logger) {
   if (env.GOOGLE_PUBSUB_VERIFICATION_TOKEN == null) {
-    throw new Error("监控 Gmail 需要 GOOGLE_PUBSUB_VERIFICATION_TOKEN");
+    throw new Error(
+      "GOOGLE_PUBSUB_VERIFICATION_TOKEN is required to watch Gmail",
+    );
   }
 
   try {
@@ -18,7 +20,7 @@ export async function watchGmail(gmail: gmail_v1.Gmail, logger: Logger) {
   } catch (error) {
     if (!isExistingGmailPushClientError(extractErrorInfo(error))) throw error;
 
-    logger.warn("在推送客户端冲突后重置 Gmail watch");
+    logger.warn("Resetting Gmail watch after push client conflict");
     await unwatchGmail(gmail);
     return await startGmailWatch(gmail, logger);
   }
@@ -40,7 +42,7 @@ async function startGmailWatch(gmail: gmail_v1.Gmail, logger: Logger) {
     }),
   );
 
-  logger.info("Gmail watch 已注册", {
+  logger.info("Gmail watch registered", {
     gmailHistoryId: res.data.historyId,
     expirationDate: res.data.expiration
       ? new Date(Number(res.data.expiration)).toISOString()

@@ -16,16 +16,16 @@ import { useAccount } from "@/providers/EmailAccountProvider";
 import { prefixPath } from "@/utils/path";
 
 const REPLY_MEMORY_KIND_LABELS: Record<ReplyMemoryKind, string> = {
-  FACT: "事实",
-  PREFERENCE: "偏好",
-  PROCEDURE: "流程",
+  FACT: "Fact",
+  PREFERENCE: "Preference",
+  PROCEDURE: "Procedure",
 };
 
 const REPLY_MEMORY_SCOPE_LABELS: Record<ReplyMemoryScopeType, string> = {
-  GLOBAL: "全局",
-  SENDER: "发件人",
-  DOMAIN: "域名",
-  TOPIC: "主题",
+  GLOBAL: "Global",
+  SENDER: "Sender",
+  DOMAIN: "Domain",
+  TOPIC: "Topic",
 };
 
 export default function DebugMemoriesPage() {
@@ -36,27 +36,30 @@ export default function DebugMemoriesPage() {
 
   return (
     <PageWrapper>
-      <PageHeading>记忆调试</PageHeading>
+      <PageHeading>Memories Debug</PageHeading>
 
       <LoadingContent loading={isLoading} error={error}>
         <div className="mt-6 space-y-6">
           <div className="grid gap-3 sm:grid-cols-3">
-            <MemoryCountCard label="记忆总数" count={data?.totalCount} />
-            <MemoryCountCard label="聊天记忆" count={data?.chatMemoryCount} />
+            <MemoryCountCard label="Total memories" count={data?.totalCount} />
             <MemoryCountCard
-              label="起草回复记忆"
+              label="Chat memories"
+              count={data?.chatMemoryCount}
+            />
+            <MemoryCountCard
+              label="Drafting reply memories"
               count={data?.replyMemoryCount}
             />
           </div>
 
           <MemorySection
-            title="聊天记忆"
-            emptyMessage="尚未存储聊天记忆。"
+            title="Chat memories"
+            emptyMessage="No chat memories stored yet."
             items={data?.chatMemories}
             renderItem={(memory) => (
               <div key={memory.id} className="rounded-lg border p-3">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant="secondary">聊天</Badge>
+                  <Badge variant="secondary">Chat</Badge>
                   <span className="text-xs text-muted-foreground">
                     {new Date(memory.createdAt).toLocaleString()}
                   </span>
@@ -70,7 +73,7 @@ export default function DebugMemoriesPage() {
                     )}
                     className="mt-2 inline-block text-xs underline hover:text-foreground"
                   >
-                    查看聊天
+                    View chat
                   </Link>
                 )}
               </div>
@@ -78,8 +81,8 @@ export default function DebugMemoriesPage() {
           />
 
           <MemorySection
-            title="起草回复记忆"
-            emptyMessage="尚未存储起草回复记忆。"
+            title="Drafting reply memories"
+            emptyMessage="No drafting reply memories stored yet."
             items={data?.replyMemories}
             renderItem={(memory) => (
               <div key={memory.id} className="rounded-lg border p-3">
@@ -89,19 +92,20 @@ export default function DebugMemoriesPage() {
                     {formatScope(memory.scopeType, memory.scopeValue)}
                   </Badge>
                   {memory.isLearnedStyleEvidence && (
-                    <Badge variant="outline">已学习风格</Badge>
+                    <Badge variant="outline">Learned style</Badge>
                   )}
                   <span className="text-xs text-muted-foreground">
-                    {memory._count.sources} 个来源
+                    {memory._count.sources}{" "}
+                    {memory._count.sources === 1 ? "source" : "sources"}
                   </span>
                 </div>
                 <p className="mt-2 text-sm">{memory.content}</p>
                 <div className="mt-2 flex flex-wrap gap-2 text-xs text-muted-foreground">
                   <span>
-                    创建于 {new Date(memory.createdAt).toLocaleString()}
+                    Created {new Date(memory.createdAt).toLocaleString()}
                   </span>
                   <span>
-                    更新于 {new Date(memory.updatedAt).toLocaleString()}
+                    Updated {new Date(memory.updatedAt).toLocaleString()}
                   </span>
                 </div>
               </div>

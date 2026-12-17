@@ -9,7 +9,6 @@ import {
   getDefaultMailSplitDraftsForAccount,
   setDefaultMailSplits,
 } from "@/utils/split-inbox/default-splits.server";
-import { getRuleLabel } from "@/utils/rule/consts";
 
 vi.mock("@/utils/prisma");
 
@@ -65,7 +64,7 @@ describe("setDefaultMailSplits", () => {
       getDefaultMailSplitDraftsForAccount("account-id"),
     ).resolves.toEqual([
       {
-        name: getRuleLabel(SystemType.RECEIPT),
+        name: "Receipt",
         labelId: "receipt-label",
         filters: [{ kind: MailSplitFilterKind.LABEL, value: "receipt-label" }],
       },

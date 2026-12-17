@@ -27,7 +27,9 @@ export async function signInWithSocialRedirect(
 
   const payload = await parseOauth2Response(response);
   if (!response.ok) {
-    throw new Error(payload.error || `请求失败，状态码 ${response.status}`);
+    throw new Error(
+      payload.error || `Request failed with status ${response.status}`,
+    );
   }
 
   return payload;
@@ -47,7 +49,7 @@ async function parseOauth2Response(response: Response) {
     };
   } catch {
     return {
-      error: `请求失败，状态码 ${response.status}`,
+      error: `Request failed with status ${response.status}`,
     };
   }
 }

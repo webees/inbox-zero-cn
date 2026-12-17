@@ -528,14 +528,14 @@ async function getGoogleProfilePayload({
 }) {
   if (isGoogleOauthEmulationEnabled()) {
     if (!tokens.access_token) {
-      throw new SafeError("Google 响应中缺少 access_token");
+      throw new SafeError("Missing access_token from Google response");
     }
 
     return fetchGoogleOpenIdProfile(tokens.access_token);
   }
 
   if (!tokens.id_token) {
-    throw new SafeError("Google 响应中缺少 id_token");
+    throw new SafeError("Missing id_token from Google response");
   }
 
   try {
@@ -545,15 +545,17 @@ async function getGoogleProfilePayload({
     });
     const payload = ticket.getPayload();
     if (!payload) {
-      throw new SafeError("无法从已验证的 ID token 票据中获取载荷。");
+      throw new SafeError(
+        "Could not get payload from verified ID token ticket.",
+      );
     }
 
     return payload;
   } catch (error) {
-    const message = error instanceof Error ? error.message : "未知错误";
-    logger.error("使用 googleAuth 验证 ID token 失败：", {
+    const message = error instanceof Error ? error.message : "Unknown error";
+    logger.error("ID token verification failed using googleAuth:", {
       error,
     });
-    throw new SafeError(`ID token 验证失败：${message}`);
+    throw new SafeError(`ID token verification failed: ${message}`);
   }
 }

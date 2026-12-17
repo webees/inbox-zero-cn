@@ -15,8 +15,8 @@ import { normalizeInternalPath } from "@/utils/path";
 import { redirectToSafeUrl } from "@/utils/redirect";
 
 const appReviewSignInBody = z.object({
-  email: z.string().trim().email("请输入有效的邮箱地址"),
-  password: z.string().trim().min(1, "请输入密码").max(128),
+  email: z.string().trim().email("Enter a valid email"),
+  password: z.string().trim().min(1, "Password is required").max(128),
 });
 
 type AppReviewSignInBody = z.infer<typeof appReviewSignInBody>;
@@ -35,10 +35,12 @@ export function ReviewSignInForm() {
 
   return (
     <form className="flex flex-col gap-4" onSubmit={handleSubmit(handleSignIn)}>
-      {error ? <AlertError title="无法登录" description={error} /> : null}
+      {error ? (
+        <AlertError title="Could not sign in" description={error} />
+      ) : null}
 
       <div className="grid gap-2">
-        <Label htmlFor="review-email">邮箱</Label>
+        <Label htmlFor="review-email">Email</Label>
         <Input
           id="review-email"
           autoComplete="username"
@@ -53,7 +55,7 @@ export function ReviewSignInForm() {
       </div>
 
       <div className="grid gap-2">
-        <Label htmlFor="review-password">密码</Label>
+        <Label htmlFor="review-password">Password</Label>
         <Input
           id="review-password"
           autoComplete="current-password"
@@ -71,7 +73,7 @@ export function ReviewSignInForm() {
         loading={isSubmitting}
         type="submit"
       >
-        登录
+        Sign in
       </Button>
     </form>
   );
@@ -93,7 +95,7 @@ export function ReviewSignInForm() {
 
       redirectToSafeUrl(nextPath ?? WELCOME_PATH);
     } catch {
-      setError("请重试，或联系支持。");
+      setError("Please try again or contact support.");
     }
   }
 }
@@ -103,10 +105,10 @@ async function getErrorMessage(response: Response) {
   if (isErrorResponse(body)) return body.error;
 
   if (response.status === 401) {
-    return "请检查邮箱和密码，然后重试。";
+    return "Check the email and password, then try again.";
   }
 
-  return "审核访问不可用。请联系支持。";
+  return "Review access is unavailable. Please contact support.";
 }
 
 function isErrorResponse(body: unknown): body is { error: string } {

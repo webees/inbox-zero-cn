@@ -64,7 +64,8 @@ export function EmailAttachments({ message }: { message: ThreadMessage }) {
     const signal = controller.current.signal;
     setDownloading(id);
 
-    // 先全部获取，再连续保存，并跳过失败的文件，让其余文件继续下载
+    // Fetch everything first so the saves run back-to-back, and keep going
+    // past a failed file so the rest still download.
     const results = await Promise.allSettled(
       targets.map(async (attachment) => ({
         attachment,
@@ -85,11 +86,11 @@ export function EmailAttachments({ message }: { message: ThreadMessage }) {
       else failed++;
     }
     if (failed === 1 && targets.length === 1)
-      toastError({ description: t`下载附件失败` });
+      toastError({ description: t`Failed to download attachment` });
     else if (failed) {
       const total = targets.length;
       toastError({
-        description: t`${total} 个附件中有 ${failed} 个下载失败`,
+        description: t`${failed} of ${total} attachments failed to download`,
       });
     }
   };
@@ -170,7 +171,7 @@ export function EmailAttachments({ message }: { message: ThreadMessage }) {
           ) : (
             <DownloadIcon className="size-4" aria-hidden="true" />
           )}
-          <Trans>全部下载</Trans>
+          <Trans>Download all</Trans>
         </button>
       ) : null}
     </div>
@@ -208,11 +209,13 @@ function AttachmentTile({
       title={filename}
     >
       {children}
-      {/* 无预览的文件在点击卡片时下载 */}
+      {/* Files without a preview download when the tile is clicked. */}
       <button
         type="button"
         className="absolute inset-0 rounded-[inherit] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-default"
-        aria-label={onPreview ? t`预览 ${filename}` : t`下载 ${filename}`}
+        aria-label={
+          onPreview ? t`Preview ${filename}` : t`Download ${filename}`
+        }
         disabled={!onPreview && downloadDisabled}
         onClick={onPreview ?? onDownload}
       />
@@ -225,7 +228,7 @@ function AttachmentTile({
             "absolute right-2 bottom-2 size-7 bg-background/90 shadow-sm backdrop-blur transition-opacity",
             revealClassName,
           )}
-          aria-label={t`下载 ${filename}`}
+          aria-label={t`Download ${filename}`}
           disabled={downloadDisabled}
           onClick={onDownload}
         >

@@ -92,7 +92,10 @@ describe("HtmlEmail", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (_input: string, init?: RequestInit) =>
-        Response.json({ html: JSON.parse(String(init?.body)).html }),
+        Response.json({
+          html: JSON.parse(String(init?.body)).html,
+          remoteAssetsProxied: true,
+        }),
       ),
     );
   });
@@ -181,9 +184,30 @@ describe("HtmlEmail", () => {
       "Email content preview",
     )) as HTMLIFrameElement;
     expect(iframe.style.colorScheme).toBe("light");
+    expect(iframe.style.backgroundColor).toBe("white");
     expect(iframe.srcdoc).toContain(
       "prefers-color-scheme: inbox-zero-authored",
     );
+  });
+
+  it("keeps a plain reply in dark mode when its quote contains a full html email", async () => {
+    mockTheme.theme = "dark";
+    mockTheme.resolvedTheme = "dark";
+    const html = `<p dir="ltr">Hi there,</p><div data-smartmail="gmail_signature"><div>Sent with <a href="https://example.com">Inbox Zero</a></div></div><br><div class="gmail_quote gmail_quote_container"><blockquote class="gmail_quote"><html style="background-color:transparent"><head><style>body { margin: 0; }</style></head><body style="word-spacing:normal;background-color:transparent"><div>Welcome email</div></body></html></blockquote></div>`;
+    const { findByTitle } = render(
+      <HtmlEmail html={html} messageId="reply-quoting-full-doc" />,
+    );
+    const iframe = (await findByTitle(
+      "Email content preview",
+    )) as HTMLIFrameElement;
+    const doc = new DOMParser().parseFromString(iframe.srcdoc, "text/html");
+
+    expect(iframe.style.colorScheme).toBe("dark");
+    expect(iframe.style.backgroundColor).toBe("");
+    expect(doc.documentElement.classList.contains("dark")).toBe(true);
+    expect(doc.documentElement.hasAttribute("style")).toBe(false);
+    expect(doc.body.classList.contains("dark")).toBe(true);
+    expect(doc.body.hasAttribute("style")).toBe(false);
   });
 
   it("shows the body before the proxy answers without loading remote images", async () => {
@@ -207,6 +231,7 @@ describe("HtmlEmail", () => {
       preparation.resolve(
         Response.json({
           html: '<p>Hello</p><img src="https://app.example.com/api/image-proxy?u=photo" />',
+          remoteAssetsProxied: true,
         }),
       ),
     );
@@ -256,7 +281,7 @@ describe("HtmlEmail", () => {
   it("shows prepared html immediately when the email is reopened", async () => {
     const html = '<p>Hello</p><img src="https://example.com/logo.png">';
     vi.mocked(fetch).mockImplementation(async () =>
-      Response.json({ html: "<p>proxied</p>" }),
+      Response.json({ html: "<p>proxied</p>", remoteAssetsProxied: true }),
     );
 
     const firstRender = render(<HtmlEmail html={html} messageId="message-1" />);
@@ -292,17 +317,23 @@ describe("HtmlEmail", () => {
     expect(view.getByTitle("Email content preview")).toBe(frame);
 
     await act(async () =>
-      preparation.resolve(Response.json({ html: "<p>Reply</p><p>Sent</p>" })),
+      preparation.resolve(
+        Response.json({
+          html: "<p>Reply</p><p>Sent</p>",
+          remoteAssetsProxied: true,
+        }),
+      ),
     );
   });
 
-  it("keeps https images allowed when proxy rewriting leaves the html unchanged", async () => {
+  it("keeps https images blocked when the server did not proxy them", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue({
         ok: true,
         json: async () => ({
           html: '<img src="https://cdn.example.com/photo.png" />',
+          remoteAssetsProxied: false,
         }),
       }),
     );
@@ -315,7 +346,7 @@ describe("HtmlEmail", () => {
     );
 
     await findByTitle("Email content preview");
-    await showLoadedEmailDocument("img-src data: https:;");
+    await showLoadedEmailDocument("img-src data:;");
   });
 
   it("locks image loading to the proxy origin after rewriting succeeds", async () => {
@@ -325,6 +356,7 @@ describe("HtmlEmail", () => {
         ok: true,
         json: async () => ({
           html: '<img src="https://app.example.com/api/image-proxy?u=https%3A%2F%2Fcdn.example.com%2Fphoto.png&amp;e=1&amp;s=test" />',
+          remoteAssetsProxied: true,
         }),
       }),
     );
@@ -593,7 +625,7 @@ describe("HtmlEmail", () => {
         input === "/api/email/render-html"
           ? {
               ok: true,
-              json: async () => ({ html }),
+              json: async () => ({ html, remoteAssetsProxied: true }),
             }
           : {
               ok: true,
@@ -656,7 +688,10 @@ describe("HtmlEmail", () => {
     const revokeObjectUrl = vi.spyOn(URL, "revokeObjectURL");
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockResolvedValue({ ok: true, json: async () => ({ html }) }),
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ html, remoteAssetsProxied: true }),
+      }),
     );
     const inlineAttachment = () => ({
       attachmentId: "attachment-logo",
@@ -703,7 +738,10 @@ describe("HtmlEmail", () => {
     vi.spyOn(URL, "createObjectURL").mockReturnValue(objectUrl);
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockResolvedValue({ ok: true, json: async () => ({ html }) }),
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ html, remoteAssetsProxied: true }),
+      }),
     );
     const renderEmail = (inlineAttachments: ParsedMessage["inline"]) => (
       <HtmlEmail
@@ -738,7 +776,10 @@ describe("HtmlEmail", () => {
     const revokeObjectUrl = vi.spyOn(URL, "revokeObjectURL");
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockResolvedValue({ ok: true, json: async () => ({ html }) }),
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ html, remoteAssetsProxied: true }),
+      }),
     );
     const renderEmail = () => (
       <HtmlEmail
@@ -777,7 +818,10 @@ describe("HtmlEmail", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (_input: string, init?: RequestInit) =>
-        Response.json({ html: JSON.parse(String(init?.body)).html }),
+        Response.json({
+          html: JSON.parse(String(init?.body)).html,
+          remoteAssetsProxied: true,
+        }),
       ),
     );
     const messageIds = Array.from(

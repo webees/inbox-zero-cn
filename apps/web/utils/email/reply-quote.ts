@@ -1,3 +1,4 @@
+import { stripDocumentShellTags } from "@inboxzero/mail-ui/sanitize-html";
 import type { ParsedMessage } from "@/utils/types";
 import {
   buildQuotedPlainText,
@@ -17,11 +18,11 @@ export function buildReplyQuote({
   return {
     dirAttribute: `dir="${detectTextDirection(textContent || "")}"`,
     quotedHeaderHtml: escapeHtml(quotedHeader),
-    quotedContentHtml:
-      message.textHtml ||
-      (message.textPlain
+    quotedContentHtml: message.textHtml
+      ? unwrapQuotedHtmlDocument(message.textHtml)
+      : message.textPlain
         ? convertNewlinesToBr(escapeHtml(message.textPlain))
-        : ""),
+        : "",
     text: buildQuotedPlainText({
       textContent,
       quotedHeader,
@@ -33,7 +34,7 @@ export function buildReplyQuote({
 export function formatReplyQuotedHeader(
   headers: Pick<ParsedMessage["headers"], "date" | "from">,
 ) {
-  return `在 ${formatEmailDate(new Date(headers.date))}，${headers.from} 写道：`;
+  return `On ${formatEmailDate(new Date(headers.date))}, ${headers.from} wrote:`;
 }
 
 export function formatEmailDate(date: Date): string {
@@ -44,12 +45,22 @@ export function formatEmailDate(date: Date): string {
   const hour = date.getHours();
   const minute = date.getMinutes();
 
-  // 格式："Thu, 6 Feb 2025 23:23"
-  return `${weekday}, ${day} ${month} ${year} ${hour}:${minute.toString().padStart(2, "0")}`;
+  // Format: "Thu, 6 Feb 2025 at 23:23"
+  return `${weekday}, ${day} ${month} ${year} at ${hour}:${minute.toString().padStart(2, "0")}`;
+}
+
+/**
+ * Strips full-document shell tags (`<!doctype>`, `<html>`, `<head>...</head>`,
+ * `<body>`) before embedding a message inside a reply or forward quote so the
+ * recipient's HTML parser does not hoist quoted attributes or stylesheets onto
+ * the outer message.
+ */
+export function unwrapQuotedHtmlDocument(html: string): string {
+  return stripDocumentShellTags(html).trim();
 }
 
 function detectTextDirection(text: string): "ltr" | "rtl" {
-  // 基本的 RTL 检测——检查文本开头是否有 RTL 字符
+  // Basic RTL detection - checks for RTL characters at the start of the text
   const rtlRegex =
     /[\u0591-\u07FF\u200F\u202B\u202E\uFB1D-\uFDFD\uFE70-\uFEFC]/;
   return rtlRegex.test(text.trim().charAt(0)) ? "rtl" : "ltr";

@@ -68,16 +68,16 @@ export const adminProcessHistoryAction = adminActionClient
       });
 
       if (!emailAccount) {
-        throw new SafeError("未找到邮箱账号");
+        throw new SafeError("Email account not found");
       }
 
       const provider = emailAccount.account?.provider;
 
       if (!provider) {
-        throw new SafeError("未找到该邮箱账号的服务商");
+        throw new SafeError("No provider found for email account");
       }
 
-      logger.info("开始管理员处理历史记录", {
+      logger.info("Starting admin process history", {
         emailAccountId: emailAccount.id,
         provider,
         historyId,
@@ -99,7 +99,7 @@ export const adminProcessHistoryAction = adminActionClient
         logger,
       });
 
-      logger.info("管理员处理历史记录完成", {
+      logger.info("Finished admin process history", {
         emailAccountId: emailAccount.id,
         provider,
         historyId,
@@ -114,17 +114,17 @@ export const adminDeleteAccountAction = adminActionClient
   .action(async ({ parsedInput: { email }, ctx: { logger } }) => {
     try {
       const userToDelete = await prisma.user.findUnique({ where: { email } });
-      if (!userToDelete) throw new SafeError("未找到用户");
+      if (!userToDelete) throw new SafeError("User not found");
 
       await deleteUser({ userId: userToDelete.id, logger });
     } catch (error) {
-      logger.error("删除用户失败", { email, error });
+      logger.error("Failed to delete user", { email, error });
       throw new SafeError(
         `Failed to delete user: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
 
-    return { success: "用户已删除" };
+    return { success: "User deleted" };
   });
 
 export const adminSyncStripeForAllUsersAction = adminActionClient
@@ -137,7 +137,7 @@ export const adminSyncStripeForAllUsersAction = adminActionClient
     });
     for (const premium of users) {
       if (!premium.stripeCustomerId) continue;
-      logger.info("正在同步 Stripe", {
+      logger.info("Syncing Stripe", {
         stripeCustomerId: premium.stripeCustomerId,
       });
       await syncStripeDataToDb({
@@ -180,7 +180,7 @@ export const adminBackfillPremiumAdminsAction = adminActionClient
         if (connected) backfilled++;
         else skipped++;
       } catch (error) {
-        logger.error("回填高级版管理员失败", {
+        logger.error("Failed to backfill premium admin", {
           premiumId: premium.id,
           error,
         });
@@ -188,7 +188,7 @@ export const adminBackfillPremiumAdminsAction = adminActionClient
       }
     }
 
-    logger.info("高级版管理员回填完成", { backfilled, skipped });
+    logger.info("Completed premium admin backfill", { backfilled, skipped });
     return { backfilled, skipped };
   });
 
@@ -201,14 +201,14 @@ export const adminSyncStripeForUserAction = adminActionClient
     const user = await findUserByUserOrAccountEmail(normalizedEmail);
 
     if (!user?.premium) {
-      throw new SafeError("未找到高级版记录");
+      throw new SafeError("Premium record not found");
     }
 
     if (!user.premium.stripeCustomerId) {
-      throw new SafeError("未找到 Stripe 客户 ID");
+      throw new SafeError("Stripe customer ID not found");
     }
 
-    logger.info("开始为用户同步管理员 Stripe 数据", {
+    logger.info("Starting admin Stripe sync for user", {
       userId: user.id,
       premiumId: user.premium.id,
       stripeCustomerId: user.premium.stripeCustomerId,
@@ -228,7 +228,7 @@ export const adminSyncStripeForUserAction = adminActionClient
       },
     });
 
-    logger.info("用户的管理员 Stripe 同步完成", {
+    logger.info("Finished admin Stripe sync for user", {
       userId: user.id,
       premiumId: user.premium.id,
       stripeCustomerId: user.premium.stripeCustomerId,
@@ -252,10 +252,10 @@ export const adminSyncAppleSubscriptionForUserAction = adminActionClient
       const user = await findUserByUserOrAccountEmail(normalizedEmail);
 
       if (!user) {
-        throw new SafeError("未找到用户");
+        throw new SafeError("User not found");
       }
 
-      logger.info("开始为用户同步管理员 Apple 订阅", {
+      logger.info("Starting admin Apple subscription sync for user", {
         userId: user.id,
         transactionId,
       });
@@ -267,10 +267,10 @@ export const adminSyncAppleSubscriptionForUserAction = adminActionClient
       });
 
       if (!premium) {
-        throw new SafeError("Apple 订阅无法映射到用户");
+        throw new SafeError("Apple subscription could not be mapped to a user");
       }
 
-      logger.info("用户的管理员 Apple 订阅同步完成", {
+      logger.info("Finished admin Apple subscription sync for user", {
         userId: user.id,
         premiumId: premium.id,
         appleProductId: premium.appleProductId,
@@ -295,7 +295,7 @@ export const adminSyncAllStripeCustomersToDbAction = adminActionClient
   .action(async ({ ctx: { logger } }) => {
     const stripe = getStripe();
 
-    logger.info("开始将所有 Stripe 客户同步到数据库");
+    logger.info("Starting sync of all Stripe customers to DB");
 
     let hasMore = true;
     let startingAfter: string | undefined;
@@ -321,13 +321,13 @@ export const adminSyncAllStripeCustomersToDbAction = adminActionClient
       (c) => c.subscriptions && c.subscriptions.data.length > 0,
     );
 
-    logger.info("在 Stripe 中找到有效客户。", {
+    logger.info("Found active customers in Stripe.", {
       activeCustomersLength: activeCustomers.length,
     });
 
     for (const customer of activeCustomers) {
       if (!customer.email) {
-        logger.warn("Stripe 中的客户没有邮箱", {
+        logger.warn("Customer in Stripe has no email", {
           customerId: customer.id,
         });
         continue;
@@ -339,7 +339,7 @@ export const adminSyncAllStripeCustomersToDbAction = adminActionClient
       });
 
       if (!user) {
-        logger.warn("数据库中未找到该 Stripe 客户对应的用户", {
+        logger.warn("No user found in our DB for stripe customer", {
           stripeCustomerId: customer.id,
           stripeCustomerEmail: customer.email,
         });
@@ -351,7 +351,7 @@ export const adminSyncAllStripeCustomersToDbAction = adminActionClient
           user.premium.stripeCustomerId &&
           user.premium.stripeCustomerId !== customer.id
         ) {
-          logger.warn("用户的 Stripe 客户 ID 不匹配", {
+          logger.warn("Stripe customer ID mismatch for user", {
             dbStripeCustomerId: user.premium.stripeCustomerId,
             stripeCustomerId: customer.id,
           });
@@ -362,17 +362,20 @@ export const adminSyncAllStripeCustomersToDbAction = adminActionClient
             where: { id: user.premium.id },
             data: { stripeCustomerId: customer.id },
           });
-          logger.info("已更新用户的 Stripe 客户 ID", {
+          logger.info("Updated stripe customer ID for user", {
             stripeCustomerId: customer.id,
           });
         }
       } else {
-        logger.warn("存在使用该 Stripe 客户邮箱的用户，但其没有高级版账号", {
-          stripeCustomerId: customer.id,
-        });
+        logger.warn(
+          "User with stripe customer email exists, but has no premium account",
+          {
+            stripeCustomerId: customer.id,
+          },
+        );
       }
     }
-    logger.info("所有 Stripe 客户同步到数据库完成");
+    logger.info("Finished syncing all Stripe customers to DB");
     return { success: `Synced ${activeCustomers.length} customers.` };
   });
 
@@ -389,7 +392,7 @@ export const adminConvertGmailUrlAction = adminActionClient
   .inputSchema(convertGmailUrlBody)
   .action(
     async ({ parsedInput: { rfc822MessageId, email }, ctx: { logger } }) => {
-      // 清理 Message-ID（如果存在 < > 则移除）
+      // Clean up Message-ID (remove < > if present)
       const cleanMessageId = rfc822MessageId.trim().replace(/^<|>$/g, "");
 
       const emailAccount = await prisma.emailAccount.findUnique({
@@ -405,7 +408,7 @@ export const adminConvertGmailUrlAction = adminActionClient
       });
 
       if (!emailAccount) {
-        throw new SafeError("未找到邮箱账号");
+        throw new SafeError("Email account not found");
       }
 
       const emailProvider = await createEmailProvider({
@@ -424,13 +427,13 @@ export const adminConvertGmailUrlAction = adminActionClient
       }
 
       if (!message.threadId) {
-        throw new SafeError("邮件没有会话 ID");
+        throw new SafeError("Message does not have a thread ID");
       }
 
       const thread = await emailProvider.getThread(message.threadId);
 
       if (!thread) {
-        throw new SafeError("找不到该邮件的会话");
+        throw new SafeError("Could not find thread for message");
       }
 
       const messages =
@@ -464,7 +467,7 @@ export const adminGetLabelsAction = adminActionClient
     });
 
     if (!emailAccount) {
-      throw new SafeError("未找到邮箱账号");
+      throw new SafeError("Email account not found");
     }
 
     const emailProvider = await createEmailProvider({
@@ -488,7 +491,7 @@ export const adminWatchEmailsAction = adminActionClient
     });
 
     if (!emailAccount) {
-      throw new SafeError("未找到邮箱账号");
+      throw new SafeError("Email account not found");
     }
 
     const results = await ensureEmailAccountsWatched({
@@ -505,7 +508,7 @@ export const adminGetUserInfoAction = adminActionClient
   .action(async ({ parsedInput: { email } }) => {
     const lowerEmail = email.toLowerCase();
 
-    // 先尝试按 User.email 查找，再回退到 EmailAccount.email
+    // Try finding by User.email first, then fall back to EmailAccount.email
     let user = await findUserWithDetails(lowerEmail);
 
     if (!user) {
@@ -520,10 +523,10 @@ export const adminGetUserInfoAction = adminActionClient
     }
 
     if (!user) {
-      throw new SafeError("未找到用户");
+      throw new SafeError("User not found");
     }
 
-    // 获取每个邮箱账号上次执行规则的日期
+    // Get last executed rule date per email account
     const emailAccountIds = user.emailAccounts.map((ea) => ea.id);
     const lastExecutedRules =
       emailAccountIds.length > 0
@@ -592,7 +595,7 @@ export const adminLoadResponseTimeDataAction = adminActionClient
       });
 
       if (!emailAccount) {
-        throw new SafeError("未找到邮箱账号");
+        throw new SafeError("Email account not found");
       }
 
       const emailProvider = await createEmailProvider({
@@ -601,7 +604,7 @@ export const adminLoadResponseTimeDataAction = adminActionClient
         logger,
       });
 
-      logger.info("开始加载管理员响应时间数据", {
+      logger.info("Starting admin response time data load", {
         emailAccountId: emailAccount.id,
         maxSentMessages,
       });
@@ -614,7 +617,7 @@ export const adminLoadResponseTimeDataAction = adminActionClient
         providerRequestDelayMs: getAdminResponseTimeProviderDelayMs(),
       });
 
-      logger.info("管理员响应时间数据加载完成", {
+      logger.info("Finished admin response time data load", {
         emailAccountId: emailAccount.id,
         emailsAnalyzed: result.emailsAnalyzed,
         maxSentMessages,
@@ -644,7 +647,7 @@ export const adminDisableAllRulesAction = adminActionClient
     });
 
     if (emailAccounts.length === 0) {
-      throw new SafeError("未找到邮箱账号");
+      throw new SafeError("No email accounts found");
     }
 
     const emailAccountIds = emailAccounts.map((ea) => ea.id);
@@ -663,7 +666,7 @@ export const adminDisableAllRulesAction = adminActionClient
       }),
     ]);
 
-    logger.info("已禁用邮箱账号的所有规则和跟进", {
+    logger.info("Disabled all rules and follow-up for email accounts", {
       emailAccountCount: emailAccounts.length,
     });
 
@@ -691,7 +694,7 @@ export const adminCleanupDraftsAction = adminActionClient
     });
 
     if (emailAccounts.length === 0) {
-      throw new SafeError("未找到邮箱账号");
+      throw new SafeError("No email accounts found");
     }
 
     let totalDeleted = 0;

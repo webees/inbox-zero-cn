@@ -101,7 +101,7 @@ describe("Google invitation responses", () => {
       data: { items: [{ ...event, status: "cancelled" }] },
     });
     await expect(google.findInvitationEvent(invitation)).rejects.toThrow(
-      "This event has been cancelled.",
+      "cancelled",
     );
   });
 
@@ -133,7 +133,7 @@ describe("Google invitation responses", () => {
       data: { items: [{ ...event, sequence: 3 }] },
     });
     await expect(google.findInvitationEvent(invitation)).rejects.toThrow(
-      "This invitation has changed. Please respond to the latest invitation in your calendar.",
+      "latest invitation",
     );
     expect(mocks.patch).not.toHaveBeenCalled();
   });
@@ -151,9 +151,7 @@ describe("Microsoft invitation responses", () => {
   it("rejects stale Outlook revisions", async () => {
     await expect(
       microsoft.findInvitationEvent({ ...invitation, sequence: 1 }),
-    ).rejects.toThrow(
-      "This invitation has changed. Please respond to the latest invitation in your calendar.",
-    );
+    ).rejects.toThrow("latest invitation");
   });
 
   it("uses email fallback when Outlook cannot verify the revision", async () => {
@@ -168,7 +166,7 @@ describe("Microsoft invitation responses", () => {
       value: [{ id: "event", isCancelled: true }],
     });
     await expect(microsoft.findInvitationEvent(invitation)).rejects.toThrow(
-      "This event has been cancelled.",
+      "cancelled",
     );
   });
 

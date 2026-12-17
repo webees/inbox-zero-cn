@@ -44,7 +44,9 @@ describe("slack send helpers", () => {
     expect(mockPostMessage).toHaveBeenCalledWith(
       expect.objectContaining({
         channel: "C123",
-        text: expect.stringContaining("你可以在本渠道中 @提及 <@UAPP123>"),
+        text: expect.stringContaining(
+          "You can mention <@UAPP123> in this channel",
+        ),
         unfurl_links: false,
         unfurl_media: false,
       }),
@@ -93,7 +95,7 @@ describe("slack send helpers", () => {
     expect(mockPostMessage).toHaveBeenCalledWith(
       expect.objectContaining({
         channel: "C123",
-        text: expect.stringContaining("跟进：Project update"),
+        text: expect.stringContaining("Follow-up: Project update"),
         unfurl_links: false,
         unfurl_media: false,
       }),
@@ -142,7 +144,7 @@ describe("slack send helpers", () => {
     expect(mockPostMessage).toHaveBeenCalledWith(
       expect.objectContaining({
         channel: "U123",
-        text: expect.stringContaining("请把 <@UAPP123> 邀请进去"),
+        text: expect.stringContaining("invite <@UAPP123> there"),
         unfurl_links: false,
         unfurl_media: false,
       }),

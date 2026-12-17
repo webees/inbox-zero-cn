@@ -2,16 +2,11 @@ import type { MenuItemConstructorOptions } from "electron";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { configureDesktopApplicationMenu } from "./application-menu";
 
-const { app, BrowserWindow, Menu } = vi.hoisted(() => ({
+const { app, Menu } = vi.hoisted(() => ({
   app: {
     getVersion: vi.fn(() => "0.2.0"),
     setAboutPanelOptions: vi.fn(),
     showAboutPanel: vi.fn(),
-  },
-  BrowserWindow: class {
-    webContents = {
-      navigationHistory: { goBack: vi.fn(), goForward: vi.fn() },
-    };
   },
   Menu: {
     buildFromTemplate: vi.fn(
@@ -21,7 +16,7 @@ const { app, BrowserWindow, Menu } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("electron", () => ({ app, BrowserWindow, Menu }));
+vi.mock("electron", () => ({ app, Menu }));
 
 describe("desktop application menu", () => {
   beforeEach(() => {
@@ -33,6 +28,7 @@ describe("desktop application menu", () => {
     configureDesktopApplicationMenu({
       checkForUpdates,
       createWindow: vi.fn(),
+      getActiveContents: vi.fn(),
       openSettings: vi.fn(),
       recordDiagnostics: vi.fn(),
       platform: "win32",
@@ -43,10 +39,10 @@ describe("desktop application menu", () => {
     expect(Menu.setApplicationMenu).toHaveBeenCalledWith(template);
     const help = template.find((item) => item.role === "help");
     const submenu = help?.submenu as MenuItemConstructorOptions[];
-    const update = submenu.find((item) => item.label === "检查更新…");
+    const update = submenu.find((item) => item.label === "Check for Updates…");
     expect(update?.click).toBe(checkForUpdates);
 
-    const about = submenu.find((item) => item.label === "关于 Inbox Zero");
+    const about = submenu.find((item) => item.label === "About Inbox Zero");
     expect(about?.click).toEqual(expect.any(Function));
     about?.click?.({} as never, {} as never, {} as never);
 
@@ -62,6 +58,7 @@ describe("desktop application menu", () => {
     configureDesktopApplicationMenu({
       checkForUpdates: vi.fn(),
       createWindow,
+      getActiveContents: vi.fn(),
       openSettings: vi.fn(),
       recordDiagnostics: vi.fn(),
       platform: "darwin",
@@ -69,9 +66,9 @@ describe("desktop application menu", () => {
 
     const template: MenuItemConstructorOptions[] =
       Menu.buildFromTemplate.mock.results[0].value;
-    const file = template.find((item) => item.label === "文件");
+    const file = template.find((item) => item.label === "File");
     const submenu = file?.submenu as MenuItemConstructorOptions[];
-    const newWindow = submenu.find((item) => item.label === "新建窗口");
+    const newWindow = submenu.find((item) => item.label === "New Window");
     expect(newWindow?.accelerator).toBe("CommandOrControl+N");
     newWindow?.click?.({} as never, {} as never, {} as never);
     expect(createWindow).toHaveBeenCalledOnce();
@@ -82,6 +79,7 @@ describe("desktop application menu", () => {
     configureDesktopApplicationMenu({
       checkForUpdates,
       createWindow: vi.fn(),
+      getActiveContents: vi.fn(),
       openSettings: vi.fn(),
       recordDiagnostics: vi.fn(),
       updateReady: true,
@@ -92,7 +90,7 @@ describe("desktop application menu", () => {
       Menu.buildFromTemplate.mock.results[0].value;
     const appMenu = template.find((item) => item.label === "Inbox Zero");
     const submenu = appMenu?.submenu as MenuItemConstructorOptions[];
-    const update = submenu.find((item) => item.label === "重启以更新");
+    const update = submenu.find((item) => item.label === "Restart to Update");
     expect(update?.click).toBe(checkForUpdates);
   });
 
@@ -100,6 +98,7 @@ describe("desktop application menu", () => {
     configureDesktopApplicationMenu({
       checkForUpdates: vi.fn(),
       createWindow: vi.fn(),
+      getActiveContents: vi.fn(),
       openSettings: vi.fn(),
       recordDiagnostics: vi.fn(),
       downloadPercent: 42,
@@ -110,9 +109,9 @@ describe("desktop application menu", () => {
       Menu.buildFromTemplate.mock.results[0].value;
     const appMenu = template.find((item) => item.label === "Inbox Zero");
     const submenu = appMenu?.submenu as MenuItemConstructorOptions[];
-    expect(submenu.some((item) => item.label === "正在下载更新… 42%")).toBe(
-      true,
-    );
+    expect(
+      submenu.some((item) => item.label === "Downloading update… 42%"),
+    ).toBe(true);
   });
 
   it.each([
@@ -123,6 +122,7 @@ describe("desktop application menu", () => {
     configureDesktopApplicationMenu({
       checkForUpdates: vi.fn(),
       createWindow: vi.fn(),
+      getActiveContents: vi.fn(),
       openSettings: vi.fn(),
       recordDiagnostics,
       platform,
@@ -132,13 +132,13 @@ describe("desktop application menu", () => {
       Menu.buildFromTemplate.mock.results[0].value;
     const help = template.find((item) => item.role === "help");
     const submenu = help?.submenu as MenuItemConstructorOptions[];
-    const record = submenu.find((item) => item.label === "记录诊断信息…");
+    const record = submenu.find((item) => item.label === "Record Diagnostics…");
     expect(record?.click).toBe(recordDiagnostics);
   });
 
   it.each([
     { platform: "darwin", menu: "Inbox Zero" },
-    { platform: "win32", menu: "文件" },
+    { platform: "win32", menu: "File" },
   ] as const)("offers Settings with Cmd/Ctrl+, in the $menu menu on $platform", ({
     platform,
     menu,
@@ -147,6 +147,7 @@ describe("desktop application menu", () => {
     configureDesktopApplicationMenu({
       checkForUpdates: vi.fn(),
       createWindow: vi.fn(),
+      getActiveContents: vi.fn(),
       openSettings,
       recordDiagnostics: vi.fn(),
       platform,
@@ -156,7 +157,7 @@ describe("desktop application menu", () => {
       Menu.buildFromTemplate.mock.results[0].value;
     const parent = template.find((item) => item.label === menu);
     const submenu = parent?.submenu as MenuItemConstructorOptions[];
-    const settings = submenu.find((item) => item.label === "设置…");
+    const settings = submenu.find((item) => item.label === "Settings…");
     expect(settings?.accelerator).toBe("CommandOrControl+,");
     expect(settings?.click).toBe(openSettings);
   });
@@ -165,6 +166,7 @@ describe("desktop application menu", () => {
     configureDesktopApplicationMenu({
       checkForUpdates: vi.fn(),
       createWindow: vi.fn(),
+      getActiveContents: vi.fn(),
       openSettings: vi.fn(),
       recordDiagnostics: vi.fn(),
       platform: "darwin",
@@ -172,7 +174,7 @@ describe("desktop application menu", () => {
 
     const template: MenuItemConstructorOptions[] =
       Menu.buildFromTemplate.mock.results[0].value;
-    const edit = template.find((item) => item.label === "编辑");
+    const edit = template.find((item) => item.label === "Edit");
     const submenu = edit?.submenu as MenuItemConstructorOptions[];
     const pastePlain = submenu.find(
       (item) => item.role === "pasteAndMatchStyle",
@@ -180,10 +182,18 @@ describe("desktop application menu", () => {
     expect(pastePlain?.accelerator).toBe("CommandOrControl+Shift+V");
   });
 
-  it("navigates the focused window's history with Cmd/Ctrl+[ and Cmd/Ctrl+]", () => {
+  it("navigates the focused window's active tab with Cmd/Ctrl+[ and Cmd/Ctrl+]", () => {
+    const window = {};
+    const contents = {
+      navigationHistory: { goBack: vi.fn(), goForward: vi.fn() },
+    };
+    const getActiveContents = vi.fn((target: unknown) =>
+      target === window ? contents : undefined,
+    );
     configureDesktopApplicationMenu({
       checkForUpdates: vi.fn(),
       createWindow: vi.fn(),
+      getActiveContents: getActiveContents as never,
       openSettings: vi.fn(),
       recordDiagnostics: vi.fn(),
       platform: "darwin",
@@ -191,19 +201,16 @@ describe("desktop application menu", () => {
 
     const template: MenuItemConstructorOptions[] =
       Menu.buildFromTemplate.mock.results[0].value;
-    const view = template.find((item) => item.label === "视图");
+    const view = template.find((item) => item.label === "View");
     const submenu = view?.submenu as MenuItemConstructorOptions[];
-    const back = submenu.find((item) => item.label === "后退");
-    const forward = submenu.find((item) => item.label === "前进");
+    const back = submenu.find((item) => item.label === "Back");
+    const forward = submenu.find((item) => item.label === "Forward");
     expect(back?.accelerator).toBe("CommandOrControl+[");
     expect(forward?.accelerator).toBe("CommandOrControl+]");
 
-    const window = new BrowserWindow();
     back?.click?.({} as never, window as never, {} as never);
-    expect(window.webContents.navigationHistory.goBack).toHaveBeenCalledOnce();
+    expect(contents.navigationHistory.goBack).toHaveBeenCalledOnce();
     forward?.click?.({} as never, window as never, {} as never);
-    expect(
-      window.webContents.navigationHistory.goForward,
-    ).toHaveBeenCalledOnce();
+    expect(contents.navigationHistory.goForward).toHaveBeenCalledOnce();
   });
 });

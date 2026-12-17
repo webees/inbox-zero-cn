@@ -7,7 +7,7 @@ describe("mapRulesToExtensionTabs", () => {
   it("maps extension-supported labels to built-in tabs", () => {
     const rules = [
       getRule("sync github", [getAction({ label: "GitHub" })]),
-      getRule("sync team", [getAction({ label: "团队" })]),
+      getRule("sync team", [getAction({ label: "Team" })]),
       getRule("sync stripe", [getAction({ label: "Stripe" })]),
     ];
 
@@ -15,7 +15,7 @@ describe("mapRulesToExtensionTabs", () => {
       {
         type: "enable_default",
         tabId: "team",
-        displayLabel: "团队",
+        displayLabel: "Team",
       },
       {
         type: "enable_default",
@@ -46,30 +46,30 @@ describe("mapRulesToExtensionTabs", () => {
 
   it("normalizes built-in labels before lookup and dedupe", () => {
     const rules = [
-      getRule("sync lowercase team", [getAction({ label: " 团队 " })]),
-      getRule("skip duplicate team", [getAction({ label: "团队" })]),
+      getRule("sync lowercase team", [getAction({ label: " team " })]),
+      getRule("skip duplicate team", [getAction({ label: "TEAM" })]),
     ];
 
     expect(mapRulesToExtensionTabs(rules)).toEqual([
       {
         type: "enable_default",
         tabId: "team",
-        displayLabel: "团队",
+        displayLabel: "Team",
       },
     ]);
   });
 
   it("dedupes built-in labels that only differ by punctuation", () => {
     const rules = [
-      getRule("sync follow up", [getAction({ label: "跟进" })]),
-      getRule("skip duplicate follow-up", [getAction({ label: "跟进-" })]),
+      getRule("sync follow up", [getAction({ label: "Follow up" })]),
+      getRule("skip duplicate follow-up", [getAction({ label: "Follow-up" })]),
     ];
 
     expect(mapRulesToExtensionTabs(rules)).toEqual([
       {
         type: "enable_default",
         tabId: "follow-up",
-        displayLabel: "跟进",
+        displayLabel: "Follow-up",
       },
     ]);
   });
@@ -109,16 +109,16 @@ describe("mapRulesToExtensionTabs", () => {
 
     expect(mapRulesToExtensionTabs(rules)).toEqual([
       {
-        type: "enable_default",
-        tabId: "github",
-        displayLabel: "GitHub",
-      },
-      {
         type: "add_custom",
         label: "Newsletter",
         icon: "🏷️",
         query: "label:newsletter",
         displayLabel: "Newsletter",
+      },
+      {
+        type: "enable_default",
+        tabId: "github",
+        displayLabel: "GitHub",
       },
     ]);
   });

@@ -25,6 +25,7 @@ import {
 } from "@/utils/messaging/routes";
 import { isMessagingChannelOperational } from "@/utils/messaging/channel-validity";
 import prisma from "@/utils/prisma";
+import { pluralize } from "@/utils/string";
 import {
   getFollowUpCopy,
   normalizeFollowUpText,
@@ -101,10 +102,13 @@ export async function sendFollowUpNotification({
     );
     if (!route) continue;
     if (!isMessagingChannelOperational(channel)) {
-      logger.warn("消息渠道无效，跳过跟进通知", {
-        messagingChannelId: channel.id,
-        provider: channel.provider,
-      });
+      logger.warn(
+        "Skipping follow-up notification for invalid messaging channel",
+        {
+          messagingChannelId: channel.id,
+          provider: channel.provider,
+        },
+      );
       continue;
     }
 
@@ -150,7 +154,7 @@ export async function sendFollowUpNotification({
   const deliveries: FollowUpNotificationDelivery[] = [];
   for (const result of results) {
     if (result.status === "rejected") {
-      logger.error("跟进投递渠道失败", {
+      logger.error("Follow-up delivery channel failed", {
         reason: result.reason,
       });
       continue;
@@ -181,7 +185,7 @@ async function sendFollowUpViaSlack({
   });
 
   if (!destination) {
-    logger.warn("跟进通知未能解析出 Slack 目标");
+    logger.warn("No Slack destination resolved for follow-up notification");
     return null;
   }
 
@@ -244,13 +248,13 @@ async function sendFollowUpViaTelegram({
     route.targetId || channel.teamId || channel.providerUserId;
 
   if (!destination) {
-    logger.warn("跟进通知未能解析出 Telegram 目标");
+    logger.warn("No Telegram destination resolved for follow-up notification");
     return null;
   }
 
   const telegramAdapter = getMessagingAdapterRegistry().typedAdapters.telegram;
   if (!telegramAdapter) {
-    throw new Error("未配置 Telegram 适配器");
+    throw new Error("Telegram adapter is not configured");
   }
 
   const threadId = await telegramAdapter.openDM(destination);
@@ -282,14 +286,14 @@ function formatFollowUpText({
     getFollowUpCopy(trackerType);
 
   const lines = [
-    `${emoji} 跟进提醒 — ${directionLine}`,
+    `${emoji} Follow-up nudge — ${directionLine}`,
     normalizeFollowUpText(subject),
-    `${counterpartyPrefix} ${normalizeFollowUpText(counterpartyName)} <${counterpartyEmail}> · ${daysSinceSent} 天前`,
+    `${counterpartyPrefix} ${normalizeFollowUpText(counterpartyName)} <${counterpartyEmail}> · ${daysSinceSent} ${pluralize(daysSinceSent, "day")} ago`,
   ];
 
   const formattedSnippet = snippet ? formatQuotedSnippet(snippet) : "";
   if (formattedSnippet) lines.push(formattedSnippet);
-  if (threadLink) lines.push(`打开：${threadLink}`);
+  if (threadLink) lines.push(`Open: ${threadLink}`);
 
   return lines.join("\n");
 }
@@ -312,7 +316,7 @@ function buildTelegramFollowUpCard({
       [
         directionLine,
         normalizeFollowUpText(subject),
-        `${counterpartyPrefix} ${normalizeFollowUpText(counterpartyName)} <${counterpartyEmail}> · ${daysSinceSent} 天前`,
+        `${counterpartyPrefix} ${normalizeFollowUpText(counterpartyName)} <${counterpartyEmail}> · ${daysSinceSent} ${pluralize(daysSinceSent, "day")} ago`,
       ].join("\n\n"),
     ),
   ];
@@ -322,7 +326,7 @@ function buildTelegramFollowUpCard({
     : "";
 
   if (formattedSnippet) {
-    children.push(CardText(`${snippetLabel}：\n${formattedSnippet}`));
+    children.push(CardText(`${snippetLabel}:\n${formattedSnippet}`));
   }
 
   children.push(
@@ -330,21 +334,21 @@ function buildTelegramFollowUpCard({
       ...(threadLink
         ? [
             LinkButton({
-              label: threadLinkLabel ?? "打开邮件",
+              label: threadLinkLabel ?? "Open email",
               url: threadLink,
             }),
           ]
         : []),
       Button({
         id: FOLLOW_UP_MARK_DONE_ACTION_ID,
-        label: "标记完成",
+        label: "Mark done",
         value: trackerId,
       }),
     ]),
   );
 
   return Card({
-    title: `${emoji} 跟进提醒`,
+    title: `${emoji} Follow-up nudge`,
     children,
   });
 }

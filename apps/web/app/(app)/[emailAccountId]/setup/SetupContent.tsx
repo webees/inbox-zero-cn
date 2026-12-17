@@ -311,18 +311,18 @@ function Checklist({
         );
 
         if (result?.serverError || result?.validationErrors) {
-          toastError({ description: t`跳过此步骤失败` });
+          toastError({ description: t`Failed to skip this step` });
           return;
         }
 
         onSetupProgressChanged(stepKey);
       } catch (error) {
-        logger.warn("跳过设置步骤失败", {
+        logger.warn("Setup step dismissal failed", {
           stepKey,
-          error: error instanceof Error ? error.message : "未知错误",
+          error: error instanceof Error ? error.message : "Unknown error",
         });
         toastError({
-          description: t`跳过此步骤失败，请重试。`,
+          description: t`Failed to skip this step. Please try again.`,
         });
       } finally {
         setPendingStep(null);
@@ -340,12 +340,12 @@ function Checklist({
       <div className="border-b border-border p-4">
         <div className="flex items-center justify-between">
           <h2 className="font-semibold text-foreground">
-            <Trans>完成设置</Trans>
+            <Trans>Complete your setup</Trans>
           </h2>
           <div className="flex items-center gap-3">
             <span className="text-sm text-muted-foreground hidden sm:block">
               <Trans>
-                已完成 {completedCount} 项，共 {totalSteps} 项
+                {completedCount} of {totalSteps} completed
               </Trans>
             </span>
             <div className="h-2 w-32 overflow-hidden rounded-full bg-muted">
@@ -362,10 +362,10 @@ function Checklist({
         <StepItem
           href={prefixPath(emailAccountId, "/mail")}
           icon={<MailIcon size={18} />}
-          title={t`体验 ${BRAND_NAME} 邮件应用`}
-          timeEstimate={t`1 分钟`}
+          title={t`Try the ${BRAND_NAME} email app`}
+          timeEstimate={t`1 minute`}
           completed={isEmailAppOpened}
-          actionText={t`打开`}
+          actionText={t`Open`}
           onMarkDone={() => handleMarkStepDone("emailApp")}
           showMarkDone
           markDoneDisabled={pendingStep !== null}
@@ -376,10 +376,10 @@ function Checklist({
       <StepItem
         href={getOnboardingStepHref(emailAccountId, STEP_KEYS.LABELS)}
         icon={<BotIcon size={18} />}
-        title={t`设置你的个人助手`}
-        timeEstimate={t`5 分钟`}
+        title={t`Set up your Personal Assistant`}
+        timeEstimate={t`5 minutes`}
         completed={isAiAssistantConfigured}
-        actionText={t`设置`}
+        actionText={t`Set up`}
         onMarkDone={() => handleMarkStepDone("aiAssistant")}
         showMarkDone
         markDoneDisabled={pendingStep !== null}
@@ -389,10 +389,10 @@ function Checklist({
       <StepItem
         href={prefixPath(emailAccountId, "/bulk-unsubscribe")}
         icon={<ArchiveIcon size={18} />}
-        title={t`退订你不再阅读的新闻简报`}
-        timeEstimate={t`2 分钟`}
+        title={t`Unsubscribe from a newsletter you don't read`}
+        timeEstimate={t`2 minutes`}
         completed={isBulkUnsubscribeConfigured}
-        actionText={t`查看`}
+        actionText={t`View`}
         onMarkDone={() => handleMarkStepDone("bulkUnsubscribe")}
         showMarkDone
         markDoneDisabled={pendingStep !== null}

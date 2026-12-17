@@ -1,6 +1,6 @@
 import {
   app,
-  BrowserWindow,
+  type BaseWindow,
   clipboard,
   type ContextMenuParams,
   Menu,
@@ -39,7 +39,13 @@ type ContextMenuParamsInput = Pick<
 
 export function installDesktopContextMenu(
   contents: WebContents,
-  { openExternal }: { openExternal: (url: string) => void },
+  {
+    getWindow,
+    openExternal,
+  }: {
+    getWindow: () => BaseWindow | undefined;
+    openExternal: (url: string) => void;
+  },
 ) {
   const actions: ContextMenuActions = {
     copyText: (text) => clipboard.writeText(text),
@@ -62,7 +68,7 @@ export function installDesktopContextMenu(
     });
     if (template.length === 0) return;
     Menu.buildFromTemplate(template).popup({
-      window: BrowserWindow.fromWebContents(contents) ?? undefined,
+      window: getWindow(),
       frame: params.frame ?? undefined,
     });
   });
@@ -90,9 +96,9 @@ export function buildDesktopContextMenuTemplate(
     sections.push([
       ...(suggestions.length > 0
         ? suggestions
-        : [{ label: "未找到建议", enabled: false }]),
+        : [{ label: "No Guesses Found", enabled: false }]),
       {
-        label: "添加到词典",
+        label: "Add to Dictionary",
         click: () => actions.addToDictionary(params.misspelledWord),
       },
     ]);
@@ -104,13 +110,13 @@ export function buildDesktopContextMenuTemplate(
       ...(isMac
         ? [
             {
-              label: `查询 ${quoted}`,
+              label: `Look Up ${quoted}`,
               click: actions.lookUpSelection,
             },
           ]
         : []),
       {
-        label: `使用 Google 搜索 ${quoted}`,
+        label: `Search with Google for ${quoted}`,
         click: () =>
           actions.openExternal(
             `https://www.google.com/search?q=${encodeURIComponent(selection)}`,
@@ -144,7 +150,7 @@ export function buildDesktopContextMenuTemplate(
     if (isMac || platform === "win32") {
       sections.push([
         {
-          label: isMac ? "表情符号与符号" : "表情符号",
+          label: isMac ? "Emoji & Symbols" : "Emoji",
           click: actions.showEmojiPanel,
         },
       ]);
@@ -157,7 +163,7 @@ export function buildDesktopContextMenuTemplate(
     sections.push([
       { role: "shareMenu", sharingItem: { texts: [selection] } },
       {
-        label: "语音",
+        label: "Speech",
         submenu: [{ role: "startSpeaking" }, { role: "stopSpeaking" }],
       },
     ]);
@@ -166,7 +172,7 @@ export function buildDesktopContextMenuTemplate(
   if (isDevelopment) {
     sections.push([
       {
-        label: "检查元素",
+        label: "Inspect Element",
         click: () => actions.inspectElementAt(params.x, params.y),
       },
     ]);
@@ -189,7 +195,7 @@ function buildLinkSection(
     return address
       ? [
           {
-            label: "复制邮箱地址",
+            label: "Copy Email Address",
             click: () => actions.copyText(address),
           },
         ]
@@ -199,17 +205,17 @@ function buildLinkSection(
   if (url.protocol === "tel:") {
     const phone = safeDecode(url.pathname);
     return phone
-      ? [{ label: "复制电话号码", click: () => actions.copyText(phone) }]
+      ? [{ label: "Copy Phone Number", click: () => actions.copyText(phone) }]
       : [];
   }
 
   if (url.protocol !== "http:" && url.protocol !== "https:") return [];
   return [
     {
-      label: "在浏览器中打开链接",
+      label: "Open Link in Browser",
       click: () => actions.openExternal(linkURL),
     },
-    { label: "复制链接", click: () => actions.copyText(linkURL) },
+    { label: "Copy Link", click: () => actions.copyText(linkURL) },
   ];
 }
 
@@ -223,19 +229,19 @@ function buildImageSection(
     ...(isSaveable
       ? [
           {
-            label: "图像另存为…",
+            label: "Save Image As…",
             click: () => actions.saveUrl(params.srcURL),
           },
         ]
       : []),
     {
-      label: "复制图像",
+      label: "Copy Image",
       click: () => actions.copyImageAt(params.x, params.y),
     },
     ...(hasRemoteSource
       ? [
           {
-            label: "复制图像地址",
+            label: "Copy Image Address",
             click: () => actions.copyText(params.srcURL),
           },
         ]

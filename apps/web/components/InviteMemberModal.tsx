@@ -72,7 +72,7 @@ export function InviteMemberModal({
         (trigger ?? (
           <DialogTrigger asChild>
             <Button size="sm">
-              <Trans>邀请成员</Trans>
+              <Trans>Invite Members</Trans>
             </Button>
           </DialogTrigger>
         ))}
@@ -80,12 +80,12 @@ export function InviteMemberModal({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>
-            <Trans>邀请队友</Trans>
+            <Trans>Invite teammates</Trans>
           </DialogTitle>
           <DialogDescription>
             {organizationId
-              ? t`我们会给每位队友发送一封包含加入组织链接的电子邮件。链接将在两周后失效。`
-              : t`输入电子邮件地址以邀请团队成员。`}
+              ? t`We'll send each teammate an email with a link to join your organization. The link expires in two weeks.`
+              : t`Enter email addresses to invite team members.`}
           </DialogDescription>
         </DialogHeader>
 
@@ -144,7 +144,7 @@ function InviteForm({
       .filter((i) => i.email.length > 0);
 
     if (filled.length === 0) {
-      toastError({ description: t`请至少输入一个电子邮件地址` });
+      toastError({ description: t`Please enter at least one email address` });
       return;
     }
 
@@ -155,7 +155,7 @@ function InviteForm({
 
     if (result?.serverError) {
       toastError({
-        title: t`发送邀请时出错`,
+        title: t`Error sending invitations`,
         description: result.serverError,
       });
       return;
@@ -218,10 +218,10 @@ function InviteForm({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="member">
-                    <Trans>成员</Trans>
+                    <Trans>Member</Trans>
                   </SelectItem>
                   <SelectItem value="admin">
-                    <Trans>管理员</Trans>
+                    <Trans>Admin</Trans>
                   </SelectItem>
                 </SelectContent>
               </Select>
@@ -232,7 +232,7 @@ function InviteForm({
               size="icon"
               onClick={() => remove(index)}
               disabled={fields.length === 1}
-              aria-label={t`移除邀请`}
+              aria-label={t`Remove invitation`}
             >
               <XIcon className="size-4" />
             </Button>
@@ -248,17 +248,17 @@ function InviteForm({
         className="px-2 -ml-2"
       >
         <PlusIcon className="size-4 mr-2" />
-        <Trans>添加另一个电子邮件地址</Trans>
+        <Trans>Add another email</Trans>
       </Button>
 
       <DialogFooter>
         <DialogClose asChild>
           <Button variant="outline">
-            <Trans>取消</Trans>
+            <Trans>Cancel</Trans>
           </Button>
         </DialogClose>
         <Button type="submit" loading={isSubmitting}>
-          <Trans>发送邀请</Trans>
+          <Trans>Send invites</Trans>
         </Button>
       </DialogFooter>
     </form>
@@ -283,7 +283,14 @@ function CreateOrgAndInviteForm({
 
   const handleSubmit = useCallback(async () => {
     if (emails.length === 0) {
-      toastError({ description: t`请至少输入一个电子邮件地址` });
+      toastError({ description: t`Please enter at least one email address` });
+      return;
+    }
+
+    if (emails.length > MAX_BULK_INVITES) {
+      toastError({
+        description: t`You can invite up to ${MAX_BULK_INVITES} people at a time`,
+      });
       return;
     }
 
@@ -297,7 +304,7 @@ function CreateOrgAndInviteForm({
 
     if (result?.serverError) {
       toastError({
-        description: t`创建组织并发送邀请失败`,
+        description: t`Failed to create organization and send invitations`,
       });
     } else if (result?.data) {
       const successCount = result.data.results.filter((r) => r.success).length;
@@ -326,17 +333,17 @@ function CreateOrgAndInviteForm({
         value={emails}
         onChange={handleEmailsChange}
         validate={(email) =>
-          isValidEmail(email) ? null : t`请输入有效的电子邮件地址`
+          isValidEmail(email) ? null : t`Please enter a valid email address`
         }
-        label={t`电子邮件地址`}
+        label={t`Email addresses`}
         id="email-input"
-        placeholder={t`输入电子邮件地址，用逗号分隔`}
+        placeholder={t`Enter email addresses separated by commas`}
       />
 
       <DialogFooter>
         <DialogClose asChild>
           <Button variant="outline">
-            <Trans>取消</Trans>
+            <Trans>Cancel</Trans>
           </Button>
         </DialogClose>
         <Button

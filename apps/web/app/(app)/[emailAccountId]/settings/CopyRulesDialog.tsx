@@ -176,17 +176,20 @@ export function CopyRulesDialog({
       <DialogContent className="max-w-md">
         <DialogHeader className="pr-6">
           <DialogTitle className="break-words">
-            <Trans>将规则转移到 {targetAccountEmail}</Trans>
+            <Trans>Transfer rules to {targetAccountEmail}</Trans>
           </DialogTitle>
           <DialogDescription>
-            <Trans>选择要从中转移规则的账号。名称相同的规则将被替换。</Trans>
+            <Trans>
+              Select an account to transfer rules from. Rules with matching
+              names will be replaced.
+            </Trans>
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div>
             <span className="text-sm font-medium">
-              <Trans>转移自</Trans>
+              <Trans>Transfer from</Trans>
             </span>
             <Select
               value={selectedSourceId}
@@ -196,7 +199,7 @@ export function CopyRulesDialog({
               }}
             >
               <SelectTrigger className="mt-1.5">
-                <SelectValue placeholder={t`选择源账号`} />
+                <SelectValue placeholder={t`Select source account`} />
               </SelectTrigger>
               <SelectContent>
                 {sourceAccounts.map((account) => (
@@ -227,12 +230,12 @@ export function CopyRulesDialog({
                                 allSelected || (someSelected && "indeterminate")
                               }
                               onCheckedChange={handleSelectAll}
-                              aria-label={t`全选`}
+                              aria-label={t`Select all`}
                             />
                           </div>
                         </TableHead>
                         <TableHead>
-                          <Trans>规则</Trans>
+                          <Trans>Rule</Trans>
                         </TableHead>
                       </TableRow>
                     </TableHeader>
@@ -246,7 +249,7 @@ export function CopyRulesDialog({
                                 onCheckedChange={(checked) =>
                                   handleToggleRule(rule.id, !!checked)
                                 }
-                                aria-label={t`选择 ${rule.name}`}
+                                aria-label={t`Select ${rule.name}`}
                               />
                             </div>
                           </TableCell>
@@ -259,14 +262,14 @@ export function CopyRulesDialog({
                   </Table>
                   <div className="border-t bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
                     {t`${plural(selectedRuleIds.size, {
-                      one: `已选择 # 个，共 ${ruleCount} 个`,
-                      other: `已选择 # 个，共 ${ruleCount} 个`,
+                      one: `# of ${ruleCount} selected`,
+                      other: `# of ${ruleCount} selected`,
                     })}`}
                   </div>
                 </div>
               ) : (
                 <MutedText className="py-4 text-center">
-                  <Trans>{selectedSource?.email} 中未找到规则</Trans>
+                  <Trans>No rules found in {selectedSource?.email}</Trans>
                 </MutedText>
               )}
             </LoadingContent>
@@ -275,7 +278,7 @@ export function CopyRulesDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={() => handleOpenChange(false)}>
-            <Trans>取消</Trans>
+            <Trans>Cancel</Trans>
           </Button>
           <Button
             onClick={handleCopy}
@@ -284,10 +287,10 @@ export function CopyRulesDialog({
           >
             {selectedRuleIds.size > 0
               ? t`${plural(selectedRuleIds.size, {
-                  one: "转移 # 条规则",
-                  other: "转移 # 条规则",
+                  one: "Transfer # rule",
+                  other: "Transfer # rules",
                 })}`
-              : t`转移规则`}
+              : t`Transfer rules`}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -19,7 +19,7 @@ export function LabelCombobox({
     id: string | null;
     name: string | null;
   };
-  onChangeValue: (value: string) => void;
+  onChangeValue: (label: { id: string; name: string }) => void;
   userLabels: EmailLabel[];
   isLoading: boolean;
   mutate: () => Promise<unknown>;
@@ -38,13 +38,16 @@ export function LabelCombobox({
         label: label.name || "",
       }))}
       value={value.id || ""}
-      onChangeValue={onChangeValue}
+      onChangeValue={(id) => {
+        const label = userLabels.find((label) => label.id === id);
+        onChangeValue({ id, name: label?.name ?? "" });
+      }}
       search={search}
       onSearch={setSearch}
-      placeholder={selectedLabel?.name || "选择标签"}
+      placeholder={selectedLabel?.name || "Select a label"}
       emptyText={
         <div>
-          <div>暂无标签</div>
+          <div>No labels</div>
           {search && (
             <Button
               className="mt-2"
@@ -63,18 +66,21 @@ export function LabelCombobox({
 
                     setSearch("");
 
-                    // 自动选中新建的标签
+                    // Auto-select the newly created label
                     if (res?.data?.id) {
-                      onChangeValue(res.data.id);
+                      onChangeValue({
+                        id: res.data.id,
+                        name: res.data.name || searchValue,
+                      });
                     }
 
                     return res;
                   },
                   {
-                    loading: `正在创建标签“${searchValue}”...`,
-                    success: `已创建标签“${searchValue}”`,
+                    loading: `Creating label "${searchValue}"...`,
+                    success: `Created label "${searchValue}"`,
                     error: (errorMessage: unknown) =>
-                      `创建标签“${searchValue}”时出错：${
+                      `Error creating label "${searchValue}": ${
                         errorMessage instanceof Error
                           ? errorMessage.message
                           : String(errorMessage)
@@ -83,7 +89,7 @@ export function LabelCombobox({
                 );
               }}
             >
-              {`创建“${search}”标签`}
+              {`Create "${search}" label`}
             </Button>
           )}
         </div>
