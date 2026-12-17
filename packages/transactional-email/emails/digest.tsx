@@ -135,7 +135,7 @@ export default function DigestEmail(props: DigestEmailProps) {
         </div>
       );
     } else {
-      // Single line content
+      // 单行内容
       return (
         <Text className="text-[14px] text-gray-800 mt-[4px] mb-0 leading-[1.5]">
           {contentText}
@@ -164,7 +164,7 @@ export default function DigestEmail(props: DigestEmailProps) {
                   <span className={`${colors.text} font-semibold`}>
                     {ruleNames?.[categoryKey] || categoryKey}
                   </span>
-                  {" from "}
+                  {" 来自 "}
                   {categoryData.senders.map((sender, index) => {
                     if (index === 0) {
                       return sender;
@@ -172,7 +172,7 @@ export default function DigestEmail(props: DigestEmailProps) {
                       return `, ${sender}`;
                     }
                   })}
-                  {categoryData.count > 5 && " and more"}
+                  {categoryData.count > 5 && " 等"}
                 </Text>
               </div>
             </div>
@@ -220,7 +220,7 @@ export default function DigestEmail(props: DigestEmailProps) {
               <span className={`${colors.text} font-semibold`}>
                 {ruleNames?.[categoryKey] || categoryKey}
               </span>
-              {" from "}
+              {" 来自 "}
               {categoryData.senders.map((sender, index) => {
                 if (index === 0) {
                   return sender;
@@ -228,7 +228,7 @@ export default function DigestEmail(props: DigestEmailProps) {
                   return `, ${sender}`;
                 }
               })}
-              {categoryData.count > 5 && " and more"}
+              {categoryData.count > 5 && " 等"}
             </Text>
           </div>
         </div>
@@ -260,10 +260,10 @@ export default function DigestEmail(props: DigestEmailProps) {
               </Text>
 
               <Heading className="my-4 text-4xl font-medium leading-tight">
-                Your Digest
+                你的邮件摘要
               </Heading>
               <Text className="mb-8 text-lg leading-8">
-                Here's a summary of what's happened in your inbox.
+                以下是收件箱动态摘要。
               </Text>
             </Section>
 
@@ -286,10 +286,10 @@ export default function DigestEmail(props: DigestEmailProps) {
             ) : (
               <Section className="mb-8 text-center">
                 <Text className="text-gray-500 text-lg">
-                  No emails to summarize in this digest.
+                  此邮件摘要中没有需要总结的邮件。
                 </Text>
                 <Text className="text-gray-400 text-sm mt-2">
-                  We'll send you a summary when there are emails to report.
+                  有需要汇报的邮件时，我们会向你发送摘要。
                 </Text>
               </Section>
             )}
@@ -325,15 +325,13 @@ DigestEmail.PreviewProps = {
   newsletter: [
     {
       from: "Morning Brew",
-      subject: "🔥 Today's top business stories",
-      content:
-        "Apple unveils Vision Pro 2 with 40% lighter design and $2,499 price tag",
+      subject: "🔥 今日热门商业新闻",
+      content: "Apple 发布 Vision Pro 2，设计减轻 40%，售价 2,499 美元",
     },
     {
       from: "The New York Times",
-      subject: "Breaking News: Latest developments",
-      content:
-        "Fed signals potential rate cuts as inflation shows signs of cooling to 3.2%",
+      subject: "突发新闻：最新进展",
+      content: "通胀显现降温迹象至 3.2%，美联储释放可能降息的信号",
     },
     {
       from: "Product Hunt Daily",
@@ -343,230 +341,227 @@ DigestEmail.PreviewProps = {
     },
     {
       from: "TechCrunch",
-      subject: "Startup funding roundup: Q1 2024",
-      content: "AI startups raised $12B in Q1, up 45% from last year",
+      subject: "初创公司融资汇总：2024 年第一季度",
+      content: "AI 初创公司在第一季度融资 120 亿美元，同比增长 45%",
     },
     {
       from: "The Verge",
-      subject: "CES 2024: The best gadgets and announcements",
-      content: "Samsung unveils transparent MicroLED displays",
+      subject: "CES 2024：最佳设备和发布消息",
+      content: "Samsung 发布透明 MicroLED 显示屏",
     },
     {
       from: "Ars Technica",
-      subject: "SpaceX Starship achieves orbital milestone",
-      content: "Successful launch and landing of Starship prototype",
+      subject: "SpaceX Starship 达成轨道里程碑",
+      content: "Starship 原型机成功发射并着陆",
     },
     {
       from: "Wired",
-      subject: "The future of quantum computing",
-      content: "IBM reaches 1,000+ qubit milestone",
+      subject: "量子计算的未来",
+      content: "IBM 突破 1,000 多个量子比特的里程碑",
     },
     {
       from: "MIT Technology Review",
-      subject: "Climate tech innovations to watch",
-      content: "Direct air capture technology breakthrough",
+      subject: "值得关注的气候科技创新",
+      content: "直接空气捕获技术取得突破",
     },
   ],
   receipt: [
     {
       from: "Amazon",
-      subject: "Order #123-4567890-1234567",
-      content: "Your order has been delivered to your doorstep.",
+      subject: "订单 #123-4567890-1234567",
+      content: "你的订单已送达门口。",
     },
     {
       from: "Uber Eats",
-      subject: "Your food is on the way!",
-      content: "Estimated delivery: 15-20 minutes",
+      subject: "你的餐食正在路上！",
+      content: "预计送达：15-20 分钟",
     },
     {
       from: "Netflix",
-      subject: "Payment received for Netflix subscription",
-      content: "Amount: $15.99\nNext billing date: March 15, 2024",
+      subject: "已收到 Netflix 订阅付款",
+      content: "金额：15.99 美元\n下次扣款日期：2024 年 3 月 15 日",
     },
     {
       from: "Spotify",
-      subject: "Premium subscription renewed",
-      content:
-        "Your Spotify Premium subscription has been renewed for $9.99/month.",
+      subject: "Premium 订阅已续订",
+      content: "你的 Spotify Premium 订阅已续订，每月 9.99 美元。",
     },
     {
       from: "Apple",
-      subject: "iCloud storage payment",
-      content: "iCloud+ 50GB plan renewed for $0.99/month.",
+      subject: "iCloud 存储付款",
+      content: "iCloud+ 50GB 套餐已续订，每月 0.99 美元。",
     },
     {
       from: "Starbucks",
-      subject: "Receipt for your purchase",
-      content: "Location: Downtown Store, Total: $18.75",
+      subject: "你的购买收据",
+      content: "地点：市中心门店，总计：18.75 美元",
     },
     {
       from: "Target",
-      subject: "Order confirmation #TGT-789456",
+      subject: "订单确认 #TGT-789456",
       content:
-        "Order total: $67.89\nItems: 5 items\nEstimated delivery: Tomorrow\nTracking: UPS 1Z999AA1234567890",
+        "订单总计：67.89 美元\n商品：5 件\n预计送达：明天\n物流：UPS 1Z999AA1234567890",
     },
     {
       from: "DoorDash",
-      subject: "Your delivery is complete",
+      subject: "你的配送已完成",
       content:
-        "Restaurant: Thai Palace\nOrder: Pad Thai, Spring Rolls, Thai Iced Tea\nTotal: $32.45\nTip: $5.00",
+        "餐厅：Thai Palace\n订单：Pad Thai、春卷、泰式冰茶\n总计：32.45 美元\n小费：5.00 美元",
     },
     {
       from: "Walmart",
-      subject: "Online order shipped",
+      subject: "线上订单已发货",
       content:
-        "Order #WM-456789\nItems: 3 items\nTotal: $89.99\nCarrier: FedEx\nTracking: 123456789012",
+        "订单 #WM-456789\n商品：3 件\n总计：89.99 美元\n承运商：FedEx\n物流：123456789012",
     },
     {
       from: "Costco",
-      subject: "Monthly membership renewal",
+      subject: "月度会员续费",
       content:
-        "Executive Membership renewed\nAnnual fee: $120.00\nNext renewal: March 15, 2025\nBenefits: 2% cashback, travel discounts",
+        "Executive Membership 已续订\n年费：120.00 美元\n下次续费：2025 年 3 月 15 日\n权益：2% 返现、旅行折扣",
     },
   ],
   marketing: [
     {
       from: "Spotify",
-      subject: "Limited offer: 3 months premium for $0.99",
-      content: "Upgrade your music experience with this exclusive deal",
+      subject: "限时优惠：3 个月 Premium 仅需 0.99 美元",
+      content: "通过此独家优惠升级你的音乐体验",
     },
     {
       from: "Nike",
-      subject: "JUST IN: New Summer Collection 🔥",
-      content: "Be the first to shop our latest styles before they sell out",
+      subject: "新品上市：全新夏季系列 🔥",
+      content: "抢先选购我们的最新款式，售完即止",
     },
     {
       from: "Airbnb",
-      subject: "Weekend getaway ideas near you",
-      content: "Discover unique stays within a 2-hour drive from your location",
+      subject: "附近的周末度假灵感",
+      content: "探索距离你 2 小时车程内的独特住宿",
     },
   ],
   calendar: [
     {
       from: "Sarah Johnson",
-      subject: "Team Weekly Sync",
+      subject: "团队每周同步会",
       content:
-        "Title: Team Weekly Sync\nDate: Tomorrow, 10:00 AM - 11:00 AM • Meeting Room 3 / Zoom",
+        "标题：团队每周同步会\n日期：明天上午 10:00 - 11:00 • 3 号会议室 / Zoom",
     },
     {
       from: "Michael Chen",
-      subject: "Quarterly Review",
+      subject: "季度回顾",
       content:
-        "Title: Quarterly Review\nDate: Friday, May 26, 2:00 PM - 4:00 PM • Conference Room A",
+        "标题：季度回顾\n日期：5 月 26 日星期五下午 2:00 - 4:00 • A 会议室",
     },
     {
       from: "Personal Calendar",
-      subject: "Dentist Appointment",
+      subject: "牙医预约",
       content:
-        "Title: Dentist Appointment\nDate: Monday, May 29, 9:30 AM • Downtown Dental Clinic",
+        "标题：牙医预约\n日期：5 月 29 日星期一上午 9:30 • 市中心牙科诊所",
     },
   ],
   coldEmail: [
     {
       from: "David Williams",
-      subject: "Partnership opportunity for your business",
+      subject: "为你的业务提供合作机会",
       content: "Growth Solutions Inc.",
     },
     {
       from: "Jennifer Lee",
-      subject: "Request for a quick call this week",
+      subject: "请求本周快速通话",
       content: "Venture Capital Partners",
     },
     {
       from: "Robert Taylor",
-      subject: "Introducing our new B2B solution",
+      subject: "介绍我们全新的 B2B 解决方案",
       content: "Enterprise Tech Solutions",
     },
   ],
   notification: [
     {
       from: "LinkedIn",
-      subject: "New connection request from Sarah M.",
-      content: "Sarah M. wants to connect with you on LinkedIn.",
+      subject: "Sarah M. 的新联系人请求",
+      content: "Sarah M. 想在 LinkedIn 上与你建立联系。",
     },
     {
       from: "Slack",
-      subject: "New message in #general",
-      content: "Alex: Can someone help me with the deployment?",
+      subject: "#general 中有新消息",
+      content: "Alex：有人能帮我处理部署吗？",
     },
     {
       from: "GitHub",
-      subject: "Pull request #1234 needs your review",
-      content:
-        "Repository: myapp\nBranch: feature/new-feature\nFiles changed: 15",
+      subject: "拉取请求 #1234 需要你审核",
+      content: "仓库：myapp\n分支：feature/new-feature\n更改文件数：15",
     },
     {
       from: "Twitter",
-      subject: "New follower: @techguru",
-      content: "You have a new follower on Twitter.",
+      subject: "新关注者：@techguru",
+      content: "你在 Twitter 上有了一位新关注者。",
     },
     {
       from: "Discord",
-      subject: "New message in #development",
-      content: "Mike: The new API endpoint is working great!",
+      subject: "#development 中有新消息",
+      content: "Mike：新的 API endpoint 运行得非常好！",
     },
   ],
   toReply: [
     {
       from: "John Smith",
-      subject: "Re: Project proposal feedback",
-      content: "Received: Yesterday, 4:30 PM • Due: Today",
+      subject: "回复：项目提案反馈",
+      content: "收到：昨天下午 4:30 • 截止：今天",
     },
     {
       from: "Client XYZ",
-      subject: "Questions about the latest deliverable",
-      content: "Received: Monday, 10:15 AM • Due: Tomorrow",
+      subject: "关于最新交付物的问题",
+      content: "收到：星期一上午 10:15 • 截止：明天",
     },
     {
       from: "HR Department",
-      subject: "Annual review scheduling",
-      content: "Received: Tuesday, 9:00 AM • Due: Friday",
+      subject: "年度审查安排",
+      content: "收到：星期二上午 9:00 • 截止：星期五",
     },
   ],
-  // --- Custom categories for testing ---
+  // --- 用于测试的自定义分类 ---
   travel: [
     {
       from: "Expedia",
-      subject: "Your flight to Paris is booked!",
-      content: "Flight departs July 10th at 7:00 PM. Confirmation #ABC123.",
+      subject: "你飞往巴黎的航班已预订！",
+      content: "航班于 7 月 10 日下午 7:00 起飞。确认号 #ABC123。",
     },
     {
       from: "Airbnb",
-      subject: "Upcoming stay in Montmartre",
-      content: "Check-in: July 11th, Check-out: July 18th. Host: Marie.",
+      subject: "即将入住蒙马特",
+      content: "入住：7 月 11 日，退房：7 月 18 日。房东：Marie。",
     },
   ],
   funnyStuff: [
     {
       from: "The Onion",
-      subject: "Area Man Unsure If He's Living In Simulation Or Just Milwaukee",
-      content:
-        "Local man questions reality after seeing three people in cheese hats.",
+      subject: "当地男子不确定自己生活在模拟中还是仅住在密尔沃基",
+      content: "当地男子看到三个人戴着奶酪帽后开始质疑现实。",
     },
     {
       from: "Reddit",
-      subject: "Top meme of the day",
-      content: "A cat wearing sunglasses and riding a Roomba.",
+      subject: "今日热门表情包",
+      content: "一只戴着墨镜、骑着 Roomba 的猫。",
     },
   ],
   orders: [
     {
       from: "Shopify",
-      subject: "Order #SHOP-2024-001",
+      subject: "订单 #SHOP-2024-001",
       content:
-        "Order ID: SHOP-2024-001\nTotal: $89.99\nStatus: Shipped\nTracking: 1Z999AA1234567890",
+        "订单 ID：SHOP-2024-001\n总计：89.99 美元\n状态：已发货\n物流：1Z999AA1234567890",
     },
     {
       from: "Etsy",
-      subject: "Your handmade jewelry order",
+      subject: "你的手工珠宝订单",
       content:
-        "Seller: HandmadeCrafts\nItem: Sterling Silver Necklace\nPrice: $45.00\nEstimated Delivery: March 15-20",
+        "卖家：HandmadeCrafts\n商品：纯银项链\n价格：45.00 美元\n预计送达：3 月 15-20 日",
     },
     {
       from: "Amazon",
-      subject: "Order #114-1234567-8901234",
+      subject: "订单 #114-1234567-8901234",
       content:
-        "Order Number: 114-1234567-8901234\nItems: 3 items\nTotal: $156.78\nDelivery: Tomorrow by 8 PM",
+        "订单号：114-1234567-8901234\n商品：3 件\n总计：156.78 美元\n配送：明天晚上 8 点前",
     },
   ],
 };
@@ -583,21 +578,20 @@ function Footer({
   return (
     <Section className="mt-8 text-center text-sm text-gray-500">
       <Text className="m-0">
-        You're receiving this email because you enabled digest emails in your
-        Inbox Zero settings.
+        你收到这封邮件，是因为你在 Inbox Zero 设置中启用了邮件摘要。
       </Text>
       <div className="mt-[8px]">
         <Link
           href={`${baseUrl}/api/unsubscribe?token=${unsubscribeToken}`}
           className="text-gray-500 underline mr-[16px]"
         >
-          Unsubscribe
+          退订
         </Link>
         <Link
           href={`${baseUrl}/${emailAccountId}/automation?tab=settings`}
           className="text-gray-500 underline"
         >
-          Customize what you receive
+          自定义接收内容
         </Link>
       </div>
     </Section>

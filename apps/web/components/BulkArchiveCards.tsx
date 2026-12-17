@@ -408,20 +408,20 @@ export function BulkArchiveCards({
               </div>
             </div>
 
-            {/* Expanded sender list */}
+            {/* 展开的发件人列表 */}
             {isExpanded && (
               <div className="border-t">
                 <div className="divide-y">
                   {senders.length === 0 ? (
                     <div className="p-4 text-center text-sm text-muted-foreground">
-                      <Trans>No senders in this category</Trans>
+                      <Trans>此分类中没有发件人</Trans>
                     </div>
                   ) : (
                     <>
-                      {/* Select all row */}
+                      {/* 全选行 */}
                       <div className="flex items-center gap-3 bg-muted/30 px-4 py-3">
                         <ButtonCheckbox
-                          label={t`Select all senders in ${categoryName}`}
+                          label={t`选择 ${categoryName} 中的所有发件人`}
                           checked={areAllSelectedInCategory(categoryName)}
                           indeterminate={areSomeSelectedInCategory(
                             categoryName,
@@ -432,7 +432,7 @@ export function BulkArchiveCards({
                         />
                         <span className="text-sm text-muted-foreground">
                           <Trans>
-                            {selectedCount} of {senders.length} selected
+                            已选择 {selectedCount} / {senders.length}
                           </Trans>
                         </span>
                       </div>
@@ -500,7 +500,7 @@ function SenderRow({
 
   return (
     <div>
-      {/* Sender row */}
+      {/* 发件人行 */}
       <div
         className="flex cursor-pointer items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50"
         onClick={onToggle}
@@ -514,7 +514,7 @@ function SenderRow({
         tabIndex={0}
       >
         <ButtonCheckbox
-          label={t`Select ${senderName}`}
+          label={t`选择 ${senderName}`}
           checked={isSelected}
           onChange={() => onToggleSelection()}
         />
@@ -544,7 +544,7 @@ function SenderRow({
         >
           <PencilIcon className="size-4" />
           <span className="sr-only">
-            <Trans>Edit category</Trans>
+            <Trans>编辑分类</Trans>
           </span>
         </Button>
         <ChevronDownIcon
@@ -555,12 +555,12 @@ function SenderRow({
         />
       </div>
 
-      {/* Expanded email list */}
+      {/* 展开的邮件列表 */}
       {isExpanded && (
         <ExpandedEmails sender={sender.address} userEmail={userEmail} />
       )}
 
-      {/* Edit category dialog */}
+      {/* 编辑分类对话框 */}
       <EditCategoryDialog
         open={editDialogOpen}
         onOpenChange={setEditDialogOpen}
@@ -607,7 +607,7 @@ function EditCategoryDialog({
       toastError({ description: result.serverError });
       setIsLoading(false);
     } else {
-      toastSuccess({ description: t`Category updated` });
+      toastSuccess({ description: t`分类已更新` });
       await onCategoryChange?.();
       setIsLoading(false);
       onOpenChange(false);
@@ -624,10 +624,10 @@ function EditCategoryDialog({
           <div className="flex items-center justify-between gap-8">
             <div className="space-y-1">
               <p className="font-medium">
-                <Trans>Category</Trans>
+                <Trans>分类</Trans>
               </p>
               <p className="text-sm text-muted-foreground">
-                <Trans>Choose which category this sender belongs to</Trans>
+                <Trans>选择此发件人所属的分类</Trans>
               </p>
             </div>
             <Select
@@ -635,7 +635,7 @@ function EditCategoryDialog({
               onValueChange={setSelectedCategoryId}
             >
               <SelectTrigger className="w-[180px] shrink-0">
-                <SelectValue placeholder={t`Select category`} />
+                <SelectValue placeholder={t`选择分类`} />
               </SelectTrigger>
               <SelectContent>
                 {categories.map((category) => (
@@ -652,10 +652,10 @@ function EditCategoryDialog({
               onClick={() => onOpenChange(false)}
               disabled={isLoading}
             >
-              <Trans>Cancel</Trans>
+              <Trans>取消</Trans>
             </Button>
             <Button onClick={handleSave} disabled={isLoading}>
-              {isLoading ? <Trans>Saving...</Trans> : <Trans>Save</Trans>}
+              {isLoading ? <Trans>正在保存...</Trans> : <Trans>保存</Trans>}
             </Button>
           </div>
         </div>
@@ -711,7 +711,7 @@ function ArchiveSenderStatus({
     case "pending":
       return (
         <span className="text-sm text-muted-foreground">
-          <Trans>Queued</Trans>
+          <Trans>已加入队列</Trans>
         </span>
       );
     case "processing":
@@ -720,7 +720,7 @@ function ArchiveSenderStatus({
           {status.threadsTotal ? (
             `${status.threadsTotal - status.threadIds.length} / ${status.threadsTotal}`
           ) : (
-            <Trans>Archiving...</Trans>
+            <Trans>正在归档...</Trans>
           )}
         </span>
       );
@@ -730,18 +730,18 @@ function ArchiveSenderStatus({
           {status.threadsTotal ? (
             <Plural
               value={status.threadsTotal}
-              one="Archived #!"
-              other="Archived #!"
+              one="已归档 # 个！"
+              other="已归档 # 个！"
             />
           ) : (
-            <Trans>Archived</Trans>
+            <Trans>已归档</Trans>
           )}
         </span>
       );
     case "failed":
       return (
         <span className="text-sm text-red-600">
-          <Trans>Failed</Trans>
+          <Trans>失败</Trans>
         </span>
       );
     default:
@@ -761,11 +761,11 @@ function MarkReadSenderStatus({
           {status.threadsTotal ? (
             <Plural
               value={status.threadsTotal}
-              one="Marked # read!"
-              other="Marked # read!"
+              one="已标记 # 个为已读！"
+              other="已标记 # 个为已读！"
             />
           ) : (
-            <Trans>Marked read</Trans>
+            <Trans>已标记为已读</Trans>
           )}
         </span>
       );
