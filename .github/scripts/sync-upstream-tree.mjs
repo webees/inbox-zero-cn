@@ -121,9 +121,7 @@ const upstreamSha = git(["rev-parse", "--verify", `${upstreamArg}^{commit}`]).tr
 const headSha = git(["rev-parse", "HEAD"]).trim();
 const dirty = git(["status", "--porcelain", "--untracked-files=no"]).trim();
 if (dirty) {
-  fail(
-    "同步上游前工作树必须保持干净，避免把未提交改动或用户修改误覆盖。\n" + dirty,
-  );
+  fail(`同步上游前工作树必须保持干净，避免把未提交改动或用户修改误覆盖。\n${dirty}`);
 }
 
 let baseSha;
@@ -398,6 +396,8 @@ function readBlobs(shas) {
 }
 
 function loadTypeScript() {
+  // 工作流会把预装的 TypeScript 目录通过这个变量传给同步器。
+  // biome-ignore lint/suspicious/noUndeclaredEnvVars: 仅由 .github/workflows/localize-zh.yml 传入
   const configured = process.env.I18N_TYPESCRIPT_PATH?.trim();
 
   if (configured) {
@@ -634,8 +634,7 @@ function isPropertyNameToken(node, parent, ts) {
 function isTemplateTypePart(parent, ts) {
   if (!parent) return false;
   return (
-    (ts.isTemplateLiteralTypeNode && ts.isTemplateLiteralTypeNode(parent)) ||
-    (ts.isTemplateLiteralTypeSpan && ts.isTemplateLiteralTypeSpan(parent))
+    ts.isTemplateLiteralTypeNode?.(parent) || ts.isTemplateLiteralTypeSpan?.(parent)
   );
 }
 
