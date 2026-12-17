@@ -1126,7 +1126,7 @@ export function PendingTrashThreadsCard({
     );
   }
 
-  // A confirmation that never finished can be retried once its lease runs out.
+  // 尚未完成的确认在租约到期后可以重试。
   const isProcessing =
     output.confirmationState === "processing" &&
     !isProcessingLeaseExpired(output.confirmationProcessingAt);
@@ -1138,22 +1138,22 @@ export function PendingTrashThreadsCard({
     .filter(isDefined);
 
   const confirmError = isTrash
-    ? t`Could not move these emails to trash.`
-    : t`Could not delete these drafts.`;
+    ? t`无法将这些邮件移至垃圾箱。`
+    : t`无法删除这些草稿。`;
   const progressText = isTrash ? (
-    <Trans>Moving to trash...</Trans>
+    <Trans>正在移至垃圾箱……</Trans>
   ) : (
-    <Trans>Deleting drafts...</Trans>
+    <Trans>正在删除草稿……</Trans>
   );
   const pendingText = isTrash ? (
-    <Trans>Pending confirmation. Nothing has moved yet.</Trans>
+    <Trans>等待确认。尚未移动任何邮件。</Trans>
   ) : (
-    <Trans>Pending confirmation. Only unsent drafts are deleted.</Trans>
+    <Trans>等待确认。只会删除未发送的草稿。</Trans>
   );
   const confirmText = isTrash ? (
-    <Trans>Move to trash</Trans>
+    <Trans>移至垃圾箱</Trans>
   ) : (
-    <Trans>Delete drafts</Trans>
+    <Trans>删除草稿</Trans>
   );
 
   const handleConfirm = async () => {
@@ -1220,8 +1220,8 @@ export function PendingTrashThreadsCard({
             ) : (
               <Plural
                 value={threadIds.length}
-                one="Delete drafts in # conversation"
-                other="Delete drafts in # conversations"
+                one="删除 # 个会话中的草稿"
+                other="删除 # 个会话中的草稿"
               />
             )}
           </h3>
@@ -1246,7 +1246,7 @@ export function PendingTrashThreadsCard({
             disableConfirm || isDismissing || isConfirming || isProcessing
           }
         >
-          <Trans>Cancel</Trans>
+          <Trans>取消</Trans>
         </Button>
         <Button
           variant="destructive"
@@ -1320,7 +1320,7 @@ export function PendingSaveMemoryToolCard({
     setIsConfirming(true);
     try {
       if (!chatId) {
-        toastError({ description: t`Could not save this memory.` });
+        toastError({ description: t`无法保存此记忆。` });
         return;
       }
 
@@ -1342,11 +1342,11 @@ export function PendingSaveMemoryToolCard({
       setDeduplicatedOverride(Boolean(confirmationResult.deduplicated));
       toastSuccess({
         description: confirmationResult.deduplicated
-          ? t`Memory was already saved.`
-          : t`Memory saved.`,
+          ? t`此记忆此前已保存。`
+          : t`记忆已保存。`,
       });
     } catch {
-      toastError({ description: t`Could not save this memory.` });
+      toastError({ description: t`无法保存此记忆。` });
     } finally {
       setIsConfirming(false);
     }
@@ -1358,19 +1358,19 @@ export function PendingSaveMemoryToolCard({
         <div className="flex items-center justify-between gap-3">
           <div>
             <h3 className="text-sm font-medium">
-              <Trans>Save memory</Trans>
+              <Trans>保存记忆</Trans>
             </h3>
             <p className="mt-1 text-xs text-muted-foreground">
               {isConfirmed
                 ? deduplicated
-                  ? t`Already saved in memory`
-                  : t`Saved for future conversations`
-                : t`Pending confirmation`}
+                  ? t`已保存在记忆中`
+                  : t`已保存，供后续对话使用`
+                : t`等待确认`}
             </p>
           </div>
           {confirmedAt && (
             <Badge color={deduplicated ? "gray" : "green"} className="text-xs">
-              {deduplicated ? t`Already saved` : t`Saved`}
+              {deduplicated ? t`此前已保存` : t`已保存`}
             </Badge>
           )}
         </div>
@@ -1438,13 +1438,11 @@ function PendingCreateRuleCardContent({
       <Alert variant="default" className="border-amber-500/40 bg-amber-500/5">
         <AlertTriangleIcon className="size-4 text-amber-600" />
         <AlertTitle>
-          <Trans>Review before enabling</Trans>
+          <Trans>启用前请检查</Trans>
         </AlertTitle>
         <AlertDescription className="space-y-2 text-sm">
           <p>
-            <Trans>
-              This rule can send email automatically. Review it before enabling.
-            </Trans>
+            <Trans>此规则可以自动发送邮件。启用前请先检查。</Trans>
           </p>
           {riskMessages.length === 1 ? (
             <p className="text-muted-foreground">{riskMessages[0]}</p>
@@ -1468,7 +1466,7 @@ function PendingCreateRuleCardContent({
           className="gap-2"
         >
           {isProcessing ? (
-            t`Creating...`
+            t`正在创建……`
           ) : isConfirming ? (
             <>
               <Loader2 className="size-4 animate-spin" />
@@ -1510,7 +1508,7 @@ export function UpdatedRuleConditions({
     <Card>
       <RuleSummaryCardHeader
         title={args.ruleName}
-        status={<RuleStatusBadge label={t`Updated`} color="blue" />}
+        status={<RuleStatusBadge label={t`已更新`} color="blue" />}
         actions={
           preview ? <RuleActionsPreview /> : <RuleActions ruleId={ruleId} />
         }
@@ -1519,7 +1517,7 @@ export function UpdatedRuleConditions({
       <CardContent className="space-y-3 px-4 py-3.5">
         <div className="flex gap-4 text-sm">
           <FieldLabel className="pt-0.5">
-            <Trans>When</Trans>
+            <Trans>当</Trans>
           </FieldLabel>
           <RuleSummaryText>{conditionText}</RuleSummaryText>
         </div>
@@ -1527,7 +1525,7 @@ export function UpdatedRuleConditions({
         {actions && actions.length > 0 && (
           <div className="flex gap-4 text-sm">
             <FieldLabel className="pt-0.5">
-              <Trans>Then</Trans>
+              <Trans>则</Trans>
             </FieldLabel>
             <ActionBadgeList actions={actions} />
           </div>
@@ -1536,7 +1534,7 @@ export function UpdatedRuleConditions({
         {hasChanges && (
           <ViewChangesCollapsible>
             <CollapsibleDiffContent
-              title={t`Instructions:`}
+              title={t`指令：`}
               originalText={originalConditions?.aiInstructions || undefined}
               updatedText={updatedConditions?.aiInstructions || undefined}
             />
@@ -1585,7 +1583,7 @@ export function UpdatedRuleActions({
     <Card>
       <RuleSummaryCardHeader
         title={args.ruleName}
-        status={<RuleStatusBadge label={t`Updated`} color="blue" />}
+        status={<RuleStatusBadge label={t`已更新`} color="blue" />}
         actions={
           preview ? <RuleActionsPreview /> : <RuleActions ruleId={ruleId} />
         }
@@ -1595,7 +1593,7 @@ export function UpdatedRuleActions({
         {conditionText && (
           <div className="flex gap-4 text-sm">
             <FieldLabel className="pt-0.5">
-              <Trans>When</Trans>
+              <Trans>当</Trans>
             </FieldLabel>
             <RuleSummaryText>{conditionText}</RuleSummaryText>
           </div>
@@ -1603,7 +1601,7 @@ export function UpdatedRuleActions({
 
         <div className="flex gap-4 text-sm">
           <FieldLabel className="pt-0.5">
-            <Trans>Then</Trans>
+            <Trans>则</Trans>
           </FieldLabel>
           <ActionBadgeList actions={args.actions} />
         </div>
@@ -1611,7 +1609,7 @@ export function UpdatedRuleActions({
         {hasChanges && (
           <ViewChangesCollapsible>
             <CollapsibleDiffContent
-              title={t`Actions:`}
+              title={t`操作：`}
               originalText={formatActionsForDiff(originalActions || [], i18n)}
               updatedText={formatActionsForDiff(updatedActions || [], i18n)}
             />
