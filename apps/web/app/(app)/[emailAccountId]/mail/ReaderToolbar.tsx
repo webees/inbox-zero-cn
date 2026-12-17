@@ -20,6 +20,7 @@ import {
 } from "@inboxzero/mail-ui/MailReaderSurface";
 import { MailLabelChip } from "@/app/(app)/[emailAccountId]/mail/MailLabelChip";
 import type { EmailMessageCellLabel } from "@/components/EmailMessageCellLabels";
+import { SnoozeButton } from "@/app/(app)/[emailAccountId]/mail/SnoozeButton";
 import { Tooltip } from "@/components/Tooltip";
 import { useSidebar } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
@@ -37,11 +38,13 @@ type ReaderToolbarProps = {
   labelHref: (labelId: string) => string;
   onRemoveLabel?: (labelId: string) => void;
   onBackToInbox: () => void;
+  onSnooze: () => void;
   onArchive: () => void;
   /** Set when the thread is already archived; swaps out the Archive button. */
   onMoveToInbox?: () => void;
   onMarkRead: () => void;
   onMarkUnread: () => void;
+  showActionShortcuts?: boolean;
   showChat?: boolean;
   /** The ⋯ dropdown, i.e. `ThreadActionsMenu`, composed by the shell. */
   menu?: ReactNode;
@@ -54,7 +57,6 @@ type ReaderToolbarProps = {
 
 /**
  * The reader's header: what the thread is, and what you can do to it.
- * Archive and read state stay visible; everything else lives in `menu`.
  */
 export function ReaderToolbar({
   subject,
@@ -64,11 +66,13 @@ export function ReaderToolbar({
   labelHref,
   onRemoveLabel,
   onBackToInbox,
+  onSnooze,
   onArchive,
   onMoveToInbox,
   onMarkRead,
   onMarkUnread,
   menu,
+  showActionShortcuts = true,
   showChat = true,
   messageExpansion,
 }: ReaderToolbarProps) {
@@ -98,6 +102,7 @@ export function ReaderToolbar({
       ))}
       menu={
         <>
+          <SnoozeButton onClick={onSnooze} />
           {showChat && (
             <Button
               aria-label={t`Chat about this email`}
@@ -119,7 +124,7 @@ export function ReaderToolbar({
       onMarkRead={onMarkRead}
       onMarkUnread={onMarkUnread}
       renderActionTooltip={(button, children) =>
-        renderActionTooltip(button, children, i18n)
+        renderActionTooltip(button, children, i18n, showActionShortcuts)
       }
       renderButton={(button) => renderButton(button, i18n)}
       strings={{
@@ -151,18 +156,26 @@ function renderActionTooltip(
   button: MailReaderToolbarButton,
   children: ReactElement,
   i18n: I18n,
+  showActionShortcuts: boolean,
 ) {
+  if (!showActionShortcuts) {
+    return (
+      <Tooltip content={i18n._(TOOLBAR_BUTTON_LABELS[button.action])}>
+        {children}
+      </Tooltip>
+    );
+  }
   if (button.action === "archive") {
     return <Tooltip shortcuts={["archive"]}>{children}</Tooltip>;
   }
   if (button.action === "move_to_inbox") {
-    return <Tooltip content={i18n._(msg`移到收件箱`)}>{children}</Tooltip>;
+    return <Tooltip content={i18n._(msg`Move to inbox`)}>{children}</Tooltip>;
   }
   if (button.action === "mark_unread") {
     return <Tooltip shortcuts={["markUnread"]}>{children}</Tooltip>;
   }
   if (button.action === "mark_read") {
-    return <Tooltip content={i18n._(msg`标记为已读`)}>{children}</Tooltip>;
+    return <Tooltip content={i18n._(msg`Mark as read`)}>{children}</Tooltip>;
   }
   return children;
 }
@@ -171,11 +184,11 @@ const TOOLBAR_BUTTON_LABELS: Record<
   MailReaderToolbarButton["action"],
   MessageDescriptor
 > = {
-  back: msg`返回收件箱`,
-  expand_all: msg`展开所有邮件`,
-  collapse_all: msg`折叠所有邮件`,
-  archive: msg`归档`,
-  move_to_inbox: msg`移到收件箱`,
-  mark_read: msg`标记为已读`,
-  mark_unread: msg`标记为未读`,
+  back: msg`Back to inbox`,
+  expand_all: msg`Expand all messages`,
+  collapse_all: msg`Collapse all messages`,
+  archive: msg`Archive`,
+  move_to_inbox: msg`Move to inbox`,
+  mark_read: msg`Mark as read`,
+  mark_unread: msg`Mark as unread`,
 };
