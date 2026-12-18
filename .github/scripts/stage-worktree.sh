@@ -78,7 +78,7 @@ done
 # Biome 或排障过程留下的副产物，绝不静默带进快照。
 while IFS= read -r -d '' path; do
   case "$path" in
-    .github/i18n-metrics/*.jsonl) continue ;;
+    .github/i18n-metrics/*.jsonl|.github/i18n-pending.txt) continue ;;
   esac
   args+=(":(exclude,literal)${path}")
 done < <(git ls-files --others --exclude-standard -z)

@@ -29,6 +29,11 @@ fi
 
 node .github/scripts/sync-upstream-tree.mjs "$upstream_ref"
 
+# 上游同步可能把源码回退为英文，而旧测试仍断言中文；这里按 AST 机械同步测试断言。
+if [ -f .github/scripts/sync-test-translations.mjs ]; then
+  node .github/scripts/sync-test-translations.mjs --upstream "$upstream_ref" --stage
+fi
+
 # 新脚本已保护工作流与脚本目录；这里再兜底还原一次，避免 Codex 留下的改动破坏受保护版本。
 if [ -f .github/scripts/protect-workflows.sh ]; then
   bash .github/scripts/protect-workflows.sh "${WORKFLOW_PROTECT_REF:-HEAD}"

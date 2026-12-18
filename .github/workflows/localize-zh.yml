@@ -5,8 +5,9 @@ name: 自动汉化（简体中文）
 # 上游无更新时只做一次 checkout + fetch + rev-list 就结束（约 15 秒，不烧模型 token、不产生提交）。
 #
 # 调度模型：全局队列（不再按区域串行）。
-#   1. 同步上游后，用启发式扫描全仓库，得到「疑似还有英文文案」的文件；
-#   2. 交给汉化账本（.github/i18n-ledger.jsonl）按内容哈希过滤：
+#   1. 同步上游后，只扫描本轮上游改动的文件、上次未处理完的 pending 清单与账本残留；
+#      首次启用增量队列时扫描全仓库一次，建立 pending 基线；
+#   2. 交给汉化账本（.github/i18n-ledger.jsonl）按内容哈希与候选位置过滤：
 #      内容没变且上一轮已判定 clean/skipped 的文件直接出队，不消耗模型 token；
 #      上一轮没翻干净的（residual）排到队首；
 #   3. 队列按「每批 QUEUE_BATCH_SIZE 个文件、单批上限 CODEX_BATCH_SECONDS」分批交给
@@ -173,6 +174,11 @@ jobs:
           fi
           npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/i18n-sync-tool" "typescript@${ts_version}" >/dev/null
           export I18N_TYPESCRIPT_PATH="$RUNNER_TEMP/i18n-sync-tool/node_modules/typescript"
+          {
+            echo "I18N_TYPESCRIPT_PATH=$I18N_TYPESCRIPT_PATH"
+            echo "UPSTREAM_TIP=$upstream_tip"
+            echo "SYNC_BEFORE=$(git rev-parse HEAD)"
+          } >> "$GITHUB_ENV"
           bash .github/scripts/merge-upstream.sh "$upstream_tip"
           echo "已按上游覆盖：${UPSTREAM_REPO}（${UPSTREAM_BRANCH}）"
 
@@ -203,14 +209,43 @@ jobs:
             exit 1
           fi
 
-          # 1. 机械扫描全仓库：只保留仍然命中英文启发式的文件（已汉化的文件不会命中）
-          bash .github/scripts/i18n-candidates.sh . > "$RUNNER_TEMP/i18n-candidates.txt"
-          bash .github/scripts/i18n-candidates.sh --lines . > "$RUNNER_TEMP/i18n-candidate-lines.txt"
+          pending_file=".github/i18n-pending.txt"
+          scope_raw="$RUNNER_TEMP/i18n-scan-scope-raw.txt"
+          scan_scope="$RUNNER_TEMP/i18n-scan-scope.txt"
+          : > "$scope_raw"
+
+          # 1. 增量扫描：首次没有 pending 时全仓扫描一次；之后只扫上游本轮改动、
+          #    上轮 backlog 与账本残留。全仓扫描只用于初始化，不改变单轮容量。
+          if [ -f "$pending_file" ]; then
+            sed '/^[[:space:]]*$/d' "$pending_file" >> "$scope_raw"
+            if [ -n "${SYNC_BEFORE:-}" ]; then
+              git diff --name-only --diff-filter=ACMR "$SYNC_BEFORE" HEAD >> "$scope_raw"
+            fi
+            node .github/scripts/i18n-ledger.mjs paths --status residual >> "$scope_raw"
+            while IFS= read -r path; do
+              [ -n "$path" ] && [ -e "$path" ] && printf '%s\n' "$path"
+            done < <(sort -u "$scope_raw") > "$scan_scope"
+            bash .github/scripts/i18n-candidates.sh --paths-from "$scan_scope" \
+              > "$RUNNER_TEMP/i18n-candidates.txt"
+            bash .github/scripts/i18n-candidates.sh --lines --paths-from "$scan_scope" \
+              > "$RUNNER_TEMP/i18n-candidate-lines.txt"
+          else
+            echo "首次建立增量队列：扫描全仓库一次，并用 pending 清单续跑后续轮次。"
+            bash .github/scripts/i18n-candidates.sh . > "$RUNNER_TEMP/i18n-candidates.txt"
+            cp "$RUNNER_TEMP/i18n-candidates.txt" "$scan_scope"
+            bash .github/scripts/i18n-candidates.sh --lines . \
+              > "$RUNNER_TEMP/i18n-candidate-lines.txt"
+          fi
 
           # 2. 账本过滤（.github/i18n-ledger.jsonl）：
           #    内容没变且已判定 clean/skipped 的文件直接出队，零模型成本；
           #    上一轮没翻干净的（residual）排到队首；单轮最多取 CODEX_BATCHES*QUEUE_BATCH_SIZE 个。
           batch_capacity=$(( CODEX_BATCHES * QUEUE_BATCH_SIZE ))
+          node .github/scripts/i18n-ledger.mjs queue \
+            --candidates "$RUNNER_TEMP/i18n-candidates.txt" \
+            --hits "$RUNNER_TEMP/i18n-candidate-lines.txt" \
+            --out "$RUNNER_TEMP/i18n-pending.txt" > "$RUNNER_TEMP/i18n-pending-stats.json"
+          cp "$RUNNER_TEMP/i18n-pending.txt" "$pending_file"
           node .github/scripts/i18n-ledger.mjs queue \
             --candidates "$RUNNER_TEMP/i18n-candidates.txt" \
             --hits "$RUNNER_TEMP/i18n-candidate-lines.txt" \
@@ -224,7 +259,7 @@ jobs:
           echo "total=${queued_total}" >> "$GITHUB_OUTPUT"
           if [ "$queued" = "0" ]; then
             echo "has_candidates=false" >> "$GITHUB_OUTPUT"
-            echo "全仓库没有待汉化文件（账本已覆盖），跳过依赖安装、汉化与测试。"
+            echo "本轮扫描范围没有待汉化文件（账本已覆盖），跳过依赖安装、汉化与测试。"
           else
             echo "has_candidates=true" >> "$GITHUB_OUTPUT"
             echo "本轮队列：${queued} 个文件（账本待办共 ${queued_total} 个，单轮上限 ${batch_capacity}）。队列前 10 个："
@@ -404,6 +439,8 @@ jobs:
             echo "::endgroup::"
 
             # 每批结束后立即格式化、提交、推送，避免长跑丢进度
+            # 顺手把测试里过时的断言机械同步到当前源码译文，避免留下英/中漂移。
+            node .github/scripts/sync-test-translations.mjs --upstream "$UPSTREAM_TIP"
             batch_format_files=()
             while IFS= read -r -d '' path; do
               case "$path" in
@@ -448,10 +485,18 @@ jobs:
               : > "$RUNNER_TEMP/i18n-record-clean.txt"
               : > "$RUNNER_TEMP/i18n-record-residual.txt"
               : > "$RUNNER_TEMP/i18n-record-skipped.txt"
+              : > "$RUNNER_TEMP/i18n-record-hits.txt"
               while IFS= read -r f; do
                 [ -n "$f" ] || continue
+                fresh_hits=""
+                if [ -e "$f" ]; then
+                  fresh_hits=$(bash .github/scripts/i18n-candidates.sh --lines "$f" 2>/dev/null || true)
+                  if [ -n "$fresh_hits" ]; then
+                    printf '%s\n' "$fresh_hits" >> "$RUNNER_TEMP/i18n-record-hits.txt"
+                  fi
+                fi
                 if printf '%s\n' "$staged_changed" | grep -qxF "$f"; then
-                  if [ -n "$(bash .github/scripts/i18n-candidates.sh "$f" 2>/dev/null)" ]; then
+                  if [ -n "$fresh_hits" ]; then
                     printf '%s\n' "$f" >> "$RUNNER_TEMP/i18n-record-residual.txt"
                   else
                     printf '%s\n' "$f" >> "$RUNNER_TEMP/i18n-record-clean.txt"
@@ -466,7 +511,7 @@ jobs:
                 node .github/scripts/i18n-ledger.mjs record \
                   --status "$status" \
                   --files "$record_list" \
-                  --hits "$RUNNER_TEMP/i18n-candidate-lines.txt" || true
+                  --hits "$RUNNER_TEMP/i18n-record-hits.txt" || true
               done
             fi
             # 指标文件与账本是在前面 git add 之后写入的，这里重新暂存：
@@ -496,14 +541,17 @@ jobs:
             echo "第 ${i} 批已推送到 ${TARGET_BRANCH}。"
           done
 
-          # 收尾统计：重新机械扫描 + 账本过滤，算出还剩多少待办文件。
+          # 收尾统计：只复扫本轮扫描范围 + 账本过滤，更新 pending 并算出还剩多少待办文件。
           # 这个数字决定「继续排队下一轮」还是「清空收尾（跑全量测试 + 打镜像）」。
-          bash .github/scripts/i18n-candidates.sh . > "$RUNNER_TEMP/i18n-candidates-after.txt"
-          bash .github/scripts/i18n-candidates.sh --lines . > "$RUNNER_TEMP/i18n-candidate-lines-after.txt"
+          bash .github/scripts/i18n-candidates.sh --paths-from "$RUNNER_TEMP/i18n-scan-scope.txt" \
+            > "$RUNNER_TEMP/i18n-candidates-after.txt"
+          bash .github/scripts/i18n-candidates.sh --lines --paths-from "$RUNNER_TEMP/i18n-scan-scope.txt" \
+            > "$RUNNER_TEMP/i18n-candidate-lines-after.txt"
           node .github/scripts/i18n-ledger.mjs queue \
             --candidates "$RUNNER_TEMP/i18n-candidates-after.txt" \
             --hits "$RUNNER_TEMP/i18n-candidate-lines-after.txt" \
             --out "$RUNNER_TEMP/i18n-queue-after.txt" > "$RUNNER_TEMP/i18n-queue-after-stats.json"
+          cp "$RUNNER_TEMP/i18n-queue-after.txt" .github/i18n-pending.txt
           remaining=$(wc -l < "$RUNNER_TEMP/i18n-queue-after.txt" | tr -d ' ')
           echo "changed=${changed_any}" >> "$GITHUB_OUTPUT"
           echo "remaining=${remaining:-0}" >> "$GITHUB_OUTPUT"
@@ -513,6 +561,7 @@ jobs:
         if: steps.config.outputs.configured == 'true' && steps.sync.outcome == 'success' && steps.sync.outputs.updated == 'true' && steps.queue.outputs.has_candidates == 'true'
         run: |
           set -euo pipefail
+          node .github/scripts/sync-test-translations.mjs --upstream "$UPSTREAM_TIP"
           pnpm exec biome format --write
           bash .github/scripts/fix-literal-keys.sh
           pnpm check
@@ -526,7 +575,8 @@ jobs:
             || echo "::warning::已重新生成 docs/openapi.json（该校验首次运行会因静态导入而失败，属预期）"
 
       - name: 提交并推送（收尾）
-        if: steps.config.outputs.configured == 'true' && steps.sync.outcome == 'success' && steps.sync.outputs.updated == 'true' && steps.queue.outputs.has_candidates == 'true' && inputs.dry_run != true
+        # 即使本轮队列为空，也要把 pending 写入仓库，后续运行才能稳定走增量扫描。
+        if: steps.config.outputs.configured == 'true' && steps.sync.outcome == 'success' && steps.sync.outputs.updated == 'true' && inputs.dry_run != true
         env:
           TARGET_BRANCH: ${{ github.ref_name }}
         run: |
@@ -595,7 +645,7 @@ jobs:
           docker run -d --name postgres -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:15 >> "$db_log" 2>&1 || db_exit=$?
           if [ "${db_exit:-0}" = "0" ]; then
             db_ready=false
-            for attempt in $(seq 1 60); do
+            for _ in $(seq 1 60); do
               if docker exec postgres pg_isready -U postgres >/dev/null 2>&1; then
                 db_ready=true
                 break
@@ -759,7 +809,7 @@ jobs:
           CODEX_SANDBOX: ${{ vars.CODEX_SANDBOX || 'danger-full-access' }}
           CODEX_BATCH_SECONDS: ${{ vars.CODEX_BATCH_SECONDS || '1200' }}
           CODEX_FIXUP_SECONDS: ${{ vars.CODEX_FIXUP_SECONDS || '600' }}
-          FIXUP_TEST_FILES_PER_BATCH: ${{ vars.FIXUP_TEST_FILES_PER_BATCH || '8' }}
+          FIXUP_TEST_FILES_PER_BATCH: ${{ vars.FIXUP_TEST_FILES_PER_BATCH || '4' }}
           TARGET_BRANCH: ${{ github.ref_name }}
           ROUND: ${{ inputs.round }}
           # 指标标签要用到，缺了会拼出空的 cfg= 字段
@@ -772,6 +822,8 @@ jobs:
           set -euo pipefail
           echo "timed_out=false" >> "$GITHUB_OUTPUT"
           echo "changed=false" >> "$GITHUB_OUTPUT"
+          timed_out=false
+          stop_fixup=false
           fixup_prompt="${FIXUP_PROMPT_PATH:-.github/codex/fix-i18n-regressions.prompt.md}"
           if [ ! -s "$fixup_prompt" ]; then
             echo "::error title=缺少修复提示词::找不到 ${fixup_prompt}。"
@@ -834,7 +886,7 @@ jobs:
 
             if [ "$codex_exit" -eq 124 ] || [ "$codex_exit" -eq 137 ]; then
               timed_out=true
-              echo "::warning title=Codex 修复批次超时::${label} 超过 ${CODEX_FIXUP_SECONDS}s，已回滚本批与之前批次。"
+              echo "::warning title=Codex 修复批次超时::${label} 超过 ${CODEX_FIXUP_SECONDS}s，已回滚本批并保留之前完成的批次。"
               tail -n 40 "$batch_log" || true
               record_fixup_metrics "$batch_log" "$label" "$files_count" 0
               bash .github/scripts/fixup-scope.sh restore "$state_dir" || true
@@ -862,17 +914,20 @@ jobs:
             return 0
           }
 
-          run_batch_or_abort() {
+          # 超时只放弃当前批次与后续批次，保留之前已完成的改动进入复验；
+          # 复验通过才允许提交，避免因单个批次超时丢掉整轮已修好的断言。
+          run_batch_or_continue() {
             local status=0
             run_fixup_batch "$@" || status=$?
             if [ "$status" -eq 0 ]; then
               return 0
             fi
-            cleanup_failed_fixup
             if [ "$timed_out" = "true" ]; then
-              echo "timed_out=true" >> "$GITHUB_OUTPUT"
-              exit 0
+              stop_fixup=true
+              echo "::warning title=Codex 修复批次超时::已停止后续修复批次，改为复验前面完成的改动。"
+              return 0
             fi
+            cleanup_failed_fixup
             exit 1
           }
 
@@ -881,16 +936,16 @@ jobs:
             test_batch_dir="$RUNNER_TEMP/fixup-test-batches"
             rm -rf "$test_batch_dir"
             mkdir -p "$test_batch_dir"
-            # 默认每批 8 个文件：一次汉化会同时影响桌面、packages 与 Web 测试，
-            # 七十多个测试文件若按 4 个分批会超出单 job 的 6 小时上限。
-            files_per_batch="${FIXUP_TEST_FILES_PER_BATCH:-8}"
-            if ! [[ "$files_per_batch" =~ ^[1-9][0-9]*$ ]]; then files_per_batch=8; fi
+            # 机械同步已清掉大部分英文/中文漂移，剩余批次每批 4 个文件，确保单批能在超时前完成。
+            files_per_batch="${FIXUP_TEST_FILES_PER_BATCH:-4}"
+            if ! [[ "$files_per_batch" =~ ^[1-9][0-9]*$ ]]; then files_per_batch=4; fi
             if [ -s "$failing_list" ]; then
               split -l "$files_per_batch" -d -a 4 "$failing_list" "$test_batch_dir/files-"
               test_batch_total=$(find "$test_batch_dir" -maxdepth 1 -type f -name 'files-*' | wc -l | tr -d ' ')
               test_batch_index=0
               for batch_files in "$test_batch_dir"/files-*; do
                 [ -e "$batch_files" ] || continue
+                [ "$stop_fixup" != "true" ] || break
                 test_batch_index=$((test_batch_index + 1))
                 batch_label="$(printf 'test-%04d' "$test_batch_index")"
                 batch_file_count=$(wc -l < "$batch_files" | tr -d ' ')
@@ -900,16 +955,16 @@ jobs:
                   --max-chars 12000)"
                 batch_files_flat="$(tr '\n' ' ' < "$batch_files")"
                 batch_prompt="$(printf '这是测试断言修复批次 %s/%s，只允许修改以下失败测试文件：\n%s\n\n%s' "$test_batch_index" "$test_batch_total" "$batch_files_flat" "$batch_context")"
-                run_batch_or_abort "$batch_label" test-list "$batch_files" "$batch_prompt" "$batch_file_count"
+                run_batch_or_continue "$batch_label" test-list "$batch_files" "$batch_prompt" "$batch_file_count"
               done
             else
               echo "::warning title=未能提取失败测试::改为让 Codex 自行定位断言这些文案的测试。"
               batch_prompt="本轮未能从日志提取具体失败测试文件。请只用 rg 定位失败的单元、集成、packages 或桌面测试断言，并逐文件同步为当前中文源码文案；禁止修改 apps/web/__tests__/playwright/**、任何生产源码或自动化文件。"
-              run_batch_or_abort "test-fallback" test-any "" "$batch_prompt" 0
+              run_batch_or_continue "test-fallback" test-any "" "$batch_prompt" 0
             fi
           fi
 
-          if [ "${{ steps.buildcheck.outputs.passed }}" = "false" ]; then
+          if [ "$stop_fixup" != "true" ] && [ "${{ steps.buildcheck.outputs.passed }}" = "false" ]; then
             build_error_dir="$RUNNER_TEMP/verify/build-error-batches"
             if [ ! -d "$build_error_dir" ] || ! find "$build_error_dir" -maxdepth 1 -type f -name 'batch-*.txt' | grep -q .; then
               mkdir -p "$build_error_dir"
@@ -919,11 +974,16 @@ jobs:
             build_batch_index=0
             for batch_file in "$build_error_dir"/batch-*.txt; do
               [ -e "$batch_file" ] || continue
+              [ "$stop_fixup" != "true" ] || break
               build_batch_index=$((build_batch_index + 1))
               batch_label="$(printf 'build-%04d' "$build_batch_index")"
               batch_prompt="$(printf '这是静态检查或构建修复批次 %s/%s。请只修复下面日志中的根因，禁止修改 .github/**、pnpm-lock.yaml 与 Playwright 测试：\n\n%s' "$build_batch_index" "$build_batch_total" "$(cat "$batch_file")")"
-              run_batch_or_abort "$batch_label" build "" "$batch_prompt" 0
+              run_batch_or_continue "$batch_label" build "" "$batch_prompt" 0
             done
+          fi
+
+          if [ "$stop_fixup" = "true" ]; then
+            echo "timed_out=true" >> "$GITHUB_OUTPUT"
           fi
 
           format_baseline="$(cat "$initial_state/baseline")"
@@ -988,7 +1048,7 @@ jobs:
           docker run -d --name postgres -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:15 >> "$re_db_log" 2>&1 || db_start_exit=$?
           if [ "${db_start_exit:-0}" = "0" ]; then
             db_ready=false
-            for attempt in $(seq 1 60); do
+            for _ in $(seq 1 60); do
               if docker exec postgres pg_isready -U postgres >/dev/null 2>&1; then
                 db_ready=true
                 break
@@ -1119,9 +1179,9 @@ jobs:
             if [ "${{ steps.fixup.outcome }}" != "success" ]; then
               passed=false
               reasons+=("Codex 断言同步未成功（outcome=${{ steps.fixup.outcome }}）")
-            elif [ "${{ steps.fixup.outputs.timed_out }}" = "true" ]; then
+            elif [ "${{ steps.fixup.outputs.timed_out }}" = "true" ] && [ "${{ steps.fixup.outputs.changed }}" != "true" ]; then
               passed=false
-              reasons+=("Codex 断言同步超时，已拒绝提交半成品")
+              reasons+=("Codex 断言同步超时，且没有留下可复验的修复")
             elif [ "${{ steps.fixup.outputs.changed }}" != "true" ]; then
               passed=false
               reasons+=("测试或构建失败后 Codex 没有产生修复改动")

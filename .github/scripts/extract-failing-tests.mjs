@@ -18,6 +18,17 @@ const REPO_PREFIX_RE = /^(?:apps|packages|scripts|\.github)\//;
 const PACKAGE_LABEL_RE = /^((?:apps|packages)\/[^\s]+)\s+test:\s*/;
 const MAX_SNIPPETS_PER_FILE = 6;
 const MAX_SNIPPET_CHARS = 1800;
+const NOISE_LINE_RES = [
+  /^\s*(?:stderr|stdout)\s*\|/,
+  /\b(?:DBus|dbus-daemon|GLib-GIO|Gtk-WARNING|libEGL|libGLES|MESA|Vulkan)\b/i,
+  /\b(?:X11|Wayland|Xvfb|Chromium|GPU process|DevTools listening)\b/i,
+  /not wrapped in act\(|ReactDOMTestUtils\.act|Warning: .*deprecated/i,
+  /^\s*at .*node_modules\/(?:@testing-library|jsdom|happy-dom|react-dom|react)\//,
+];
+
+function isNoiseLine(line) {
+  return NOISE_LINE_RES.some((pattern) => pattern.test(line));
+}
 
 function parseArgs(argv) {
   const parsed = {
@@ -224,9 +235,13 @@ function truncate(value, maxLength) {
 }
 
 function addSnippet(details, file, snippet) {
-  const entry = details[file] ?? { snippets: [] };
+  const entry = details[file] ?? { snippets: [], fingerprints: new Set() };
   const normalized = truncate(snippet.trim(), MAX_SNIPPET_CHARS);
-  if (normalized && !entry.snippets.includes(normalized)) {
+  const fingerprint = normalized
+    .replace(/:\d+(?::\d+)?/g, ":N")
+    .replace(/\s+/g, " ");
+  if (normalized && !entry.fingerprints.has(fingerprint)) {
+    entry.fingerprints.add(fingerprint);
     entry.snippets.push(normalized);
     if (entry.snippets.length > MAX_SNIPPETS_PER_FILE) {
       entry.snippets = entry.snippets.slice(0, MAX_SNIPPETS_PER_FILE);
@@ -257,9 +272,10 @@ function extractLogs(options) {
             const next = lines[index + offset];
             if (/^\s*(?:FAIL\b|⎯|Test Files\b|Tests\s+\d|Start at\b|Duration\b)/.test(next)) break;
             if (!next.trim() && offset > 3) break;
+            if (isNoiseLine(next)) continue;
             excerpt.push(truncate(next, 400));
           }
-          addSnippet(details, file, excerpt.join("\n"));
+          if (excerpt.length > 1) addSnippet(details, file, excerpt.join("\n"));
         }
         continue;
       }
@@ -292,18 +308,17 @@ function extractLogs(options) {
             ) {
               excerpt.length = 0;
             }
+            if (isNoiseLine(excerptLine)) continue;
             excerpt.push(truncate(excerptLine, 500));
           }
-          addSnippet(details, file, excerpt.join("\n"));
+          if (excerpt.length) addSnippet(details, file, excerpt.join("\n"));
         }
       }
     }
   }
 
-  return {
-    files: [...failingFiles].sort(),
-    details,
-  };
+  for (const entry of Object.values(details)) delete entry.fingerprints;
+  return { files: [...failingFiles].sort(), details };
 }
 
 function writeExtraction(options) {
@@ -342,24 +357,54 @@ function writeBatch(options) {
   ].join("\n");
   sections.push(header);
 
-  let remaining = Math.max(2000, options.maxChars) - header.length;
+  const omissionNotice = "\n（因提示词长度限制，部分次要上下文已省略；每次至少保留每个文件的首条摘要。）\n";
+  const budget = Math.max(2000, options.maxChars) - omissionNotice.length;
+  let remaining = budget - header.length;
+  let omitted = false;
+  const pending = files.filter((file) => (details[file]?.snippets ?? []).length > 0);
+  let pendingIndex = 0;
   for (const file of files) {
     const snippets = details[file]?.snippets ?? [];
-    if (!snippets.length) continue;
-    for (const snippet of snippets) {
-      const block = `\n--- ${file} ---\n${snippet}\n`;
+    if (!snippets.length) {
+      const block = `\n--- ${file} ---\n（日志中没有该文件的错误摘要，请直接读取当前测试与对应源码。）\n`;
+      if (block.length <= remaining) {
+        sections.push(block);
+        remaining -= block.length;
+      } else {
+        omitted = true;
+      }
+      continue;
+    }
+    // 先按剩余文件和剩余预算给每个文件均分，避免前几个文件吃光上下文。
+    const filesLeft = Math.max(1, pending.length - pendingIndex);
+    pendingIndex += 1;
+    const fileBudget = Math.floor(remaining / filesLeft);
+    let used = 0;
+    for (const [index, snippet] of snippets.entries()) {
+      const label = `\n--- ${file} ---\n`;
+      const overhead = (index === 0 ? label.length : 0) + 2;
+      const available = fileBudget - used - overhead;
+      if (available < 160 || remaining < overhead + 160) {
+        omitted = true;
+        break;
+      }
+      const body = truncate(snippet, Math.min(available, MAX_SNIPPET_CHARS));
+      const prefix = index === 0 ? label : "";
+      const block = `${prefix}${body}\n`;
       if (block.length > remaining) {
-        if (remaining > 350) {
-          sections.push(`\n--- ${file} ---\n${truncate(snippet, remaining - 40)}\n`);
-        }
-        sections.push("\n（其余失败上下文因提示词长度限制已省略。）\n");
-        process.stdout.write(sections.join(""));
-        return;
+        omitted = true;
+        break;
       }
       sections.push(block);
+      used += block.length;
       remaining -= block.length;
+      if (index < snippets.length - 1 && used >= fileBudget) {
+        omitted = true;
+        break;
+      }
     }
   }
+  if (omitted) sections.push(omissionNotice);
   process.stdout.write(sections.join(""));
 }
 

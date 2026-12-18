@@ -4,17 +4,23 @@
 // 旧实现只应用 merge-base..upstream 的改动路径，导致上游早已修改、但不在本次
 // 提交列表里的本地旧文件永久残留。这里以完整上游树为基准：
 //   - 上游删除的非受保护路径彻底删除（包含历史临时文件）；
-//   - 上游新增、本轮改动过、依赖/构建配置与二进制文件直接采用上游；
+//   - 上游新增、依赖/构建配置与二进制文件直接采用上游；
+//   - 上游改动的 JS/TS 通过三方 AST 差分保留未变化区域的中文译文；
 //   - 未改动的 JS/TS 文件通过 AST 结构指纹区分「合法汉化」与「源码漂移」；
 //   - 未改动的文档/文案类文件保留合法中文，其余无中文差异按旧快照漂移回退。
 //
 // 用法：node .github/scripts/sync-upstream-tree.mjs <上游引用>
 
-import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
-import { createRequire } from "node:module";
 import path from "node:path";
+import {
+  getFingerprint,
+  loadTypeScript,
+  migrateTranslatableSource,
+  parseSource,
+  scriptKindFor,
+} from "./lib/i18n-ast.mjs";
 
 const PROTECTED_PREFIXES = [
   ".github/workflows/",
@@ -26,6 +32,7 @@ const PROTECTED_PREFIXES = [
 const PROTECTED_FILES = new Set([
   ".github/i18n-ledger.jsonl",
   ".github/i18n-metrics.jsonl",
+  ".github/i18n-pending.txt",
   "apps/web/scripts/migrate-localized-rule-label.ts",
 ]);
 
@@ -131,6 +138,7 @@ try {
   fail(`找不到本地 HEAD 与上游 ${upstreamArg} 的共同祖先：${error.message}`);
 }
 
+const baseTree = readTree(baseSha);
 const localTree = readTree(headSha);
 const upstreamTree = readTree(upstreamSha);
 const upstreamChanged = new Set(
@@ -144,8 +152,10 @@ const upstreamChanged = new Set(
 
 const deletions = [];
 const upstreamWrites = [];
+const migratedWrites = [];
 const localizableCandidates = [];
 let keptTranslations = 0;
+let migratedFiles = 0;
 let restoredDrift = 0;
 let restoredConfig = 0;
 const allPaths = new Set([...localTree.keys(), ...upstreamTree.keys()]);
@@ -176,16 +186,6 @@ for (const filePath of [...allPaths].sort()) {
     local.type === upstream.type &&
     local.sha === upstream.sha
   ) {
-    continue;
-  }
-
-  if (upstreamChanged.has(filePath)) {
-    upstreamWrites.push({
-      path: filePath,
-      local,
-      upstream,
-      reason: "上游本轮改动",
-    });
     continue;
   }
 
@@ -226,16 +226,41 @@ for (const filePath of [...allPaths].sort()) {
     continue;
   }
 
+  if (upstreamChanged.has(filePath)) {
+    const base = baseTree.get(filePath);
+    if (isCodePath(filePath) && base && isRegularBlob(base)) {
+      localizableCandidates.push({
+        path: filePath,
+        base,
+        local,
+        upstream,
+        code: true,
+        upstreamChanged: true,
+      });
+    } else {
+      upstreamWrites.push({
+        path: filePath,
+        local,
+        upstream,
+        reason: "上游本轮改动",
+      });
+    }
+    continue;
+  }
+
   localizableCandidates.push({
     path: filePath,
+    base: null,
     local,
     upstream,
     code: isCodePath(filePath),
+    upstreamChanged: false,
   });
 }
 
 const blobs = readBlobs(
-  localizableCandidates.flatMap(({ local, upstream }) => [
+  localizableCandidates.flatMap(({ base, local, upstream }) => [
+    base?.sha,
     local.sha,
     upstream.sha,
   ]),
@@ -246,7 +271,7 @@ if (localizableCandidates.length > 0) {
   const fingerprints = new Map();
 
   for (const candidate of localizableCandidates) {
-    const { path: filePath, local, upstream, code } = candidate;
+    const { path: filePath, base, local, upstream, code, upstreamChanged } = candidate;
     const localText = blobs.get(local.sha);
     const upstreamText = blobs.get(upstream.sha);
 
@@ -271,7 +296,7 @@ if (localizableCandidates.length > 0) {
       continue;
     }
 
-    ts ??= loadTypeScript();
+    ts ??= loadTypeScript(root);
     const kind = scriptKindFor(filePath, ts);
     const localPrint = getFingerprint(
       fingerprints,
@@ -287,6 +312,60 @@ if (localizableCandidates.length > 0) {
       upstreamText,
       kind,
     );
+
+    if (upstreamChanged) {
+      const baseText = base ? blobs.get(base.sha) : undefined;
+      if (baseText === undefined) {
+        upstreamWrites.push({
+          path: filePath,
+          local,
+          upstream,
+          reason: "上游本轮改动且缺少祖先版本",
+        });
+        restoredDrift += 1;
+        continue;
+      }
+
+      try {
+        const migrated = migrateTranslatableSource(ts, filePath, {
+          base: baseText,
+          local: localText,
+          upstream: upstreamText,
+        });
+        const migratedPrint = getFingerprint(
+          fingerprints,
+          ts,
+          filePath,
+          migrated.source,
+          kind,
+        );
+        const parsed = parseSource(ts, filePath, migrated.source);
+        if (
+          migrated.migrated > 0 &&
+          migratedPrint === upstreamPrint &&
+          parsed.parseDiagnostics.length === 0
+        ) {
+          migratedWrites.push({
+            path: filePath,
+            text: migrated.source,
+            mode: upstream.mode,
+          });
+          migratedFiles += 1;
+          continue;
+        }
+      } catch {
+        // 新上游版本可能包含当前 TypeScript 解析器不支持的新语法；安全回退上游。
+      }
+
+      upstreamWrites.push({
+        path: filePath,
+        local,
+        upstream,
+        reason: "上游本轮改动且没有可迁移译文",
+      });
+      restoredDrift += 1;
+      continue;
+    }
 
     if (localPrint === upstreamPrint) {
       keptTranslations += 1;
@@ -308,10 +387,12 @@ for (const filePath of deletions) removeTrackedPath(filePath);
 
 upstreamWrites.sort((a, b) => a.path.localeCompare(b.path));
 for (const entry of upstreamWrites) writeUpstreamEntry(entry);
+migratedWrites.sort((a, b) => a.path.localeCompare(b.path));
+for (const entry of migratedWrites) writeMigratedEntry(entry);
 
 const summary = [
-  `完整上游树已收敛：删除 ${deletions.length}，写入上游 ${upstreamWrites.length}`,
-  `（其中结构/内容漂移回退 ${restoredDrift}，构建配置回退 ${restoredConfig}），保留本地译文 ${keptTranslations}`,
+  `完整上游树已收敛：删除 ${deletions.length}，写入上游 ${upstreamWrites.length}，三方迁移译文 ${migratedFiles}`,
+  `（其中结构/内容漂移回退 ${restoredDrift}，构建配置回退 ${restoredConfig}），保留未改动译文 ${keptTranslations}`,
 ];
 console.log(summary.join(""));
 
@@ -395,249 +476,6 @@ function readBlobs(shas) {
   return result;
 }
 
-function loadTypeScript() {
-  // 工作流会把预装的 TypeScript 目录通过这个变量传给同步器。
-  // biome-ignore lint/suspicious/noUndeclaredEnvVars: 工作流临时注入，不参与 Turbo 任务缓存。
-  const configured = process.env.I18N_TYPESCRIPT_PATH?.trim();
-
-  if (configured) {
-    try {
-      const requireFromRoot = createRequire(path.join(root, "package.json"));
-      return requireFromRoot(path.resolve(root, configured));
-    } catch (error) {
-      throw new Error(
-        `无法加载 I18N_TYPESCRIPT_PATH=${configured} 指向的 TypeScript：${error.message}`,
-      );
-    }
-  }
-
-  const searchBases = [path.join(root, "apps/web"), root];
-  for (const base of searchBases) {
-    try {
-      const requireFromBase = createRequire(path.join(base, "package.json"));
-      return requireFromBase("typescript");
-    } catch {
-      // 继续查找下一个本地依赖位置。
-    }
-  }
-
-  throw new Error(
-    "找不到 TypeScript。请先安装依赖，或通过 I18N_TYPESCRIPT_PATH 指向 typescript 模块目录。",
-  );
-}
-
-function scriptKindFor(filePath, ts) {
-  switch (path.extname(filePath).toLowerCase()) {
-    case ".ts":
-    case ".mts":
-    case ".cts":
-      return ts.ScriptKind.TS;
-    case ".tsx":
-      return ts.ScriptKind.TSX;
-    case ".jsx":
-      return ts.ScriptKind.JSX;
-    default:
-      return ts.ScriptKind.JS;
-  }
-}
-
-function getFingerprint(cache, ts, filePath, source, kind) {
-  const cacheKey = `${kind}:${source.length}:${source}`;
-  const cached = cache.get(cacheKey);
-  if (cached) return cached;
-
-  const sourceFile = ts.createSourceFile(
-    filePath,
-    source,
-    ts.ScriptTarget.Latest,
-    true,
-    kind,
-  );
-  const hash = createHash("sha256");
-  visitNode(sourceFile, null, sourceFile, ts, hash);
-  const fingerprint = hash.digest("hex");
-  cache.set(cacheKey, fingerprint);
-  return fingerprint;
-}
-
-function visitNode(node, parent, sourceFile, ts, hash) {
-  if (isTrivia(node.kind, ts) || node.kind === ts.SyntaxKind.EndOfFileToken) {
-    return;
-  }
-
-  const isToken = node.kind >= ts.SyntaxKind.FirstToken && node.kind <= ts.SyntaxKind.LastToken;
-  if (isToken) {
-    updateToken(node, parent, sourceFile, ts, hash);
-    return;
-  }
-
-  const open = `N${node.kind}[`;
-  hash.update(open);
-  for (const child of node.getChildren(sourceFile)) {
-    visitNode(child, node, sourceFile, ts, hash);
-  }
-  hash.update("]");
-}
-
-function updateToken(node, parent, sourceFile, ts, hash) {
-  const kind = node.kind;
-
-  if (kind === ts.SyntaxKind.JsxText) {
-    const text = tokenText(node, sourceFile);
-    if (text.trim()) {
-      hash.update("JX|");
-    }
-    return;
-  }
-
-  if (
-    kind === ts.SyntaxKind.StringLiteral ||
-    kind === ts.SyntaxKind.NoSubstitutionTemplateLiteral
-  ) {
-    const text = node.text ?? tokenText(node, sourceFile);
-    const behavior = stringBehavior(node, parent, ts);
-    if (behavior === "preserve") {
-      const token = `S${kind}:${JSON.stringify(text)}|`;
-      hash.update(token);
-    } else {
-      hash.update(`S${kind}|`);
-    }
-    return;
-  }
-
-  if (
-    kind === ts.SyntaxKind.TemplateHead ||
-    kind === ts.SyntaxKind.TemplateMiddle ||
-    kind === ts.SyntaxKind.TemplateTail
-  ) {
-    const text = node.text ?? tokenText(node, sourceFile);
-    if (isTemplateTypePart(parent, ts)) {
-      const token = `T${kind}:${JSON.stringify(text)}|`;
-      hash.update(token);
-    } else {
-      hash.update(`T${kind}|`);
-    }
-    return;
-  }
-
-  if (kind === ts.SyntaxKind.RegularExpressionLiteral) {
-    hash.update(`RX${JSON.stringify(tokenText(node, sourceFile))}|`);
-    return;
-  }
-
-  if (
-    kind === ts.SyntaxKind.NumericLiteral ||
-    kind === ts.SyntaxKind.BigIntLiteral
-  ) {
-    const token = `L${tokenText(node, sourceFile)}|`;
-    hash.update(token);
-    return;
-  }
-
-  if (
-    kind === ts.SyntaxKind.Identifier ||
-    kind === ts.SyntaxKind.PrivateIdentifier
-  ) {
-    const text = tokenText(node, sourceFile);
-    const token = `I${text.length}:${text}|`;
-    hash.update(token);
-    return;
-  }
-
-  const token = `T${kind}:${tokenText(node, sourceFile)}|`;
-  hash.update(token);
-}
-
-function tokenText(node, sourceFile) {
-  return sourceFile.text.slice(node.getStart(sourceFile), node.getEnd());
-}
-
-function isTrivia(kind, ts) {
-  return (
-    kind === ts.SyntaxKind.WhitespaceTrivia ||
-    kind === ts.SyntaxKind.NewLineTrivia ||
-    kind === ts.SyntaxKind.SingleLineCommentTrivia ||
-    kind === ts.SyntaxKind.MultiLineCommentTrivia ||
-    kind === ts.SyntaxKind.ConflictMarkerTrivia
-  );
-}
-
-function stringBehavior(node, parent, ts) {
-  if (!parent) return "ignore";
-
-  if (
-    (ts.isImportDeclaration(parent) && parent.moduleSpecifier === node) ||
-    (ts.isExportDeclaration(parent) && parent.moduleSpecifier === node) ||
-    (ts.isExternalModuleReference(parent) && parent.expression === node) ||
-    (ts.isLiteralTypeNode(parent) && parent.literal === node) ||
-    (ts.isExpressionStatement(parent) && parent.expression === node) ||
-    (ts.isImportSpecifier(parent) &&
-      (parent.propertyName === node || parent.name === node)) ||
-    (ts.isExportSpecifier(parent) &&
-      (parent.propertyName === node || parent.name === node)) ||
-    (ts.isImportAttribute(parent) && parent.value === node) ||
-    (ts.isEnumMember(parent) && parent.initializer === node) ||
-    (ts.isElementAccessExpression(parent) && parent.argumentExpression === node) ||
-    (ts.isComputedPropertyName(parent) && parent.expression === node) ||
-    (ts.isCaseClause(parent) && parent.expression === node) ||
-    (ts.isBinaryExpression(parent) &&
-      isEqualityOperator(parent.operatorToken.kind, ts) &&
-      (parent.left === node || parent.right === node))
-  ) {
-    return "preserve";
-  }
-
-  if (
-    ts.isCallExpression(parent) &&
-    parent.arguments[0] === node &&
-    (parent.expression.kind === ts.SyntaxKind.ImportKeyword ||
-      (ts.isIdentifier(parent.expression) && parent.expression.text === "require"))
-  ) {
-    return "preserve";
-  }
-
-  if (isPropertyNameToken(node, parent, ts)) return "preserve";
-  return "ignore";
-}
-
-function isEqualityOperator(kind, ts) {
-  return (
-    kind === ts.SyntaxKind.EqualsEqualsToken ||
-    kind === ts.SyntaxKind.EqualsEqualsEqualsToken ||
-    kind === ts.SyntaxKind.ExclamationEqualsToken ||
-    kind === ts.SyntaxKind.ExclamationEqualsEqualsToken
-  );
-}
-
-function isPropertyNameToken(node, parent, ts) {
-  if (!parent) return false;
-
-  if (ts.isPropertyAccessExpression(parent) && parent.name === node) return true;
-  if (ts.isPropertyAssignment(parent) && parent.name === node) return true;
-  if (ts.isBindingElement(parent) && parent.propertyName === node) return true;
-
-  if (
-    parent.name === node &&
-    (ts.isMethodDeclaration(parent) ||
-      ts.isMethodSignature(parent) ||
-      ts.isPropertyDeclaration(parent) ||
-      ts.isPropertySignature(parent) ||
-      ts.isGetAccessorDeclaration(parent) ||
-      ts.isSetAccessorDeclaration(parent))
-  ) {
-    return true;
-  }
-
-  return false;
-}
-
-function isTemplateTypePart(parent, ts) {
-  if (!parent) return false;
-  return (
-    ts.isTemplateLiteralTypeNode?.(parent) || ts.isTemplateLiteralTypeSpan?.(parent)
-  );
-}
-
 function isProtectedPath(filePath) {
   if (PROTECTED_FILES.has(filePath)) return true;
   return PROTECTED_PREFIXES.some((prefix) => filePath.startsWith(prefix));
@@ -692,6 +530,14 @@ function writeUpstreamEntry({ path: filePath, local, upstream }) {
     "--",
     filePath,
   ]);
+}
+
+function writeMigratedEntry({ path: filePath, text, mode }) {
+  const target = absolutePath(filePath);
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.writeFileSync(target, text);
+  fs.chmodSync(target, mode === "100755" ? 0o755 : 0o644);
+  git(["add", "--", filePath]);
 }
 
 function removeTrackedPath(filePath) {

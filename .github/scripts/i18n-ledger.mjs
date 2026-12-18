@@ -3,15 +3,17 @@
 // 交给模型。取代旧的 .github/i18n-skipped.txt（首次运行会自动迁移）。
 //
 // 记录格式（.github/i18n-ledger.jsonl，按路径排序，一行一条）：
-//   {"path":"apps/web/foo.tsx","hash":"sha256","status":"clean|skipped|residual","hits":3,"updatedAt":"..."}
+//   {"path":"apps/web/foo.tsx","hash":"sha256","candidateHash":"sha256","status":"clean|skipped|residual","hits":3,"updatedAt":"..."}
 //
 //   clean    —— 机械扫描已确认该文件没有残留英文（翻干净了）
 //   skipped  —— 模型看过并判定不需要改（品牌名、代码串等误报）
-//   residual —— 模型处理过但机械扫描仍命中（只翻了一部分），下一轮优先
+//   residual —— 模型处理过但机械扫描仍命中（只翻了一部分）；文件内容与候选
+//               位置都没变化时不重复入队，变化时优先重试
 //
 // 用法：
 //   node .github/scripts/i18n-ledger.mjs queue --candidates <文件列表> --hits <命中行文件> --out <输出队列> [--limit N]
-//   node .github/scripts/i18n-ledger.mjs record --status clean|skipped|residual --files <文件列表>
+//   node .github/scripts/i18n-ledger.mjs record --status clean|skipped|residual --files <文件列表> [--hits <命中行文件>]
+//   node .github/scripts/i18n-ledger.mjs paths --status residual [--out <输出文件>]
 //   node .github/scripts/i18n-ledger.mjs stats
 //
 // 所有命令都接受 --ledger <路径> 覆盖账本位置。
@@ -133,6 +135,7 @@ function writeLedger(file, entries) {
       JSON.stringify({
         path: entry.path,
         hash: entry.hash,
+        ...(entry.candidateHash ? { candidateHash: entry.candidateHash } : {}),
         status: entry.status,
         hits: entry.hits ?? 0,
         updatedAt: entry.updatedAt,
@@ -151,6 +154,25 @@ function countHits(hitsFile) {
   return counts;
 }
 
+function collectCandidateLocations(hitsFile) {
+  const locations = new Map();
+  for (const line of readLines(hitsFile)) {
+    const normalized = normalizePath(line);
+    const match = normalized.match(/^(.*):(\d+)$/);
+    if (!match) continue;
+    const file = normalizePath(match[1]);
+    const list = locations.get(file) ?? [];
+    list.push(`${file}:${match[2]}`);
+    locations.set(file, list);
+  }
+  return locations;
+}
+
+function hashCandidateLocations(locations = []) {
+  const normalized = [...new Set(locations)].sort().join("\n");
+  return crypto.createHash("sha256").update(normalized).digest("hex");
+}
+
 function commandQueue(options) {
   if (!options.candidates || !options.out)
     throw new Error("queue 需要 --candidates 与 --out");
@@ -161,6 +183,7 @@ function commandQueue(options) {
   // 迁移结果落盘，否则每次 queue 都要重放一遍旧名单
   if (!ledgerExists && migrated) writeLedger(options.ledger, entries);
   const hits = countHits(options.hits);
+  const candidateLocations = collectCandidateLocations(options.hits);
 
   const queue = [];
   let skippedByLedger = 0;
@@ -173,8 +196,17 @@ function commandQueue(options) {
     if (!hash) continue;
     const entry = entries.get(raw);
     const sameContent = entry?.hash === hash;
+    const candidateHash = hashCandidateLocations(candidateLocations.get(raw));
 
     if (sameContent && (entry.status === "clean" || entry.status === "skipped")) {
+      skippedByLedger += 1;
+      continue;
+    }
+    if (
+      sameContent &&
+      entry.status === "residual" &&
+      entry.candidateHash === candidateHash
+    ) {
       skippedByLedger += 1;
       continue;
     }
@@ -225,6 +257,7 @@ function commandRecord(options) {
   const entries = readLedger(options.ledger);
   migrateLegacySkipList(options.ledger, entries);
   const hits = countHits(options.hits);
+  const candidateLocations = collectCandidateLocations(options.hits);
   const now = new Date().toISOString();
 
   let recorded = 0;
@@ -234,6 +267,7 @@ function commandRecord(options) {
     entries.set(raw, {
       path: raw,
       hash,
+      candidateHash: hashCandidateLocations(candidateLocations.get(raw)),
       status: options.status,
       hits: hits.get(raw) ?? 0,
       updatedAt: now,
@@ -253,6 +287,20 @@ function commandRecord(options) {
   console.log(
     JSON.stringify({ recorded, pruned, ledgerEntries: entries.size, status: options.status }),
   );
+}
+
+function commandPaths(options) {
+  if (!STATUSES.has(options.status)) {
+    throw new Error(`paths 的 --status 只能是 ${[...STATUSES].join("/")}`);
+  }
+  const entries = readLedger(options.ledger);
+  const paths = [...entries.values()]
+    .filter((entry) => entry.status === options.status)
+    .map((entry) => entry.path)
+    .sort();
+  const output = paths.join("\n") + (paths.length ? "\n" : "");
+  if (options.out) fs.writeFileSync(options.out, output);
+  else process.stdout.write(output);
 }
 
 function commandStats(options) {
@@ -278,9 +326,12 @@ function main() {
     case "stats":
       commandStats(options);
       break;
+    case "paths":
+      commandPaths(options);
+      break;
     default:
       throw new Error(
-        "用法：i18n-ledger.mjs queue|record|stats（详见脚本头部注释）",
+        "用法：i18n-ledger.mjs queue|record|paths|stats（详见脚本头部注释）",
       );
   }
 }
