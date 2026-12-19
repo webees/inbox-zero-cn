@@ -101,7 +101,7 @@ it("blocks MCP enablement from an email code session", async () => {
   vi.clearAllMocks();
   currentSession.emailOtp = true;
   const result = await updateMcpServerAccessAction({ enabled: true });
-  expect(result?.serverError).toContain("connected provider");
+  expect(result?.serverError).toContain("请使用已连接的服务商登录以管理认证。");
   expect(prisma.user.update).not.toHaveBeenCalled();
 });
 
@@ -139,6 +139,6 @@ it("blocks MCP client disconnect from an email code session", async () => {
   vi.clearAllMocks();
   currentSession.emailOtp = true;
   const result = await revokeMcpConnectionAction({ clientId: "client-1" });
-  expect(result?.serverError).toContain("connected provider");
+  expect(result?.serverError).toContain("请使用已连接的服务商登录以管理认证。");
   expect(prisma.$transaction).not.toHaveBeenCalled();
 });

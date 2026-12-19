@@ -102,8 +102,7 @@ export function MailEngineHost({ children }: { children: ReactNode }) {
 
 export function MailCoverageGate({ children }: { children: ReactNode }) {
   const status = useContext(MailEngineRuntimeStatusContext);
-  // SSR has no OPFS; checking capabilities before hydration paints the
-  // storage-error shell instead of the shared loading state.
+  // SSR 没有 OPFS；在 hydration 前检查能力会渲染存储错误页面，而不是共享的加载状态。
   const isClient = useSyncExternalStore(
     subscribeNever,
     () => true,
@@ -125,19 +124,17 @@ export function MailCoverageGate({ children }: { children: ReactNode }) {
             <AlertCircle className="text-destructive" />
           </EmptyMedia>
           <EmptyTitle>
-            {status.failed
-              ? "Mail couldn’t start"
-              : "This browser doesn’t support Mail"}
+            {status.failed ? "邮件无法启动" : "此浏览器不支持邮件"}
           </EmptyTitle>
           <EmptyDescription>
             {status.failed
-              ? "Try again. If this continues, use a non-private window and an up-to-date browser."
-              : "Mail requires a browser with persistent file storage (OPFS) and web workers. Use an up-to-date browser in a non-private window."}
+              ? "请重试。如果问题持续，请使用非隐私窗口和最新版浏览器。"
+              : "邮件需要支持持久文件存储（OPFS）和 Web Worker 的浏览器。请使用非隐私窗口中的最新版浏览器。"}
           </EmptyDescription>
         </EmptyHeader>
         {status.failed && (
           <Button variant="outline" onClick={status.retry}>
-            Retry
+            重试
           </Button>
         )}
       </Empty>
@@ -178,7 +175,7 @@ function MailEngineRuntimeInner({ children }: { children: ReactNode }) {
       setFailed(false);
       return;
     }
-    // Keep queued sends and undo working after the initiating page or composer closes.
+    // 发起页面或写信窗口关闭后，已排队的发送与撤销仍需继续生效。
     if (!desktopIpc) requestBrowserEngine();
     setFailed(false);
     const capabilities = browserMailEngineCapabilities();
@@ -221,9 +218,8 @@ function MailEngineRuntimeInner({ children }: { children: ReactNode }) {
       setActiveMailClient(visible);
       setFailed(false);
       setClient(visible);
-      // The list marks unsaved replies as drafts from this, not only once
-      // their threads are opened.
-      // A client torn down or replaced mid-read fails the read; not a bug.
+      // 列表依赖此处理将未保存的回复标记为草稿，而不只是在会话被打开后。
+      // 客户端在读取过程中被销毁或替换会导致读取失败；这不是缺陷。
       hydrateReplyDrafts(emailAccountId).catch((error) => {
         if (!abort.signal.aborted && published === next)
           captureException(error);
@@ -359,9 +355,9 @@ function MailEngineRuntimeInner({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!client || !emailAccountId) return;
     let cancelled = false;
-    // Accounts deleted on another device stay in this device's local store
-    // and keep syncing until the server's list says they are gone. The open
-    // account stays too, since an org admin may be viewing a member's mail.
+    // 在其他设备上删除的账号会保留在此设备的本地存储中，并继续同步，
+    // 直到服务器返回的列表确认其已不存在。当前打开的账号也会保留，
+    // 因为组织管理员可能正在查看成员的邮件。
     fetchEmailAccounts()
       .then(({ emailAccounts }) => {
         if (cancelled || emailAccounts.length === 0) return;
@@ -377,7 +373,7 @@ function MailEngineRuntimeInner({ children }: { children: ReactNode }) {
   }, [client, emailAccountId]);
 
   useEffect(() => {
-    // The desktop engine follows mailbox changes itself.
+    // 桌面端引擎会自行跟随邮箱变更。
     if (!client || !emailAccountId || hasDesktopMailEngineIpc()) return;
     return followMailboxChanges({
       accountId: emailAccountId,

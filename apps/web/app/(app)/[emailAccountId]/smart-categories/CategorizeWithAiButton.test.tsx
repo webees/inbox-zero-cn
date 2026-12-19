@@ -113,7 +113,7 @@ describe("CategorizeWithAiButton", () => {
 
     render(<CategorizeWithAiButton />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Categorize" }));
+    fireEvent.click(screen.getByRole("button", { name: "智能分类" }));
 
     await waitFor(() => {
       expect(mockSetIsBulkCategorizing).toHaveBeenNthCalledWith(1, true);
@@ -125,7 +125,7 @@ describe("CategorizeWithAiButton", () => {
       toastMessages.success({
         totalUncategorizedSenders: 0,
       }),
-    ).toBe("No more senders to categorize right now.");
+    ).toBe("目前没有需要分类的发件人了。");
   });
 
   it("shows a fallback success message when the action resolves without data", async () => {
@@ -137,7 +137,7 @@ describe("CategorizeWithAiButton", () => {
 
     render(<CategorizeWithAiButton />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Categorize" }));
+    fireEvent.click(screen.getByRole("button", { name: "智能分类" }));
 
     await waitFor(() => {
       expect(mockSetIsBulkCategorizing).toHaveBeenNthCalledWith(1, true);
@@ -145,7 +145,7 @@ describe("CategorizeWithAiButton", () => {
     });
 
     const [, toastMessages] = mockToastPromise.mock.calls[0];
-    expect(toastMessages.success(undefined)).toBe("Categorization started.");
+    expect(toastMessages.success(undefined)).toBe("分类已开始。");
   });
 
   it("stops bulk categorizing when the action throws", async () => {
@@ -159,7 +159,7 @@ describe("CategorizeWithAiButton", () => {
 
     render(<CategorizeWithAiButton />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Categorize" }));
+    fireEvent.click(screen.getByRole("button", { name: "智能分类" }));
 
     await waitFor(() => {
       expect(mockSetIsBulkCategorizing).toHaveBeenNthCalledWith(1, true);
@@ -168,7 +168,7 @@ describe("CategorizeWithAiButton", () => {
 
     const [, toastMessages] = mockToastPromise.mock.calls[0];
     expect(toastMessages.error(new Error("Queue publish failed"))).toBe(
-      "Error categorizing senders: Queue publish failed",
+      "分类发件人时出错：Queue publish failed",
     );
   });
 });

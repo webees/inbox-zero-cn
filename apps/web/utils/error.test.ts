@@ -795,7 +795,7 @@ describe("checkCommonErrors", () => {
         logger,
       ),
     ).toEqual({
-      type: "Gmail Service Unavailable",
+      type: "Gmail 服务不可用",
       message: GMAIL_SERVICE_UNAVAILABLE_MESSAGE,
       code: 403,
     });
@@ -805,9 +805,8 @@ describe("checkCommonErrors", () => {
     expect(
       checkCommonErrors(createGraphServerError(500), "/api/test", logger),
     ).toEqual({
-      type: "Outlook Service Unavailable",
-      message:
-        "Microsoft is temporarily unavailable. Please try again shortly.",
+      type: "Outlook 服务不可用",
+      message: "Microsoft 服务暂时不可用。请稍后重试。",
       code: 503,
     });
   });

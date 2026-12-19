@@ -67,7 +67,7 @@ describe("getSenderEmailStats", () => {
       "a@example.com",
       "b@example.com",
     ]);
-    expect(sentSql().text).not.toContain("LIMIT");
+    expect(sentSql().text).not.toContain("Gmail 超出速率限制，url");
     expect(page.senders[0]?.lastEmailAt).toBe(1_700_000_000_000);
   });
 

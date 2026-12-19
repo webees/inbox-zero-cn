@@ -138,7 +138,7 @@ describe("desktop application menu", () => {
 
   it.each([
     { platform: "darwin", menu: "Inbox Zero" },
-    { platform: "win32", menu: "File" },
+    { platform: "win32", menu: "文件" },
   ] as const)("offers Settings with Cmd/Ctrl+, in the $menu menu on $platform", ({
     platform,
     menu,

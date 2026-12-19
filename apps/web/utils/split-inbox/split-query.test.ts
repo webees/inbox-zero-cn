@@ -150,7 +150,7 @@ describe("mailSplitToThreadsQuery", () => {
         split([{ kind: MailSplitFilterKind.OLDER_THAN, value: "7y" }]),
         NOW,
       ),
-    ).toThrow(/unknown age/);
+    ).toThrow(/未知时间范围/);
   });
 });
 

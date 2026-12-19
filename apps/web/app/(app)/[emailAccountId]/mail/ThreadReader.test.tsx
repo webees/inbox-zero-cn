@@ -50,7 +50,7 @@ describe("ThreadReader", () => {
     expect(
       screen.getByText("This conversation isn't available yet."),
     ).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    fireEvent.click(screen.getByRole("button", { name: "重试" }));
     expect(refetch).toHaveBeenCalledTimes(1);
   });
 
@@ -63,7 +63,7 @@ describe("ThreadReader", () => {
     expect(
       screen.getByRole("heading", { name: "Reply in progress" }),
     ).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "重试" })).toBeNull();
   });
 
   it("titles the thread from its shown messages, not a draft hidden for a pending send", () => {

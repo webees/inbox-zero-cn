@@ -206,16 +206,14 @@ describe("getAddAccountBillingText", () => {
         tier: "PLUS_MONTHLY",
         stripePriceId: "price_current_plus_monthly",
       }),
-    ).toBe(
-      "Your plan includes 2 email accounts. Each extra account is $17.50/mo.",
-    );
+    ).toBe("你的套餐包含 2 个邮箱账号。每个额外账号为 $17.50/mo。");
     expect(
       getAddAccountBillingText({
         tier: "STARTER_ANNUALLY",
         stripePriceId: "price_current_starter_annual",
       }),
     ).toBe(
-      "Your plan includes 2 email accounts. Each extra account is $10/mo, billed annually.",
+      "你的套餐包含 2 个邮箱账号。每个额外账号为 $10/mo, billed annually。",
     );
   });
 
@@ -225,7 +223,7 @@ describe("getAddAccountBillingText", () => {
         tier: "STARTER_MONTHLY",
         stripePriceId: "price_1S5u73KGf8mwZWHn8VYFdALA",
       }),
-    ).toBe("You will be billed for each account.");
+    ).toBe("每个账号都将单独计费。");
   });
 
   it("explains included accounts on grandfathered included-account plans", () => {
@@ -234,9 +232,7 @@ describe("getAddAccountBillingText", () => {
         tier: "PLUS_MONTHLY",
         stripePriceId: "price_1SzNImKGf8mwZWHnlYWXLNC4",
       }),
-    ).toBe(
-      "Your plan includes 2 email accounts. Each extra account is billed at your plan's per-account price.",
-    );
+    ).toBe("你的套餐包含 2 个邮箱账号。每个额外账号按套餐的单账号价格计费。");
   });
 });
 

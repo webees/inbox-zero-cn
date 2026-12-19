@@ -266,7 +266,7 @@ describe("public booking", () => {
       expect.objectContaining({
         attendees: [{ name: "Guest <User>", email: "GUEST@EXAMPLE.COM" }],
         description: expect.stringContaining(
-          "Booked with Guest <User>\nGuest email: GUEST@EXAMPLE.COM\nGuest note: Please share <agenda> & links.",
+          "预约人：Guest <User>\nGuest email: GUEST@EXAMPLE.COM\nGuest note: Please share <agenda> & links.",
         ),
         destinationCalendarId: "calendar-row-id",
         emailAccountId: "email-account-id",

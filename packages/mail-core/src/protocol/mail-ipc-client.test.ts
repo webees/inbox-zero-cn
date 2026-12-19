@@ -37,7 +37,7 @@ describe("createMailIpcClient", () => {
       payload: { accountId: "acc-1" },
     });
     await expect(client.submitMetadata({} as never)).rejects.toThrow(
-      "Mail engine submitMetadata failed",
+      "邮件引擎 submitMetadata 执行失败",
     );
   });
 
@@ -63,7 +63,7 @@ describe("createMailIpcClient", () => {
     );
 
     await expect(client.listDrafts("acc-1")).rejects.toThrow(
-      "Mail engine listDrafts failed",
+      "邮件引擎 listDrafts 执行失败",
     );
   });
 

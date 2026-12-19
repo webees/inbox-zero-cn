@@ -127,7 +127,7 @@ describe("compose contact suggestions", () => {
     env.NEXT_PUBLIC_CONTACTS_ENABLED = true;
     render(<Harness reconnectRequired />);
     expect(screen.getByRole("status").textContent).toContain(
-      "Reconnect this account",
+      "重新连接此账号以启用联系人建议。",
     );
     fireEvent.change(screen.getByRole("combobox", { name: "To" }), {
       target: { value: "jan" },

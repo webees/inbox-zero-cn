@@ -7,7 +7,7 @@ import { MailPanelErrorBoundary } from "./MailPanelErrorBoundary";
 vi.mock("@/components/AppErrorBoundary", () => ({
   AppErrorBoundary: ({ reset }: { reset: () => void }) => (
     <button type="button" onClick={reset}>
-      Try again
+      重试
     </button>
   ),
 }));
@@ -32,9 +32,9 @@ describe("MailPanelErrorBoundary", () => {
         </MailPanelErrorBoundary>
       </>,
     );
-    expect(screen.getByRole("button", { name: "Inbox" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "返回收件箱" })).toBeTruthy();
     broken = false;
-    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    fireEvent.click(screen.getByRole("button", { name: "重试" }));
     expect(screen.getByText("Message content")).toBeTruthy();
   });
 

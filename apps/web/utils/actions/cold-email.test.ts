@@ -66,7 +66,7 @@ describe("markNotColdEmailAction", () => {
       senderId: "unrecognized-sender-id",
     });
 
-    expect(result?.serverError).toBe("Cold email sender not found");
+    expect(result?.serverError).toBe("未找到冷邮件发件人");
     expect(prisma.groupItem.findUnique).toHaveBeenCalledWith({
       where: {
         id: "unrecognized-sender-id",
@@ -470,9 +470,7 @@ describe("markNotColdEmailAction", () => {
       senderId: SENDER_ID,
     });
 
-    expect(result?.serverError).toBe(
-      "Cold email sender has an invalid address",
-    );
+    expect(result?.serverError).toBe("冷邮件发件人的地址无效");
     expect(createEmailProviderMock).not.toHaveBeenCalled();
     expect(prisma.groupItem.update).not.toHaveBeenCalled();
   });

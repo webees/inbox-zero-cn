@@ -71,6 +71,8 @@ describe("ChatHistoryItem", () => {
     });
 
     expect(screen.getByRole("menuitem", { name: /rename/i })).toBeTruthy();
-    expect(screen.getByRole("menuitem", { name: /delete/i })).toBeTruthy();
+    expect(
+      screen.getByRole("menuitem", { name: /发布删除操作失败/i }),
+    ).toBeTruthy();
   });
 });

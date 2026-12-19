@@ -364,7 +364,7 @@ describe("POST /api/messages/send", () => {
     ]);
 
     await expect(postMultipart(input, [])).rejects.toThrow(
-      "Attachments must total 15 MB or less.",
+      "附件合计不得超过 15 MB。",
     );
     expect(executeDurableEmailSend).not.toHaveBeenCalled();
   });

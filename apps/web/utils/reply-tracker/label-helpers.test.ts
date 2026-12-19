@@ -212,10 +212,10 @@ describe("applyThreadStatusLabel", () => {
     ).resolves.toBeUndefined();
 
     expect(errorSpy).toHaveBeenCalledWith(
-      expect.stringContaining("Failed to remove conflicting thread labels"),
+      expect.stringContaining("移除冲突的会话标签失败"),
     );
     expect(logSpy).not.toHaveBeenCalledWith(
-      expect.stringContaining("Removed conflicting thread status labels"),
+      expect.stringContaining("已移除冲突的会话状态标签"),
     );
     expect(logSpy).not.toHaveBeenCalledWith(
       expect.stringContaining("Thread status label applied successfully"),
@@ -239,7 +239,7 @@ describe("applyThreadStatusLabel", () => {
     ).resolves.toBeUndefined();
 
     expect(errorSpy).toHaveBeenCalledWith(
-      expect.stringContaining("Failed to apply thread status label"),
+      expect.stringContaining("应用会话状态标签失败"),
     );
     expect(logSpy).not.toHaveBeenCalledWith(
       expect.stringContaining("Thread status label applied successfully"),
@@ -275,14 +275,12 @@ describe("applyThreadStatusLabel", () => {
     expect(mockProvider.getMessage).toHaveBeenCalledWith(messageId);
     if (logsError) {
       expect(errorSpy).toHaveBeenCalledWith(
-        expect.stringContaining("Failed to apply thread status label"),
+        expect.stringContaining("应用会话状态标签失败"),
       );
     } else {
       expect(errorSpy).not.toHaveBeenCalled();
       expect(warnSpy).toHaveBeenCalledWith(
-        expect.stringContaining(
-          "Message no longer exists, skipping thread status label",
-        ),
+        expect.stringContaining("邮件已不存在，跳过会话状态标签"),
       );
     }
     expect(logSpy).not.toHaveBeenCalledWith(
@@ -306,7 +304,7 @@ describe("applyThreadStatusLabel", () => {
 
     expect(mockProvider.getMessage).not.toHaveBeenCalled();
     expect(errorSpy).toHaveBeenCalledWith(
-      expect.stringContaining("Failed to apply thread status label"),
+      expect.stringContaining("应用会话状态标签失败"),
     );
   });
 

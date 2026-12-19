@@ -142,7 +142,7 @@ describe("MCP permission reductions", () => {
         clientId: "client-1",
         scopes: ["mcp:read", "mcp:send"],
       }),
-    ).rejects.toThrow("Reconnect");
+    ).rejects.toThrow("重新连接邮箱账号");
     expect(prisma.oauthConsent.update).not.toHaveBeenCalled();
   });
 

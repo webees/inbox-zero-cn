@@ -44,7 +44,7 @@ function renderPricing() {
   );
 }
 
-describe("Pricing", () => {
+describe("价格", () => {
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();
@@ -62,11 +62,9 @@ describe("Pricing", () => {
 
     renderPricing();
 
+    expect(screen.getByText("免费试用，付费套餐价格实惠")).toBeTruthy();
     expect(
-      screen.getByText("Try for free, affordable paid plans"),
-    ).toBeTruthy();
-    expect(
-      screen.getAllByRole("button", { name: "Try free for 7 days" }),
+      screen.getAllByRole("button", { name: "免费试用 7 天" }),
     ).toHaveLength(3);
   });
 
@@ -88,16 +86,10 @@ describe("Pricing", () => {
 
     renderPricing();
 
-    expect(screen.getByText("Choose your plan")).toBeTruthy();
-    expect(
-      screen.queryByText("Try for free, affordable paid plans"),
-    ).toBeNull();
-    expect(
-      screen.queryByRole("button", { name: "Try free for 7 days" }),
-    ).toBeNull();
-    expect(screen.getAllByRole("button", { name: "Subscribe" })).toHaveLength(
-      3,
-    );
+    expect(screen.getByText("选择你的套餐")).toBeTruthy();
+    expect(screen.queryByText("免费试用，付费套餐价格实惠")).toBeNull();
+    expect(screen.queryByRole("button", { name: "免费试用 7 天" })).toBeNull();
+    expect(screen.getAllByRole("button", { name: "订阅" })).toHaveLength(3);
   });
 
   it("shows Current plan and Switch to this plan for an active Stripe subscriber", () => {
@@ -117,13 +109,11 @@ describe("Pricing", () => {
 
     renderPricing();
 
-    expect(screen.getByText("Choose your plan")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Current plan" })).toBeTruthy();
+    expect(screen.getByText("选择你的套餐")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "当前套餐" })).toBeTruthy();
     expect(
-      screen.getAllByRole("button", { name: "Switch to this plan" }),
+      screen.getAllByRole("button", { name: "切换到此套餐" }),
     ).toHaveLength(2);
-    expect(
-      screen.queryByRole("button", { name: "Try free for 7 days" }),
-    ).toBeNull();
+    expect(screen.queryByRole("button", { name: "免费试用 7 天" })).toBeNull();
   });
 });

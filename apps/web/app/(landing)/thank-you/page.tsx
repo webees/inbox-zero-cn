@@ -4,7 +4,7 @@ import { BasicLayout } from "@/components/layouts/BasicLayout";
 import { CardBasic } from "@/components/ui/card";
 
 // The root layout reads the landing locale header, which would skip prerender.
-// This URL is English and has no request data.
+// 这个 URL 是英文页面，且不含请求数据。
 export const dynamic = "force-static";
 
 // same component as not-found
@@ -13,14 +13,12 @@ export default function ThankYouPage() {
     <BasicLayout>
       <div className="pb-40 pt-60">
         <CardBasic className="mx-auto max-w-xl text-center">
-          <PageHeading>Thank you!</PageHeading>
+          <PageHeading>谢谢！</PageHeading>
           <div className="mt-2">
-            <TypographyP>
-              Your premium purchase was successful. Thank you for supporting us!
-            </TypographyP>
+            <TypographyP>你的高级版购买已成功。感谢你的支持！</TypographyP>
           </div>
           <Button className="mt-4" size="xl" link={{ href: "/setup" }}>
-            Continue
+            继续
           </Button>
         </CardBasic>
       </div>

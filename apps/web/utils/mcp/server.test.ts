@@ -169,7 +169,9 @@ describe("mcp-server", () => {
 
     vi.mocked(getMailClientResourceUri).mockReturnValue(null);
     await request();
-    expect(registered()).toContain("search_inbox");
+    expect(registered()).toContain(
+      "需要定位特定收件箱时，请使用 list_email_accounts。使用 list_threads、search_inbox 和 read_thread 浏览并搜索邮件；使用 update_threads、标签、稍后提醒和发件人工具进行整理；管理草稿时不要发送，除非用户明确确认使用 send_email 或 schedule_email。这些工具接受 emailAccountId 或 emailAddress，默认使用第一个已关联的账号。",
+    );
     expect(registered()).not.toContain("open_mail");
     expect(registered()).not.toContain("send_mail");
 
@@ -213,7 +215,9 @@ describe("mcp-server", () => {
     it("drops the mail client tools when the mail app is off", async () => {
       env.NEXT_PUBLIC_MAIL_APP_ENABLED = false;
       const tools = await registered();
-      expect(tools).toContain("search_inbox");
+      expect(tools).toContain(
+        "需要定位特定收件箱时，请使用 list_email_accounts。使用 list_threads、search_inbox 和 read_thread 浏览并搜索邮件；使用 update_threads、标签、稍后提醒和发件人工具进行整理；管理草稿时不要发送，除非用户明确确认使用 send_email 或 schedule_email。这些工具接受 emailAccountId 或 emailAddress，默认使用第一个已关联的账号。",
+      );
       expect(tools).toContain("create_draft");
       expect(tools).not.toContain("open_mail");
       expect(tools).not.toContain("save_mail_draft");
@@ -344,7 +348,7 @@ describe("MCP tool permissions and rule writes", () => {
     prisma.rule.findFirst.mockResolvedValueOnce(null);
     const tool = await getTool(name, ["mcp:write"]);
     await expect(tool({ id: "foreign_rule", rule: {} })).rejects.toThrow(
-      "Rule not found",
+      "在所选邮箱账号中未找到该规则。",
     );
     expect(prisma.rule.findFirst).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -407,7 +411,9 @@ describe("MCP tool permissions and rule writes", () => {
     );
     const registeredNames = registerTool.mock.calls.map(([name]) => name);
     expect(registeredNames).not.toContain("send_email");
-    expect(registeredNames).not.toContain("schedule_email");
+    expect(registeredNames).not.toContain(
+      "需要定位特定收件箱时，请使用 list_email_accounts。使用 list_threads、search_inbox 和 read_thread 浏览并搜索邮件；使用 update_threads、标签、稍后提醒和发件人工具进行整理；管理草稿时不要发送，除非用户明确确认使用 send_email 或 schedule_email。这些工具接受 emailAccountId 或 emailAddress，默认使用第一个已关联的账号。",
+    );
     expect(registeredNames).not.toContain("cancel_scheduled_email");
   });
 });

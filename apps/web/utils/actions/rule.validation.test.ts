@@ -74,7 +74,7 @@ describe("createRuleBody", () => {
       });
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0].message).toContain("at least one action");
+        expect(result.error.issues[0].message).toContain("至少需要一个操作");
       }
     });
 
@@ -134,7 +134,7 @@ describe("createRuleBody", () => {
       });
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0].message).toContain("duplicate");
+        expect(result.error.issues[0].message).toContain("不能有重复的条件");
       }
     });
 
@@ -235,7 +235,9 @@ describe("createRuleBody", () => {
         });
         expect(result.success).toBe(false);
         if (!result.success) {
-          expect(result.error.issues[0].message).toContain("send to");
+          expect(result.error.issues[0].message).toContain(
+            "请输入要发送到的邮箱地址。如需自动回复，请使用回复操作。",
+          );
         }
       });
 
@@ -264,9 +266,7 @@ describe("createRuleBody", () => {
 
         expect(result.success).toBe(false);
         if (!result.success) {
-          expect(result.error.issues[0].message).toBe(
-            "Please choose a chat destination",
-          );
+          expect(result.error.issues[0].message).toBe("请选择聊天目标");
         }
       });
 
@@ -294,7 +294,9 @@ describe("createRuleBody", () => {
         });
         expect(result.success).toBe(false);
         if (!result.success) {
-          expect(result.error.issues[0].message).toContain("webhook URL");
+          expect(result.error.issues[0].message).toContain(
+            "请输入 Webhook URL",
+          );
         }
       });
 
@@ -430,7 +432,7 @@ describe("INTEGRATION action validation", () => {
     integrationArgs: {
       content: "{{Short action item based on the email}}",
       projectId: "inbox",
-      projectName: "Inbox",
+      projectName: "收件箱",
     },
   };
 
@@ -467,7 +469,9 @@ describe("INTEGRATION action validation", () => {
     });
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toContain("Unknown argument");
+      expect(result.error.issues[0].message).toContain(
+        "此集成工具存在未知参数：",
+      );
     }
   });
 
@@ -478,7 +482,7 @@ describe("INTEGRATION action validation", () => {
     });
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toContain("Unknown integration");
+      expect(result.error.issues[0].message).toContain("未知的集成");
     }
   });
 
@@ -489,9 +493,7 @@ describe("INTEGRATION action validation", () => {
     });
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toContain(
-        "Unsupported integration tool",
-      );
+      expect(result.error.issues[0].message).toContain("不支持的集成工具");
     }
   });
 });

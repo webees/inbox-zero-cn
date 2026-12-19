@@ -52,7 +52,7 @@ describe("SearchInboxResult", () => {
       />,
     );
 
-    expect(screen.queryByText("Error: Failed to search inbox")).toBeNull();
+    expect(screen.queryByText("Error: Failed至 search inbox")).toBeNull();
     expect(screen.getByText("Search Inbox")).toBeTruthy();
     expect(
       screen.queryByText("Search results were unavailable for that request."),
@@ -63,7 +63,7 @@ describe("SearchInboxResult", () => {
     expect(
       screen.getByText("Search results were unavailable for that request."),
     ).toBeTruthy();
-    expect(screen.getByText("Failed to search inbox")).toBeTruthy();
+    expect(screen.getByText("Failed至 search inbox")).toBeTruthy();
     expect(screen.getByText("from:sender@example.com")).toBeTruthy();
   });
 

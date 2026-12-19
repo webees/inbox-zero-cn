@@ -48,7 +48,7 @@ describe("POST /api/threads/[id]/unarchive", () => {
 
     expect(response.status).toBe(404);
     await expect(response.json()).resolves.toEqual({
-      error: "Thread not found",
+      error: "未找到会话",
     });
   });
 

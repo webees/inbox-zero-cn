@@ -61,26 +61,21 @@ const scheduledCheckInsConfigSchema = z
       value.cronExpression != null ||
       value.messagingChannelId != null ||
       value.prompt !== undefined,
-    { message: "At least one scheduled check-ins field must be provided." },
+    { message: "至少需要提供一项定时问候字段。" },
   )
-  .describe("Scheduled check-ins configuration payload.");
+  .describe("定时问候配置载荷。");
 
 const draftKnowledgeUpdateSchema = z
   .object({
-    title: z
-      .string()
-      .trim()
-      .min(1)
-      .max(200)
-      .describe("Draft knowledge item title."),
+    title: z.string().trim().min(1).max(200).describe("草稿知识条目标题。"),
     content: z
       .string()
       .trim()
       .min(1)
       .max(20_000)
-      .describe("Draft knowledge item content."),
+      .describe("草稿知识条目内容。"),
   })
-  .describe("Existing draft knowledge base item to update.");
+  .describe("要更新的现有草稿知识库条目。");
 
 export const settingsPathSchema = z
   .enum([
@@ -428,47 +423,41 @@ type ScheduledCheckInsSnapshotSource = {
 const readOnlyCapabilities = [
   {
     path: "assistant.writingStyle",
-    title: "Writing style",
-    reason:
-      "Readable in chat, but writes are not yet exposed through updateAssistantSettings.",
+    title: "写作风格",
+    reason: "可在聊天中读取，但尚未通过 updateAssistantSettings 开放写入。",
   },
   {
     path: "assistant.signature",
-    title: "Personal signature",
-    reason:
-      "Readable in chat, but writes are not yet exposed through updateAssistantSettings.",
+    title: "个人签名",
+    reason: "可在聊天中读取，但尚未通过 updateAssistantSettings 开放写入。",
   },
   {
     path: "assistant.referralSignature.enabled",
-    title: "Referral signature",
-    reason:
-      "Readable in chat, but writes are not yet exposed through updateAssistantSettings.",
+    title: "推荐签名",
+    reason: "可在聊天中读取，但尚未通过 updateAssistantSettings 开放写入。",
   },
   {
     path: "assistant.followUp.awaitingReplyDays",
-    title: "Follow-up (awaiting reply days)",
-    reason:
-      "Readable in chat, but writes are not yet exposed through updateAssistantSettings.",
+    title: "跟进（等待回复天数）",
+    reason: "可在聊天中读取，但尚未通过 updateAssistantSettings 开放写入。",
   },
   {
     path: "assistant.followUp.needsReplyDays",
-    title: "Follow-up (needs reply days)",
-    reason:
-      "Readable in chat, but writes are not yet exposed through updateAssistantSettings.",
+    title: "跟进（需要回复天数）",
+    reason: "可在聊天中读取，但尚未通过 updateAssistantSettings 开放写入。",
   },
   {
     path: "assistant.followUp.autoDraftEnabled",
-    title: "Follow-up auto-draft",
-    reason:
-      "Readable in chat, but writes are not yet exposed through updateAssistantSettings.",
+    title: "跟进自动草稿",
+    reason: "可在聊天中读取，但尚未通过 updateAssistantSettings 开放写入。",
   },
   {
     path: "assistant.digest",
-    title: "Digest configuration",
+    title: "邮件摘要配置",
     reason:
       "Readable in chat, but writes are not yet exposed through updateAssistantSettings.",
     description:
-      "All included rules are combined into one account-level digest. When email delivery is enabled, it is sent automatically to delivery.destinationEmail; there is no separate recipient setting. The scheduled time makes the digest eligible, while estimatedNextDeliveryAt accounts for the dispatch interval.",
+      "所有包含的规则会合并为一个账号级邮件摘要。启用邮件发送后，摘要会自动发送到 delivery.destinationEmail，没有单独的收件人设置。计划时间决定摘要何时符合发送条件，而 estimatedNextDeliveryAt 会考虑发送间隔。",
   },
 ] as const;
 
@@ -669,7 +658,7 @@ export async function executeUpdateAssistantSettings({
     if (appliedChanges.length === 0) {
       return {
         success: true,
-        message: "No setting changes were needed.",
+        message: "无需更改任何设置。",
         appliedChanges: [],
       };
     }
@@ -729,9 +718,9 @@ export async function executeUpdateAssistantSettings({
       appliedChanges,
     };
   } catch (error) {
-    logger.error("Failed to update assistant settings", { error });
+    logger.error("更新 AI 助手设置失败", { error });
     return {
-      error: "Failed to update assistant settings",
+      error: "更新 AI 助手设置失败",
     };
   }
 }
@@ -745,7 +734,7 @@ export function getUpdateAssistantSettingsValidationError(error: z.ZodError) {
     })
     .join("; ");
 
-  return `Invalid settings update payload. ${issueSummary}. Use a writable path from getAssistantCapabilities.`;
+  return `设置更新载荷无效。${issueSummary}。请使用 getAssistantCapabilities 中可写的路径。`;
 }
 
 function dedupeSettingsChanges(
@@ -827,51 +816,51 @@ export function getWritableCapabilities(snapshot: AccountSettingsSnapshot) {
   return [
     {
       path: "assistant.multiRuleSelection.enabled",
-      title: "Multi-rule selection",
+      title: "多规则选择",
       description:
-        "When off, the AI picks at most one of the rules that need AI judgment. Rules matched by static conditions (from, to, subject) still apply in addition, so an email can get a static rule and an AI rule with this off. To keep a sender out of a specific rule, add a learned-pattern exclusion to that rule instead of changing this setting.",
+        "关闭时，AI 最多从需要 AI 判断的规则中选择一条。由静态条件（发件人、收件人、主题）匹配的规则仍会额外生效，因此关闭此项后，一封邮件仍可同时应用一条静态规则和一条 AI 规则。若要让某个发件人不进入特定规则，请为该规则添加已学习模式的排除项，而不是更改此设置。",
       canRead: true,
       canWrite: true,
       value: snapshot.multiRuleSelectionEnabled,
     },
     {
       path: "assistant.meetingBriefs.enabled",
-      title: "Meeting briefs enabled",
+      title: "启用会议简报",
       canRead: true,
       canWrite: true,
       value: snapshot.meetingBriefingsEnabled,
     },
     {
       path: "assistant.meetingBriefs.minutesBefore",
-      title: "Meeting briefs minutes before",
+      title: "会议简报提前分钟数",
       canRead: true,
       canWrite: true,
       value: snapshot.meetingBriefingsMinutesBefore,
     },
     {
       path: "assistant.meetingBriefs.sendEmail",
-      title: "Meeting briefs email delivery",
+      title: "会议简报邮件发送",
       canRead: true,
       canWrite: true,
       value: snapshot.meetingBriefsSendEmail,
     },
     {
       path: "assistant.attachmentFiling.enabled",
-      title: "Auto-file attachments enabled",
+      title: "启用自动归档附件",
       canRead: true,
       canWrite: true,
       value: snapshot.filingEnabled,
     },
     {
       path: "assistant.attachmentFiling.prompt",
-      title: "Auto-file attachments prompt",
+      title: "自动归档附件提示词",
       canRead: true,
       canWrite: true,
       value: snapshot.filingPrompt,
     },
     {
       path: "assistant.scheduledCheckIns",
-      title: "Scheduled check-ins",
+      title: "定时问候",
       canRead: true,
       canWrite: true,
       value: snapshot.scheduledCheckIns,
@@ -879,7 +868,7 @@ export function getWritableCapabilities(snapshot: AccountSettingsSnapshot) {
     },
     {
       path: "assistant.draftKnowledgeBase",
-      title: "Draft knowledge base",
+      title: "草稿知识库",
       canRead: true,
       canWrite: true,
       value: {

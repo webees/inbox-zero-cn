@@ -197,7 +197,7 @@ describe("GmailProvider.sendEmail", () => {
         subject: "Subject",
         messageText: "Message",
       }),
-    ).rejects.toThrow("Provider did not return a sent message ID");
+    ).rejects.toThrow("服务商未返回已发送邮件的 ID");
   });
 });
 

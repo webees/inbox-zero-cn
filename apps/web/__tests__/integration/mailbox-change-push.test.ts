@@ -180,7 +180,7 @@ describe.skipIf(!process.env.RUN_INTEGRATION_TESTS)(
       });
       outlook = await createOutlookTestHarness({
         email: OUTLOOK_EMAIL,
-        folders: [{ id: "archive", display_name: "Archive" }],
+        folders: [{ id: "archive", display_name: "归档" }],
         messages: [
           {
             microsoft_id: "outlook-created",

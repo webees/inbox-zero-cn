@@ -60,7 +60,7 @@ export interface RequestWithLogger extends NextRequest {
   logger: Logger;
 }
 
-// Extended request type with validated account info
+// 带有已验证账号信息的扩展请求类型
 export interface RequestWithAuth extends RequestWithLogger {
   auth: { userId: string; emailOtp?: boolean };
 }
@@ -84,7 +84,7 @@ export interface MiddlewareOptions {
   };
 }
 
-// Higher-order middleware factory that handles common error logic
+// 处理通用错误逻辑的高阶中间件工厂
 function withMiddleware<T extends NextRequest>(
   handler: NextHandler<T>,
   middleware?: (
@@ -108,7 +108,7 @@ function withMiddleware<T extends NextRequest>(
       options?.requestTiming !== undefined
         ? startRequestTimer({
             logger: baseLogger,
-            requestName: `${scope || "api"} request`,
+            requestName: `${scope || "api"} 请求`,
             runningWarnAfterMs: options.requestTiming.runningWarnAfterMs,
             slowWarnAfterMs: options.requestTiming.slowWarnAfterMs,
           })
@@ -126,18 +126,18 @@ function withMiddleware<T extends NextRequest>(
       },
       async () => {
         try {
-          // Apply middleware if provided
+          // 如果提供了中间件，则应用它
           let enhancedReq = reqWithLogger;
           if (middleware) {
             const middlewareResult = await middleware(reqWithLogger, options);
 
-            // If middleware returned a Response, return it directly
+            // 如果中间件返回了 Response，则直接返回它
             if (middlewareResult instanceof Response) {
               flushLogger(reqWithLogger);
               return middlewareResult;
             }
 
-            // Otherwise, continue with the enhanced request
+            // 否则，继续使用增强后的请求
             enhancedReq = middlewareResult;
           }
           requestForError = enhancedReq;
@@ -167,13 +167,13 @@ function withMiddleware<T extends NextRequest>(
                 return publicApiErrorResponse({
                   status: 401,
                   code: "UNAUTHORIZED",
-                  message: "Authorization required. Please grant permissions.",
+                  message: "需要授权，请授予权限",
                 });
               }
 
               return NextResponse.json(
                 {
-                  error: "Authorization required. Please grant permissions.",
+                  error: "需要授权，请授予权限",
                   errorCode: NO_REFRESH_TOKEN_ERROR_CODE,
                   isKnownError: true,
                 },
@@ -302,12 +302,12 @@ function withMiddleware<T extends NextRequest>(
             return publicApiErrorResponse({
               status: 500,
               code: "INTERNAL_ERROR",
-              message: "An unexpected error occurred",
+              message: "发生了意外错误",
             });
           }
 
           return NextResponse.json(
-            { error: "An unexpected error occurred" },
+            { error: "发生了意外错误" },
             { status: 500 },
           );
         } finally {
@@ -853,7 +853,7 @@ async function runTimedMiddlewareStep<T>({
 }): Promise<T> {
   const startedAt = Date.now();
   const slowStepLogTimeout = setTimeout(() => {
-    logger.warn("Middleware step still running", {
+    logger.warn("中间件步骤仍在运行", {
       step,
       elapsedMs: Date.now() - startedAt,
     });
@@ -865,7 +865,7 @@ async function runTimedMiddlewareStep<T>({
     clearTimeout(slowStepLogTimeout);
     const durationMs = Date.now() - startedAt;
     if (durationMs > SLOW_MIDDLEWARE_STEP_MS) {
-      logger.warn("Middleware step completed slowly", {
+      logger.warn("中间件步骤完成缓慢", {
         step,
         durationMs,
       });
@@ -884,7 +884,7 @@ function logSlowMiddlewareTotal({
 }) {
   const durationMs = Date.now() - startedAt;
   if (durationMs > SLOW_MIDDLEWARE_TOTAL_MS) {
-    logger.warn("Middleware completed slowly", {
+    logger.warn("中间件完成缓慢", {
       middleware,
       durationMs,
     });

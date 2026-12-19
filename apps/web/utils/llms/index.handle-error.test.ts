@@ -83,7 +83,7 @@ describe("LLM call errors from misconfigured AI providers", () => {
       const output = JSON.stringify(spy.mock.calls);
       expect(output).toContain("Error in LLM call");
       expect(output).toContain("api_error");
-      expect(output).toContain("[redacted]");
+      expect(output).toContain("[已脱敏]");
       expect(output).not.toContain(error.url);
       expect(output).not.toContain(error.message);
     } finally {

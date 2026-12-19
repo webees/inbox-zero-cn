@@ -56,7 +56,7 @@ describe("ConfigureBookingLinkDialog", () => {
     );
     expect(screen.getByDisplayValue("new-link")).toBeTruthy();
     expect(screen.getByDisplayValue("Office hours")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    fireEvent.click(screen.getByRole("button", { name: "保存" }));
     expect(mockUpdate).toHaveBeenCalledWith({
       id: link.id,
       title: "Office hours",
@@ -85,9 +85,7 @@ describe("ConfigureBookingLinkDialog", () => {
         onSaved={vi.fn()}
       />,
     );
-    expect(
-      screen.getByText("Add Google Meet to calendar events."),
-    ).toBeTruthy();
+    expect(screen.getByText("将 Google Meet 添加到日历活动中。")).toBeTruthy();
     expect(screen.getByRole("combobox").textContent).toContain(
       "user@example.com",
     );
@@ -108,15 +106,15 @@ describe("ConfigureBookingLinkDialog", () => {
       />,
     );
     const toggle = screen.getByRole("switch", {
-      name: "Toggle video conferencing",
+      name: "切换视频会议",
     });
     expect(toggle.getAttribute("aria-checked")).toBe("true");
-    expect(
-      screen.getByText("Add Google Meet to calendar events."),
-    ).toBeTruthy();
-    expect(screen.getByRole("combobox").textContent).toContain("Disabled");
+    expect(screen.getByText("将 Google Meet 添加到日历活动中。")).toBeTruthy();
+    expect(screen.getByRole("combobox").textContent).toContain(
+      "你的组织已禁用账号访问",
+    );
     fireEvent.click(toggle);
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    fireEvent.click(screen.getByRole("button", { name: "保存" }));
     expect(mockUpdate).toHaveBeenCalledWith({
       id: link.id,
       locationType: BookingLinkLocationType.CUSTOM,
@@ -136,11 +134,11 @@ describe("ConfigureBookingLinkDialog", () => {
         onSaved={vi.fn()}
       />,
     );
-    expect(screen.getByRole("combobox").textContent).toContain("Default");
+    expect(screen.getByRole("combobox").textContent).toContain("默认");
     fireEvent.change(screen.getByLabelText("What guests see"), {
       target: { value: "Workshop" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    fireEvent.click(screen.getByRole("button", { name: "保存" }));
     expect(mockUpdate).toHaveBeenCalledWith({ id: link.id, title: "Workshop" });
   });
 
@@ -157,18 +155,18 @@ describe("ConfigureBookingLinkDialog", () => {
       />,
     );
     const toggle = screen.getByRole("switch", {
-      name: "Toggle video conferencing",
+      name: "切换视频会议",
     });
     fireEvent.click(toggle);
     expect(toggle.getAttribute("aria-checked")).toBe("true");
     fireEvent.click(toggle);
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    fireEvent.click(screen.getByRole("button", { name: "保存" }));
     expect(mockUpdate).toHaveBeenCalledWith({ id: link.id });
   });
 
   it.each([
-    ["General", "Cancel"],
-    ["Advanced", "Close"],
+    ["常规", "取消"],
+    ["高级", "关闭"],
   ])("dismisses %s without refreshing saved data", (tab, button) => {
     const onClose = vi.fn();
     const onSaved = vi.fn();
@@ -194,9 +192,9 @@ describe("ConfigureBookingLinkDialog", () => {
       />,
     );
 
-    expect(screen.getByRole("button", { name: "General" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Advanced" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Availability" })).toBeNull();
+    expect(screen.getByRole("button", { name: "常规" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "高级" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "默认可用时间" })).toBeNull();
   });
 });
 

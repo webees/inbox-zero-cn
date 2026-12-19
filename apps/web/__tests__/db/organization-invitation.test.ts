@@ -61,7 +61,7 @@ describe.skipIf(!process.env.RUN_DB_TESTS)(
       const rejected = results.find((r) => r.status === "rejected");
       expect(rejected?.reason).toBeInstanceOf(SafeError);
       expect(rejected?.reason).toMatchObject({
-        message: "This invitation is no longer valid.",
+        message: "此邀请已失效。",
         statusCode: 400,
       });
       expect(
@@ -112,7 +112,7 @@ describe.skipIf(!process.env.RUN_DB_TESTS)(
               : invitation,
           userId: scenario === "wrong owner" ? "another-user" : userId,
         }),
-      ).rejects.toThrow("no longer valid");
+      ).rejects.toThrow("此邀请已失效。");
       expect(await prisma.member.count({ where: { emailAccountId } })).toBe(0);
       expect(
         await prisma.invitation.findUnique({ where: { id: invitation.id } }),
@@ -123,7 +123,7 @@ describe.skipIf(!process.env.RUN_DB_TESTS)(
       await prisma.organization.create({
         data: {
           id: "invitation-db-other",
-          name: "Other",
+          name: "其他",
           slug: "invitation-db-other",
           members: { create: { emailAccountId, role: "member" } },
         },

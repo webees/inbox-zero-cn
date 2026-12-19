@@ -55,15 +55,15 @@ type MailEngineOwner = { handleIpc(payload: unknown): Promise<unknown> };
 let recording = false;
 
 export async function recordDesktopDiagnostics(input: {
-  /** Undefined when the local mail engine hasn't been started this session. */
+  /** 本地邮件引擎本次会话尚未启动时为 undefined。 */
   getMailOwner: () => MailEngineOwner | undefined;
   databasePath: string;
 }) {
   if (recording) {
     await showMessage({
       type: "info",
-      message: "Diagnostics are already recording",
-      detail: "Wait for the current recording to finish.",
+      message: "诊断正在录制中",
+      detail: "请等待当前录制完成。",
     });
     return;
   }
@@ -73,7 +73,7 @@ export async function recordDesktopDiagnostics(input: {
   } catch (error) {
     captureDesktopError(error, { area: "diagnostics" });
     dialog.showErrorBox(
-      "Could not record diagnostics",
+      "无法录制诊断信息",
       error instanceof Error ? error.message : String(error),
     );
   } finally {
@@ -86,9 +86,8 @@ export function diagnosticsFolderName(date: Date) {
 }
 
 /**
- * Keeps counts, statuses, and sync coverage only. Messages, operation targets,
- * command payloads, and assistant entries can carry mail content, so they are
- * dropped rather than filtered.
+ * 仅保留计数、状态和同步覆盖情况。消息、操作目标、命令负载和助手条目
+ * 可能包含邮件内容，因此直接丢弃而非过滤。
  */
 export function summarizeMailEngine(
   inspection: MailStoreInspection,
@@ -177,12 +176,12 @@ async function recordDiagnostics({
 }) {
   const { response } = await showMessage({
     type: "info",
-    buttons: ["Start", "Cancel"],
+    buttons: ["开始", "取消"],
     defaultId: 0,
     cancelId: 1,
-    message: "Record Diagnostics",
+    message: "录制诊断信息",
     detail:
-      "Inbox Zero will record 30 seconds of performance data while you reproduce the problem. It includes timings and app state, not email content.",
+      "Inbox Zero 将在你复现问题期间录制 30 秒的性能数据，包括耗时和应用状态，但不包含邮件内容。",
   });
   if (response !== 0) return;
 
@@ -191,8 +190,8 @@ async function recordDiagnostics({
     app.getPath("downloads"),
     diagnosticsFolderName(startedAt),
   );
-  // CPU usage in app metrics covers the time since the previous call, so this
-  // sample makes the final one cover the recording.
+  // 应用指标中的 CPU 使用量涵盖上次调用以来的时间，因此此采样
+  // 可让最后一次采样覆盖整个录制过程。
   const processesAtStart = app.getAppMetrics();
   await contentTracing.startRecording(TRACE_CONFIG);
   await waitForRecording();
@@ -209,7 +208,7 @@ async function recordDiagnostics({
       homedir(),
     );
   } finally {
-    // The raw trace still has URL queries and home paths in it.
+    // 原始跟踪记录仍包含 URL 查询参数和用户主目录路径。
     await rm(rawTracePath, { force: true });
   }
   const traceData = await promisify(gzip)(trace);
@@ -248,19 +247,19 @@ async function recordDiagnostics({
   if (!isDesktopSentryEnabled()) {
     await showMessage({
       type: "info",
-      message: "Diagnostics saved",
-      detail: `Saved to ${folder}. Send these files to Inbox Zero support.`,
+      message: "诊断信息已保存",
+      detail: `已保存到 ${folder}。请将这些文件发送给 Inbox Zero 支持团队。`,
     });
     return;
   }
 
   const send = await showMessage({
     type: "info",
-    buttons: ["Send to Inbox Zero", "Done"],
+    buttons: ["发送给 Inbox Zero", "完成"],
     defaultId: 0,
     cancelId: 1,
-    message: "Diagnostics saved",
-    detail: `Saved to ${folder}. Send them to Inbox Zero so we can look into the problem.`,
+    message: "诊断信息已保存",
+    detail: `已保存到 ${folder}。请发送给 Inbox Zero，以便我们排查问题。`,
   });
   if (send.response !== 0) return;
 
@@ -271,30 +270,30 @@ async function recordDiagnostics({
   if (!eventId) {
     await showMessage({
       type: "warning",
-      message: "Could not send diagnostics",
-      detail: `Send the files in ${folder} to Inbox Zero support instead.`,
+      message: "无法发送诊断信息",
+      detail: `请改为将 ${folder} 中的文件发送给 Inbox Zero 支持团队。`,
     });
     return;
   }
   const sent = await showMessage({
     type: "info",
-    buttons: ["Copy ID", "Done"],
+    buttons: ["复制 ID", "完成"],
     defaultId: 0,
     cancelId: 1,
-    message: "Diagnostics sent",
-    detail: `Quote this ID when contacting support: ${eventId}`,
+    message: "诊断信息已发送",
+    detail: `联系支持团队时请提供此 ID：${eventId}`,
   });
   if (sent.response === 0) clipboard.writeText(eventId);
 }
 
-// A message box without a parent window is app-modal on macOS and would block
-// reproducing the problem, so progress is shown as a notification instead.
+// macOS 上无父窗口的消息框会以应用模态方式阻塞问题复现，
+// 因此改用通知展示进度。
 function waitForRecording() {
   return new Promise<void>((resolve) => {
     const notification = Notification.isSupported()
       ? new Notification({
-          title: "Recording diagnostics",
-          body: "Reproduce the problem now. Recording stops after 30 seconds, or click to stop now.",
+          title: "正在录制诊断信息",
+          body: "请现在复现问题。录制将在 30 秒后停止，也可点击立即停止。",
         })
       : null;
     const timer = setTimeout(finish, RECORDING_MS);
@@ -352,7 +351,7 @@ async function callMailEngine<T>(
     payload,
   })) as { status: string; result?: T };
   if (response.status !== "ok") {
-    throw new Error(`Mail engine ${method} returned ${response.status}`);
+    throw new Error(`邮件引擎 ${method} 返回了 ${response.status}`);
   }
   return response.result as T;
 }

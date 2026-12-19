@@ -111,7 +111,7 @@ describe("canEnableMessagingFeatureRoute", () => {
           meetingBriefs: {
             enabled: true,
             targetId: "U123",
-            targetLabel: "Direct message",
+            targetLabel: "私信",
             isDm: true,
           },
           documentFilings: disabledRoute,
@@ -170,7 +170,7 @@ describe("getConnectedRuleNotificationChannels", () => {
             ruleNotifications: {
               enabled: true,
               targetId: "29:teams-user",
-              targetLabel: "Direct message",
+              targetLabel: "私信",
               isDm: true,
             },
             scheduledCheckIns: disabledRoute,

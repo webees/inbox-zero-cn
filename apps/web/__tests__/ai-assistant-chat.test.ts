@@ -459,12 +459,14 @@ describe("aiProcessAssistantChat", () => {
 
     expect(tools.getCalendarEvents).toBeUndefined();
     expect(systemPrompt).toContain(
-      "Checking the calendar connection failed (Error: db down postgres://[redacted]@localhost/db bearer [redacted])",
+      "Checking the calendar connection failed (Error: db down postgres://[已脱敏]@localhost/db bearer [redacted])",
     );
     expect(systemPrompt).toContain(
       "reconnect their calendar in settings or try again",
     );
-    expect(systemPrompt).not.toContain("secret");
+    expect(systemPrompt).not.toContain(
+      "未设置 cron 密钥，未经授权的 cron 请求",
+    );
     expect(systemPrompt).not.toContain("Connection.connect");
     expect(errorSpy).toHaveBeenCalledWith(
       "Failed to check calendar connection for chat tools",
@@ -782,7 +784,7 @@ describe("aiProcessAssistantChat", () => {
             {
               type: ActionType.MOVE_FOLDER,
               fields: {
-                folderName: "Archive",
+                folderName: "归档",
               },
               delayInMinutes: null,
             },
@@ -799,7 +801,7 @@ describe("aiProcessAssistantChat", () => {
             {
               type: ActionType.MOVE_FOLDER,
               fields: {
-                folderName: "Archive",
+                folderName: "归档",
               },
               delayInMinutes: null,
             },
@@ -1126,7 +1128,7 @@ describe("aiProcessAssistantChat", () => {
     expect(content).toContain("Team Mail");
     expect(content).toContain("store@company.example");
     expect(content).toContain("FROM");
-    expect(content).toMatch(/static/i);
+    expect(content).toMatch(/低风险：所有内容和收件人都是静态的。/i);
     expect(content).toMatch(/learned pattern/i);
     expect(content).toMatch(/new rule/i);
     expect(content).toMatch(/intent/i);

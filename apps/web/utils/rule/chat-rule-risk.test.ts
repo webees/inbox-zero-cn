@@ -15,7 +15,7 @@ describe("actionsNeedChatRiskConfirmation", () => {
       actions: [
         {
           type: ActionType.LABEL,
-          fields: { label: "Inbox" },
+          fields: { label: "收件箱" },
           delayInMinutes: null,
         },
       ],

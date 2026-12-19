@@ -194,10 +194,10 @@ function DeliveryTimePicker({
               onClick={() => setShowCustom(false)}
             >
               <ChevronLeftIcon className="size-3.5" />
-              <Trans>Back</Trans>
+              <Trans>返回</Trans>
             </Button>
             <label className="block text-xs text-muted-foreground">
-              <Trans>Choose a date and time</Trans>
+              <Trans>选择日期和时间</Trans>
               <input
                 aria-label={dateTimeLabel}
                 type="datetime-local"
@@ -217,14 +217,14 @@ function DeliveryTimePicker({
               }
               onClick={() => choose(new Date(custom))}
             >
-              <Trans>Set time</Trans>
+              <Trans>设置时间</Trans>
             </Button>
           </div>
         ) : (
           <>
             {isReminder && (
               <p className="px-2 py-2 text-xs font-medium text-muted-foreground">
-                <Trans>Remind me if no reply</Trans>
+                <Trans>未收到回复时提醒我</Trans>
               </p>
             )}
             {presets.map(({ id, label: presetLabel, date }) => (
@@ -257,7 +257,7 @@ function DeliveryTimePicker({
               onClick={() => setShowCustom(true)}
             >
               <CalendarDaysIcon className="size-3.5 text-muted-foreground" />
-              <Trans>Choose date and time</Trans>
+              <Trans>选择日期和时间</Trans>
               <ChevronRightIcon className="ml-auto size-3.5 text-muted-foreground" />
             </Button>
             {value && (
@@ -271,7 +271,7 @@ function DeliveryTimePicker({
                 }}
               >
                 <XIcon className="size-3.5" />
-                <Trans>Clear time</Trans>
+                <Trans>清除时间</Trans>
               </Button>
             )}
           </>

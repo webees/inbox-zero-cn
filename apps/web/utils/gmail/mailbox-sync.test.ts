@@ -59,9 +59,7 @@ describe("getGmailMailboxSyncPage", () => {
         pageToken: "same",
       }),
     });
-    expect(warn).toHaveBeenCalledWith(
-      "Gmail history continuation did not advance",
-    );
+    expect(warn).toHaveBeenCalledWith("Gmail 历史续传没有推进");
   });
 
   it.each([

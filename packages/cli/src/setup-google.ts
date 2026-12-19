@@ -54,7 +54,7 @@ export async function runGoogleSetup(options: GoogleSetupOptions) {
   if (!prereqs.authenticated) {
     p.log.warn("You are not authenticated with gcloud.");
     const authenticate = await p.confirm({
-      message: "Would you like to authenticate now?",
+      message: "现在进行身份验证吗？",
       initialValue: true,
     });
 
@@ -72,9 +72,9 @@ export async function runGoogleSetup(options: GoogleSetupOptions) {
 
   if (!projectId) {
     const inputProjectId = await p.text({
-      message: "Enter your Google Cloud project ID:",
+      message: "输入你的 Google Cloud 项目 ID：",
       placeholder: "my-project-123",
-      validate: (v) => (v ? undefined : "Project ID is required"),
+      validate: (v) => (v ? undefined : "项目 ID 为必填项"),
     });
 
     if (p.isCancel(inputProjectId)) {
@@ -141,9 +141,9 @@ Steps:
    - "Internal" — Google Workspace only, all org members can sign in
    - "External" — any Google account (including personal Gmail)
      You'll need to add yourself as a test user (step 7)
-3. App name: "Inbox Zero" (or your preferred name)
-4. User support email: Your email
-5. Developer contact: Your email
+3. 应用名称：“Inbox Zero”（或你喜欢的名称）
+4. 用户支持邮箱：你的邮箱
+5. 开发者联系方式：你的邮箱
 6. Click "Save and Continue" through the scopes section
 7. If External: add your email as a test user
 8. Complete the wizard
@@ -153,7 +153,7 @@ The console will open in your browser.`,
     );
 
     const openConsent = await p.confirm({
-      message: "Open OAuth consent screen in browser?",
+      message: "在浏览器中打开 OAuth 同意屏幕吗？",
       initialValue: true,
     });
 
@@ -162,7 +162,7 @@ The console will open in your browser.`,
     }
 
     const consentDone = await p.confirm({
-      message: "Have you completed the consent screen setup?",
+      message: "你已完成同意屏幕的设置吗？",
       initialValue: false,
     });
 
@@ -199,7 +199,7 @@ The console will open in your browser.`,
     );
 
     const openCredentials = await p.confirm({
-      message: "Open OAuth credentials page in browser?",
+      message: "在浏览器中打开 OAuth 凭据页面吗？",
       initialValue: true,
     });
 
@@ -211,7 +211,7 @@ The console will open in your browser.`,
       {
         clientId: () =>
           p.text({
-            message: "Paste your Google Client ID:",
+            message: "粘贴你的 Google 客户端 ID：",
             placeholder: "123456789012-abc.apps.googleusercontent.com",
             validate: (v) => {
               if (!v) return; // Allow empty to skip
@@ -223,7 +223,7 @@ The console will open in your browser.`,
           }),
         clientSecret: () =>
           p.text({
-            message: "Paste your Google Client Secret:",
+            message: "粘贴你的 Google 客户端密钥：",
             placeholder: "GOCSPX-...",
           }),
       },
@@ -250,7 +250,7 @@ The console will open in your browser.`,
     const webhookUrl = `https://${domain}/api/google/webhook?token=${verificationToken}`;
     topicFullName = `projects/${projectId}/topics/${topicName}`;
 
-    spinner.start("Creating Pub/Sub topic...");
+    spinner.start("正在创建 Pub/Sub 主题...");
 
     const topicResult = setupPubSubTopic(projectId, topicName);
 

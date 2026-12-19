@@ -214,7 +214,7 @@ describe("bulk processing under provider rate limits", () => {
 
   it("still stops on a request error that retrying will not fix", async () => {
     vi.mocked(fetchWithAccount).mockResolvedValue(
-      Response.json({ error: "Unauthorized" }, { status: 401 }),
+      Response.json({ error: "未授权" }, { status: 401 }),
     );
     const onComplete = vi.fn();
 
@@ -229,7 +229,7 @@ describe("bulk processing under provider rate limits", () => {
     expect(fetchWithAccount).toHaveBeenCalledTimes(1);
     expect(toastError).toHaveBeenCalledWith({
       title: "Failed to fetch emails",
-      description: "Unauthorized",
+      description: "未授权",
     });
   });
 });

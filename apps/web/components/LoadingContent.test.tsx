@@ -65,8 +65,8 @@ describe("LoadingContent while offline", () => {
       </LoadingContent>,
     );
 
-    expect(screen.getByText("You're offline")).toBeTruthy();
-    expect(screen.queryByText("Failed to fetch")).toBeNull();
+    expect(screen.getByText("你已离线")).toBeTruthy();
+    expect(screen.queryByText("获取 Gmail 发件地址失败")).toBeNull();
   });
 
   it("says the user is offline even when the caller has its own error screen", () => {
@@ -82,7 +82,7 @@ describe("LoadingContent while offline", () => {
       </LoadingContent>,
     );
 
-    expect(screen.getByText("You're offline")).toBeTruthy();
+    expect(screen.getByText("你已离线")).toBeTruthy();
     expect(screen.queryByText("Could not load")).toBeNull();
   });
 

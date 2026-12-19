@@ -108,11 +108,11 @@ describe("ThreadRow", () => {
 
   it("marks the row as a draft while a local reply is unsent", () => {
     const { rerender } = render(row(thread([undefined])));
-    expect(screen.queryByText("Draft")).toBeNull();
+    expect(screen.queryByText("无法准备草稿上传。")).toBeNull();
 
     rerender(row(thread([undefined]), { hasLocalDraft: true }));
 
-    expect(screen.getByText("Draft")).toBeTruthy();
+    expect(screen.getByText("无法准备草稿上传。")).toBeTruthy();
   });
 
   it("does not offer a code to copy on ordinary mail with numbers", () => {

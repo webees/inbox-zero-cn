@@ -20,9 +20,7 @@ vi.mock("@/app/(app)/[emailAccountId]/assistant/RuleDialog", () => ({
 }));
 
 vi.mock("@/app/(app)/[emailAccountId]/assistant/group/LearnedPatterns", () => ({
-  LearnedPatternsDialog: () => (
-    <button type="button">View learned patterns</button>
-  ),
+  LearnedPatternsDialog: () => <button type="button">查看已学习的模式</button>,
 }));
 
 import {
@@ -73,14 +71,12 @@ describe("ResultDisplayContent", () => {
       />,
     );
 
-    expect(screen.getByText("No match found")).toBeTruthy();
+    expect(screen.getByText("未找到匹配项")).toBeTruthy();
     expect(
-      screen.getByText(
-        "Some rules were skipped because this email is part of a thread.",
-      ),
+      screen.getByText("部分规则已被跳过，因为这封邮件属于一个会话。"),
     ).toBeTruthy();
     expect(
-      screen.getByRole("button", { name: "View skipped rules" }),
+      screen.getByRole("button", { name: "查看已跳过的规则" }),
     ).toBeTruthy();
   });
 
@@ -105,12 +101,10 @@ describe("ResultDisplayContent", () => {
     );
 
     expect(
-      screen.queryByText(
-        "Some rules were skipped because this email is part of a thread.",
-      ),
+      screen.queryByText("部分规则已被跳过，因为这封邮件属于一个会话。"),
     ).toBeNull();
     expect(
-      screen.queryByRole("button", { name: "View skipped rules" }),
+      screen.queryByRole("button", { name: "查看已跳过的规则" }),
     ).toBeNull();
   });
 
@@ -143,12 +137,8 @@ describe("ResultDisplayContent", () => {
       />,
     );
 
-    expect(
-      screen.getByText("Some rules were excluded by learned patterns."),
-    ).toBeTruthy();
-    expect(
-      screen.getByRole("button", { name: "View exclusions" }),
-    ).toBeTruthy();
+    expect(screen.getByText("部分规则已被学习到的模式排除。")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "查看排除项" })).toBeTruthy();
   });
 
   it("shows learned-pattern exclusions for applied results", () => {
@@ -191,12 +181,8 @@ describe("ResultDisplayContent", () => {
       />,
     );
 
-    expect(
-      screen.getByText("Some rules were excluded by learned patterns."),
-    ).toBeTruthy();
-    expect(
-      screen.getByRole("button", { name: "View exclusions" }),
-    ).toBeTruthy();
+    expect(screen.getByText("部分规则已被学习到的模式排除。")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "查看排除项" })).toBeTruthy();
   });
 });
 
@@ -209,9 +195,7 @@ describe("getRuleResultReasonDisplay", () => {
       ),
     ).toEqual({
       reason: 'The sender asked about the user\'s maps and said "thanks".',
-      actionFailureMessages: [
-        "The draft reply could not be sent to the messaging channel.",
-      ],
+      actionFailureMessages: ["草稿回复无法发送到消息渠道"],
     });
   });
 
@@ -271,7 +255,7 @@ describe("getRuleResultReasonDisplay", () => {
       ),
     ).toEqual({
       reason: "Rule matched.",
-      actionFailureMessages: ["The sender notification could not be sent."],
+      actionFailureMessages: ["发件人通知无法发送"],
     });
   });
 
@@ -279,13 +263,13 @@ describe("getRuleResultReasonDisplay", () => {
     expect(
       getRuleResultReasonDisplay("Action failures: constructor:toString", i18n)
         .actionFailureMessages,
-    ).toEqual(["An action could not be completed."]);
+    ).toEqual(["某项操作无法完成"]);
     expect(
       getRuleResultReasonDisplay(
         "Action failures: NOTIFY_SENDER:toString",
         i18n,
       ).actionFailureMessages,
-    ).toEqual(["The sender notification could not be completed."]);
+    ).toEqual(["发件人通知无法完成"]);
   });
 
   it("does not expose unknown internal action failure codes", () => {
@@ -295,9 +279,7 @@ describe("getRuleResultReasonDisplay", () => {
     );
 
     expect(display.reason).toBe("Rule matched");
-    expect(display.actionFailureMessages).toEqual([
-      "The draft reply action could not be completed.",
-    ]);
+    expect(display.actionFailureMessages).toEqual(["草稿回复操作无法完成"]);
     expect(display.actionFailureMessages.join(" ")).not.toContain(
       "SOME_INTERNAL_CODE",
     );

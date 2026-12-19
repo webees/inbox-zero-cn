@@ -325,7 +325,7 @@ describe("Middleware", () => {
         extra: { url: "/api/slack/callback" },
       });
       expect(response.status).toBe(500);
-      expect(responseBody).toEqual({ error: "An unexpected error occurred" });
+      expect(responseBody).toEqual({ error: "发生了意外错误" });
     });
   });
 
@@ -405,7 +405,7 @@ describe("Middleware", () => {
       });
       expect(response.status).toBe(500);
       expect(responseBody).toEqual({
-        error: "An unexpected error occurred",
+        error: "发生了意外错误",
       });
     });
   });
@@ -656,7 +656,7 @@ describe("Middleware", () => {
 
       expect(response.status).toBe(401);
       await expect(response.json()).resolves.toEqual({
-        error: "Authorization required. Please grant permissions.",
+        error: "需要授权，请授予权限",
         errorCode: "NO_REFRESH_TOKEN",
         isKnownError: true,
       });

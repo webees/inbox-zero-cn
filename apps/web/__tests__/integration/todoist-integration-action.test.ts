@@ -180,7 +180,7 @@ describe.skipIf(!RUN_INTEGRATION_TESTS)(
         description: "",
         dueString: "ai",
         projectId: "inbox",
-        projectName: "Inbox",
+        projectName: "收件箱",
       });
 
       const [resolvedAction] = combineActionsWithAiArgs(
@@ -268,7 +268,7 @@ describe.skipIf(!RUN_INTEGRATION_TESTS)(
         : "";
       expect(JSON.parse(text).results).toEqual(
         expect.arrayContaining([
-          expect.objectContaining({ id: "inbox", name: "Inbox" }),
+          expect.objectContaining({ id: "inbox", name: "收件箱" }),
           expect.objectContaining({ name: "Work" }),
         ]),
       );

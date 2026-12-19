@@ -105,12 +105,12 @@ describe("Bulk Archive sender preview", () => {
     );
 
     const keepCheckbox = screen.getByRole("checkbox", {
-      name: "Select keep@example.com",
+      name: "选择 keep@example.com",
     });
     fireEvent.click(keepCheckbox);
     expect(keepCheckbox.getAttribute("aria-checked")).toBe("false");
 
-    fireEvent.click(screen.getByRole("button", { name: "Delete 1 of 2" }));
+    fireEvent.click(screen.getByRole("button", { name: "删除 1/2" }));
 
     await vi.waitFor(() =>
       expect(addToDeleteSenderQueue).toHaveBeenCalledTimes(1),

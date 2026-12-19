@@ -192,7 +192,7 @@ describe("getOutlookMailboxSyncPage", () => {
     expect(page.hasMore).toBe(true);
     await expect(
       getOutlookMailboxSyncPage({ ...options, cursor: page.cursor }),
-    ).rejects.toThrow("pagination");
+    ).rejects.toThrow("Outlook 分页返回了无效或重复的页面");
     expect(requestedUrls).toEqual([DELTA_LINK, nextLink]);
   });
 

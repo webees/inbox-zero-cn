@@ -58,7 +58,7 @@ describe("booking actions", () => {
           destinationCalendar: { connect: { id: "calendar-id" } },
           availabilitySchedule: {
             create: expect.objectContaining({
-              name: "Default availability",
+              name: "默认可用时间",
               isDefault: true,
               windows: {
                 create: [
@@ -528,7 +528,7 @@ describe("booking actions", () => {
     expect(result?.serverError).toBeUndefined();
     expect(prisma.availabilitySchedule.create).toHaveBeenCalledWith({
       data: {
-        name: "Default availability",
+        name: "默认可用时间",
         isDefault: true,
         emailAccount: { connect: { id: "email-account-id" } },
         windows: { create: windows },

@@ -36,12 +36,12 @@ describe("SenderContextPanel", () => {
     const { unmount } = renderPanel(cache, () =>
       Promise.reject(networkError()),
     );
-    await screen.findByText("Couldn't load public context");
+    await screen.findByText("无法加载公开背景信息");
     unmount();
 
     renderPanel(cache, () => new Promise(() => {}));
 
-    expect(screen.queryByText("Couldn't load public context")).toBeNull();
+    expect(screen.queryByText("无法加载公开背景信息")).toBeNull();
   });
 
   it("hides a failed retry's error while retrying again", async () => {
@@ -55,12 +55,12 @@ describe("SenderContextPanel", () => {
       .mockReturnValue(new Promise(() => {}));
     renderPanel(new Map(), fetcher);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
-    await screen.findByText("Couldn't load public context");
-    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    fireEvent.click(await screen.findByRole("button", { name: "重试" }));
+    await screen.findByText("无法加载公开背景信息");
+    fireEvent.click(screen.getByRole("button", { name: "重试" }));
 
     await waitFor(() =>
-      expect(screen.queryByText("Couldn't load public context")).toBeNull(),
+      expect(screen.queryByText("无法加载公开背景信息")).toBeNull(),
     );
     expect(fetcher).toHaveBeenCalledTimes(3);
   });
@@ -79,12 +79,10 @@ describe("SenderContextPanel", () => {
       .mockResolvedValue({ status: "unavailable", reason: "not_found" });
     renderPanel(new Map(), fetcher);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
+    fireEvent.click(await screen.findByRole("button", { name: "重试" }));
 
     expect(
-      await screen.findByText(
-        "No confident public professional profile was found.",
-      ),
+      await screen.findByText("No confident public 专业版 profile was found."),
     ).toBeTruthy();
     expect(fetcher).toHaveBeenCalledTimes(2);
   });

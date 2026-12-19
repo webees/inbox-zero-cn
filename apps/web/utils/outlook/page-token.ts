@@ -38,14 +38,14 @@ export function isAllowedMicrosoftGraphPageToken(
   }
 }
 
-// Returns the URL to pass to Microsoft Graph if `pageToken` is an @odata.nextLink,
-// `null` for opaque continuation tokens, or throws if the token is an absolute URL
-// pointing somewhere other than a Graph endpoint (SSRF guard).
+// 如果 `pageToken` 是 @odata.nextLink，则返回要传给 Microsoft Graph 的 URL；
+// 如果是不透明的延续令牌，则返回 `null`；如果令牌是绝对 URL
+// 且指向 Graph 端点以外的位置，则抛出错误（SSRF 防护）。
 export function resolveMicrosoftGraphNextLink(
   pageToken?: string | null,
 ): string | null {
   if (!isAllowedMicrosoftGraphPageToken(pageToken)) {
-    throw new Error("Invalid Outlook page token");
+    throw new Error("Outlook 页面令牌无效");
   }
   return normalizeGraphLink(pageToken);
 }
@@ -53,13 +53,12 @@ export function resolveMicrosoftGraphNextLink(
 export const microsoftGraphPageTokenSchema = z
   .string()
   .nullish()
-  .refine(isAllowedMicrosoftGraphPageToken, { message: "Invalid page token" });
+  .refine(isAllowedMicrosoftGraphPageToken, { message: "页面令牌无效" });
 
-export const GRAPH_PAGINATION_ERROR =
-  "Outlook pagination returned an invalid or repeated page";
+export const GRAPH_PAGINATION_ERROR = "Outlook 分页返回了无效或重复的页面";
 
-// Keep one instance per enumeration. A partial search can stop at a stalled
-// cursor, but a complete read must fail before acting on incomplete results.
+// 每次枚举保留一个实例。部分搜索可能会在游标停滞时停止，
+// 但完整读取必须在基于不完整结果采取行动前失败。
 export class GraphPagination {
   private readonly seen = new Set<string>();
   private previousSkip = 0;

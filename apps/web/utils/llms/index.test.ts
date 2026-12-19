@@ -122,7 +122,7 @@ describe("withNetworkRetry", () => {
       ).resolves.toBe("recovered");
       const output = warn.mock.calls.flat().join(" ");
       expect(output).toContain('"errorType": "network"');
-      expect(output).toContain('"error": "[redacted]"');
+      expect(output).toContain('"error": "[已脱敏]"');
       expect(output).not.toContain("guest@example.org");
     } finally {
       warn.mockRestore();

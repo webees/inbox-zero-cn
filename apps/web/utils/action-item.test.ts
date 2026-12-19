@@ -68,7 +68,7 @@ describe("getActionFields", () => {
     expect(result).toEqual({
       Task: "Review the contract",
       Description: "From the legal team",
-      "Due date": "Tomorrow",
+      "Due date": "明天",
       Project: "Work",
     });
   });
@@ -83,7 +83,7 @@ describe("getActionFields", () => {
         description: "",
         dueString: "ai",
         projectId: "inbox",
-        projectName: "Inbox",
+        projectName: "收件箱",
       },
     } as any;
 
@@ -93,7 +93,7 @@ describe("getActionFields", () => {
       Task: "AI-generated",
       Description: "AI-generated",
       "Due date": "AI-generated",
-      Project: "Inbox",
+      Project: "收件箱",
     });
   });
 
@@ -106,7 +106,7 @@ describe("getActionFields", () => {
         content: "Review the contract",
         dueString: "next Friday",
         projectId: "inbox",
-        projectName: "Inbox",
+        projectName: "收件箱",
       },
     } as any;
 

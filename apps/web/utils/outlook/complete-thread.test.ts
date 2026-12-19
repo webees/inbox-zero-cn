@@ -136,7 +136,7 @@ it("rejects repeated attachment metadata continuation", async () => {
   ]);
   await expect(
     getThread("thread", client, logger, { complete: true }),
-  ).rejects.toThrow("repeated");
+  ).rejects.toThrow("Outlook 分页返回了无效或重复的页面");
 });
 
 it("cancels folder and category decoration with the explicit snapshot signal", async () => {

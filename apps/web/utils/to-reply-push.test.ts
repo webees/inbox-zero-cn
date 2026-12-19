@@ -231,7 +231,7 @@ describe("sendToReplyPushNotification", () => {
       message: {
         ...options.message,
         subject: "S".repeat(1000),
-        textPlain: "Preview ".repeat(200),
+        textPlain: "预览".repeat(200),
         headers: {
           ...options.message.headers,
           from: `${"N".repeat(1000)} <alex@example.com>`,

@@ -152,9 +152,7 @@ describe("useThreadActions", () => {
     const { result } = renderActions({ threads: [] });
     await act(() => result.current.archive(["missing-thread"]));
     expect(mail.client.submitConversations).not.toHaveBeenCalled();
-    expect(notifications.error).toHaveBeenCalledWith(
-      "Couldn't queue archiving",
-    );
+    expect(notifications.error).toHaveBeenCalledWith("无法将归档操作加入队列");
   });
 
   it("explains a full command queue instead of a generic archive failure", async () => {
@@ -285,7 +283,7 @@ describe("useThreadActions", () => {
       { kind: "archive" },
     ]);
     expect(toasts.toastUndo).toHaveBeenCalledWith(
-      expect.objectContaining({ message: "Moved" }),
+      expect.objectContaining({ message: "已移动" }),
     );
 
     mail.client.cancelOperation.mockResolvedValue({ status: "too_late" });
@@ -398,7 +396,7 @@ describe("useThreadActions", () => {
     );
     expect(toasts.toastUndo).not.toHaveBeenCalled();
     expect(toasts.releaseLatestToastUndo).toHaveBeenCalled();
-    expect(notifications.success).toHaveBeenCalledWith("Moved");
+    expect(notifications.success).toHaveBeenCalledWith("已移动");
 
     await act(() => result.current.undo());
     expect(mail.client.cancelOperation).not.toHaveBeenCalled();

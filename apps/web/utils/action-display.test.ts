@@ -27,6 +27,6 @@ describe("getActionDisplay", () => {
         "gmail",
         [],
       ),
-    ).toBe("Notify");
+    ).toBe("通知");
   });
 });

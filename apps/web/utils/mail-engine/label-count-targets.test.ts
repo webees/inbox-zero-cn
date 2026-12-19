@@ -17,7 +17,7 @@ describe("mailboxCountTargets", () => {
         folders: [
           {
             id: "inbox-folder",
-            displayName: "Inbox",
+            displayName: "收件箱",
             childFolders: [],
             systemType: "INBOX",
           },
@@ -37,13 +37,13 @@ describe("mailboxCountTargets", () => {
     ).toEqual([
       {
         id: "INBOX",
-        name: "Inbox",
+        name: "收件箱",
         kind: "system",
         predicate: { kind: "role", role: "inbox" },
       },
       {
         id: "DRAFT",
-        name: "Drafts",
+        name: "草稿",
         kind: "system",
         predicate: { kind: "role", role: "draft" },
       },

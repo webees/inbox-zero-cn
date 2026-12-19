@@ -39,8 +39,7 @@ describe("DELETE /api/user/account", () => {
 
   it("returns the action error when deletion is blocked", async () => {
     deleteAccountAction.mockResolvedValue({
-      serverError:
-        "Transfer organization ownership before deleting your account.",
+      serverError: "删除你的账号前，请先转移组织所有权。",
     });
 
     const response = await DELETE(
@@ -51,7 +50,7 @@ describe("DELETE /api/user/account", () => {
 
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({
-      error: "Transfer organization ownership before deleting your account.",
+      error: "删除你的账号前，请先转移组织所有权。",
       isKnownError: true,
     });
   });

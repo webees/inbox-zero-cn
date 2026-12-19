@@ -134,7 +134,9 @@ it.each([
       region: "us-east-1",
       environment: "staging",
     }),
-  ).rejects.toThrow(/GOOGLE_PUBSUB_TOPIC_NAME/);
+  ).rejects.toThrow(
+    /GOOGLE_PUBSUB_TOPIC_NAME 必须属于所选的 Google Cloud 项目/,
+  );
   expect(
     vi
       .mocked(spawnSync)
@@ -162,7 +164,7 @@ it("identifies an invalid topic derived from the app domain before deployment", 
       region: "us-east-1",
       environment: "staging",
     }),
-  ).rejects.toThrow(/topic derived from the app domain/);
+  ).rejects.toThrow(/由应用域名推导出的 Pub\/Sub 主题/);
   expect(
     vi
       .mocked(spawnSync)

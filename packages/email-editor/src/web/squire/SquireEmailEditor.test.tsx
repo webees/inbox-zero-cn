@@ -27,8 +27,8 @@ const QUOTE = {
   html: "<div>On Monday, Sender wrote:</div><blockquote>Earlier message</blockquote>",
 };
 const SIGNATURE = {
-  id: "signature",
-  kind: "signature" as const,
+  id: "签名",
+  kind: "签名" as const,
   html: SIGNATURE_FIXTURES.tableWithLogo,
 };
 
@@ -46,7 +46,7 @@ describe("Squire email editor", () => {
       editableHtml: initialHtml,
       inlineContentIds: [],
       mode: "original",
-      preservedBlockIds: ["signature", "quote"],
+      preservedBlockIds: ["签名", "quote"],
     });
   });
 
@@ -57,14 +57,14 @@ describe("Squire email editor", () => {
 
     expect(textbox().textContent).not.toContain("Example Person");
     expect(
-      screen.getByRole("button", { name: "Show signature and quoted message" }),
+      screen.getByRole("button", { name: "Show signature and 引用消息" }),
     ).toBeTruthy();
   });
 
   it("shows the full signature for editing when expanded", async () => {
     const { textbox } = await renderEditor({ preservedBlocks: [SIGNATURE] });
 
-    fireEvent.click(screen.getByRole("button", { name: "Show signature" }));
+    fireEvent.click(screen.getByRole("button", { name: "Show 签名" }));
 
     const signature = textbox().querySelector("[data-smartmail]");
     expect(signature?.querySelector("table")).toBeTruthy();
@@ -84,9 +84,7 @@ describe("Squire email editor", () => {
     expect(value.mode).toBe("edited");
     expect(value.preservedBlockIds).toEqual(["quote"]);
     expect(value.editableHtml).toContain("Hello");
-    expect(value.editableHtml).toContain(
-      '<div data-smartmail="gmail_signature">',
-    );
+    expect(value.editableHtml).toContain('<div data-smartmail="gmail_签名">');
     expect(value.editableHtml).toContain("<table");
     expect(value.editableHtml).toContain('cellpadding="0"');
   });
@@ -96,11 +94,11 @@ describe("Squire email editor", () => {
       preservedBlocks: [SIGNATURE],
     });
 
-    fireEvent.click(screen.getByRole("button", { name: "Show signature" }));
+    fireEvent.click(screen.getByRole("button", { name: "Show 签名" }));
     await deleteSignature(textbox());
 
     expect(textbox().querySelector("[data-smartmail]")).toBeNull();
-    expect(screen.queryByRole("button", { name: /signature/u })).toBeNull();
+    expect(screen.queryByRole("button", { name: /签名/u })).toBeNull();
     const value = handle().getValue();
     expect(value.mode).toBe("edited");
     expect(value.editableHtml).not.toContain("Example Person");
@@ -111,7 +109,7 @@ describe("Squire email editor", () => {
     const { handle, textbox, onStateChange } = await renderEditor({
       preservedBlocks: [SIGNATURE],
     });
-    fireEvent.click(screen.getByRole("button", { name: "Show signature" }));
+    fireEvent.click(screen.getByRole("button", { name: "Show 签名" }));
     act(() => {
       handle().insertText("Hello");
     });
@@ -130,7 +128,7 @@ describe("Squire email editor", () => {
     const { handle, textbox } = await renderEditor({
       preservedBlocks: [SIGNATURE],
     });
-    fireEvent.click(screen.getByRole("button", { name: "Show signature" }));
+    fireEvent.click(screen.getByRole("button", { name: "Show 签名" }));
     act(() => {
       handle().insertText("Draft body");
     });
@@ -178,7 +176,7 @@ describe("Squire email editor", () => {
     const { handle, textbox } = await renderEditor({
       preservedBlocks: [SIGNATURE],
     });
-    fireEvent.click(screen.getByRole("button", { name: "Show signature" }));
+    fireEvent.click(screen.getByRole("button", { name: "Show 签名" }));
     await deleteSignature(textbox());
     expect(textbox().querySelector("[data-smartmail]")).toBeNull();
 
@@ -194,7 +192,7 @@ describe("Squire email editor", () => {
     expect(textbox().querySelector("[data-smartmail]")).toBeNull();
     const value = handle().getValue();
     expect(value.editableHtml).not.toContain("Example Person");
-    expect(value.preservedBlockIds).not.toContain("signature");
+    expect(value.preservedBlockIds).not.toContain("签名");
   });
 
   it("returns to the untouched draft when every edit is undone", async () => {
@@ -239,9 +237,7 @@ describe("Squire email editor", () => {
     const { handle } = await renderEditor({
       initialHtml: "<div>Body</div>",
       mode: "original",
-      preservedBlocks: [
-        { id: "signature", kind: "signature", html: "<div>Sig</div>" },
-      ],
+      preservedBlocks: [{ id: "签名", kind: "签名", html: "<div>Sig</div>" }],
     });
 
     for (let cycle = 0; cycle < 3; cycle++) {
@@ -262,9 +258,7 @@ describe("Squire email editor", () => {
     const { handle, textbox } = await renderEditor({
       initialHtml: "<div>Body</div>",
       mode: "original",
-      preservedBlocks: [
-        { id: "signature", kind: "signature", html: "<div>Old</div>" },
-      ],
+      preservedBlocks: [{ id: "签名", kind: "签名", html: "<div>Old</div>" }],
     });
 
     await act(async () => {
@@ -273,7 +267,7 @@ describe("Squire email editor", () => {
 
     expect(textbox().textContent).toBe("Body");
     const value = handle().getValue();
-    expect(value.preservedBlockIds).not.toContain("signature");
+    expect(value.preservedBlockIds).not.toContain("签名");
     expect(value.editableHtml).toBe(
       '<div>Body</div><div data-smartmail="gmail_signature"><div><br></div><div>New</div></div>',
     );
@@ -283,9 +277,7 @@ describe("Squire email editor", () => {
     const { handle, textbox } = await renderEditor({
       initialHtml: "<div>Body</div>",
       mode: "original",
-      preservedBlocks: [
-        { id: "signature", kind: "signature", html: "<div>Old</div>" },
-      ],
+      preservedBlocks: [{ id: "签名", kind: "签名", html: "<div>Old</div>" }],
     });
     fireEvent.click(await screen.findByRole("button", { name: /^Show/u }));
 
@@ -309,9 +301,7 @@ describe("Squire email editor", () => {
     const { handle, textbox } = await renderEditor({
       initialHtml: "<div>Body</div>",
       mode: "original",
-      preservedBlocks: [
-        { id: "signature", kind: "signature", html: "<div>Old</div>" },
-      ],
+      preservedBlocks: [{ id: "签名", kind: "签名", html: "<div>Old</div>" }],
       resolveRemoteImages,
     });
     fireEvent.click(await screen.findByRole("button", { name: /^Show/u }));
@@ -339,9 +329,7 @@ describe("Squire email editor", () => {
     const { handle, textbox } = await renderEditor({
       initialHtml: "<div>Body</div>",
       mode: "original",
-      preservedBlocks: [
-        { id: "signature", kind: "signature", html: "<div>Old</div>" },
-      ],
+      preservedBlocks: [{ id: "签名", kind: "签名", html: "<div>Old</div>" }],
     });
 
     await act(async () => {
@@ -373,13 +361,13 @@ describe("Squire email editor", () => {
     await act(async () => {
       handle().replaceSignature("<div>New</div>");
     });
-    expect(screen.getByRole("button", { name: "Show signature" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Show 签名" })).toBeTruthy();
     expect(handle().getValue().editableHtml).toContain("New");
 
     await act(async () => {
       handle().replaceSignature("");
     });
-    expect(screen.queryByRole("button", { name: /signature/u })).toBeNull();
+    expect(screen.queryByRole("button", { name: /签名/u })).toBeNull();
     expect(handle().getValue().editableHtml).not.toContain("New");
   });
 
@@ -387,9 +375,7 @@ describe("Squire email editor", () => {
     const { handle, textbox } = await renderEditor({
       initialHtml: "<div>Body</div>",
       mode: "original",
-      preservedBlocks: [
-        { id: "signature", kind: "signature", html: "<div>Sig</div>" },
-      ],
+      preservedBlocks: [{ id: "签名", kind: "签名", html: "<div>Sig</div>" }],
     });
     fireEvent.click(await screen.findByRole("button", { name: /^Show/u }));
     const postscript = document.createElement("div");
@@ -412,9 +398,7 @@ describe("Squire email editor", () => {
       initialHtml:
         '<div>Forwarded<div data-smartmail="gmail_signature">Someone else</div></div>',
       mode: "original",
-      preservedBlocks: [
-        { id: "signature", kind: "signature", html: "<div>Mine</div>" },
-      ],
+      preservedBlocks: [{ id: "签名", kind: "签名", html: "<div>Mine</div>" }],
     });
 
     expect(textbox().textContent).toContain("Someone else");
@@ -433,7 +417,7 @@ describe("Squire email editor", () => {
 
     expect(textbox().textContent).toContain("Snippet");
     expect(textbox().querySelector("[data-smartmail]")).toBeNull();
-    expect(screen.queryByRole("button", { name: /signature/u })).toBeNull();
+    expect(screen.queryByRole("button", { name: /签名/u })).toBeNull();
   });
 
   it.each(
@@ -563,12 +547,12 @@ describe("Squire email editor", () => {
     });
 
     expect(textbox().textContent).toBe("Reply");
-    expect(screen.getByRole("button", { name: "Show signature" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Show 签名" })).toBeTruthy();
     act(() => {
       handle().insertText("!");
     });
     expect(handle().getValue().editableHtml).toContain(
-      '<div data-smartmail="gmail_signature"><div>Example Person</div></div>',
+      '<div data-smartmail="gmail_签名"><div>Example Person</div></div>',
     );
   });
 
@@ -752,10 +736,10 @@ describe("Squire email editor", () => {
     act(() => {
       fireEvent.keyDown(textbox(), { key: "k", ctrlKey: true });
     });
-    fireEvent.change(screen.getByLabelText("Link address"), {
+    fireEvent.change(screen.getByLabelText("链接地址"), {
       target: { value: "example.com:8080/docs" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Add" }));
+    fireEvent.click(screen.getByRole("button", { name: "添加" }));
 
     expect(textbox().querySelector("a")?.getAttribute("href")).toBe(
       "https://example.com:8080/docs",
@@ -771,11 +755,11 @@ describe("Squire email editor", () => {
     act(() => {
       fireEvent.keyDown(textbox(), { key: "k", ctrlKey: true });
     });
-    const dialog = screen.getByRole("dialog", { name: "Add link" });
+    const dialog = screen.getByRole("dialog", { name: "添加链接" });
     fireEvent.change(dialog.querySelector("input") as HTMLInputElement, {
       target: { value: "example.com/docs" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Add" }));
+    fireEvent.click(screen.getByRole("button", { name: "添加" }));
 
     expect(screen.queryByRole("dialog")).toBeNull();
     const link = textbox().querySelector("a");
@@ -792,10 +776,10 @@ describe("Squire email editor", () => {
     act(() => {
       fireEvent.keyDown(textbox(), { key: "k", ctrlKey: true });
     });
-    fireEvent.change(screen.getByLabelText("Link address"), {
+    fireEvent.change(screen.getByLabelText("链接地址"), {
       target: { value: address },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Add" }));
+    fireEvent.click(screen.getByRole("button", { name: "添加" }));
 
     expect(screen.getByRole("alert").textContent).toContain("safe");
     expect(textbox().querySelector("a")).toBeNull();
@@ -807,10 +791,10 @@ describe("Squire email editor", () => {
     act(() => {
       fireEvent.keyDown(textbox(), { key: "k", ctrlKey: true });
     });
-    fireEvent.change(screen.getByLabelText("Link address"), {
+    fireEvent.change(screen.getByLabelText("链接地址"), {
       target: { value: "   " },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Add" }));
+    fireEvent.click(screen.getByRole("button", { name: "添加" }));
 
     expect(screen.getByRole("alert").textContent).toContain("safe");
     expect(textbox().querySelector("a")).toBeNull();
@@ -903,7 +887,7 @@ async function renderEditor(props: Partial<EmailEditorProps>) {
   );
   // The Squire engine is loaded lazily, and fills the textbox only once it
   // attaches, which is when it makes the root editable.
-  const root = await screen.findByRole("textbox", { name: "Email message" });
+  const root = await screen.findByRole("textbox", { name: "邮件内容" });
   await waitFor(() =>
     expect(root.getAttribute("contenteditable")).toBe("true"),
   );
@@ -913,7 +897,7 @@ async function renderEditor(props: Partial<EmailEditorProps>) {
       return ref.current;
     },
     onStateChange,
-    textbox: () => screen.getByRole("textbox", { name: "Email message" }),
+    textbox: () => screen.getByRole("textbox", { name: "邮件内容" }),
   };
 }
 
@@ -934,6 +918,6 @@ async function deleteSignature(textbox: HTMLElement) {
   fireEvent.keyDown(textbox, { key: "Backspace" });
   // Squire reports the edit asynchronously.
   await waitFor(() =>
-    expect(screen.queryByRole("button", { name: /signature/u })).toBeNull(),
+    expect(screen.queryByRole("button", { name: /签名/u })).toBeNull(),
   );
 }

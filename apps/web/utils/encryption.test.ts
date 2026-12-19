@@ -91,9 +91,7 @@ describe("Encryption Utilities", () => {
     });
 
     it("throws on an unknown version prefix", () => {
-      expect(() => decryptToken("v9:deadbeef")).toThrow(
-        /Unknown encryption version/,
-      );
+      expect(() => decryptToken("v9:deadbeef")).toThrow(/未知的加密版本：v/);
     });
 
     it("throws when plaintext coincidentally looks like `v1:<hex>` (documented edge case)", () => {

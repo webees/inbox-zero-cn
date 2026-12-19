@@ -70,7 +70,9 @@ describe("trashThread", () => {
       "@odata.nextLink": nextLink,
     });
 
-    await expect(trashThread(options)).rejects.toThrow("pagination");
+    await expect(trashThread(options)).rejects.toThrow(
+      "Outlook 分页返回了无效或重复的页面",
+    );
     expect(post).not.toHaveBeenCalled();
   });
 

@@ -8,7 +8,7 @@ describe("ensureAllMailSplit", () => {
   it("restores the unfiltered inbox when its tab was deleted", () => {
     const unread = {
       id: "unread",
-      name: "Unread",
+      name: "未读",
       order: 1,
       matchAll: true,
       bundleInInbox: false,
@@ -18,7 +18,7 @@ describe("ensureAllMailSplit", () => {
     expect(ensureAllMailSplit([unread])).toEqual([
       {
         id: "all",
-        name: "All",
+        name: "全部",
         order: -1,
         matchAll: true,
         bundleInInbox: false,
@@ -51,7 +51,7 @@ describe("ensureAllMailSplit", () => {
 
 describe("isDefaultAllMailSplit", () => {
   it("recognizes the All tab created at signup by its name, not its id", () => {
-    expect(isDefaultAllMailSplit({ name: "All", filters: [] })).toBe(true);
+    expect(isDefaultAllMailSplit({ name: "全部", filters: [] })).toBe(true);
   });
 
   it("leaves a renamed All tab and filtered tabs alone", () => {
@@ -60,7 +60,7 @@ describe("isDefaultAllMailSplit", () => {
     );
     expect(
       isDefaultAllMailSplit({
-        name: "All",
+        name: "全部",
         filters: [{ kind: "UNREAD" as const, value: null }],
       }),
     ).toBe(false);

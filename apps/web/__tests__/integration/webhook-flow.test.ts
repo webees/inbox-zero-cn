@@ -267,7 +267,7 @@ describe.skipIf(!RUN_INTEGRATION_TESTS)(
         id: "msg_inbound",
       });
       expect(before.data.labelIds).toContain("INBOX");
-      expect(before.data.labelIds).toContain("UNREAD");
+      expect(before.data.labelIds).toContain("未读");
 
       await callProcessHistoryItem("msg_inbound");
 
@@ -319,7 +319,7 @@ describe.skipIf(!RUN_INTEGRATION_TESTS)(
         userId: "me",
         id: "msg_second_inbound",
       });
-      expect(msg.data.labelIds).toContain("UNREAD");
+      expect(msg.data.labelIds).toContain("未读");
     });
 
     test("no AI access: message fetched but no rules run", async () => {
@@ -347,7 +347,7 @@ describe.skipIf(!RUN_INTEGRATION_TESTS)(
         userId: "me",
         id: "msg_second_inbound",
       });
-      expect(before.data.labelIds).toContain("UNREAD");
+      expect(before.data.labelIds).toContain("未读");
 
       await callProcessHistoryItem("msg_second_inbound");
 
@@ -355,7 +355,7 @@ describe.skipIf(!RUN_INTEGRATION_TESTS)(
         userId: "me",
         id: "msg_second_inbound",
       });
-      expect(after.data.labelIds).not.toContain("UNREAD");
+      expect(after.data.labelIds).not.toContain("未读");
     });
   },
 );

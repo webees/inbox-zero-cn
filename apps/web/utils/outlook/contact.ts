@@ -34,10 +34,10 @@ export async function searchContacts(
   const trimmedQuery = query.trim();
 
   // Neither source alone covers a mailbox: /me/contacts reads only the default
-  // saved-contacts folder, while /me/people adds the directory and recent
-  // correspondents. Their scopes are optional and were requested at different
-  // times, so an account may hold only one of them — a denial on one source
-  // must not suppress the other.
+  // 已保存联系人文件夹，而 /me/people 会补充目录和最近联系人。
+  // 这些作用域是可选的，且是在不同时间请求的，
+  // 因此一个账号可能只有其中一项——某个来源被拒绝时，
+  // 不得因此屏蔽另一个来源。
   const [saved, people] = await Promise.all([
     loadContactSource(
       () => listSavedContacts(client, trimmedQuery, logger),
@@ -55,8 +55,8 @@ export async function searchContacts(
     throw new ContactsAccessDeniedError({ cause: saved.deniedError });
   }
 
-  // Saved contacts lead because they are the address book the user curated;
-  // relevance-ranked people then fill the remaining slots.
+  // 已保存的联系人优先，因为它们是由用户整理的地址簿；
+  // 随后由按相关性排序的人员填充剩余位置。
   return normalizeContactCandidates([
     ...(saved.contacts ?? []),
     ...(people.contacts ?? []),
@@ -73,14 +73,14 @@ async function loadContactSource(
   } catch (error) {
     if (!isContactSourceDenied(error)) throw error;
 
-    logger.info("Outlook contact source not permitted", { source });
+    logger.info("未获允许访问 Outlook 联系人来源", { source });
     return { contacts: undefined, deniedError: error };
   }
 }
 
-// Graph reports a missing delegated scope as a 403 whose code varies by
-// resource (ErrorAccessDenied for Outlook, Authorization_RequestDenied for
-// People), so fall back to the status when the code is unfamiliar.
+// Graph 在缺少委托作用域时会返回 403，其错误代码因资源而异
+//（Outlook 为 ErrorAccessDenied，People 为 Authorization_RequestDenied），
+// 因此当代码无法识别时回退到状态码判断。
 function isContactSourceDenied(error: unknown) {
   return (
     isOutlookAccessDeniedError(error) ||

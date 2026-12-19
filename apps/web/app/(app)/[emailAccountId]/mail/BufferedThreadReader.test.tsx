@@ -244,7 +244,7 @@ function Reader({
         <div data-testid="selection-bar" data-thread-id={threadId ?? ""} />
       )}
       {text}
-      {!loading && <input aria-label="Reply" />}
+      {!loading && <input aria-label="回复" />}
       {bodyReady !== undefined && <div data-email-ready={bodyReady} />}
     </div>
   );

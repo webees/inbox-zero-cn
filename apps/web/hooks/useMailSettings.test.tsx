@@ -16,7 +16,7 @@ const settings: MailSettingsResponse = {
   splits: [
     {
       id: "split-1",
-      name: "Unread",
+      name: "未读",
       order: 0,
       matchAll: true,
       bundleInInbox: false,

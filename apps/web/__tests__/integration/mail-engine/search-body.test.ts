@@ -134,7 +134,7 @@ describe.skipIf(!RUN_INTEGRATION_TESTS)(
           id: "g-search-hit",
           format: "metadata",
         });
-        expect(read.data.labelIds ?? []).not.toContain("UNREAD");
+        expect(read.data.labelIds ?? []).not.toContain("未读");
       } finally {
         await harness.emulator.close();
       }

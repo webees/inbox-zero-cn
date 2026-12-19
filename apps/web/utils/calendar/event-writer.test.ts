@@ -308,6 +308,6 @@ describe("createCalendarEvent", () => {
         timezone: "UTC",
         title: "Intro call",
       }),
-    ).rejects.toThrow("Unsupported calendar provider");
+    ).rejects.toThrow("不支持的日历服务商");
   });
 });

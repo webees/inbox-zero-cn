@@ -328,7 +328,7 @@ describe("Provider Edge Cases", () => {
           { messageId: "msg-123", threadId: "thread-123" },
           { ...baseOptions, provider },
         ),
-      ).rejects.toThrow("Rate limit exceeded");
+      ).rejects.toThrow("Gmail 超出速率限制，url");
     });
 
     it("throws on Gmail quota exceeded errors", async () => {
@@ -419,7 +419,7 @@ describe("Provider Edge Cases", () => {
           { messageId: "msg-123", threadId: "thread-123" },
           { ...baseOptions, provider },
         ),
-      ).rejects.toThrow("fetch failed");
+      ).rejects.toThrow("回退 QStash 请求失败");
     });
   });
 

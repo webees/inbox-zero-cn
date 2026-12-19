@@ -147,24 +147,24 @@ export async function runAwsSetup(options: AwsSetupOptions) {
     process.exit(1);
   }
 
-  // Check if gcloud is available for integrated setup
+  // 检查 gcloud 是否可用于集成设置
   const gcloudPrereqs = checkGcloudPrerequisites();
   const gcloudAvailable =
     gcloudPrereqs.installed && gcloudPrereqs.authenticated;
 
-  spinner.stop("Prerequisites checked");
+  spinner.stop("前置条件检查完成");
 
-  p.log.success("AWS CLI installed");
-  p.log.success("Copilot CLI installed");
+  p.log.success("AWS CLI 已安装");
+  p.log.success("Copilot CLI 已安装");
   if (gcloudAvailable) {
-    p.log.success("gcloud CLI configured");
+    p.log.success("gcloud CLI 已配置");
   } else {
     p.log.warn(
       "gcloud CLI not configured - you'll need to run 'inbox-zero setup-google' separately",
     );
   }
 
-  // Step 2: Get AWS profile
+  // 步骤 2：获取 AWS 配置文件
   let profile = options.profile;
 
   if (!profile) {
@@ -172,7 +172,7 @@ export async function runAwsSetup(options: AwsSetupOptions) {
 
     if (availableProfiles.length === 0) {
       p.log.error(
-        "No AWS profiles found. Please configure AWS credentials first:\n" +
+        "未找到 AWS 配置文件。请先配置 AWS 凭据：\n" +
           "  aws configure --profile inbox-zero",
       );
       process.exit(1);
@@ -186,16 +186,16 @@ export async function runAwsSetup(options: AwsSetupOptions) {
       p.log.info(`Using AWS profile: ${profile}`);
     } else {
       const profileChoice = await p.select({
-        message: "Select AWS profile:",
+        message: "选择 AWS 配置文件：",
         options: availableProfiles.map((pr) => ({
           value: pr,
           label: pr,
-          hint: pr === "default" ? "default profile" : undefined,
+          hint: pr === "default" ? "默认配置文件" : undefined,
         })),
       });
 
       if (p.isCancel(profileChoice)) {
-        p.cancel("Setup cancelled.");
+        p.cancel("设置已取消。");
         process.exit(0);
       }
 
@@ -232,13 +232,13 @@ export async function runAwsSetup(options: AwsSetupOptions) {
       p.log.info(`Using region: ${region}`);
     } else {
       const regionInput = await p.text({
-        message: "AWS Region:",
+        message: "AWS 区域：",
         placeholder: "us-east-1",
         initialValue: "us-east-1",
       });
 
       if (p.isCancel(regionInput)) {
-        p.cancel("Setup cancelled.");
+        p.cancel("设置已取消。");
         process.exit(0);
       }
 
@@ -248,7 +248,7 @@ export async function runAwsSetup(options: AwsSetupOptions) {
     p.log.info(`Using region: ${region}`);
   }
 
-  // Step 4: Get environment name
+  // 步骤 4：获取环境名称
   let envName = options.environment;
 
   if (!envName) {
@@ -257,14 +257,14 @@ export async function runAwsSetup(options: AwsSetupOptions) {
       p.log.info(`Using environment: ${envName}`);
     } else {
       const envInput = await p.text({
-        message: "Environment name (e.g., production, staging, dev):",
+        message: "环境名称（例如 production、staging、dev）：",
         placeholder: "production",
         initialValue: "production",
         validate: (v) => validateEnvironmentName(v),
       });
 
       if (p.isCancel(envInput)) {
-        p.cancel("Setup cancelled.");
+        p.cancel("设置已取消。");
         process.exit(0);
       }
 
@@ -272,62 +272,62 @@ export async function runAwsSetup(options: AwsSetupOptions) {
     }
   }
 
-  // Step 6: Select RDS instance size
+  // 步骤 6：选择 RDS 实例规格
   let rdsSize: string;
   if (nonInteractive) {
     rdsSize = "db.t3.micro";
     p.log.info(`Using RDS instance: ${rdsSize}`);
   } else {
     const rdsSizeChoice = await p.select({
-      message: "Select RDS PostgreSQL instance size:",
+      message: "选择 RDS PostgreSQL 实例规格：",
       options: RDS_INSTANCE_OPTIONS,
     });
 
     if (p.isCancel(rdsSizeChoice)) {
-      p.cancel("Setup cancelled.");
+      p.cancel("设置已取消。");
       process.exit(0);
     }
     rdsSize = rdsSizeChoice as string;
   }
 
-  // Step 7: Get domain (optional)
+  // 步骤 7：获取域名（可选）
   let domain: string | undefined;
   if (nonInteractive) {
     domain = undefined;
     p.log.info("Domain: (none)");
   } else {
     const domainInput = await p.text({
-      message: "Domain for your app (optional, press Enter to skip):",
+      message: "应用域名（可选，按回车跳过）：",
       placeholder: "app.example.com",
     });
 
     if (p.isCancel(domainInput)) {
-      p.cancel("Setup cancelled.");
+      p.cancel("设置已取消。");
       process.exit(0);
     }
 
     domain = domainInput || undefined;
   }
 
-  // Step 8: Ask about webhook gateway (for firewalled deployments)
+  // 步骤 8：询问是否启用 webhook 网关（用于防火墙隔离部署）
   let useWebhookGateway: boolean;
   if (nonInteractive) {
     useWebhookGateway = false;
     p.log.info("Webhook gateway: No");
   } else {
     const webhookChoice = await p.confirm({
-      message: "Enable webhook gateway for firewalled deployment?",
+      message: "是否为防火墙隔离部署启用 webhook 网关？",
       initialValue: false,
     });
 
     if (p.isCancel(webhookChoice)) {
-      p.cancel("Setup cancelled.");
+      p.cancel("设置已取消。");
       process.exit(0);
     }
     useWebhookGateway = webhookChoice;
   }
 
-  // Step 8.5: Ask about Redis (for subscriptions/real-time features)
+  // 步骤 8.5：询问是否启用 Redis（用于订阅/实时功能）
   let enableRedis: boolean;
   let redisSize: string;
 
@@ -337,24 +337,24 @@ export async function runAwsSetup(options: AwsSetupOptions) {
     p.log.info(`Redis: Yes (${redisSize})`);
   } else {
     const redisChoice = await p.confirm({
-      message: "Enable Redis for real-time features?",
+      message: "是否为实时功能启用 Redis？",
       initialValue: true,
     });
 
     if (p.isCancel(redisChoice)) {
-      p.cancel("Setup cancelled.");
+      p.cancel("设置已取消。");
       process.exit(0);
     }
     enableRedis = redisChoice;
 
     if (enableRedis) {
       const redisSizeChoice = await p.select({
-        message: "Select Redis instance size:",
+        message: "选择 Redis 实例规格：",
         options: REDIS_INSTANCE_OPTIONS,
       });
 
       if (p.isCancel(redisSizeChoice)) {
-        p.cancel("Setup cancelled.");
+        p.cancel("设置已取消。");
         process.exit(0);
       }
       redisSize = redisSizeChoice as string;
@@ -382,29 +382,29 @@ export async function runAwsSetup(options: AwsSetupOptions) {
     googleOAuth = { clientId, clientSecret };
   } else {
     p.note(
-      "Google OAuth credentials are required for the app to start.\n" +
-        "Create them at: https://console.cloud.google.com/apis/credentials",
-      "Google OAuth Required",
+      "应用启动需要 Google OAuth 凭据。\n" +
+        "请在以下地址创建：https://console.cloud.google.com/apis/credentials",
+      "需要 Google OAuth",
     );
 
     const oauthInput = await p.group(
       {
         clientId: () =>
           p.text({
-            message: "Google Client ID:",
+            message: "Google 客户端 ID：",
             placeholder: "123456789012-abc.apps.googleusercontent.com",
-            validate: (v) => (v ? undefined : "Client ID is required"),
+            validate: (v) => (v ? undefined : "客户端 ID 为必填项"),
           }),
         clientSecret: () =>
           p.text({
-            message: "Google Client Secret:",
+            message: "Google 客户端密码：",
             placeholder: "GOCSPX-...",
-            validate: (v) => (v ? undefined : "Client Secret is required"),
+            validate: (v) => (v ? undefined : "客户端密码为必填项"),
           }),
       },
       {
         onCancel: () => {
-          p.cancel("Setup cancelled.");
+          p.cancel("设置已取消。");
           process.exit(0);
         },
       },
@@ -419,7 +419,7 @@ export async function runAwsSetup(options: AwsSetupOptions) {
   // Step 10: Ask about Google Cloud integration if gcloud is available
   if (gcloudAvailable && !nonInteractive) {
     const integrateGoogle = await p.confirm({
-      message: "gcloud detected. Configure Google Cloud in the same flow?",
+      message: "检测到 gcloud。是否在同一流程中配置 Google Cloud？",
       initialValue: true,
     });
 
@@ -430,13 +430,13 @@ export async function runAwsSetup(options: AwsSetupOptions) {
       let projectId = gcloudPrereqs.projectId;
       if (!projectId) {
         const projectInput = await p.text({
-          message: "Google Cloud project ID:",
+          message: "Google Cloud 项目 ID：",
           placeholder: "my-project-123",
-          validate: (v) => (v ? undefined : "Project ID is required"),
+          validate: (v) => (v ? undefined : "项目 ID 为必填项"),
         });
 
         if (p.isCancel(projectInput)) {
-          p.cancel("Setup cancelled.");
+          p.cancel("设置已取消。");
           process.exit(0);
         }
 
@@ -462,10 +462,10 @@ export async function runAwsSetup(options: AwsSetupOptions) {
   );
   const topicSource = configuredPubsubTopic
     ? "GOOGLE_PUBSUB_TOPIC_NAME"
-    : "The Pub/Sub topic derived from the app domain";
+    : "由应用域名推导出的 Pub/Sub 主题";
   if (!pubsubTopic) {
     throw new Error(
-      `${topicSource} must be projects/PROJECT_ID/topics/TOPIC_ID`,
+      `${topicSource} 必须采用 projects/PROJECT_ID/topics/TOPIC_ID 格式`,
     );
   }
   const topicId = pubsubTopic[2];
@@ -474,7 +474,7 @@ export async function runAwsSetup(options: AwsSetupOptions) {
     topicId.startsWith("goog")
   ) {
     throw new Error(
-      `${topicSource} must use a 3–255 character topic ID starting with a letter, containing only letters, numbers, -_.~+%, and not starting with goog`,
+      `${topicSource} 的主题 ID 必须为 3–255 个字符，以字母开头，仅包含字母、数字、-_.~+%，且不能以 goog 开头`,
     );
   }
   const pubsubSubscriptionName = `${topicId}-${APP_NAME}-${envName}-subscription`;
@@ -484,12 +484,12 @@ export async function runAwsSetup(options: AwsSetupOptions) {
     pubsubSubscriptionName.length > 255
   ) {
     throw new Error(
-      "The generated Pub/Sub subscription name exceeds 255 characters; choose a shorter topic ID or environment name",
+      "生成的 Pub/Sub 订阅名称超过 255 个字符；请选择更短的主题 ID 或环境名称",
     );
   }
   if (googleConfig && pubsubTopic[1] !== googleConfig.projectId) {
     throw new Error(
-      "GOOGLE_PUBSUB_TOPIC_NAME must belong to the selected Google Cloud project",
+      "GOOGLE_PUBSUB_TOPIC_NAME 必须属于所选的 Google Cloud 项目",
     );
   }
 
@@ -503,32 +503,32 @@ export async function runAwsSetup(options: AwsSetupOptions) {
     llmProvider = "bedrock";
     llmEnvVar = "BEDROCK_REGION";
     llmApiKey = region;
-    p.log.info("LLM provider: AWS Bedrock");
+    p.log.info("LLM 提供商：AWS Bedrock");
   } else {
     const llmChoice = await p.select({
-      message: "LLM Provider:",
+      message: "LLM 提供商：",
       options: [
-        { value: "anthropic", label: "Anthropic (Claude)" },
-        { value: "openai", label: "OpenAI (GPT)" },
-        { value: "google", label: "Google (Gemini)" },
+        { value: "anthropic", label: "Anthropic（Claude）" },
+        { value: "openai", label: "OpenAI（GPT）" },
+        { value: "google", label: "Google（Gemini）" },
         {
           value: "openrouter",
           label: "OpenRouter",
-          hint: "access multiple models",
+          hint: "访问多种模型",
         },
         {
           value: "aigateway",
-          label: "Vercel AI Gateway",
-          hint: "access multiple models",
+          label: "Vercel AI 网关",
+          hint: "访问多种模型",
         },
         { value: "bedrock", label: "AWS Bedrock" },
-        { value: "groq", label: "Groq", hint: "fast inference" },
-        { value: "cerebras", label: "Cerebras", hint: "fast inference" },
+        { value: "groq", label: "Groq", hint: "快速推理" },
+        { value: "cerebras", label: "Cerebras", hint: "快速推理" },
       ],
     });
 
     if (p.isCancel(llmChoice)) {
-      p.cancel("Setup cancelled.");
+      p.cancel("设置已取消。");
       process.exit(0);
     }
 
@@ -579,7 +579,7 @@ export async function runAwsSetup(options: AwsSetupOptions) {
       });
 
       if (p.isCancel(apiKeyInput)) {
-        p.cancel("Setup cancelled.");
+        p.cancel("设置已取消。");
         process.exit(0);
       }
 

@@ -34,7 +34,7 @@ describe("PremiumAlertWithData", () => {
 
     render(<PremiumAlertWithData activeOnly />);
 
-    expect(screen.getByText("Active Subscription Required")).toBeTruthy();
+    expect(screen.getByText("需要有效订阅")).toBeTruthy();
     expect(screen.getByText("Start paid plan now")).toBeTruthy();
   });
 
@@ -56,8 +56,8 @@ describe("PremiumAlertWithData", () => {
 
     render(<PremiumAlertWithData activeOnly />);
 
-    expect(screen.queryByText("Active Subscription Required")).toBeNull();
-    expect(screen.getByText("Premium Feature")).toBeTruthy();
+    expect(screen.queryByText("需要有效订阅")).toBeNull();
+    expect(screen.getByText("高级版功能")).toBeTruthy();
   });
 
   it("shows nothing to active subscribers", () => {

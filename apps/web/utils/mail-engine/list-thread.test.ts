@@ -39,7 +39,7 @@ describe("conversationSummaryToListThread", () => {
       from: "me@example.com",
       to: "Jordan Example <jordan@example.com>",
     });
-    expect(thread.messages[0]?.labelIds).toContain("DRAFT");
+    expect(thread.messages[0]?.labelIds).toContain("无法准备草稿上传。");
   });
 
   it("projects every conversation sender so mixed threads can name both sides", () => {

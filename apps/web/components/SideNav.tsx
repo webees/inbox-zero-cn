@@ -102,19 +102,19 @@ export const useNavigation = () => {
     () => [
       {
         name: "Chat",
-        label: msg`Chat`,
+        label: msg`聊天`,
         href: prefixPath(currentEmailAccountId, "/assistant"),
         icon: MessageSquareIcon,
       },
       {
         name: "Rules",
-        label: msg`Rules`,
+        label: msg`规则`,
         href: prefixPath(currentEmailAccountId, "/automation"),
         icon: SparklesIcon,
       },
       {
         name: "Channels",
-        label: msg`Channels`,
+        label: msg`频道`,
         href: prefixPath(currentEmailAccountId, "/channels"),
         icon: MessagesSquareIcon,
       },
@@ -122,7 +122,7 @@ export const useNavigation = () => {
         ? [
             {
               name: "Meetings",
-              label: msg`Meetings`,
+              label: msg`会议`,
               href: prefixPath(currentEmailAccountId, "/meetings"),
               icon: MicIcon,
             },
@@ -136,19 +136,19 @@ export const useNavigation = () => {
     () => [
       {
         name: "Bulk Unsubscribe",
-        label: msg`Bulk Unsubscribe`,
+        label: msg`批量退订`,
         href: prefixPath(currentEmailAccountId, "/bulk-unsubscribe"),
         icon: MailsIcon,
       },
       {
         name: "Bulk Archive",
-        label: msg`Bulk Archive`,
+        label: msg`批量归档`,
         href: prefixPath(currentEmailAccountId, "/bulk-archive"),
         icon: ArchiveIcon,
       },
       {
         name: "Analytics",
-        label: msg`Analytics`,
+        label: msg`数据分析`,
         href: prefixPath(currentEmailAccountId, "/stats"),
         icon: BarChartBigIcon,
       },
@@ -156,7 +156,7 @@ export const useNavigation = () => {
         ? [
             {
               name: "Deep Clean",
-              label: msg`Deep Clean`,
+              label: msg`深度清理`,
               href: prefixPath(currentEmailAccountId, "/clean"),
               icon: BrushIcon,
               beta: true,
@@ -171,7 +171,7 @@ export const useNavigation = () => {
     () => [
       {
         name: "Calendars",
-        label: msg`Calendars`,
+        label: msg`日历`,
         href: prefixPath(currentEmailAccountId, "/calendars"),
         icon: CalendarIcon,
       },
@@ -179,7 +179,7 @@ export const useNavigation = () => {
         ? [
             {
               name: "Meeting Briefs",
-              label: msg`Meeting Briefs`,
+              label: msg`会议简报`,
               href: prefixPath(currentEmailAccountId, "/briefs"),
               icon: FileTextIcon,
             },
@@ -190,7 +190,7 @@ export const useNavigation = () => {
         : [
             {
               name: "Attachments",
-              label: msg`Attachments`,
+              label: msg`附件`,
               href: prefixPath(currentEmailAccountId, "/drive"),
               icon: HardDriveIcon,
               new: false,
@@ -200,7 +200,7 @@ export const useNavigation = () => {
         ? [
             {
               name: "Integrations",
-              label: msg`Integrations`,
+              label: msg`集成`,
               href: prefixPath(currentEmailAccountId, "/integrations"),
               icon: ZapIcon,
             },
@@ -210,7 +210,7 @@ export const useNavigation = () => {
         ? [
             {
               name: "Discussions",
-              label: msg`Discussions`,
+              label: msg`讨论`,
               href: TEAM_HREF,
               icon: Users2Icon,
               count: teamUnreadCount ?? undefined,

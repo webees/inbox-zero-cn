@@ -26,12 +26,12 @@ describe("stale action response", () => {
     expect(await window.fetch("/action")).toBe(response);
     expect(reload).not.toHaveBeenCalled();
     expect(toast.error).toHaveBeenCalledWith(
-      "App updated. Reload and try again.",
+      "应用已更新。请重新加载后再试。",
       expect.objectContaining({
         id: "stale-action-error",
         duration: Number.POSITIVE_INFINITY,
         action: expect.objectContaining({
-          label: "Reload",
+          label: "重新加载",
           onClick: expect.any(Function),
         }),
       }),
@@ -64,12 +64,12 @@ describe("stale action response", () => {
     await window.fetch("/action");
     expect(reload).toHaveBeenCalledTimes(1);
     expect(toast.error).toHaveBeenCalledWith(
-      "App updated. Reload and try again.",
+      "应用已更新。请重新加载后再试。",
       expect.objectContaining({
         id: "stale-action-error",
         duration: Number.POSITIVE_INFINITY,
         action: expect.objectContaining({
-          label: "Reload",
+          label: "重新加载",
           onClick: expect.any(Function),
         }),
       }),
@@ -98,11 +98,11 @@ describe("stale action response", () => {
     expect(await window.fetch("/action")).toBe(response);
     expect(reload).not.toHaveBeenCalled();
     expect(toast.error).toHaveBeenCalledWith(
-      "App updated. Reload and try again.",
+      "应用已更新。请重新加载后再试。",
       expect.objectContaining({
         id: "stale-action-error",
         duration: Number.POSITIVE_INFINITY,
-        action: expect.objectContaining({ label: "Reload" }),
+        action: expect.objectContaining({ label: "重新加载" }),
       }),
     );
 

@@ -95,7 +95,7 @@ describe("Outlook folder metadata delta", () => {
   it("does not enumerate mail when excluded folder identities are unknown", async () => {
     await expect(
       getOutlookMailFolderChangesPage({ ...input(), folderIds: {} }),
-    ).rejects.toThrow("excluded folder identities are unavailable");
+    ).rejects.toThrow("Outlook 排除文件夹的标识不可用");
     expect(api).not.toHaveBeenCalled();
   });
 
@@ -108,7 +108,7 @@ describe("Outlook folder metadata delta", () => {
     if (page.resetRequired) throw new Error("Unexpected reset");
     await expect(
       getOutlookMailFolderChangesPage({ ...input(), cursor: page.cursor }),
-    ).rejects.toThrow("pagination");
+    ).rejects.toThrow("Outlook 分页返回了无效或重复的页面");
 
     request.get.mockResolvedValue({
       value: [],
@@ -136,14 +136,14 @@ describe("Outlook folder metadata delta", () => {
         emailAccountId: "another-account",
         cursor: page.cursor,
       }),
-    ).rejects.toThrow("Invalid Outlook local mail cursor");
+    ).rejects.toThrow("无效的 Outlook 本地邮件游标");
     await expect(
       getOutlookMailFolderChangesPage({
         ...input(),
         folderId: "another-folder",
         cursor: page.cursor,
       }),
-    ).rejects.toThrow("Invalid Outlook local mail cursor");
+    ).rejects.toThrow("无效的 Outlook 本地邮件游标");
     expect(api).not.toHaveBeenCalled();
   });
 
@@ -192,7 +192,7 @@ describe("Outlook folder metadata delta", () => {
     );
     request.get.mockResolvedValue({ value: [] });
     await expect(getOutlookMailFolderChangesPage(input())).rejects.toThrow(
-      "cursor",
+      "无效的 Outlook 本地邮件游标",
     );
   });
 
@@ -287,7 +287,7 @@ describe("Outlook folder metadata delta", () => {
   ])("rejects a continuation outside its exact protocol boundary: %s", async (nextLink) => {
     request.get.mockResolvedValue({ value: [], "@odata.nextLink": nextLink });
     await expect(getOutlookMailFolderChangesPage(input())).rejects.toThrow(
-      "Invalid Outlook local mail cursor",
+      "无效的 Outlook 本地邮件游标",
     );
   });
 
@@ -392,7 +392,7 @@ describe("Outlook category identities", () => {
     request.get
       .mockResolvedValueOnce(row)
       .mockResolvedValueOnce({
-        value: [{ id: "other", displayName: "Other" }],
+        value: [{ id: "other", displayName: "其他" }],
         "@odata.nextLink": nextLink,
       })
       .mockResolvedValueOnce(row)
@@ -420,7 +420,7 @@ describe("Outlook category identities", () => {
   });
 
   it("refreshes a complete cache when newly assigned categories are missing", async () => {
-    vi.mocked(redis.get).mockResolvedValue({ entries: [["Other", "other"]] });
+    vi.mocked(redis.get).mockResolvedValue({ entries: [["其他", "other"]] });
     request.get
       .mockResolvedValueOnce(
         message("message", after, { categories: ["Project"] }),
@@ -553,7 +553,7 @@ describe("Outlook separate body backfill", () => {
         after,
         before,
       }),
-    ).rejects.toThrow("outside retained scope");
+    ).rejects.toThrow("Outlook 本地邮件文件夹超出保留范围");
     expect(api).not.toHaveBeenCalled();
   });
 
@@ -609,7 +609,7 @@ describe("Outlook separate body backfill", () => {
         before,
         cursor: page.nextCursor,
       }),
-    ).rejects.toThrow("Invalid Outlook local mail cursor");
+    ).rejects.toThrow("无效的 Outlook 本地邮件游标");
     expect(api).not.toHaveBeenCalled();
   });
 

@@ -24,7 +24,7 @@ describe("AcceptInvitation", () => {
       reactStrictMode: true,
     });
 
-    expect(await screen.findByText("Welcome!")).toBeTruthy();
+    expect(await screen.findByText("欢迎！")).toBeTruthy();
     expect(handleInvitationAction).toHaveBeenCalledOnce();
     expect(handleInvitationAction).toHaveBeenCalledWith({
       invitationId: "invite-1",
@@ -39,6 +39,6 @@ describe("AcceptInvitation", () => {
     render(<AcceptInvitation invitationId="invite-1" />);
 
     expect(await screen.findByText("Invitation has expired")).toBeTruthy();
-    expect(screen.queryByText("Welcome!")).toBeNull();
+    expect(screen.queryByText("欢迎！")).toBeNull();
   });
 });

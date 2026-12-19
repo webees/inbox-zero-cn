@@ -50,7 +50,7 @@ it("preserves unsaved rule edits through a failed refresh and recovery", () => {
 it("shows a confirmed deletion even when the rule is cached", () => {
   vi.mocked(useRule).mockReturnValue({
     data: { rule: { name: "Deleted rule" } },
-    error: { error: "Rule not found" },
+    error: { error: "未找到规则" },
     isLoading: false,
     mutate: vi.fn(),
   } as ReturnType<typeof useRule>);
@@ -60,5 +60,5 @@ it("shows a confirmed deletion even when the rule is cached", () => {
     </RuleLoader>,
   );
   expect(screen.queryByRole("textbox")).toBeNull();
-  expect(screen.getByText("Rule not found")).toBeTruthy();
+  expect(screen.getByText("未找到规则")).toBeTruthy();
 });

@@ -74,7 +74,7 @@ describe("registerSSOProviderAction", () => {
   ])("rejects callers without application admin access: %s", async (session) => {
     mockAuth.mockResolvedValue(session);
     const result = await registerSSOProviderAction(input);
-    expect(result?.serverError).toBe("Unauthorized");
+    expect(result?.serverError).toBe("未授权");
     expect(prisma.organization.create).not.toHaveBeenCalled();
     expect(prisma.ssoProvider.create).not.toHaveBeenCalled();
   });

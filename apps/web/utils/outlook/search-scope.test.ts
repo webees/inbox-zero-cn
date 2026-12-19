@@ -15,7 +15,7 @@ describe("Outlook search scopes", () => {
     },
     {
       id: "other-parent",
-      displayName: "Other",
+      displayName: "其他",
       childFolders: [
         { id: "other-nested", displayName: "Newsletter", childFolders: [] },
       ],
@@ -42,7 +42,7 @@ describe("Outlook search scopes", () => {
     ).rejects.toThrow("ambiguous");
     await expect(
       resolveOutlookFolderId({ emailProvider, folderName: "Missing" }),
-    ).rejects.toThrow("not found");
+    ).rejects.toThrow("未找到 Outlook 文件夹。请使用 listFolders 中的文件夹。");
   });
 
   it.each([

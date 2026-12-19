@@ -70,7 +70,7 @@ describe("mail split actions", () => {
   it("reports when a protected split cannot be removed", async () => {
     prisma.$transaction.mockResolvedValue([[], { count: 0 }] as never);
     const result = await deleteMailSplitAction(EMAIL_ACCOUNT_ID, { id: "all" });
-    expect(result?.serverError).toBe("Split not found or cannot be removed");
+    expect(result?.serverError).toBe("未找到分类规则或无法移除");
   });
 
   it("creates splits behind an account-scoped database lock", async () => {
@@ -78,7 +78,7 @@ describe("mail split actions", () => {
       id: "split-1",
       createdAt: new Date(),
       updatedAt: new Date(),
-      name: "Unread",
+      name: "未读",
       matchAll: true,
       order: 0,
       emailAccountId: EMAIL_ACCOUNT_ID,
@@ -90,7 +90,7 @@ describe("mail split actions", () => {
     ] as never);
 
     const result = await createMailSplitAction(EMAIL_ACCOUNT_ID, {
-      name: "Unread",
+      name: "未读",
       matchAll: true,
       filters: [UNREAD_FILTER],
     });
@@ -117,7 +117,7 @@ describe("mail split actions", () => {
       filters: [UNREAD_FILTER],
     });
 
-    expect(result?.serverError).toBe("You can only have 14 splits.");
+    expect(result?.serverError).toBe("最多只能创建 14 个分类规则。");
   });
 
   it("returns a user-safe error when a split name already exists", async () => {
@@ -128,24 +128,24 @@ describe("mail split actions", () => {
     ] as never);
 
     const result = await createMailSplitAction(EMAIL_ACCOUNT_ID, {
-      name: "Unread",
+      name: "未读",
       matchAll: true,
       filters: [UNREAD_FILTER],
     });
 
-    expect(result?.serverError).toBe('You already have a "Unread" split.');
+    expect(result?.serverError).toBe("你已经有一个名为“Unread”的分类规则。");
   });
 
   it("handles a duplicate-name constraint race with a safe error", async () => {
     prisma.$transaction.mockRejectedValue(createDuplicateNameError());
 
     const result = await createMailSplitAction(EMAIL_ACCOUNT_ID, {
-      name: "Unread",
+      name: "未读",
       matchAll: true,
       filters: [UNREAD_FILTER],
     });
 
-    expect(result?.serverError).toBe('You already have a "Unread" split.');
+    expect(result?.serverError).toBe("你已经有一个名为“Unread”的分类规则。");
   });
 
   it("rejects a condition that needs a value but has none", async () => {
@@ -210,12 +210,12 @@ describe("mail split actions", () => {
 
     const result = await updateMailSplitAction(EMAIL_ACCOUNT_ID, {
       id: "split-1",
-      name: "Unread",
+      name: "未读",
       matchAll: true,
       filters: [UNREAD_FILTER],
     });
 
-    expect(result?.serverError).toBe('You already have a "Unread" split.');
+    expect(result?.serverError).toBe("你已经有一个名为“Unread”的分类规则。");
   });
 
   it("replaces an edited split's conditions in the same locked transaction", async () => {

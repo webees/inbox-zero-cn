@@ -60,7 +60,7 @@ Append by default; replace only when the user clearly wants an overwrite.`,
             RETURNING existing."previous", "EmailAccount"."about" AS "updated"
           `);
 
-          if (!updatedAccount) return { error: "Account not found" };
+          if (!updatedAccount) return { error: "未找到邮箱账号" };
 
           return {
             success: true,
@@ -73,7 +73,7 @@ Append by default; replace only when the user clearly wants an overwrite.`,
           where: { id: emailAccountId },
           select: { about: true },
         });
-        if (!existing) return { error: "Account not found" };
+        if (!existing) return { error: "未找到邮箱账号" };
 
         await prisma.emailAccount.update({
           where: { id: emailAccountId },

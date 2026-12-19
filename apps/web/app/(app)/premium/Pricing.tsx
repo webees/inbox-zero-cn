@@ -90,18 +90,18 @@ export default function Pricing(props: PricingProps) {
     <div className="mb-12">
       <div className="mx-auto max-w-2xl text-center lg:max-w-4xl">
         <h2 className="font-title text-base leading-7 text-blue-600">
-          <Trans>Pricing</Trans>
+          <Trans>价格</Trans>
         </h2>
         <p className="mt-2 font-title text-4xl text-gray-900 sm:text-5xl">
           {hasPriorStripeSubscription ? (
-            <Trans>Choose your plan</Trans>
+            <Trans>选择你的套餐</Trans>
           ) : (
-            <Trans>Try for free, affordable paid plans</Trans>
+            <Trans>免费试用，付费套餐价格实惠</Trans>
           )}
         </p>
       </div>
       <p className="mx-auto mt-6 max-w-2xl text-center text-lg leading-8 text-gray-600">
-        <Trans>No hidden fees. Cancel anytime.</Trans>
+        <Trans>没有隐藏费用，可随时取消。</Trans>
       </p>
     </div>
   );
@@ -153,8 +153,8 @@ export default function Pricing(props: PricingProps) {
         ) : (
           <AlertBasic
             variant="blue"
-            title={t`Billing access restricted`}
-            description={t`Only organization owners and admins can manage billing.`}
+            title={t`账单访问受限`}
+            description={t`只有组织所有者和管理员可以管理账单。`}
           />
         )}
       </div>
@@ -176,12 +176,12 @@ export default function Pricing(props: PricingProps) {
           <div className="mb-8 mt-8 flex flex-wrap justify-center gap-2">
             <ManageSubscription premium={premium ?? null} />
 
-            {/* Only pages without the app sidebar need a way back in. */}
+            {/* 只有没有应用侧边栏的页面才需要返回入口。 */}
             {userPremiumTier && props.showGoToApp && (
               <Button asChild>
                 <Link href="/setup">
                   <SparklesIcon className="mr-2 h-4 w-4" />
-                  <Trans>Go to app</Trans>
+                  <Trans>前往应用</Trans>
                 </Link>
               </Button>
             )}
@@ -190,8 +190,8 @@ export default function Pricing(props: PricingProps) {
               <div className="mt-2 w-full max-w-2xl basis-full text-left">
                 <AlertBasic
                   variant="blue"
-                  title={t`Managed in the App Store`}
-                  description={t`This subscription is billed by Apple. To change or cancel it, use your iPhone or iPad subscription settings.`}
+                  title={t`由 App Store 管理`}
+                  description={t`此订阅由 Apple 计费。如需更改或取消，请使用 iPhone 或 iPad 的订阅设置。`}
                 />
               </div>
             )}
@@ -200,8 +200,8 @@ export default function Pricing(props: PricingProps) {
               <div className="mt-2 w-full max-w-2xl basis-full text-left">
                 <AlertBasic
                   variant="blue"
-                  title={t`Grandfathered pricing`}
-                  description={t`You're on a legacy ${legacyTierName} Stripe plan, and your price stays the same. The prices below are for new subscriptions.`}
+                  title={t`保留原价`}
+                  description={t`你使用的是旧版 ${legacyTierName} Stripe 套餐，价格保持不变。以下价格适用于新订阅。`}
                 />
               </div>
             )}
@@ -222,7 +222,7 @@ export default function Pricing(props: PricingProps) {
         >
           <div className="ml-1">
             <DiscountBadge>
-              <Trans>Save up to 20%</Trans>
+              <Trans>最高可省 20%</Trans>
             </DiscountBadge>
           </div>
         </PricingFrequencyToggle>
@@ -298,20 +298,20 @@ function PriceTier({
   const hasActiveStripeSubscription =
     !!stripeSubscriptionId &&
     !!stripeSubscriptionStatus &&
-    // A paused subscription is still open in Stripe, so plan changes go
-    // through the portal rather than a new checkout.
+    // 已暂停的订阅在 Stripe 中仍处于打开状态，因此套餐变更应
+    // 通过客户门户进行，而不是创建新的订阅。
     ["active", "trialing", "paused"].includes(stripeSubscriptionStatus);
 
-  // `text` stays English for analytics; `label` is what the button shows.
+  // `text` 保留英文用于分析；`label` 是按钮显示的内容。
   function getCTA() {
-    if (isCurrentPlan) return { text: "Current plan", label: t`Current plan` };
+    if (isCurrentPlan) return { text: "Current plan", label: t`当前套餐` };
     if (userPremiumTier && !tier.ctaLink) {
-      return { text: "Switch to this plan", label: t`Switch to this plan` };
+      return { text: "Switch to this plan", label: t`切换到此套餐` };
     }
-    // Mirrors generateCheckoutSessionAction: only a user's first Stripe
-    // subscription gets the 7-day trial.
+    // 与 generateCheckoutSessionAction 保持一致：只有用户的首次 Stripe
+    // 订阅可享受 7 天试用。
     if (stripeSubscriptionId && !tier.ctaLink) {
-      return { text: "Subscribe", label: t`Subscribe` };
+      return { text: "Subscribe", label: t`订阅` };
     }
     return {
       text: tier.cta,
@@ -334,7 +334,7 @@ function PriceTier({
           </h3>
           {tier.mostPopular ? (
             <DiscountBadge>
-              <Trans>Popular</Trans>
+              <Trans>热门</Trans>
             </DiscountBadge>
           ) : null}
         </div>
@@ -520,17 +520,17 @@ function PriceTier({
 function ExtraAccountPricing({ price }: { price: number }) {
   const { t } = useLingui();
   const formattedPrice = formatPrice(getExtraAccountPrice(price));
-  const extraAccountPrice = t`${formattedPrice}/mo`;
+  const extraAccountPrice = t`${formattedPrice}/月`;
 
   return (
     <p className="mt-1 flex items-center gap-2 text-sm leading-6 text-gray-600">
       <Plural
         value={INCLUDED_EMAIL_ACCOUNTS_PER_PERSON}
-        one={`# email account included, then ${extraAccountPrice} each`}
-        other={`# email accounts included, then ${extraAccountPrice} each`}
+        one={`包含 # 个邮箱账号，超出后每个 ${extraAccountPrice}`}
+        other={`包含 # 个邮箱账号，超出后每个 ${extraAccountPrice}`}
       />
       <TooltipExplanation
-        text={t`Connect your personal and work email at no extra cost. Each extra email account is ${extraAccountPrice}. Each team member is billed as a separate user.`}
+        text={t`免费连接个人邮箱和工作邮箱，无需额外费用。每增加一个邮箱账号需支付 ${extraAccountPrice}。每位团队成员均作为独立用户计费。`}
       />
     </p>
   );

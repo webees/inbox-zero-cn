@@ -146,7 +146,7 @@ export function MeetingDetail({
                     onSelect={() => setIsDeleteOpen(true)}
                   >
                     <Trash2Icon className="mr-2 size-4" />
-                    <Trans>Delete notes</Trans>
+                    <Trans>删除笔记</Trans>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -162,7 +162,7 @@ export function MeetingDetail({
           {state === "recording-failed" && (
             <Alert variant="destructive">
               <AlertTitle>
-                <Trans>This meeting was not recorded</Trans>
+                <Trans>此会议未被录制</Trans>
               </AlertTitle>
               <AlertDescription>
                 {data?.recording?.failureReason}
@@ -173,12 +173,11 @@ export function MeetingDetail({
           {state === "processing-failed" && (
             <Alert variant="destructive">
               <AlertTitle>
-                <Trans>The notes could not be written</Trans>
+                <Trans>无法生成笔记</Trans>
               </AlertTitle>
               <AlertDescription>
                 <Trans>
-                  The recording is there, but summarizing it kept failing. The
-                  transcript is still available below.
+                  录音存在，但摘要一直生成失败。下方仍然可以查看转录文本。
                 </Trans>
               </AlertDescription>
             </Alert>
@@ -291,7 +290,7 @@ export function MeetingDetail({
                       )
                     }
                   >
-                    <Trans>Go to drafts</Trans>
+                    <Trans>前往草稿箱</Trans>
                   </a>
                 </Button>
               </CardContent>
@@ -304,14 +303,10 @@ export function MeetingDetail({
                 <CollapsibleTrigger className="group flex w-full items-center gap-3 p-4 text-left hover:bg-accent/50">
                   <TextQuoteIcon className="size-4 shrink-0 text-muted-foreground" />
                   <span className="text-sm font-medium">
-                    <Trans>Transcript</Trans>
+                    <Trans>转录文本</Trans>
                   </span>
                   <span className="flex-1 text-sm text-muted-foreground">
-                    <Plural
-                      value={transcript.length}
-                      one="# line"
-                      other="# lines"
-                    />
+                    <Plural value={transcript.length} one="# 行" other="# 行" />
                   </span>
                   <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" />
                 </CollapsibleTrigger>
@@ -335,7 +330,7 @@ export function MeetingDetail({
 
           {recapSentAt && (
             <MutedText className="text-xs">
-              <Trans>Notes emailed {recapSentAt}</Trans>
+              <Trans>笔记已发送至邮箱 {recapSentAt}</Trans>
             </MutedText>
           )}
         </LoadingContent>
@@ -344,19 +339,18 @@ export function MeetingDetail({
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>
-                <Trans>Delete meeting notes?</Trans>
+                <Trans>删除会议笔记？</Trans>
               </AlertDialogTitle>
               <AlertDialogDescription>
                 <Trans>
-                  The summary and transcript will be permanently deleted from
-                  Inbox Zero. Recap emails already sent and follow-up drafts in
-                  your mailbox will remain.
+                  摘要和转录文本将从 Inbox Zero
+                  中永久删除。已发送的回执邮件和邮箱中的跟进草稿将保留。
                 </Trans>
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel disabled={isDeleting}>
-                <Trans>Cancel</Trans>
+                <Trans>取消</Trans>
               </AlertDialogCancel>
               <AlertDialogAction
                 className="bg-destructive text-destructive-foreground hover:bg-destructive/90"

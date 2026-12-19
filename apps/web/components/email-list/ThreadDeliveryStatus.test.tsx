@@ -76,11 +76,9 @@ describe("offline scheduled delivery status", () => {
     await screen.findByText(/Scheduled for/);
     act(() => setOnline(false));
     expect(screen.getByText(/Scheduled for/)).toBeTruthy();
+    expect(screen.getByText("离线。正在显示上次已知状态")).toBeTruthy();
     expect(
-      screen.getByText("Offline. Showing the last known status."),
-    ).toBeTruthy();
-    expect(
-      (screen.getByRole("button", { name: "Cancel send" }) as HTMLButtonElement)
+      (screen.getByRole("button", { name: "取消发送" }) as HTMLButtonElement)
         .disabled,
     ).toBe(true);
     expect(screen.queryByRole("alert")).toBeNull();
@@ -116,18 +114,14 @@ describe("offline scheduled delivery status", () => {
     act(() => setOnline(false));
     act(() => setOnline(true));
     expect(
-      await screen.findByText(
-        "Could not refresh. Showing the last known status.",
-      ),
+      await screen.findByText("无法刷新。正在显示上次已知状态"),
     ).toBeTruthy();
     expect(screen.getByText(/Scheduled for/)).toBeTruthy();
     expect(screen.queryByRole("alert")).toBeNull();
     fetcher.mockResolvedValue(scheduled);
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    fireEvent.click(screen.getByRole("button", { name: "重试" }));
     await waitFor(() =>
-      expect(
-        screen.queryByText("Could not refresh. Showing the last known status."),
-      ).toBeNull(),
+      expect(screen.queryByText("无法刷新。正在显示上次已知状态")).toBeNull(),
     );
     expect(screen.getByText(/Scheduled for/)).toBeTruthy();
   });
@@ -153,7 +147,7 @@ describe("offline scheduled delivery status", () => {
         ],
       }),
     );
-    fireEvent.click(await screen.findByRole("button", { name: "Cancel send" }));
+    fireEvent.click(await screen.findByRole("button", { name: "取消发送" }));
 
     await waitFor(() => expect(screen.queryByText(/Scheduled for/)).toBeNull());
 
@@ -218,7 +212,7 @@ describe("queued engine reply restore", () => {
       </SWRConfig>,
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "Edit reply" }));
+    fireEvent.click(await screen.findByRole("button", { name: "编辑回复" }));
 
     await waitFor(() =>
       expect(restoreDraft).toHaveBeenCalledWith({
@@ -272,7 +266,7 @@ describe("queued engine reply restore", () => {
       </SWRConfig>,
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "Edit reply" }));
+    fireEvent.click(await screen.findByRole("button", { name: "编辑回复" }));
 
     await waitFor(() =>
       expect(onEditReply).toHaveBeenCalledWith("msg_playwright_reply", "reply"),

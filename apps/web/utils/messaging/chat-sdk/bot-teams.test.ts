@@ -53,7 +53,7 @@ describe("Teams personal commands", () => {
 
   it("preserves case in the one-time code", async () => {
     vi.mocked(consumeMessagingLinkCode).mockResolvedValueOnce(null);
-    expect(await send("connect aB.c-D")).toContain("invalid or expired");
+    expect(await send("connect aB.c-D")).toContain("该通知已失效或已过期。");
     expect(consumeMessagingLinkCode).toHaveBeenCalledWith({
       provider: "TEAMS",
       code: "aB.c-D",
@@ -102,7 +102,7 @@ describe("Teams personal commands", () => {
     prisma.messagingChannel.updateMany.mockResolvedValueOnce({ count: 2 });
     prisma.messagingRoute.deleteMany.mockResolvedValueOnce({ count: 3 });
     prisma.$transaction.mockResolvedValueOnce([1, { count: 2 }, { count: 3 }]);
-    expect(await send("disconnect confirm")).toContain("Disconnected");
+    expect(await send("disconnect confirm")).toContain("邮箱账号已断开连接");
     expect(prisma.$executeRaw).toHaveBeenCalledWith(
       expect.anything(),
       expect.stringMatching(/^[a-f0-9]{64}$/),

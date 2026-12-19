@@ -19,7 +19,7 @@ describe("buildShareText", () => {
         i18n,
       }),
     ).toBe(
-      "I just unsubscribed from 12 email lists with Inbox Zero. https://www.getinboxzero.com",
+      "I just unsubscribed from 12 email lists 使用 Inbox Zero 退订后。https://www.getinboxzero.com",
     );
   });
 
@@ -31,7 +31,7 @@ describe("buildShareText", () => {
         i18n,
       }),
     ).toBe(
-      "I just unsubscribed from 1 email list with Inbox Zero. https://www.getinboxzero.com",
+      "I just unsubscribed from 1 email list 使用 Inbox Zero 退订后。https://www.getinboxzero.com",
     );
   });
 
@@ -44,7 +44,7 @@ describe("buildShareText", () => {
         yearlyEmails: 2400,
       }),
     ).toBe(
-      "I just unsubscribed from 12 email lists with Inbox Zero — that's ~2,400 fewer emails a year. https://www.getinboxzero.com",
+      "I just unsubscribed from 12 email lists 使用 Inbox Zero 退订后 — 每年少收约 2,400 封邮件。https://www.getinboxzero.com",
     );
   });
 
@@ -57,7 +57,7 @@ describe("buildShareText", () => {
         yearlyEmails: 0,
       }),
     ).toBe(
-      "I just unsubscribed from 1 email list with Inbox Zero — that's ~0 fewer emails a year. https://www.getinboxzero.com",
+      "I just unsubscribed from 1 email list 使用 Inbox Zero 退订后 — 每年少收约 0 封邮件。https://www.getinboxzero.com",
     );
   });
 });
@@ -147,13 +147,13 @@ describe("buildCelebrationSubline", () => {
 
   it("falls back to the raw count when no range is available", () => {
     expect(buildCelebrationSubline({ emailCount: 1234, i18n })).toBe(
-      "That's 1,234 emails you won't get again.",
+      "That's 1,234 emails 不会再收到。",
     );
   });
 
   it("handles a single past email", () => {
     expect(buildCelebrationSubline({ emailCount: 1, i18n })).toBe(
-      "That's 1 email you won't get again.",
+      "That's 1 email 不会再收到。",
     );
   });
 });

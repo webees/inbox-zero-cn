@@ -192,8 +192,8 @@ describe.runIf(isAiTest)(
         mockCreateEmailProvider.mockResolvedValue({
           getMessagesWithPagination,
           getLabels: vi.fn().mockResolvedValue([
-            { id: "inbox", name: "Inbox" },
-            { id: "unread", name: "Unread" },
+            { id: "inbox", name: "收件箱" },
+            { id: "unread", name: "未读" },
           ]),
           archiveThreadWithLabel: vi.fn(),
           markReadThread: vi.fn(),

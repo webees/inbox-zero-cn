@@ -29,7 +29,7 @@ vi.mock("@/utils/rule/toggle-rule", () => ({ toggleRule: vi.fn() }));
 const createSplit = vi.spyOn(mailSplits, "createMailSplitOrThrow");
 const reorderSplits = vi.spyOn(mailSplits, "reorderMailSplits");
 
-const draft = { name: "Unread", filters: [{ kind: "UNREAD", value: null }] };
+const draft = { name: "未读", filters: [{ kind: "UNREAD", value: null }] };
 const saved = { id: "split-1", ...draft, order: 1, matchAll: true };
 const handlers = [POST, PATCH, DELETE, reorder, presets];
 
@@ -109,7 +109,7 @@ describe("mail v1 split routes", () => {
     expect(response.status).toBe(200);
     expect(prisma.mailSplit.updateMany).toHaveBeenCalledWith({
       where: { id: "split-1", emailAccountId: "acc-1" },
-      data: { name: "Unread", matchAll: true },
+      data: { name: "未读", matchAll: true },
     });
     expect(prisma.mailSplitFilter.deleteMany).toHaveBeenCalledWith({
       where: { mailSplitId: "split-1", mailSplit: { emailAccountId: "acc-1" } },
@@ -133,7 +133,7 @@ describe("mail v1 split routes", () => {
     expect(await response.json()).toMatchObject({
       error: {
         code: "invalid",
-        message: "Split not found or cannot be removed",
+        message: "未找到分类规则或无法移除",
       },
     });
   });
@@ -242,7 +242,7 @@ describe("mail v1 split routes", () => {
     );
     expect(response.status).toBe(400);
     expect(await response.json()).toMatchObject({
-      error: { message: "Split not found" },
+      error: { message: "未找到分类规则" },
     });
     expect(prisma.mailSplit.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({

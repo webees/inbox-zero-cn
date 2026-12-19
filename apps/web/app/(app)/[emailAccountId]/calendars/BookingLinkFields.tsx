@@ -64,7 +64,7 @@ export function BookingLinkFields({
       <Input
         type="text"
         name="slug"
-        label={t`Link URL`}
+        label={t`链接 URL`}
         leftText={publicUrlPrefix}
         placeholder={slugPlaceholder}
         registerProps={{
@@ -75,7 +75,7 @@ export function BookingLinkFields({
       />
 
       <div>
-        <Label name="duration" label={t`Duration`} />
+        <Label name="duration" label={t`时长`} />
         <div className="mt-1 grid grid-cols-4 gap-2">
           {DURATION_OPTIONS.map((option) => {
             const active = option === values.durationMinutes;
@@ -90,7 +90,7 @@ export function BookingLinkFields({
                   active && "border-primary ring-1 ring-primary",
                 )}
               >
-                {t`${option} min`}
+                {t`${option} 分钟`}
               </Button>
             );
           })}
@@ -99,7 +99,7 @@ export function BookingLinkFields({
 
       {children}
       <div>
-        <Label name="destinationCalendarId" label={t`Add events to`} />
+        <Label name="destinationCalendarId" label={t`添加事件到`} />
         <Select
           name="destinationCalendarId"
           value={values.destinationCalendarId ?? ""}
@@ -111,8 +111,8 @@ export function BookingLinkFields({
             <SelectValue
               placeholder={
                 form.defaultCalendar
-                  ? `${t`Default`} · ${form.defaultCalendar.label}`
-                  : t`Default`
+                  ? `${t`默认`} · ${form.defaultCalendar.label}`
+                  : t`默认`
               }
             />
           </SelectTrigger>

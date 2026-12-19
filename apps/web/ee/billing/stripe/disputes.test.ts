@@ -63,7 +63,7 @@ describe("buildDisputeEvidence", () => {
 
     expect(evidence.cancellation_rebuttal).toContain("2026-11-10");
     expect(evidence.uncategorized_text).toBeUndefined();
-    expect(evidence.service_date).toBe("2026-11-01 to 2026-12-01");
+    expect(evidence.service_date).toBe("2026-11-01 至 2026-12-01");
   });
 
   it("puts the rebuttal in the general field for other reasons", () => {

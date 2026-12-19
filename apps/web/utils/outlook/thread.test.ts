@@ -49,7 +49,7 @@ describe("getThreadsWithNextPageToken", () => {
         pageToken: "prefix-https://169.254.169.254/latest",
         logger: createTestLogger(),
       }),
-    ).rejects.toThrow("Invalid Outlook page token");
+    ).rejects.toThrow("Outlook 页面令牌无效");
 
     expect(api).not.toHaveBeenCalled();
   });

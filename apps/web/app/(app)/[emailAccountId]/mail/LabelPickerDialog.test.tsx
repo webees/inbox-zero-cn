@@ -76,7 +76,7 @@ describe("LabelPickerDialog", () => {
       folders: [
         {
           id: "inbox-id",
-          displayName: "Inbox",
+          displayName: "收件箱",
           systemType: "INBOX",
           childFolders: [
             { id: "child-id", displayName: "Nested", childFolders: [] },
@@ -112,7 +112,7 @@ describe("LabelPickerDialog", () => {
     );
 
     expect(screen.queryByText("Category One")).toBeNull();
-    expect(screen.queryByText("Inbox")).toBeNull();
+    expect(screen.queryByText("收件箱")).toBeNull();
     expect(screen.getByText("Inbox / Nested")).toBeTruthy();
     fireEvent.click(screen.getByText("Projects"));
 

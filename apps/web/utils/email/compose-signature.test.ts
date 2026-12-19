@@ -50,7 +50,7 @@ describe("getComposeSignature", () => {
     ).toEqual({
       signatureHtml: "<div>Example Person</div>",
       footerHtml:
-        '<div>Sent with <a href="https://app.example.com/?ref=abc123">Inbox Zero</a></div>',
+        '<div>使用 <a href="https://app.example.com/?ref=abc123">Inbox Zero</a> 发送</div>',
       signatures: [
         {
           id: "default",
@@ -219,7 +219,7 @@ describe("getComposeSignature", () => {
         })
       ).footerHtml,
     ).toBe(
-      '<div>Sent with <a href="https://app.example.com">Inbox Zero</a></div>',
+      '<div>使用 <a href="https://app.example.com">Inbox Zero</a> 发送</div>',
     );
   });
 });

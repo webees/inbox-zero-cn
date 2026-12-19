@@ -210,11 +210,9 @@ async function replaceAsync(
 }
 
 /**
- * Splits a srcset the way browsers do (HTML "parse a srcset attribute"): a
- * candidate's URL is the run of non-whitespace that starts it, minus trailing
- * commas, so commas inside a URL stay and a descriptor-less candidate still
- * ends at its comma. Any other split would leave a URL the browser loads
- * without the proxy.
+ * 按照浏览器的方式（HTML “解析 srcset 属性”）拆分 srcset：候选的 URL
+ * 是起始处的非空白字符序列并去掉末尾的逗号，因此 URL 内部的逗号会保留，
+ * 没有描述符的候选仍会在其逗号处结束。任何其他拆分都会留下未经代理的 URL。
  */
 function parseSrcsetCandidates(srcset: string) {
   const candidates: { url: string; descriptor: string }[] = [];
@@ -229,14 +227,14 @@ function parseSrcsetCandidates(srcset: string) {
     while (index < srcset.length && !isAsciiWhitespace(srcset[index]))
       index += 1;
     const rawUrl = srcset.slice(urlStart, index);
-    // A `/,+$/` regex backtracks quadratically on long comma runs.
+    // `/,+$/` 正则表达式在长逗号串上会二次回溯。
     let urlEnd = rawUrl.length;
     while (urlEnd > 0 && rawUrl[urlEnd - 1] === ",") urlEnd -= 1;
     const url = rawUrl.slice(0, urlEnd);
     let descriptor = "";
     if (url === rawUrl) {
       const descriptorStart = index;
-      // The spec's parentheses state does not nest: the first ")" ends it.
+      // 规范中的括号状态不嵌套：第一个“)”即结束。
       let inParens = false;
       while (index < srcset.length) {
         const character = srcset[index];
@@ -253,7 +251,7 @@ function parseSrcsetCandidates(srcset: string) {
   return candidates;
 }
 
-// Srcset splits on ASCII whitespace only; any other space is part of the URL.
+// srcset 仅按 ASCII 空白拆分；其他空格属于 URL 的一部分。
 function isAsciiWhitespace(character: string) {
   return (
     character === " " ||

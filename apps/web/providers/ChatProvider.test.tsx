@@ -271,7 +271,7 @@ describe("ChatProvider", () => {
     await act(async () => {
       await expect(
         latestContext?.submitTextMessage("Fix this rule"),
-      ).rejects.toThrow("Network request failed");
+      ).rejects.toThrow("Network 请求失败");
     });
 
     expect(mockSendMessage.mock.calls[0]?.[1]).toEqual({
@@ -341,7 +341,7 @@ describe("ChatProvider", () => {
       {
         id: "other-message",
         role: "user",
-        parts: [{ type: "text", text: "Other" }],
+        parts: [{ type: "text", text: "其他" }],
       },
     ];
     let savedData: { messages: unknown[] } = { messages: [] };
@@ -429,7 +429,7 @@ describe("ChatProvider", () => {
       expect(latestContext?.input).toBe(draft);
     });
     expect(mockClientLoggerError).toHaveBeenCalledWith(
-      "Assistant chat request failed",
+      "助手聊天请求失败",
       expect.objectContaining({
         attachmentCount: 0,
         emailAccountId: "account-a",
@@ -1067,7 +1067,7 @@ describe("ChatProvider", () => {
     expect(mockSendMessage).not.toHaveBeenCalled();
     expect(latestContext?.input).toBe(draft);
     expect(mockToastError).toHaveBeenCalledWith({
-      description: "Messages can be up to 20,000 characters.",
+      description: "消息最多可包含 20,000 个字符",
     });
     expect(mockClientLoggerWarn).toHaveBeenCalledWith(
       "Assistant chat input rejected",

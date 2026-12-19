@@ -125,7 +125,7 @@ describe("EmailThread reply composer", () => {
     const view = render(
       <EmailThread messages={[first]} refetch={vi.fn()} showReplyButton />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Reply" }));
+    fireEvent.click(screen.getByRole("button", { name: "回复" }));
     expect(screen.getByRole("textbox", { name: "Email message" })).toBeTruthy();
 
     view.rerender(
@@ -188,14 +188,14 @@ describe("EmailThread reply composer", () => {
     const editors = () =>
       screen.getAllByRole("textbox", { name: "Email message" });
     fireEvent.change(editors()[0], { target: { value: "Independent edit" } });
-    fireEvent.click(screen.getByRole("button", { name: "Forward" }));
+    fireEvent.click(screen.getByRole("button", { name: "转发" }));
     expect(editors().map((editor) => editor.dataset.draftSessionId)).toEqual([
       "independent-first:reply",
       "independent-second:reply",
       "parent:forward",
     ]);
     expect((editors()[0] as HTMLInputElement).value).toBe("Independent edit");
-    fireEvent.click(screen.getAllByRole("button", { name: "Send" })[2]);
+    fireEvent.click(screen.getAllByRole("button", { name: "发送" })[2]);
     expect(editors()).toHaveLength(2);
     expect((editors()[0] as HTMLInputElement).value).toBe("Independent edit");
   });
@@ -242,7 +242,7 @@ describe("EmailThread reply composer", () => {
     rememberReplacedDraftMessage("account-1", "race-v1", "race-v2");
     act(() => endSave());
 
-    expect(screen.queryByText("Loading message…")).toBeNull();
+    expect(screen.queryByText("正在加载邮件…")).toBeNull();
     const current = screen.getByRole("textbox", { name: "Email message" });
     expect(current.dataset.draftSessionId).toBe("race-v1:reply");
     expect(current.dataset.providerDraftMessageId).toBe("race-v2");
@@ -280,7 +280,7 @@ describe("EmailThread reply composer", () => {
         />,
       );
 
-      expect(screen.queryByText("Loading message…")).toBeNull();
+      expect(screen.queryByText("正在加载邮件…")).toBeNull();
       const current = screen.getByRole("textbox", { name: "Email message" });
       expect(current.dataset.draftSessionId).toBe("draft-v1:reply");
       expect(current.dataset.providerDraftMessageId).toBe("draft-v2");
@@ -316,11 +316,11 @@ describe("EmailThread reply composer", () => {
       screen.getByRole("textbox", { name: "Email message" }).dataset
         .draftSessionId,
     ).toBe("draft-v1:reply");
-    fireEvent.click(screen.getByRole("button", { name: "Reply" }));
+    fireEvent.click(screen.getByRole("button", { name: "回复" }));
     expect(
       screen.getAllByRole("textbox", { name: "Email message" }),
     ).toHaveLength(1);
-    fireEvent.click(screen.getByRole("button", { name: "Forward" }));
+    fireEvent.click(screen.getByRole("button", { name: "转发" }));
     expect(
       screen.getAllByRole("textbox", { name: "Email message" }),
     ).toHaveLength(2);
@@ -356,8 +356,8 @@ describe("EmailThread outgoing replies", () => {
       '[data-thread-message-id="outgoing:send-1"]',
     );
     expect(outgoingRow?.querySelector("time")).toBeTruthy();
-    expect(outgoingRow?.textContent).not.toContain("Sending");
-    expect(screen.getAllByRole("button", { name: "Reply" })).toHaveLength(2);
+    expect(outgoingRow?.textContent).not.toContain("正在发送回复…");
+    expect(screen.getAllByRole("button", { name: "回复" })).toHaveLength(2);
 
     view.rerender(
       <EmailThread
@@ -386,8 +386,8 @@ describe("EmailThread outgoing replies", () => {
         showReplyButton
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Reply" }));
-    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    fireEvent.click(screen.getByRole("button", { name: "回复" }));
+    fireEvent.click(screen.getByRole("button", { name: "发送" }));
 
     view.rerender(
       <EmailThread
@@ -428,7 +428,7 @@ describe("EmailThread outgoing replies", () => {
       const view = render(
         <EmailThread messages={[parent]} refetch={vi.fn()} showReplyButton />,
       );
-      fireEvent.click(screen.getByRole("button", { name: "Reply" }));
+      fireEvent.click(screen.getByRole("button", { name: "回复" }));
       fireEvent.click(screen.getByRole("button", { name: "Queue send" }));
       view.rerender(
         <EmailThread
@@ -489,7 +489,7 @@ describe("EmailThread outgoing replies", () => {
           showReplyButton
         />,
       );
-      fireEvent.click(screen.getByRole("button", { name: "Reply" }));
+      fireEvent.click(screen.getByRole("button", { name: "回复" }));
       fireEvent.click(screen.getByRole("button", { name: "Queue send" }));
       view.rerender(
         <EmailThread
@@ -537,7 +537,7 @@ describe("EmailThread outgoing replies", () => {
       const view = render(
         <EmailThread messages={[parent]} refetch={vi.fn()} showReplyButton />,
       );
-      fireEvent.click(screen.getByRole("button", { name: "Reply" }));
+      fireEvent.click(screen.getByRole("button", { name: "回复" }));
       fireEvent.click(screen.getByRole("button", { name: "Submit send" }));
       view.rerender(
         <EmailThread
@@ -685,7 +685,7 @@ describe("EmailThread outgoing replies", () => {
           showReplyButton
         />,
       );
-      fireEvent.click(screen.getByRole("button", { name: "Reply" }));
+      fireEvent.click(screen.getByRole("button", { name: "回复" }));
       fireEvent.click(screen.getByRole("button", { name: "Queue send" }));
       await act(async () => vi.advanceTimersByTimeAsync(500));
       expect(screen.getByLabelText("Email message")).toBeTruthy();
@@ -901,7 +901,7 @@ describe("EmailThread draft discard", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Discard draft" }));
+    fireEvent.click(screen.getByRole("button", { name: "无法丢弃草稿" }));
     await act(async () => {});
 
     expect(onThreadDiscarded).toHaveBeenCalledTimes(1);
@@ -919,7 +919,7 @@ describe("EmailThread draft discard", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Discard draft" }));
+    fireEvent.click(screen.getByRole("button", { name: "无法丢弃草稿" }));
     await act(async () => {});
 
     expect(screen.getByRole("textbox", { name: "Email message" })).toBeTruthy();
@@ -940,9 +940,7 @@ describe("EmailThread draft discard", () => {
       />,
     );
 
-    fireEvent.click(
-      screen.getAllByRole("button", { name: "Discard draft" })[0],
-    );
+    fireEvent.click(screen.getAllByRole("button", { name: "无法丢弃草稿" })[0]);
     await act(async () => {});
 
     expect(
@@ -965,7 +963,7 @@ describe("EmailThread draft discard", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Discard draft" }));
+    fireEvent.click(screen.getByRole("button", { name: "无法丢弃草稿" }));
     await act(async () => {});
 
     expect(screen.queryByRole("textbox", { name: "Email message" })).toBeNull();
@@ -1025,7 +1023,7 @@ describe("EmailThread mailbox copies of local replies", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Discard draft" }));
+    fireEvent.click(screen.getByRole("button", { name: "无法丢弃草稿" }));
     await act(async () => {});
     expect(screen.queryByRole("textbox", { name: "Email message" })).toBeNull();
   });
@@ -1254,7 +1252,7 @@ function MockComposer({
         data-provider-draft-message-id={providerDraftMessageId}
       />
       <button onClick={() => onClose?.()} type="button">
-        Send
+        发送
       </button>
       <button
         onClick={() => {

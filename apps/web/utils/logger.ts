@@ -89,7 +89,7 @@ export function createScopedLogger(scope: string) {
       },
       with: (newFields: Record<string, unknown>) =>
         createLogger({ ...fields, ...newFields }),
-      flush: () => Promise.resolve(), // No-op for console logger
+      flush: () => Promise.resolve(), // 控制台日志器无需处理
     };
   };
 

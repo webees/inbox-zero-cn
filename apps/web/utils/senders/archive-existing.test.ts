@@ -95,6 +95,6 @@ describe("archiveExistingSenderMail", () => {
         ownerEmail: "user@example.com",
         logger,
       }),
-    ).rejects.toThrow("later");
+    ).rejects.toThrow("你已超出 Gmail 配额。请稍后重试。");
   });
 });

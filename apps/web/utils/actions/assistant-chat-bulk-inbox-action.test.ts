@@ -254,7 +254,7 @@ describe("dismissAssistantBulkInboxActionForAccount", () => {
       },
     });
 
-    await expect(dismiss()).rejects.toThrow("already started");
+    await expect(dismiss()).rejects.toThrow("此操作已经开始。");
   });
 
   it("cancels a start that never finished and stops any job it queued", async () => {
@@ -315,7 +315,7 @@ describe("dismissAssistantBulkInboxActionForAccount", () => {
         ],
       } as any);
 
-    await expect(dismiss()).rejects.toThrow("already started");
+    await expect(dismiss()).rejects.toThrow("此操作已经开始。");
     expect(prisma.bulkInboxActionJob.updateMany).not.toHaveBeenCalled();
   });
 
@@ -330,7 +330,7 @@ describe("dismissAssistantBulkInboxActionForAccount", () => {
       },
     });
 
-    await expect(dismiss()).rejects.toThrow("already started");
+    await expect(dismiss()).rejects.toThrow("此操作已经开始。");
   });
 
   it("does not let a cancelled action be confirmed later", async () => {

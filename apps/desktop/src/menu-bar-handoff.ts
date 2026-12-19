@@ -60,7 +60,7 @@ export function createMenuBarHandoff({
   };
 
   async function reconcile() {
-    let stage = "reading desktop session";
+    let stage = "读取桌面端会话";
     try {
       if (handoffUrl.protocol !== "https:") return;
       if (

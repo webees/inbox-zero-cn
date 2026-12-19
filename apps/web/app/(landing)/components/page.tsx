@@ -105,7 +105,7 @@ function ComponentsDemo() {
   return (
     <Container>
       <div className="space-y-8 py-8">
-        <h1>A Storybook style page demoing components we use.</h1>
+        <h1>一个用于演示我们使用组件的 Storybook 风格页面</h1>
 
         <div className="space-y-1">
           <div>
@@ -115,17 +115,15 @@ function ComponentsDemo() {
             <TextLink href="/components/chat">Chat Components →</TextLink>
           </div>
           <div>
-            <TextLink href="/components/slack">Slack Components →</TextLink>
+            <TextLink href="/components/slack">Slack 组件 →</TextLink>
           </div>
           <div>
-            <TextLink href="/components/onboarding">
-              Onboarding Components →
-            </TextLink>
+            <TextLink href="/components/onboarding">引导流程组件 →</TextLink>
           </div>
         </div>
 
         <div className="space-y-6">
-          <div className="underline">Typography</div>
+          <div className="underline">排版</div>
           <PageHeading>PageHeading</PageHeading>
           <TypographyH3>TypographyH3</TypographyH3>
           <TypographyH4>TypographyH4</TypographyH4>
@@ -139,46 +137,41 @@ function ComponentsDemo() {
         </div>
 
         <div className="space-y-6">
-          <div className="underline">Card</div>
-          <CardBasic>This is a basic card.</CardBasic>
+          <div className="underline">卡片</div>
+          <CardBasic>这是一张基础卡片</CardBasic>
 
           <div className="grid gap-6 md:grid-cols-2">
             <Card>
               <CardHeader>
-                <CardTitle>Default Card</CardTitle>
-                <CardDescription>
-                  This card uses the default size.
-                </CardDescription>
+                <CardTitle>默认卡片</CardTitle>
+                <CardDescription>此卡片使用默认尺寸</CardDescription>
               </CardHeader>
               <CardContent>
                 <p>
-                  The default card has larger padding and text for better
-                  readability in standard layouts.
+                  默认卡片具有更大的内边距和文字，以便在标准布局中更易阅读。
                 </p>
               </CardContent>
               <CardFooter>
                 <ShadButton variant="outline" className="w-full">
-                  Action
+                  操作
                 </ShadButton>
               </CardFooter>
             </Card>
 
             <Card size="sm">
               <CardHeader>
-                <CardTitle>Small Card</CardTitle>
-                <CardDescription>
-                  This card uses the small size variant.
-                </CardDescription>
+                <CardTitle>小卡片</CardTitle>
+                <CardDescription>此卡片使用小尺寸变体</CardDescription>
               </CardHeader>
               <CardContent>
                 <p>
-                  The card component supports a size prop that can be set to
-                  &quot;sm&quot; for a more compact appearance.
+                  卡片组件支持 size 属性，可将其设置为 &quot;sm&quot;
+                  以获得更紧凑的外观。
                 </p>
               </CardContent>
               <CardFooter>
                 <ShadButton variant="outline" size="sm" className="w-full">
-                  Action
+                  操作
                 </ShadButton>
               </CardFooter>
             </Card>
@@ -187,52 +180,52 @@ function ComponentsDemo() {
           <div className="space-y-4">
             <ActionCard
               icon={<SparklesIcon className="size-5" />}
-              title="Action Card (Green)"
-              description="This is the default green variant of the ActionCard component."
+              title="操作卡片（绿色）"
+              description="这是 ActionCard 组件的默认绿色变体。"
               action={<ShadButton variant="primaryBlack">Click Me</ShadButton>}
             />
             <ActionCard
               variant="blue"
               icon={<SparklesIcon className="size-5" />}
-              title="Action Card (Blue)"
-              description="This is the blue variant of the ActionCard component."
+              title="操作卡片（蓝色）"
+              description="这是 ActionCard 组件的蓝色变体。"
               action={<ShadButton variant="primaryBlack">Click Me</ShadButton>}
             />
             <ActionCard
               variant="destructive"
               icon={<SparklesIcon className="size-5" />}
-              title="Action Card (Destructive)"
-              description="This is the destructive variant of the ActionCard component."
+              title="操作卡片（破坏性）"
+              description="这是 ActionCard 组件的破坏性变体。"
               action={<ShadButton variant="primaryBlack">Click Me</ShadButton>}
             />
           </div>
         </div>
 
         <div className="space-y-6">
-          <div className="underline">Buttons</div>
+          <div className="underline">按钮</div>
           <div className="flex flex-wrap gap-2">
-            <Button size="xs">Button XS</Button>
-            <Button size="sm">Button SM</Button>
-            <Button size="md">Button MD</Button>
-            <Button size="lg">Button LG</Button>
-            <Button size="xl">Button XL</Button>
-            <Button size="2xl">Button 2XL</Button>
+            <Button size="xs">按钮 XS</Button>
+            <Button size="sm">按钮 SM</Button>
+            <Button size="md">按钮 MD</Button>
+            <Button size="lg">按钮 LG</Button>
+            <Button size="xl">按钮 XL</Button>
+            <Button size="2xl">按钮 2XL</Button>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button color="red">Button Red</Button>
-            <Button color="white">Button White</Button>
-            <Button color="transparent">Button Transparent</Button>
-            <Button loading>Button Loading</Button>
-            <Button disabled>Button Disabled</Button>
+            <Button color="red">按钮 红色</Button>
+            <Button color="white">按钮 白色</Button>
+            <Button color="transparent">按钮 透明</Button>
+            <Button loading>按钮 加载中</Button>
+            <Button disabled>按钮 禁用</Button>
           </div>
           <div className="flex flex-wrap gap-2">
-            <ShadButton variant="default">ShadButton Default</ShadButton>
-            <ShadButton variant="secondary">ShadButton Secondary</ShadButton>
-            <ShadButton variant="outline">ShadButton Outline</ShadButton>
+            <ShadButton variant="default">ShadButton 默认</ShadButton>
+            <ShadButton variant="secondary">ShadButton 次要</ShadButton>
+            <ShadButton variant="outline">ShadButton 轮廓</ShadButton>
             <ShadButton variant="outline" loading>
-              ShadButton Loading
+              ShadButton 加载中
             </ShadButton>
-            <ShadButton variant="ghost">ShadButton Ghost</ShadButton>
+            <ShadButton variant="ghost">ShadButton 幽灵</ShadButton>
             <ShadButton variant="destructive">
               ShadButton Destructive
             </ShadButton>
@@ -253,88 +246,85 @@ function ComponentsDemo() {
         </div>
 
         <div className="space-y-6">
-          <div className="underline">Badges</div>
+          <div className="underline">徽章</div>
           <div className="flex flex-wrap gap-2">
-            <Badge color="blue">Blue</Badge>
-            <Badge color="gray">Gray</Badge>
-            <Badge color="green">Green</Badge>
-            <Badge color="indigo">Indigo</Badge>
-            <Badge color="orange">Orange</Badge>
-            <Badge color="pink">Pink</Badge>
-            <Badge color="purple">Purple</Badge>
-            <Badge color="red">Red</Badge>
-            <Badge color="yellow">Yellow</Badge>
+            <Badge color="blue">蓝色</Badge>
+            <Badge color="gray">灰色</Badge>
+            <Badge color="green">绿色</Badge>
+            <Badge color="indigo">靛蓝色</Badge>
+            <Badge color="orange">橙色</Badge>
+            <Badge color="pink">粉色</Badge>
+            <Badge color="purple">紫色</Badge>
+            <Badge color="red">红色</Badge>
+            <Badge color="yellow">黄色</Badge>
           </div>
         </div>
 
         <div>
-          <div className="underline">Tabs</div>
+          <div className="underline">标签页</div>
           <div className="mt-4">
             <Suspense>
               <Tabs defaultValue="account" className="w-[400px]">
                 <TabsList>
-                  <TabsTrigger value="account">Account</TabsTrigger>
+                  <TabsTrigger value="account">账号</TabsTrigger>
                   <TabsTrigger value="password">Password</TabsTrigger>
                 </TabsList>
-                <TabsContent value="account">Account content</TabsContent>
-                <TabsContent value="password">Password content</TabsContent>
+                <TabsContent value="account">账号内容</TabsContent>
+                <TabsContent value="password">Password内容</TabsContent>
               </Tabs>
             </Suspense>
           </div>
         </div>
 
         <div>
-          <div className="underline">Alerts</div>
+          <div className="underline">提示框</div>
           <div className="mt-4 space-y-2">
             <AlertBasic
-              title="Alert title default"
-              description="Alert description"
+              title="提示标题（默认）"
+              description="提示描述"
               variant="default"
             />
             <AlertBasic
-              title="Alert title success"
-              description="Alert description"
+              title="提示标题（成功）"
+              description="提示描述"
               variant="success"
             />
             <AlertBasic
-              title="Alert title destructive"
-              description="Alert description"
+              title="提示标题（危险）"
+              description="提示描述"
               variant="destructive"
             />
             <AlertBasic
-              title="Alert title blue"
-              description="Alert description"
+              title="提示标题（蓝色）"
+              description="提示描述"
               variant="blue"
             />
           </div>
         </div>
 
         <div>
-          <div className="underline">Notices</div>
+          <div className="underline">通知</div>
           <div className="mt-4 space-y-2">
             <Notice variant="info">
-              <strong>Info:</strong> This is an informational notice with some
-              helpful context.
+              <strong>信息：</strong>这是一则包含一些有用背景信息的说明通知。
             </Notice>
             <Notice variant="warning">
-              <strong>Warning:</strong> Please be cautious when proceeding with
-              this action.
+              <strong>警告：</strong>执行此操作前请谨慎。
             </Notice>
             <Notice variant="success">
-              <strong>Success:</strong> Your changes have been saved
-              successfully!
+              <strong>成功：</strong>你的更改已成功保存！
             </Notice>
             <Notice variant="error">
-              <strong>Error:</strong> Something went wrong. Please try again.
+              <strong>错误：</strong>出现了问题，请重试。
             </Notice>
           </div>
         </div>
 
         <div>
-          <div className="underline">TooltipExplanation</div>
+          <div className="underline">提示说明</div>
           <div className="mt-4 flex flex-col gap-2">
-            <TooltipExplanation size="sm" text="Sm explanation tooltip" />
-            <TooltipExplanation size="md" text="Md explanation tooltip" />
+            <TooltipExplanation size="sm" text="小号提示说明" />
+            <TooltipExplanation size="md" text="中号提示说明" />
           </div>
         </div>
 
@@ -824,12 +814,12 @@ function ComponentsDemo() {
           <div className="underline">MultiSelectFilter</div>
           <div className="mt-4">
             <MultiSelectFilter
-              title="Categories"
+              title="分类"
               options={[
-                { label: "Receipts", value: "receipts" },
-                { label: "Newsletters", value: "newsletters" },
-                { label: "Updates", value: "updates" },
-                { label: "Alerts", value: "alerts" },
+                { label: "收据", value: "receipts" },
+                { label: "简报", value: "newsletters" },
+                { label: "更新", value: "updates" },
+                { label: "提醒", value: "alerts" },
               ]}
               selectedValues={selectedValues}
               setSelectedValues={setSelectedValues}
@@ -841,40 +831,40 @@ function ComponentsDemo() {
           <div className="underline">Form fields</div>
           <div className="mt-4 max-w-md space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="demo-input">Input</Label>
+              <Label htmlFor="demo-input">输入框</Label>
               <Input id="demo-input" placeholder="name@company.com" />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="demo-input-disabled">Input, disabled</Label>
-              <Input id="demo-input-disabled" placeholder="Disabled" disabled />
+              <Input id="demo-input-disabled" placeholder="已禁用" disabled />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="demo-textarea">Textarea</Label>
+              <Label htmlFor="demo-textarea">多行文本</Label>
               <Textarea
                 id="demo-textarea"
-                placeholder="Describe what should land here…"
+                placeholder="描述这里应包含的内容…"
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="demo-select">Select</Label>
+              <Label htmlFor="demo-select">选择</Label>
               <Select value={demoCategory} onValueChange={setDemoCategory}>
                 <SelectTrigger id="demo-select">
-                  <SelectValue placeholder="Pick a category" />
+                  <SelectValue placeholder="选择分类" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="receipts">Receipts</SelectItem>
-                  <SelectItem value="newsletters">Newsletters</SelectItem>
-                  <SelectItem value="updates">Updates</SelectItem>
+                  <SelectItem value="receipts">收据</SelectItem>
+                  <SelectItem value="newsletters">简报</SelectItem>
+                  <SelectItem value="updates">更新</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <NativeSelect
               name="demo-native-select"
-              label="Select, native"
+              label="选择（原生）"
               options={[
-                { label: "Receipts", value: "receipts" },
-                { label: "Newsletters", value: "newsletters" },
-                { label: "Updates", value: "updates" },
+                { label: "收据", value: "receipts" },
+                { label: "简报", value: "newsletters" },
+                { label: "更新", value: "updates" },
               ]}
             />
           </div>
@@ -890,8 +880,8 @@ function ComponentsDemo() {
               <TagInput
                 value={basicTags}
                 onChange={setBasicTags}
-                placeholder="Add tags..."
-                label="Tags"
+                placeholder="添加标签..."
+                label="标签"
                 className="max-w-md"
               />
             </div>
@@ -900,12 +890,10 @@ function ComponentsDemo() {
               <TagInput
                 value={emailTags}
                 onChange={setEmailTags}
-                placeholder="Enter email addresses"
-                label="Email addresses"
+                placeholder="输入邮箱地址"
+                label="邮箱地址"
                 validate={(email) =>
-                  isValidEmail(email)
-                    ? null
-                    : "Please enter a valid email address"
+                  isValidEmail(email) ? null : "请输入有效的邮箱地址"
                 }
                 className="max-w-md"
               />
@@ -915,9 +903,9 @@ function ComponentsDemo() {
               <TagInput
                 value={["tag1", "tag2"]}
                 onChange={() => {}}
-                placeholder="Add tags..."
-                label="Tags"
-                error="This field has an error"
+                placeholder="添加标签..."
+                label="标签"
+                error="此字段有错误"
                 className="max-w-md"
               />
             </div>
@@ -928,27 +916,27 @@ function ComponentsDemo() {
           <div className="underline">SettingCard</div>
           <div className="mt-4 space-y-4">
             <SettingCard
-              title="Email Notifications"
-              description="Receive notifications about new emails and important updates"
+              title="邮件通知"
+              description="接收新邮件和重要更新的通知"
               right={
                 <ShadButton variant="outline" size="sm">
-                  Configure
+                  配置
                 </ShadButton>
               }
             />
             <SettingCard
-              title="Auto-Reply"
-              description="Automatically respond to incoming emails when you're away"
+              title="自动回复"
+              description="当你不在时自动回复收到的邮件"
               right={
                 <ShadButton variant="ghost" size="sm">
-                  Edit
+                  编辑
                 </ShadButton>
               }
             />
             <SettingCard
-              title="Sync Frequency"
-              description="How often to check for new emails"
-              right={<Badge color="green">Every 5 minutes</Badge>}
+              title="同步频率"
+              description="多久检查一次新邮件"
+              right={<Badge color="green">每 5 分钟</Badge>}
             />
           </div>
         </div>
@@ -964,30 +952,30 @@ function ComponentsDemo() {
           <div className="mt-4 max-w-lg space-y-4">
             <RadioCardGroup
               name="demoJoinRule"
-              ariaLabel="Which meetings to join"
+              ariaLabel="要加入哪些会议"
               value={joinRule}
               onChange={setJoinRule}
               options={[
-                { value: "all", label: "Every call with a video link" },
+                { value: "all", label: "所有包含视频链接的通话" },
                 {
                   value: "external",
-                  label: "Only calls with people outside my company",
+                  label: "仅限与我公司外部人员的通话",
                 },
-                { value: "off", label: "Only the ones I turn on myself" },
+                { value: "off", label: "仅限我自行开启的通话" },
               ]}
             />
 
             <div>
-              <MutedText className="mb-2">Disabled:</MutedText>
+              <MutedText className="mb-2">已禁用：</MutedText>
               <RadioCardGroup
                 name="demoJoinRuleDisabled"
-                ariaLabel="Disabled example"
+                ariaLabel="已禁用示例"
                 value="a"
                 onChange={() => {}}
                 disabled
                 options={[
-                  { value: "a", label: "Selected" },
-                  { value: "b", label: "Not selected" },
+                  { value: "a", label: "已选中" },
+                  { value: "b", label: "未选中" },
                 ]}
               />
             </div>
@@ -1005,9 +993,9 @@ function ComponentsDemo() {
             <ListCard>
               <Item>
                 <ItemContent>
-                  <ItemTitle>Email me the notes</ItemTitle>
+                  <ItemTitle>通过邮件发送笔记</ItemTitle>
                   <ItemDescription>
-                    Send the summary to your inbox after each call
+                    每次通话后将摘要发送到你的收件箱
                   </ItemDescription>
                 </ItemContent>
                 <Toggle
@@ -1018,19 +1006,17 @@ function ComponentsDemo() {
               </Item>
               <Item>
                 <ItemContent>
-                  <ItemTitle>Weekly digest</ItemTitle>
-                  <ItemDescription>
-                    One summary every Monday morning
-                  </ItemDescription>
+                  <ItemTitle>每周摘要</ItemTitle>
+                  <ItemDescription>每周一早上发送一次摘要</ItemDescription>
                 </ItemContent>
-                <Badge color="green">On</Badge>
+                <Badge color="green">开启</Badge>
               </Item>
               <Item>
                 <ItemContent>
-                  <ItemTitle>Row without a description</ItemTitle>
+                  <ItemTitle>没有描述的行</ItemTitle>
                 </ItemContent>
                 <ShadButton variant="outline" size="sm">
-                  Configure
+                  配置
                 </ShadButton>
               </Item>
             </ListCard>
@@ -1041,7 +1027,7 @@ function ComponentsDemo() {
           <div className="underline">Premium Expired Banners</div>
           <div className="mt-4 space-y-4">
             <div>
-              <MutedText className="mb-2">Stripe Past Due:</MutedText>
+              <MutedText className="mb-2">Stripe 逾期：</MutedText>
               <PremiumExpiredCardContent
                 premium={{
                   lemonSqueezyRenewsAt: null,
@@ -1053,7 +1039,7 @@ function ComponentsDemo() {
               />
             </div>
             <div>
-              <MutedText className="mb-2">Stripe Canceled:</MutedText>
+              <MutedText className="mb-2">Stripe 已取消：</MutedText>
               <PremiumExpiredCardContent
                 premium={{
                   lemonSqueezyRenewsAt: null,
@@ -1065,12 +1051,12 @@ function ComponentsDemo() {
               />
             </div>
             <div>
-              <MutedText className="mb-2">LemonSqueezy Expired:</MutedText>
+              <MutedText className="mb-2">LemonSqueezy 已过期：</MutedText>
               <PremiumExpiredCardContent
                 premium={{
                   lemonSqueezyRenewsAt: new Date(
                     Date.now() - 24 * 60 * 60 * 1000,
-                  ), // Yesterday
+                  ), // 昨天
                   stripeSubscriptionId: null,
                   stripeSubscriptionStatus: null,
                   lemonSqueezySubscriptionId: 456,
@@ -1079,9 +1065,7 @@ function ComponentsDemo() {
               />
             </div>
             <div>
-              <MutedText className="mb-2">
-                No Banner (Active Premium):
-              </MutedText>
+              <MutedText className="mb-2">无横幅（高级版有效）：</MutedText>
               <div className="min-h-[20px] text-xs text-muted-foreground">
                 <PremiumExpiredCardContent
                   premium={{
@@ -1092,23 +1076,21 @@ function ComponentsDemo() {
                     tier: "STARTER_MONTHLY",
                   }}
                 />
-                Banner should not appear for active users
+                有效用户不应显示横幅
               </div>
             </div>
             <div>
-              <MutedText className="mb-2">
-                No Banner (Never Had Premium):
-              </MutedText>
+              <MutedText className="mb-2">无横幅（从未拥有高级版）：</MutedText>
               <div className="min-h-[20px] text-xs text-muted-foreground">
                 <PremiumExpiredCardContent premium={null} />
-                Banner should not appear for users who never had premium
+                从未拥有高级版的用户不应显示横幅
               </div>
             </div>
           </div>
         </div>
 
         <div>
-          <div className="underline">Email Row Truncation</div>
+          <div className="underline">邮件行截断</div>
           <div className="mt-4">
             <EmailRowExample />
           </div>
@@ -1126,8 +1108,8 @@ function ComponentsDemo() {
 function getRule(): Rule {
   return {
     id: "1",
-    name: "Test rule",
-    instructions: "Test instructions",
+    name: "测试规则",
+    instructions: "测试指令",
     from: null,
     to: null,
     subject: null,
@@ -1161,35 +1143,35 @@ function getActivityLogEntries(): ActivityLogEntry[] {
     {
       id: "1",
       from: "Lenny's Newsletter <lenny@substack.com>",
-      subject: "How Zapier's EA built an army of AI interns",
+      subject: "Zapier 的 EA 如何建立一支 AI 实习生团队",
       status: "completed",
-      ruleName: "Newsletter",
+      ruleName: "时事通讯",
     },
     {
       id: "2",
       from: "ZenDaily <zendaily@substack.com>",
       subject: "🔮 ZenDaily - 15th Dec 2025 🔮",
       status: "processing",
-      ruleName: "Newsletter",
+      ruleName: "时事通讯",
     },
     {
       id: "3",
       from: "Elie Steinbock <elie@getinboxzero.com>",
-      subject: "talk tomorrow",
+      subject: "明天聊",
       status: "processing",
     },
     {
       id: "4",
       from: "Morning Brew <crew@morningbrew.com>",
-      subject: "☕ Gathering storm",
+      subject: "☕ 风暴将至",
       status: "waiting",
     },
     {
       id: "5",
       from: "GitHub <notifications@github.com>",
-      subject: "PR review requested",
+      subject: "请求 PR 审查",
       status: "completed",
-      ruleName: "To Review",
+      ruleName: "待审查",
     },
   ];
 }
@@ -1205,21 +1187,19 @@ function EmailRowExample() {
                 <div className="min-w-0 flex-1">
                   <MessageText className="flex items-center">
                     <span className="max-w-[300px] truncate">
-                      Extremely Long Sender Name That Should Definitely Be
-                      Truncated
+                      极长的发件人名称，确实应该被截断
                     </span>
                   </MessageText>
                   <MessageText className="mt-1 truncate font-bold">
-                    This is an extremely long subject line that used to cause
-                    the table to grow horizontally
+                    这是一个过去会导致表格横向扩展的超长主题行
                   </MessageText>
                   <MessageText className="mt-1 line-clamp-2 break-all">
-                    This snippet contains a very long URL that does not break:
+                    此摘要包含一个不会换行的超长 URL：
                     https://www.this-is-a-very-long-url-that-goes-on-and-on-and-on-and-on-and-on-and-on-and-on-and-on-and-on-and-on.com/test
                   </MessageText>
                 </div>
                 <div className="ml-4 shrink-0">
-                  <ShadButton size="sm">Test</ShadButton>
+                  <ShadButton size="sm">测试</ShadButton>
                 </div>
               </div>
             </TableCell>

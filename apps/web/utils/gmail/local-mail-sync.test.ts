@@ -101,7 +101,7 @@ describe("Gmail enumeration checkpoints", () => {
         cursor: page.nextCursor,
         [bound]: new Date(input()[bound].getTime() + 1),
       }),
-    ).rejects.toThrow("Invalid local mail sync cursor");
+    ).rejects.toThrow("无效的本地邮件同步游标");
     expect(gmail.users.messages.list).not.toHaveBeenCalled();
   });
   it.each([
@@ -118,14 +118,14 @@ describe("Gmail enumeration checkpoints", () => {
     ).toString("base64url");
     await expect(
       getGmailMailChangesPage({ ...input(), cursor: changed }),
-    ).rejects.toThrow("Invalid local mail sync cursor");
+    ).rejects.toThrow("无效的本地邮件同步游标");
     expect(gmail.users.history.list).not.toHaveBeenCalled();
   });
   it("never reuses fixed window coverage for open-ended freshness", async () => {
     const cursor = await captureGmailMailHistoryCursor(input());
     await expect(
       getGmailMailChangesPage({ ...input(), before: undefined, cursor }),
-    ).rejects.toThrow("Invalid local mail sync cursor");
+    ).rejects.toThrow("无效的本地邮件同步游标");
   });
   it("keeps the original history anchor until exhaustion", async () => {
     const cursor = await captureGmailMailHistoryCursor(input());
@@ -265,7 +265,7 @@ describe("Gmail bounded hydration", () => {
         ...input(),
         messageIds: Array.from({ length: 26 }, (_, i) => `id-${i}`),
       }),
-    ).rejects.toThrow("at most 25");
+    ).rejects.toThrow("Gmail 水合最多需要 25 个有效的邮件 ID");
     expect(withLocalMailSyncBudget).not.toHaveBeenCalled();
   });
   it("rejects missing payloads or invalid dates rather than claiming complete coverage", async () => {
@@ -274,13 +274,13 @@ describe("Gmail bounded hydration", () => {
     });
     await expect(
       hydrateGmailMailMessages({ ...input(), messageIds: ["incomplete"] }),
-    ).rejects.toThrow("incomplete sync message");
+    ).rejects.toThrow("Gmail 返回了不完整的同步邮件");
     gmail.users.messages.get.mockResolvedValueOnce({
       data: { ...message("date"), internalDate: null },
     });
     await expect(
       hydrateGmailMailMessages({ ...input(), messageIds: ["date"] }),
-    ).rejects.toThrow("message date");
+    ).rejects.toThrow("Gmail 返回了无效的同步邮件日期");
   });
 });
 function makeGmail() {

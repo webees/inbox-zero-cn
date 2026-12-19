@@ -15,19 +15,17 @@ export default function HostBookingRescheduledEmail(
   const { guestName, formattedTime, previousFormattedTime } = props;
   return (
     <BookingEmailLayout
-      headline={`${guestName} rescheduled their booking`}
+      headline={`${guestName} 重新安排了预订`}
       subline={formattedTime}
     >
       <Section className="mb-5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
         <Text className="m-0 text-[13px] text-amber-800">
-          Previously: <strong>{previousFormattedTime}</strong>
+          原时间：<strong>{previousFormattedTime}</strong>
         </Text>
       </Section>
 
       <HostBookingDetails {...props} />
-      <Text className="m-0 text-[13px] text-gray-600">
-        Your calendar has been updated.
-      </Text>
+      <Text className="m-0 text-[13px] text-gray-600">你的日历已更新。</Text>
     </BookingEmailLayout>
   );
 }

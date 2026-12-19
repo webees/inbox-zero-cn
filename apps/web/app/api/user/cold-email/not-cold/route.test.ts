@@ -64,9 +64,7 @@ describe("POST /api/user/cold-email/not-cold", () => {
   });
 
   it("reports an unknown sender as not found", async () => {
-    mockMarkNotCold.mockRejectedValue(
-      new SafeError("Cold email sender not found", 404),
-    );
+    mockMarkNotCold.mockRejectedValue(new SafeError("未找到冷邮件发件人", 404));
 
     const response = await post({ senderId: "someone-else" });
 

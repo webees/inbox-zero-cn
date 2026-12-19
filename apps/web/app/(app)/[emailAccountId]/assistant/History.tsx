@@ -229,7 +229,7 @@ function ThreadHistory({
                 disabled={page === 1}
                 onClick={() => setPage((value) => value - 1)}
               >
-                <Trans>Previous messages</Trans>
+                <Trans>上一批邮件</Trans>
               </Button>
               <span className="text-sm text-muted-foreground">
                 <Trans>
@@ -242,7 +242,7 @@ function ThreadHistory({
                 disabled={page >= data.totalPages}
                 onClick={() => setPage((value) => value + 1)}
               >
-                <Trans>Next messages</Trans>
+                <Trans>下一批邮件</Trans>
               </Button>
             </div>
           )}
@@ -306,7 +306,7 @@ function HistoryMessageRow({
               ) : null}
               {!result.executedRules[0]?.automated && (
                 <Badge color="yellow">
-                  <Trans>Applied manually</Trans>
+                  <Trans>已手动应用</Trans>
                 </Badge>
               )}
             </div>
@@ -364,7 +364,7 @@ function EmailCell({
 
   return (
     <span className="text-sm text-muted-foreground">
-      <Trans>Email unavailable</Trans>
+      <Trans>邮件不可用</Trans>
     </span>
   );
 }
@@ -395,7 +395,7 @@ function RuleCell({
         <Skeleton className="h-9 w-16" />
       ) : (
         <Button variant="outline" size="sm" disabled>
-          <Trans>Fix</Trans>
+          <Trans>修复</Trans>
         </Button>
       )}
     </div>

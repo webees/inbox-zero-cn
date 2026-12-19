@@ -133,7 +133,9 @@ describe("sending a Gmail draft from the reader", () => {
     const { gmail, drafts, messages } = createGmail();
     drafts.list.mockResolvedValue({ data: { drafts: [] } });
 
-    await expect(sendEmailWithHtml(gmail, email)).rejects.toThrow(/draft/i);
+    await expect(sendEmailWithHtml(gmail, email)).rejects.toThrow(
+      /无法准备草稿上传。/i,
+    );
 
     expect(drafts.send).not.toHaveBeenCalled();
     expect(messages.send).not.toHaveBeenCalled();

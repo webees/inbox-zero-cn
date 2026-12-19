@@ -23,12 +23,16 @@ describe("CommentComposer", () => {
 
     fireEvent.change(composer, { target: { value: "@Ja" } });
     fireEvent.click(screen.getAllByRole("option")[1]);
-    expect(screen.getByText(/also share/)).toBeTruthy();
+    expect(
+      screen.getByText(/发送后还会将此会话中所有过去和未来的消息共享给/),
+    ).toBeTruthy();
 
     fireEvent.change(composer, { target: { value: "" } });
     fireEvent.change(composer, { target: { value: "@Jane hi" } });
 
-    expect(screen.queryByText(/also share/)).toBeNull();
+    expect(
+      screen.queryByText(/发送后还会将此会话中所有过去和未来的消息共享给/),
+    ).toBeNull();
     fireEvent.keyDown(composer, { key: "Enter", ctrlKey: true });
     expect(onSubmit).toHaveBeenCalledWith(
       expect.objectContaining({ mentionedMemberIds: [] }),

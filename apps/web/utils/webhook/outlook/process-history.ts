@@ -182,7 +182,7 @@ export async function processHistoryForUser({
                     } catch (error) {
                       await logErrorWithDedupe({
                         logger,
-                        message: "Error learning from Outlook label removal",
+                        message: "从 Outlook 标签移除操作中学习时出错",
                         error,
                         context: {
                           messageId: message.id,
@@ -199,10 +199,10 @@ export async function processHistoryForUser({
                   extra: { operation: "learn-outlook-label-removal" },
                 }),
               );
-              logger.info("Skipping rules. Rule already exists.");
+              logger.info("跳过规则：规则已存在。");
             }
 
-            // Pass pre-fetched message to avoid refetching
+            // 传入预取的邮件以避免重复获取
             await processHistoryItem(
               { messageId: resourceData.id, message },
               {
@@ -228,7 +228,7 @@ export async function processHistoryForUser({
     );
   } catch (error) {
     if (isInvalidGrantError(error)) {
-      logger.warn("Invalid grant");
+      logger.warn("授权无效");
       return NextResponse.json({ ok: true });
     }
 
@@ -237,9 +237,9 @@ export async function processHistoryForUser({
       return NextResponse.json({ ok: true });
     }
 
-    // The user was already told to fix their own AI key, model or billing.
+    // 已告知用户修复其 AI 密钥、模型或账单。
     if (isHandledUserKeyError(error)) {
-      logger.warn("Error processing webhook with user AI key", { error });
+      logger.warn("使用用户 AI 密钥处理 webhook 时出错", { error });
       return NextResponse.json({ ok: true });
     }
 
@@ -250,7 +250,7 @@ export async function processHistoryForUser({
     });
     await logErrorWithDedupe({
       logger,
-      message: "Error processing webhook",
+      message: "处理 webhook 时出错",
       error,
       context: {
         resourceData,
@@ -261,7 +261,7 @@ export async function processHistoryForUser({
         operation: "process-history-for-user",
       },
     });
-    // returning 200 here, as otherwise Microsoft will keep retrying
+    // 在此返回 200，否则 Microsoft 会持续重试
     return NextResponse.json({ error: true });
   }
 }

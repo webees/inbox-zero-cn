@@ -70,9 +70,8 @@ const NO_FOLDERS: OutlookFolder[] = [];
 const NO_CATEGORIES: MailCategory[] = [];
 
 /**
- * The mail screen's left column. It owns the label counts and mailbox editing
- * so their updates stay here, and is memoized so thread navigation and list
- * snapshots don't re-render it.
+ * 邮件页面的左侧栏。它负责维护标签计数和邮箱编辑，
+ * 因此这些更新都在此处理，并通过 memo 避免会话导航和列表快照触发重渲染。
  */
 export const MailShellSidebar = memo(function MailShellSidebar({
   activeType,
@@ -95,8 +94,8 @@ export const MailShellSidebar = memo(function MailShellSidebar({
   onSelectAccount: (accountId: string) => void;
   onSelectAllAccounts: () => void;
   /**
-   * Leaves a view or split that the deleted label or folder defined.
-   * `deleted` resolves to whether the provider confirmed the delete.
+   * 离开由被删除的标签或文件夹定义的视图或分组。
+   * `deleted` 解析为服务商是否确认了删除。
    */
   onMailboxItemDeleted: (
     item: MailboxItem,
@@ -110,7 +109,7 @@ export const MailShellSidebar = memo(function MailShellSidebar({
   const isGoogle = isGoogleProvider(provider);
   const isOutlook = isMicrosoftProvider(provider);
   const { t } = useLingui();
-  const failureMessage = t`Something went wrong. Try again.`;
+  const failureMessage = t`出错了，请重试。`;
   const { userLabels: allLabels, mutate: mutateLabels } = useLabels();
   const { folders, mutate: mutateFolders } = useFolders(provider);
   const { countsById, mutate: mutateCounts } = useLabelCounts({
@@ -124,8 +123,7 @@ export const MailShellSidebar = memo(function MailShellSidebar({
   const { state: openSidebars } = useSidebar();
   const isMailSidebarOpen = openSidebars.includes("left-sidebar");
 
-  // Dragging writes straight to the CSS variable: re-rendering on every
-  // pointer move would make the sidebar edge lag behind the cursor.
+  // 拖拽直接写入 CSS 变量：每次指针移动都触发重渲染会让侧栏边缘落后于光标。
   const sidebarScopeRef = useRef<HTMLDivElement>(null);
   const setSidebarWidth = useCallback((width: number) => {
     sidebarScopeRef.current?.style.setProperty("--sidebar-width", `${width}px`);
@@ -426,8 +424,8 @@ export const MailShellSidebar = memo(function MailShellSidebar({
       <Sheet open={isMobileNavOpen} onOpenChange={onMobileNavOpenChange}>
         <SheetContent
           side="left"
-          // Focusing the first control would pop the Compose tooltip over
-          // the rows beneath it, so focus the panel itself.
+          // 聚焦第一个控件会让“撰写”提示浮在下方各行的上方，
+          // 因此改为聚焦面板本身。
           onOpenAutoFocus={(event) => {
             event.preventDefault();
             (event.currentTarget as HTMLElement).focus();
@@ -440,7 +438,7 @@ export const MailShellSidebar = memo(function MailShellSidebar({
           }
         >
           <SheetTitle className="sr-only">
-            <Trans>Mail navigation</Trans>
+            <Trans>邮件导航</Trans>
           </SheetTitle>
           {renderMailSidebar({ collapsed: false, inSheet: true })}
         </SheetContent>
@@ -464,8 +462,8 @@ async function runMailboxItemAction(
 }
 
 /**
- * Shows `apply` at once, runs `request`, then reloads the list; a refused
- * request rolls back and shows why. Resolves to whether it succeeded.
+ * 立即显示 `apply` 的结果，执行 `request` 后重新加载列表；请求被拒绝时会回滚
+ * 并显示原因。结果表示是否成功。
  */
 function updateOptimistically<T>(
   mutate: KeyedMutator<T>,
@@ -479,8 +477,8 @@ function updateOptimistically<T>(
       return current;
     },
     {
-      // The list on screen may hold other pending changes, such as a label
-      // still being created; build on it rather than on the last saved list.
+      // 屏幕上显示的列表可能还包含其他待处理的变更，例如仍在创建中的标签；
+      // 应基于它构建，而不是基于最后一次保存的列表。
       optimisticData: (committed, displayed) => apply(displayed ?? committed),
       populateCache: false,
       rollbackOnError: true,

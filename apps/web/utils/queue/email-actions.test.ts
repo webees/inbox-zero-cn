@@ -126,7 +126,7 @@ describe("runAiRules", () => {
         [{ id: "thread-id", messages: [{ id: "message-id" }] } as never],
         false,
       ),
-    ).rejects.toThrow("Failed");
+    ).rejects.toThrow("发送登录验证码失败");
 
     expect(removeFromAiQueueAtom).toHaveBeenCalledWith("thread-id");
   });
@@ -160,7 +160,7 @@ describe("runAiRules", () => {
 
     activeAction.resolve({ data: [] });
 
-    await expect(runPromise).rejects.toThrow("Failed");
+    await expect(runPromise).rejects.toThrow("发送登录验证码失败");
     await settlementPromise;
     expect(runRulesAction).toHaveBeenCalledTimes(2);
     expect(removeFromAiQueueAtom).toHaveBeenCalledTimes(3);

@@ -1204,7 +1204,7 @@ describe("confirmAssistantEmailAction", () => {
       } as any,
     );
 
-    expect(result?.serverError).toBe("Chat message not found");
+    expect(result?.serverError).toBe("未找到聊天消息");
     expect(prisma.chatMessage.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: expect.objectContaining({

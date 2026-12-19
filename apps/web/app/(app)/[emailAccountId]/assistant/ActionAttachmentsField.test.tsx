@@ -145,25 +145,21 @@ describe("ActionAttachmentsField", () => {
   it("keeps badges hidden for empty selections", () => {
     renderField();
 
-    expect(screen.getByText("Attachments").parentElement?.textContent).toBe(
-      "Attachments",
-    );
-    expect(screen.getByRole("button", { name: "Always attach" })).toBeTruthy();
-    expect(
-      screen.getByRole("button", { name: "AI-selected sources" }),
-    ).toBeTruthy();
+    expect(screen.getByText("附件").parentElement?.textContent).toBe("附件");
+    expect(screen.getByRole("button", { name: "始终附带" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "AI 选择的来源" })).toBeTruthy();
   });
 
   it("applies always-attach selections only after saving the picker", () => {
     const onChange = vi.fn();
     renderField({ onChange });
 
-    fireEvent.click(screen.getByRole("button", { name: "Select files" }));
+    fireEvent.click(screen.getByRole("button", { name: "选择文件" }));
     fireEvent.click(screen.getByRole("checkbox"));
 
     expect(onChange).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    fireEvent.click(screen.getByRole("button", { name: "保存" }));
 
     expect(onChange).toHaveBeenCalledWith([
       {
@@ -180,14 +176,14 @@ describe("ActionAttachmentsField", () => {
     const onChange = vi.fn();
     renderField({ onChange });
 
-    fireEvent.click(screen.getByRole("button", { name: "Select files" }));
+    fireEvent.click(screen.getByRole("button", { name: "选择文件" }));
     fireEvent.click(screen.getByRole("checkbox"));
-    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    fireEvent.click(screen.getByRole("button", { name: "取消" }));
 
     expect(onChange).not.toHaveBeenCalled();
     expect(
       screen.queryByRole("heading", {
-        name: "Select files to always attach",
+        name: "选择要始终附带的文件",
       }),
     ).toBeNull();
   });
@@ -200,7 +196,7 @@ describe("ActionAttachmentsField", () => {
       screen.getByRole("button", { name: "Select sources for AI" }),
     );
     fireEvent.click(screen.getByRole("checkbox"));
-    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    fireEvent.click(screen.getByRole("button", { name: "关闭" }));
 
     expect(onAttachmentSourcesChange).not.toHaveBeenCalled();
     expect(

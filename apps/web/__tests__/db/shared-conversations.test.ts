@@ -558,7 +558,7 @@ describe.skipIf(!RUN_DB_TESTS)(
           participantMemberIds: [ids.cMemberId],
           logger,
         }),
-      ).rejects.toThrow("Teammate is no longer a member");
+      ).rejects.toThrow("队友已不再是成员");
     });
   },
 );

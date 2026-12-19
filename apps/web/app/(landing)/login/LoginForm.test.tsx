@@ -89,7 +89,7 @@ describe("LoginForm", () => {
 
     expect(
       screen.getAllByRole("button").map((button) => button.textContent),
-    ).toEqual(["Sign in with Google", "Sign in with Microsoft"]);
+    ).toEqual(["使用 Google 登录", "使用 Microsoft 登录"]);
   });
 
   it("starts Apple sign-in directly when no primary provider is configured", async () => {
@@ -97,9 +97,7 @@ describe("LoginForm", () => {
 
     render(<LoginForm enabledProviders={["apple"]} useGoogleOauthEmulator />);
 
-    fireEvent.click(
-      screen.getByRole("button", { name: /continue with apple/i }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: /使用 Apple 继续/i }));
 
     await waitFor(() => {
       expect(mockSignInSocial).toHaveBeenCalledWith({
@@ -125,9 +123,7 @@ describe("LoginForm", () => {
       />,
     );
 
-    fireEvent.click(
-      screen.getByRole("button", { name: /continue with apple/i }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: /使用 Apple 继续/i }));
 
     await waitFor(() => {
       expect(mockSignInSocial).toHaveBeenCalledWith({
@@ -147,7 +143,7 @@ describe("LoginForm", () => {
     );
 
     fireEvent.click(
-      screen.getByRole("button", { name: /sign in with microsoft/i }),
+      screen.getByRole("button", { name: /使用 Microsoft 登录/i }),
     );
 
     await waitFor(() => {
@@ -170,9 +166,7 @@ describe("LoginForm", () => {
       />,
     );
 
-    fireEvent.click(
-      screen.getByRole("button", { name: /sign in with google/i }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: /使用 Google 登录/i }));
 
     await waitFor(() => {
       expect(startAuth).toHaveBeenCalledWith("google", {
@@ -189,9 +183,7 @@ describe("LoginForm", () => {
 
     render(<LoginForm enabledProviders={["google"]} useGoogleOauthEmulator />);
 
-    fireEvent.click(
-      screen.getByRole("button", { name: /sign in with google/i }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: /使用 Google 登录/i }));
 
     await waitFor(() => {
       expect(startAuth).toHaveBeenCalledWith("google", {
@@ -213,9 +205,7 @@ describe("LoginForm", () => {
       />,
     );
 
-    fireEvent.click(
-      screen.getByRole("button", { name: /continue with apple/i }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: /使用 Apple 继续/i }));
 
     await waitFor(() => {
       expect(startAuth).toHaveBeenCalledWith("apple", {

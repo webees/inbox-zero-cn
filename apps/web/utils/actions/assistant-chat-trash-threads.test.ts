@@ -211,7 +211,7 @@ describe("chat trash cancellation", () => {
       confirmationProcessingAt: new Date().toISOString(),
     });
 
-    await expect(dismiss()).rejects.toThrow("This action has already started.");
+    await expect(dismiss()).rejects.toThrow("此操作已经开始。");
     expect(prisma.chatMessage.updateMany).not.toHaveBeenCalled();
   });
 });

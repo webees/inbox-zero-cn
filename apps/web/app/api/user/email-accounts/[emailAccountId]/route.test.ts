@@ -43,8 +43,7 @@ describe("DELETE /api/user/email-accounts/[emailAccountId]", () => {
 
   it("returns the action error when the account cannot be removed", async () => {
     deleteEmailAccountAction.mockResolvedValue({
-      serverError:
-        "Cannot delete your only email account. Go to the Settings page to delete your entire account.",
+      serverError: "无法删除你唯一的邮箱账号。请前往设置页面删除整个账号。",
     });
 
     const response = await DELETE(
@@ -57,8 +56,7 @@ describe("DELETE /api/user/email-accounts/[emailAccountId]", () => {
 
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({
-      error:
-        "Cannot delete your only email account. Go to the Settings page to delete your entire account.",
+      error: "无法删除你唯一的邮箱账号。请前往设置页面删除整个账号。",
       isKnownError: true,
     });
   });

@@ -1989,8 +1989,8 @@ export class OutlookProvider implements EmailProvider {
       attachmentId,
     );
 
-    // Outlook attachments return the data directly, not base64 encoded
-    // We need to convert it to base64 for consistency with Gmail
+    // Outlook 附件直接返回数据，并未进行 base64 编码
+    // 为与 Gmail 保持一致，我们需要将其转换为 base64
     const data = attachment.contentBytes
       ? Buffer.from(attachment.contentBytes, "base64").toString("base64")
       : "";
@@ -2017,7 +2017,7 @@ export class OutlookProvider implements EmailProvider {
   }> {
     const senderFilter = options.query?.fromEmail?.trim();
     const domainFilter = senderFilter?.startsWith("@") ? senderFilter : null;
-    // Graph can't reliably filter on recipients, so pages are scanned here.
+    // Graph 无法可靠地筛选收件人，因此这里会扫描各页
     const recipientFilter = options.query?.toEmail?.trim() || null;
 
     const {

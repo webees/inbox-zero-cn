@@ -410,12 +410,12 @@ export interface EmailProvider {
     pageToken?: string;
     messageFormat?: "full" | "metadata";
     includeBccRecipients?: boolean;
-    // Outlook metadata pages otherwise make an extra Graph request per thread
-    // to fill participantMessages for mail list rows.
+    // 否则，Outlook 的元数据分页会为每个会话额外发起一次 Graph 请求
+    // 来为邮件列表行填充 participantMessages。
     skipParticipantMessages?: boolean;
-    // Optional pre-hydration filter for providers that list thread stubs before
-    // fetching each thread (e.g. Gmail `threads.list` -> `threads.get`).
-    // Returns the subset of thread IDs that still need hydration.
+    // 可选的预填充过滤器，适用于先列出会话占位项、
+    // 再逐个获取会话的提供商（例如 Gmail 的 `threads.list` -> `threads.get`）。
+    // 返回仍然需要填充的会话 ID 子集。
     filterThreadsBeforeHydration?: (
       candidates: Array<{ id: string; historyId?: string }>,
     ) => Promise<Set<string>>;

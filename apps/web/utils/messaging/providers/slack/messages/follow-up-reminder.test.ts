@@ -11,7 +11,7 @@ const baseAwaitingParams = {
   daysSinceSent: 4,
   snippet: "Following up on the proposal we sent last week.",
   threadLink: "https://mail.example.com/thread/awaiting",
-  threadLinkLabel: "Open in Gmail",
+  threadLinkLabel: "在 Gmail 中打开",
   trackerId: "tracker-abc123",
 };
 
@@ -31,16 +31,16 @@ describe("buildFollowUpReminderBlocks", () => {
   it("AWAITING: makes clear the user sent the email and is waiting for a reply", () => {
     const json = blocksJson(baseAwaitingParams);
     expect(json).toContain("Follow-up: waiting for their reply");
-    expect(json).toContain("You sent this email to");
-    expect(json).toContain("Your sent email:");
+    expect(json).toContain("你将这封邮件发送给了");
+    expect(json).toContain("你发送的邮件:");
     expect(json).not.toContain("Follow-up: reply needed from you");
   });
 
   it("NEEDS_REPLY: makes clear the user received the email and has not replied", () => {
     const json = blocksJson(baseNeedsReplyParams);
     expect(json).toContain("Follow-up: reply needed from you");
-    expect(json).toContain("You received this email from");
-    expect(json).toContain("Email awaiting your reply:");
+    expect(json).toContain("你收到了来自以下发件人的邮件：");
+    expect(json).toContain("等待你回复的邮件:");
     expect(json).not.toContain("Follow-up: waiting for their reply");
   });
 
@@ -65,14 +65,16 @@ describe("buildFollowUpReminderBlocks", () => {
 
   it("AWAITING: identifies the counterparty as the recipient", () => {
     const json = blocksJson(baseAwaitingParams);
-    expect(json).toContain("You sent this email to *Test Counterparty*");
-    expect(json).not.toContain("You received this email from");
+    expect(json).toContain("你将这封邮件发送给了 *Test Counterparty*");
+    expect(json).not.toContain("你收到了来自以下发件人的邮件：");
   });
 
   it("NEEDS_REPLY: identifies the counterparty as the sender", () => {
     const json = blocksJson(baseNeedsReplyParams);
-    expect(json).toContain("You received this email from *Test Counterparty*");
-    expect(json).not.toContain("You sent this email to");
+    expect(json).toContain(
+      "你收到了来自以下发件人的邮件： *Test Counterparty*",
+    );
+    expect(json).not.toContain("你将这封邮件发送给了");
   });
 
   it("renders elapsed time for AWAITING", () => {
@@ -159,7 +161,7 @@ describe("buildFollowUpReminderBlocks", () => {
   it("includes the thread link as an action button", () => {
     const json = blocksJson(baseAwaitingParams);
     expect(json).toContain("https://mail.example.com/thread/awaiting");
-    expect(json).toContain("Open in Gmail");
+    expect(json).toContain("在 Gmail 中打开");
     expect(json).not.toContain("Open thread");
   });
 

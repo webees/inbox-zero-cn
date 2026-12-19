@@ -293,7 +293,9 @@ describe("moveMessagesForSenders with offset paging", () => {
       logger: createTestLogger(),
     });
     if (!continueOnError) {
-      await expect(result).rejects.toThrow("pagination");
+      await expect(result).rejects.toThrow(
+        "Outlook 分页返回了无效或重复的页面",
+      );
       expect(listMessages).toHaveBeenCalledTimes(2);
       expect(batchPost).not.toHaveBeenCalled();
       return;

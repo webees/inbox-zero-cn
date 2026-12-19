@@ -29,7 +29,7 @@ describe("onRun", () => {
       ({ init }) =>
         new Promise((_resolve, reject) => {
           init?.signal?.addEventListener("abort", () => {
-            reject(new DOMException("Aborted", "AbortError"));
+            reject(new DOMException("已中止", "AbortError"));
           });
         }),
     );
@@ -64,7 +64,7 @@ describe("onRun", () => {
         new Promise((_resolve, reject) => {
           signal?.addEventListener("abort", () => {
             activeAction.promise.then(() => {
-              reject(new DOMException("Aborted", "AbortError"));
+              reject(new DOMException("已中止", "AbortError"));
             });
           });
         }),

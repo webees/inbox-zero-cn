@@ -117,26 +117,26 @@ export const footerNavigation = {
     { name: msg`About`, href: "/about" },
     { name: msg`Affiliates`, href: "/affiliates", target: "_blank" },
     { name: msg`Blog`, href: "/blog" },
-    { name: msg`Case Studies`, href: "/case-studies" },
+    { name: msg`案例研究`, href: "/case-studies" },
     { name: msg`Twitter`, href: "/twitter", target: "_blank" },
     { name: msg`GitHub`, href: "/github", target: "_blank" },
     { name: msg`Discord`, href: "/discord", target: "_blank" },
-    { name: msg`OSS Friends`, href: "/oss-friends" },
-    ...(HAS_BRAND_KIT ? [{ name: msg`Brand Kit`, href: "/brand" }] : []),
-    { name: msg`Email Blaster`, href: "/game" },
+    { name: msg`开源伙伴`, href: "/oss-friends" },
+    ...(HAS_BRAND_KIT ? [{ name: msg`品牌素材`, href: "/brand" }] : []),
+    { name: msg`邮件爆破`, href: "/game" },
     {
-      name: msg`Bot Directory`,
+      name: msg`机器人目录`,
       href: "https://botdirectory.ai",
       target: "_blank",
     },
     { name: msg`Rakazo`, href: "https://rakazo.com", target: "_blank" },
   ],
   legal: [
-    { name: msg`Terms`, href: "/terms" },
-    { name: msg`Privacy`, href: "/privacy" },
-    { name: msg`DPA`, href: "/dpa" },
+    { name: msg`条款`, href: "/terms" },
+    { name: msg`隐私`, href: "/privacy" },
+    { name: msg`数据处理协议`, href: "/dpa" },
     {
-      name: msg`SOC2 Compliant`,
+      name: msg`符合 SOC2`,
       href: "https://security.getinboxzero.com",
       target: "_blank",
     },
@@ -182,21 +182,21 @@ export const footerNavigation = {
   ],
 };
 
-// Simple footer for self-hosted deployments
+// 自托管部署使用的简易页脚
 const selfHostedFooter = {
   resources: [
     {
-      name: msg`Documentation`,
+      name: msg`文档`,
       href: "https://docs.getinboxzero.com",
       target: "_blank",
     },
-    { name: msg`Contact us`, href: `mailto:${env.NEXT_PUBLIC_SUPPORT_EMAIL}` },
+    { name: msg`联系我们`, href: `mailto:${env.NEXT_PUBLIC_SUPPORT_EMAIL}` },
     { name: msg`GitHub`, href: "/github", target: "_blank" },
     { name: msg`Discord`, href: "/discord", target: "_blank" },
   ],
   legal: [
-    { name: msg`Terms`, href: "/terms" },
-    { name: msg`Privacy`, href: "/privacy" },
+    { name: msg`条款`, href: "/terms" },
+    { name: msg`隐私`, href: "/privacy" },
   ],
 };
 
@@ -257,7 +257,7 @@ export function Footer() {
   return (
     <footer className="relative">
       <div className="mx-auto max-w-7xl overflow-hidden px-6 py-20 sm:py-24 lg:px-8">
-        <nav aria-label="Footer">
+        <nav aria-label="页脚">
           <div className="mt-16 grid grid-cols-2 gap-8 lg:grid-cols-5 xl:col-span-2 xl:mt-0">
             <div>
               <FooterList title={t`Product`} items={footerNavigation.main} />

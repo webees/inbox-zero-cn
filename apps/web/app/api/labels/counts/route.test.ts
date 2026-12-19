@@ -108,7 +108,7 @@ describe("GET /api/labels/counts", () => {
     ]);
     expect(body.counts[0]).toEqual({
       id: "INBOX",
-      name: "Inbox",
+      name: "收件箱",
       kind: "system",
       total: 10,
       unread: 3,
@@ -136,7 +136,7 @@ describe("GET /api/labels/counts", () => {
     mockRedisGet.mockResolvedValue(firstBody);
     mockGetLabelById.mockResolvedValue({
       id: "INBOX",
-      name: "Inbox",
+      name: "收件箱",
       threadsTotal: 8,
       threadsUnread: 1,
     });
@@ -146,7 +146,7 @@ describe("GET /api/labels/counts", () => {
 
     expect(secondBody.counts[0]).toEqual({
       id: "INBOX",
-      name: "Inbox",
+      name: "收件箱",
       kind: "system",
       total: 8,
       unread: 1,
@@ -197,7 +197,7 @@ describe("GET /api/labels/counts", () => {
     mockGetFolderCounts.mockResolvedValue([
       {
         id: "outlook-inbox-id",
-        name: "Inbox",
+        name: "收件箱",
         systemType: "INBOX",
         total: 7,
         unread: 2,
@@ -215,7 +215,7 @@ describe("GET /api/labels/counts", () => {
 
     expect(body).toEqual({
       counts: [
-        { id: "INBOX", name: "Inbox", kind: "system", total: 7, unread: 2 },
+        { id: "INBOX", name: "收件箱", kind: "system", total: 7, unread: 2 },
         {
           id: "folder-projects",
           name: "Projects",

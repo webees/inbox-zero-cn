@@ -59,7 +59,7 @@ describe("desktop inline attachment transport", () => {
         origin: "https://mail.example.test",
         fetch,
       }),
-    ).rejects.toThrow("download failed");
+    ).rejects.toThrow("内嵌图片下载失败");
   });
 
   it("cancels oversized responses before reading them", async () => {
@@ -73,7 +73,7 @@ describe("desktop inline attachment transport", () => {
         origin: "https://mail.example.test",
         fetch: vi.fn().mockResolvedValue(response),
       }),
-    ).rejects.toThrow("download failed");
+    ).rejects.toThrow("内嵌图片下载失败");
     expect(cancel).toHaveBeenCalledOnce();
   });
 
@@ -94,7 +94,7 @@ describe("desktop inline attachment transport", () => {
         origin: "https://mail.example.test",
         fetch: vi.fn().mockResolvedValue(response),
       }),
-    ).rejects.toThrow("size limit");
+    ).rejects.toThrow("内嵌图片超出大小限制");
     expect(cancel).toHaveBeenCalledOnce();
   });
 });

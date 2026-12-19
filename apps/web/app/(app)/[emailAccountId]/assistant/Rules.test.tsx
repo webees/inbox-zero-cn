@@ -154,17 +154,17 @@ describe("Rules", () => {
   it("hides delete for default rules", () => {
     render(<Rules />);
 
-    const newsletterRow = screen.getByText("Newsletter").closest("tr");
+    const newsletterRow = screen.getByText("📰 有新的订阅邮件").closest("tr");
     expect(newsletterRow).toBeTruthy();
 
     fireEvent.pointerDown(
       within(newsletterRow as HTMLElement).getByRole("button", {
-        name: "Toggle menu",
+        name: "切换菜单",
       }),
       { button: 0, ctrlKey: false },
     );
 
-    expect(screen.queryByText("Delete")).toBeNull();
+    expect(screen.queryByText("删除")).toBeNull();
   });
 
   it("still shows delete for custom rules", () => {
@@ -175,11 +175,11 @@ describe("Rules", () => {
 
     fireEvent.pointerDown(
       within(customRuleRow as HTMLElement).getByRole("button", {
-        name: "Toggle menu",
+        name: "切换菜单",
       }),
       { button: 0, ctrlKey: false },
     );
 
-    expect(screen.getByText("Delete")).toBeTruthy();
+    expect(screen.getByText("删除")).toBeTruthy();
   });
 });

@@ -161,7 +161,7 @@ describe("getUserErrorMessages", () => {
           equals: {
             [ErrorType.ACCOUNT_DISCONNECTED]: {
               message:
-                "Gmail is not enabled for user@example.com. Please enable Gmail for this account and reconnect it to resume automation.",
+                "user@example.com 尚未启用 Gmail。请为此邮箱账号启用 Gmail 并重新连接，以恢复自动化。",
               timestamp: "2026-08-05T12:00:00.000Z",
             },
           },

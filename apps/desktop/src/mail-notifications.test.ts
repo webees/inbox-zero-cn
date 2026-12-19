@@ -127,7 +127,7 @@ describe("mail notifications", () => {
     expect(shown[0].options).toEqual({
       title: "Verification code: 482901",
       body: "Ada: 482901 is your Acme verification code",
-      actions: [{ type: "button", text: "Copy code" }],
+      actions: [{ type: "button", text: "复制验证码" }],
     });
     expect(copyText).not.toHaveBeenCalled();
 

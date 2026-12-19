@@ -75,7 +75,7 @@ describe("updateAiSettingsAction", () => {
       aiApiKey: "new-api-key",
     });
 
-    expect(result?.serverError).toMatch(/model/i);
+    expect(result?.serverError).toMatch(/无效的 AI 模型/i);
     expect(prisma.user.updateMany).not.toHaveBeenCalled();
   });
 
@@ -90,7 +90,7 @@ describe("updateAiSettingsAction", () => {
       aiApiKey: "new-api-key",
     });
 
-    expect(result?.serverError).toMatch(/model/i);
+    expect(result?.serverError).toMatch(/无效的 AI 模型/i);
     expect(prisma.user.updateMany).not.toHaveBeenCalled();
   });
 
@@ -105,7 +105,7 @@ describe("updateAiSettingsAction", () => {
       aiApiKey: "bad-api-key",
     });
 
-    expect(result?.serverError).toMatch(/API key/i);
+    expect(result?.serverError).toMatch(/更新 API 密钥/i);
     expect(prisma.user.updateMany).not.toHaveBeenCalled();
   });
 

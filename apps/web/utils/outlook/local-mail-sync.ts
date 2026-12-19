@@ -606,9 +606,9 @@ function validateFolder(input: FolderInput) {
       (name) => !input.folderIds[name],
     )
   )
-    throw new Error("Outlook excluded folder identities are unavailable");
+    throw new Error("Outlook 排除文件夹的标识不可用");
   if (!input.folderId || isExcludedFolder(input.folderId, input.folderIds))
-    throw new Error("Outlook local mail folder is outside retained scope");
+    throw new Error("Outlook 本地邮件文件夹超出保留范围");
 }
 function isExcludedFolder(
   folderId: string | null | undefined,
@@ -651,17 +651,17 @@ function decodeCursor(value: string, expected: Omit<Cursor, "link">) {
       cursor.after !== expected.after ||
       cursor.before !== expected.before
     )
-      throw new Error("scope mismatch");
+      throw new Error("范围不匹配");
     validateLink(cursor);
     return cursor;
   } catch {
-    throw new Error("Invalid Outlook local mail cursor");
+    throw new Error("无效的 Outlook 本地邮件游标");
   }
 }
 function validateLink(cursor: Cursor) {
   const url = new URL(cursor.link);
   const invalid = () => {
-    throw new Error("Invalid Outlook local mail cursor");
+    throw new Error("无效的 Outlook 本地邮件游标");
   };
   if (
     url.origin !== "https://graph.microsoft.com" ||

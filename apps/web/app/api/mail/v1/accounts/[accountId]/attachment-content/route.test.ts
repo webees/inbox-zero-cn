@@ -66,7 +66,7 @@ describe("GET /attachment-content", () => {
 
   it("returns not_found for a missing provider attachment", async () => {
     getAttachmentStream.mockRejectedValue(
-      Object.assign(new Error("Unable to stream attachment"), { status: 404 }),
+      Object.assign(new Error("无法流式传输附件"), { status: 404 }),
     );
     const response = await GET(
       new NextRequest(

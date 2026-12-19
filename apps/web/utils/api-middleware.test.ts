@@ -120,7 +120,7 @@ describe("api-middleware", () => {
       .mockImplementation(() => undefined);
     const request = createMockRequest();
     mockValidateAccountApiKey.mockRejectedValue(
-      new SafeError("Invalid API key", 401),
+      new SafeError("API 密钥无效", 401),
     );
 
     const handler = vi.fn();
@@ -137,14 +137,14 @@ describe("api-middleware", () => {
     expect(responseBody).toEqual({
       error: {
         code: "UNAUTHORIZED",
-        message: "Invalid API key",
+        message: "API 密钥无效",
         hint: expect.stringContaining("API-Key"),
       },
     });
     expect(handler).not.toHaveBeenCalled();
     expect(
       warnSpy.mock.calls.map((call) => call.join(" ")).join("\n"),
-    ).toContain("External API request failed");
+    ).toContain("External API 请求失败");
   });
 
   it("attaches account-scoped stats auth and provider to stats requests", async () => {

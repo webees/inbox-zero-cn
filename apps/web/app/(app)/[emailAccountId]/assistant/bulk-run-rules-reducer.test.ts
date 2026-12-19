@@ -445,7 +445,7 @@ describe("getProgressMessage", () => {
 
     const result = getProgressMessage(state, 3, i18n);
 
-    expect(result).toBe("Progress: 2/5 emails completed");
+    expect(result).toBe("进度：已完成 2/5 封邮件");
   });
 
   it("shows stoppedCount after stop", () => {
@@ -482,6 +482,6 @@ describe("getProgressMessage", () => {
 
     const result = getProgressMessage(state, 2, i18n);
 
-    expect(result).toBe("Progress: 2/4 emails completed");
+    expect(result).toBe("进度：已完成 2/4 封邮件");
   });
 });

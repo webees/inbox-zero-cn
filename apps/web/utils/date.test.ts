@@ -267,18 +267,18 @@ describe("formatDateGroupLabel", () => {
   const now = new Date("2025-09-05T12:00:00");
 
   it.each([
-    { name: "today", date: "2025-09-05T09:30:00", expected: "Today" },
-    { name: "later today", date: "2025-09-05T23:30:00", expected: "Today" },
-    { name: "yesterday", date: "2025-09-04T23:59:00", expected: "Yesterday" },
+    { name: "today", date: "2025-09-05T09:30:00", expected: "今天" },
+    { name: "later today", date: "2025-09-05T23:30:00", expected: "今天" },
+    { name: "yesterday", date: "2025-09-04T23:59:00", expected: "昨天" },
     {
       name: "an earlier day this week",
       date: "2025-09-01T08:00:00",
-      expected: "Last 7 days",
+      expected: "过去 7 天",
     },
     {
       name: "the oldest day of the past week",
       date: "2025-08-30T00:00:00",
-      expected: "Last 7 days",
+      expected: "过去 7 天",
     },
     {
       name: "a day last month",
@@ -306,7 +306,7 @@ describe("formatDateGroupLabel", () => {
         i18n,
         new Date("2025-09-01T09:00:00"),
       ),
-    ).toBe("Yesterday");
+    ).toBe("昨天");
   });
 
   it("labels days older than a week but still in this month", () => {
@@ -316,7 +316,7 @@ describe("formatDateGroupLabel", () => {
         i18n,
         new Date("2025-09-20T09:00:00"),
       ),
-    ).toBe("Earlier this month");
+    ).toBe("本月早些时候");
   });
 });
 

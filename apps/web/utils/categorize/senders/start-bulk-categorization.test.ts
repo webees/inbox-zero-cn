@@ -80,7 +80,7 @@ describe("startBulkCategorization", () => {
           totalItems: 0,
           completedItems: 0,
           remainingItems: 0,
-          message: "Sender categorization has not started.",
+          message: "发件人分类尚未开始。",
         };
       }
 
@@ -96,8 +96,8 @@ describe("startBulkCategorization", () => {
         remainingItems,
         message:
           progress.status === "completed"
-            ? `Sender categorization completed for ${progress.completedItems} senders.`
-            : `Categorizing senders: ${progress.completedItems} of ${progress.totalItems} completed.`,
+            ? `已完成 ${progress.completedItems} 个发件人的分类。`
+            : `正在分类发件人：已完成 ${progress.completedItems} of ${progress.totalItems} completed.`,
       };
     });
     mockDeleteCategorizationProgress.mockResolvedValue(undefined);
@@ -231,7 +231,7 @@ describe("startBulkCategorization", () => {
         totalItems: 0,
         completedItems: 0,
         remainingItems: 0,
-        message: "No uncategorized senders to categorize.",
+        message: "没有需要分类的未分类发件人。",
       },
     });
   });

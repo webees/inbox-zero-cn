@@ -278,7 +278,7 @@ describe("hasFollowUpLabel", () => {
       getLabelByName: vi
         .fn()
         .mockResolvedValue({ id: "label-123", name: "Follow-up" }),
-      getThread: vi.fn().mockRejectedValue(new Error("Thread not found")),
+      getThread: vi.fn().mockRejectedValue(new Error("未找到会话")),
     });
 
     const result = await hasFollowUpLabel({

@@ -170,7 +170,7 @@ describe("sendFollowUpNotification", () => {
       ...baseArgs,
       trackerId,
       threadLink,
-      threadLinkLabel: "Open in Outlook",
+      threadLinkLabel: "在 Outlook 中打开",
     });
 
     expect(sendAutomationMessage).not.toHaveBeenCalled();
@@ -180,7 +180,7 @@ describe("sendFollowUpNotification", () => {
     const [, card] = mockTelegramPostMessage.mock.calls[0];
     const serializedCard = JSON.stringify(card);
     expect(serializedCard).toContain("Follow-up nudge");
-    expect(serializedCard).toContain("Open in Outlook");
+    expect(serializedCard).toContain("在 Outlook 中打开");
     expect(serializedCard).toContain(threadLink);
     expect(serializedCard).toContain(FOLLOW_UP_MARK_DONE_ACTION_ID);
     expect(serializedCard).toContain("Mark done");

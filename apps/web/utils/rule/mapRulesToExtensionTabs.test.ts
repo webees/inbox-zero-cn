@@ -7,7 +7,7 @@ describe("mapRulesToExtensionTabs", () => {
   it("maps extension-supported labels to built-in tabs", () => {
     const rules = [
       getRule("sync github", [getAction({ label: "GitHub" })]),
-      getRule("sync team", [getAction({ label: "Team" })]),
+      getRule("sync team", [getAction({ label: "团队" })]),
       getRule("sync stripe", [getAction({ label: "Stripe" })]),
     ];
 
@@ -15,7 +15,7 @@ describe("mapRulesToExtensionTabs", () => {
       {
         type: "enable_default",
         tabId: "team",
-        displayLabel: "Team",
+        displayLabel: "团队",
       },
       {
         type: "enable_default",
@@ -54,7 +54,7 @@ describe("mapRulesToExtensionTabs", () => {
       {
         type: "enable_default",
         tabId: "team",
-        displayLabel: "Team",
+        displayLabel: "团队",
       },
     ]);
   });
@@ -62,14 +62,14 @@ describe("mapRulesToExtensionTabs", () => {
   it("dedupes built-in labels that only differ by punctuation", () => {
     const rules = [
       getRule("sync follow up", [getAction({ label: "Follow up" })]),
-      getRule("skip duplicate follow-up", [getAction({ label: "Follow-up" })]),
+      getRule("skip duplicate follow-up", [getAction({ label: "跟进" })]),
     ];
 
     expect(mapRulesToExtensionTabs(rules)).toEqual([
       {
         type: "enable_default",
         tabId: "follow-up",
-        displayLabel: "Follow-up",
+        displayLabel: "跟进",
       },
     ]);
   });
@@ -101,7 +101,7 @@ describe("mapRulesToExtensionTabs", () => {
   it("syncs archived label rules with label-only queries", () => {
     const rules = [
       getRule("archive newsletters", [
-        getAction({ label: "Newsletter" }),
+        getAction({ label: "订阅简报" }),
         getAction({ type: ActionType.ARCHIVE }),
       ]),
       getRule("keep github visible", [getAction({ label: "GitHub" })]),
@@ -110,10 +110,10 @@ describe("mapRulesToExtensionTabs", () => {
     expect(mapRulesToExtensionTabs(rules)).toEqual([
       {
         type: "add_custom",
-        label: "Newsletter",
+        label: "订阅简报",
         icon: "🏷️",
         query: "label:newsletter",
-        displayLabel: "Newsletter",
+        displayLabel: "订阅简报",
       },
       {
         type: "enable_default",

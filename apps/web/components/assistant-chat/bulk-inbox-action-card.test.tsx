@@ -45,16 +45,14 @@ describe("BulkInboxActionCard", () => {
     });
     renderCard(pendingOutput());
 
-    fireEvent.click(screen.getByRole("button", { name: "Archive" }));
+    fireEvent.click(screen.getByRole("button", { name: "归档" }));
 
     await waitFor(() =>
       expect(screen.getByRole("alert").textContent).toContain(
         "Couldn't queue the cleanup",
       ),
     );
-    expect(isEnabled(screen.getByRole("button", { name: "Archive" }))).toBe(
-      true,
-    );
+    expect(isEnabled(screen.getByRole("button", { name: "归档" }))).toBe(true);
     expect(isEnabled(screen.getByRole("button", { name: "Cancel" }))).toBe(
       true,
     );
@@ -72,9 +70,7 @@ describe("BulkInboxActionCard", () => {
     expect(screen.getByRole("alert").textContent).toContain(
       "didn't finish starting",
     );
-    expect(isEnabled(screen.getByRole("button", { name: "Archive" }))).toBe(
-      true,
-    );
+    expect(isEnabled(screen.getByRole("button", { name: "归档" }))).toBe(true);
     expect(isEnabled(screen.getByRole("button", { name: "Cancel" }))).toBe(
       true,
     );
@@ -88,9 +84,7 @@ describe("BulkInboxActionCard", () => {
     });
 
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(isEnabled(screen.getByRole("button", { name: "Archive" }))).toBe(
-      false,
-    );
+    expect(isEnabled(screen.getByRole("button", { name: "归档" }))).toBe(false);
   });
 });
 

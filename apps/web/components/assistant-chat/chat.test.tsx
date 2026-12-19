@@ -239,9 +239,7 @@ describe("Chat history", () => {
 
     render(<Chat open />);
 
-    fireEvent.pointerDown(
-      screen.getByRole("button", { name: /chat history/i }),
-    );
+    fireEvent.pointerDown(screen.getByRole("button", { name: /聊天记录/i }));
 
     expect(await screen.findByText("Project update")).toBeTruthy();
 
@@ -330,7 +328,7 @@ describe("Chat voice send", () => {
     });
     const restore = mockSetInput.mock.calls.at(-1)?.[0];
     expect(restore("Typed while sending")).toBe(
-      "Find the SAFE I need to pay\n\nTyped while sending",
+      "Find the SAFE I need至 pay\n\nTyped while sending",
     );
   });
 });

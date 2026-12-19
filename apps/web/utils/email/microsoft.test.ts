@@ -174,7 +174,7 @@ describe("OutlookProvider.countMessages", () => {
     vi.spyOn(provider, "getLabels").mockResolvedValue([]);
     await expect(
       provider.countMessages({ labelId: "missing" }),
-    ).rejects.toThrow("category not found");
+    ).rejects.toThrow("按 ID 未找到类别");
     expect(client.getRequestLog()).toEqual([]);
   });
 
@@ -413,7 +413,7 @@ describe("OutlookProvider.searchMessages", () => {
         emailProvider: provider,
         folderName: "Missing",
       }),
-    ).rejects.toThrow("not found");
+    ).rejects.toThrow("未找到会话");
     expect(query).not.toHaveBeenCalled();
     query.mockRestore();
   });
@@ -577,7 +577,7 @@ describe("OutlookProvider.sendEmail", () => {
         subject: "Subject",
         messageText: "Message",
       }),
-    ).rejects.toThrow("Provider did not return a sent message ID");
+    ).rejects.toThrow("服务商未返回已发送邮件的 ID");
   });
 });
 
@@ -650,7 +650,9 @@ describe("OutlookProvider.getThread", () => {
       "received-message",
       "draft-reply",
     ]);
-    expect(thread.messages.at(-1)?.labelIds).toContain("DRAFT");
+    expect(thread.messages.at(-1)?.labelIds).toContain(
+      "跳过自动草稿，因为自动起草已禁用",
+    );
   });
 });
 

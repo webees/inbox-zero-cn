@@ -28,7 +28,7 @@ describe("getCategoryOverview", () => {
       totalItems: 0,
       completedItems: 0,
       remainingItems: 0,
-      message: "Sender categorization has not started.",
+      message: "发件人分类尚未开始。",
     });
   });
 
@@ -79,7 +79,7 @@ describe("getCategoryOverview", () => {
         totalItems: 10,
         completedItems: 4,
         remainingItems: 6,
-        message: "Categorizing senders: 4 of 10 completed.",
+        message: "正在分类发件人：已完成 4/10。",
       },
       categorizedSenderCount: 2,
       uncategorizedSenderCount: 3,
@@ -123,7 +123,7 @@ describe("getCategoryOverview", () => {
         totalItems: 0,
         completedItems: 0,
         remainingItems: 0,
-        message: "Sender categorization has not started.",
+        message: "发件人分类尚未开始。",
       },
       categorizedSenderCount: 0,
       uncategorizedSenderCount: 7,

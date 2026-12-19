@@ -52,7 +52,7 @@ export async function createWasmSqliteDriver(input?: {
     work: (tx: SqlTransaction) => Promise<T>,
     write: boolean,
   ) {
-    if (closed) return Promise.reject(new Error("sqlite driver is closed"));
+    if (closed) return Promise.reject(new Error("sqlite 驱动已关闭"));
     const run = chain.then(async () => {
       database.exec(write ? "BEGIN IMMEDIATE" : "BEGIN");
       const tx = createTransaction(database);
@@ -64,7 +64,7 @@ export async function createWasmSqliteDriver(input?: {
         try {
           database.exec("ROLLBACK");
         } catch {
-          // already rolled back
+          // 已回滚
         }
         throw error;
       }

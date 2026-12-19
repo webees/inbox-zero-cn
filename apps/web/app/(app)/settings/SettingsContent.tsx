@@ -185,13 +185,13 @@ export function SettingsContent() {
           <Item size="sm">
             <ItemContent>
               <ItemTitle>
-                <Trans>Beta Features</Trans>
+                <Trans>测试版功能</Trans>
               </ItemTitle>
             </ItemContent>
             <ItemActions>
               <Button asChild size="sm" variant="outline">
                 <Link href="/early-access">
-                  <Trans>Open</Trans>
+                  <Trans>打开</Trans>
                 </Link>
               </Button>
             </ItemActions>

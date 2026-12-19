@@ -311,12 +311,11 @@ describe("createEmailProviderMailboxSource", () => {
   it.each([
     ["provider down", ["Mail sync provider unavailable"]],
     [
-      "Outlook pagination returned an invalid or repeated page",
+      "Outlook 分页返回了无效或重复的页面",
       [
         "Mail sync provider unavailable",
         {
-          errorMessage:
-            "Outlook pagination returned an invalid or repeated page",
+          errorMessage: "Outlook 分页返回了无效或重复的页面",
         },
       ],
     ],
@@ -1384,7 +1383,7 @@ describe("createEmailProviderMailboxSource", () => {
         name: "google",
         localMailSyncStrategy: "history",
         async getAttachmentStream() {
-          throw Object.assign(new Error("Unable to stream attachment"), {
+          throw Object.assign(new Error("无法流式传输附件"), {
             status: 404,
           });
         },

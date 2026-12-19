@@ -1523,8 +1523,8 @@ function reportSignInError(error: unknown) {
 
 function showSignInError(error: unknown) {
   dialog.showErrorBox(
-    "Sign in failed",
-    error instanceof Error ? error.message : "Could not finish signing in",
+    "登录失败",
+    error instanceof Error ? error.message : "无法完成登录",
   );
 }
 
@@ -1532,22 +1532,21 @@ function offerMenuBarSignIn(bundle: string) {
   dialog
     .showMessageBox({
       type: "info",
-      message: "Connect Inbox Zero Menu Bar",
-      detail:
-        "Open the helper and sign in with Google or Microsoft to receive verification codes.",
-      buttons: ["Open Menu Bar Helper", "Later"],
+      message: "连接 Inbox Zero 菜单栏",
+      detail: "打开辅助程序，并使用 Google 或 Microsoft 登录以接收验证码。",
+      buttons: ["打开菜单栏辅助程序", "稍后"],
       cancelId: 1,
     })
     .then(async ({ response }) => {
       if (response === 0 && (await shell.openPath(bundle))) {
-        reportMenuBarFailure("opening helper");
+        reportMenuBarFailure("打开辅助程序");
       }
     })
-    .catch(() => reportMenuBarFailure("offering helper sign-in"));
+    .catch(() => reportMenuBarFailure("提供辅助程序登录"));
 }
 
 function reportMenuBarFailure(stage: string) {
-  const error = new Error(`Menu bar handoff failed while ${stage}`);
+  const error = new Error(`菜单栏交接失败：${stage}`);
   process.stderr.write(`${error.message}\n`);
   captureDesktopError(error, { area: "sign-in" });
 }
@@ -1577,7 +1576,7 @@ function createDesktopMailProcess() {
       utilityProcess.fork(
         path.join(import.meta.dirname, "mail-engine-child.js"),
         [],
-        { serviceName: "Inbox Zero Mail Engine" },
+        { serviceName: "Inbox Zero 邮件引擎" },
       ),
     cookieHeader: async (url) => {
       const cookies = await ses.cookies.get({ url });

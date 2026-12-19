@@ -114,11 +114,11 @@ describe("normalizeMessagingAssistantText", () => {
     expect(output).toContain("Here are a few suggestions.");
     expect(output).toContain("Suggested rules:");
     expect(output).toContain("**Monitoring**");
-    expect(output).toContain("When: mention alerts from monitoring tools");
+    expect(output).toContain("时间：mention alerts from monitoring tools");
     expect(output).toContain("Then: Label as 'Monitoring', Archive");
     expect(output).toContain("**Digest Updates**");
-    expect(output).toContain("When: summary emails from Inbox Zero");
-    expect(output).toContain("Then: Label as 'Notification'");
+    expect(output).toContain("时间：summary emails from Inbox Zero");
+    expect(output).toContain("Then: Label为「Notification」");
     expect(output).toContain("Want me to create either one?");
     expect(output).not.toContain("<rule-suggestion");
     expect(output).not.toContain("</rule-suggestions>");
@@ -612,7 +612,7 @@ describe("pending email handled state helpers", () => {
         children: [
           expect.objectContaining({
             type: "link-button",
-            label: "Open in Gmail",
+            label: "在 Gmail 中打开",
             url: "https://mail.google.com/mail/u/?authuser=user%40example.com#all/message-1",
           }),
         ],
@@ -664,7 +664,7 @@ describe("pending email handled state helpers", () => {
         children: [
           expect.objectContaining({
             type: "link-button",
-            label: "Open in Outlook",
+            label: "在 Outlook 中打开",
             url: "https://outlook.office.com/owa/?ItemID=sent-1&ispopout=0",
           }),
         ],

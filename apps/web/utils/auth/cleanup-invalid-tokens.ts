@@ -215,14 +215,14 @@ function getAccountActionRequiredMessage(
 ) {
   switch (reason) {
     case "insufficient_permissions":
-      return `The connection for ${email} is missing required permissions. Please reconnect your account and approve the requested permissions to resume automation.`;
+      return `${email} 的连接缺少所需权限。请重新连接邮箱账号并批准请求的权限，以恢复自动化。`;
     case "policy_enforced":
-      return `The connection for ${email} is blocked by your Google account security policy. Please review your Google security settings and reconnect your account to resume automation.`;
+      return `${email} 的连接被你的 Google 账号安全策略阻止。请检查 Google 安全设置并重新连接邮箱账号，以恢复自动化。`;
     case "mail_service_not_enabled":
-      return `Gmail is not enabled for ${email}. Please enable Gmail for this account and reconnect it to resume automation.`;
+      return `${email} 尚未启用 Gmail。请为此邮箱账号启用 Gmail 并重新连接，以恢复自动化。`;
     case "mailbox_unavailable":
-      return `The mailbox for ${email} can't be reached. It may be inactive, unlicensed, or hosted on-premise. Please fix the mailbox in Microsoft 365 and reconnect it to resume automation.`;
+      return `无法访问 ${email} 的邮箱。它可能已停用、未获得许可，或托管在本地。请在 Microsoft 365 中修复该邮箱并重新连接，以恢复自动化。`;
     default:
-      return `The connection for ${email} was disconnected. Please reconnect your account to resume automation.`;
+      return `${email} 的连接已断开。请重新连接邮箱账号，以恢复自动化。`;
   }
 }

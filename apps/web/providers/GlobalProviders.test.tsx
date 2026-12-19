@@ -69,9 +69,7 @@ describe("global user-data fetching", () => {
       "fetch",
       vi
         .fn()
-        .mockResolvedValue(
-          Response.json({ error: "Unauthorized" }, { status: 401 }),
-        ),
+        .mockResolvedValue(Response.json({ error: "未授权" }, { status: 401 })),
     );
     const { result } = renderHook(() => useUser(), { wrapper });
     await waitFor(() => expect(result.current.data).toBeNull());

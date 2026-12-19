@@ -262,9 +262,7 @@ describe("updateMessagingFeatureRouteAction", () => {
       },
     );
 
-    expect(result?.serverError).toBe(
-      "Please reconnect Teams before configuring notifications.",
-    );
+    expect(result?.serverError).toBe("请先重新连接 Teams，再配置通知。");
   });
 });
 
@@ -337,9 +335,7 @@ describe("updateSlackRouteAction", () => {
       targetId: "C123",
     });
 
-    expect(result?.serverError).toBe(
-      "Please reconnect Slack before configuring notifications.",
-    );
+    expect(result?.serverError).toBe("请先重新连接 Slack，再配置通知。");
     expect(listChannels).not.toHaveBeenCalled();
     expect(listChannelsForUser).not.toHaveBeenCalled();
     expect(prisma.messagingRoute.upsert).not.toHaveBeenCalled();
@@ -656,9 +652,7 @@ describe("toggleRuleChannelAction", () => {
       enabled: true,
     });
 
-    expect(result?.serverError).toBe(
-      "Please reconnect Teams before configuring notifications.",
-    );
+    expect(result?.serverError).toBe("请先重新连接 Teams，再配置通知。");
     expect(prisma.action.create).not.toHaveBeenCalled();
   });
 });

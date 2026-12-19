@@ -38,13 +38,13 @@ export function GuestBookingDetails({
     <>
       <BookingDetails
         {...details}
-        eventTitle={`${details.eventTitle} with ${hostName}`}
+        eventTitle={`${details.eventTitle}，与 ${hostName}`}
       >
         {meetingLink || location ? (
           <Section className="px-6 py-3">
             {meetingLink ? (
               <Text className="m-0 mb-1 text-[13px] text-gray-700">
-                Join meeting:{" "}
+                加入会议：{" "}
                 <Link
                   href={meetingLink}
                   className="font-mono text-[12px] text-blue-600 underline"
@@ -55,7 +55,7 @@ export function GuestBookingDetails({
             ) : null}
             {location && !meetingLink ? (
               <Text className="m-0 text-[13px] text-gray-700">
-                Location: <strong>{location}</strong>
+                地点：<strong>{location}</strong>
               </Text>
             ) : null}
           </Section>
@@ -68,24 +68,24 @@ export function GuestBookingDetails({
             href={meetingLink}
             className="mb-2 mr-2 inline-block rounded-md bg-gray-900 px-4 py-2 text-[13px] font-medium text-white no-underline"
           >
-            Join meeting
+            加入会议
           </Link>
         ) : null}
         <Link
           href={rescheduleUrl}
           className="mb-2 mr-2 inline-block rounded-md border border-gray-200 bg-white px-4 py-2 text-[13px] font-medium text-gray-700 no-underline"
         >
-          Reschedule
+          重新安排
         </Link>
         <Link
           href={cancelUrl}
           className="mb-2 mr-2 inline-block rounded-md border border-gray-200 bg-white px-4 py-2 text-[13px] font-medium text-gray-700 no-underline"
         >
-          Cancel
+          取消
         </Link>
       </Section>
 
-      <Text className="m-0 mb-1 text-[14px] text-gray-700">See you soon,</Text>
+      <Text className="m-0 mb-1 text-[14px] text-gray-700">到时见，</Text>
       <Text className="m-0 text-[14px] font-medium text-gray-900">
         {hostName}
       </Text>
@@ -105,11 +105,11 @@ export function HostBookingDetails({
       <BookingDetails {...details}>
         <Section className="px-6 py-3">
           <Text className="m-0 mb-1 text-[13px] text-gray-700">
-            Guest: <strong>{guestName}</strong> ({guestEmail})
+            访客：<strong>{guestName}</strong>（{guestEmail}）
           </Text>
           {location ? (
             <Text className="m-0 text-[13px] text-gray-700">
-              Location: <strong>{location}</strong>
+              地点：<strong>{location}</strong>
             </Text>
           ) : null}
         </Section>

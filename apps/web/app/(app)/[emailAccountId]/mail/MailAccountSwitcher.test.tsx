@@ -133,13 +133,13 @@ describe("MailAccountSwitcher", () => {
           {
             id: "account-2",
             email: "personal@example.com",
-            name: "Personal",
+            name: "个人",
             image: null,
             accountId: "auth-2",
             includeInAllAccounts: true,
             account: { disconnectedAt: null, provider: "google" },
             user: {
-              name: "Personal",
+              name: "个人",
               image: null,
               email: "personal@example.com",
             },
@@ -159,7 +159,7 @@ describe("MailAccountSwitcher", () => {
     const onSelectAccount = vi.fn();
     renderSwitcher({ onSelectAccount });
 
-    const item = await screen.findByRole("menuitem", { name: /personal/i });
+    const item = await screen.findByRole("menuitem", { name: /个人/i });
     selectMenuItem(item, modifiers);
 
     expect(mockOpenWindow).toHaveBeenCalledWith("/account-2/mail");
@@ -170,7 +170,7 @@ describe("MailAccountSwitcher", () => {
     const onSelectAccount = vi.fn();
     renderSwitcher({ onSelectAccount });
 
-    const item = await screen.findByRole("menuitem", { name: /personal/i });
+    const item = await screen.findByRole("menuitem", { name: /个人/i });
     selectMenuItem(item);
 
     expect(onSelectAccount).toHaveBeenCalledWith("account-2");
@@ -181,7 +181,7 @@ describe("MailAccountSwitcher", () => {
     const onSelectAccount = vi.fn();
     renderSwitcher({ onSelectAccount });
 
-    const personal = await screen.findByRole("menuitem", { name: /personal/i });
+    const personal = await screen.findByRole("menuitem", { name: /个人/i });
     stubAccountRows();
     fireEvent.pointerDown(personal, { button: 0, clientX: 10, clientY: 75 });
     fireEvent.pointerMove(window, { clientX: 10, clientY: 60 });

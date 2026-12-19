@@ -116,7 +116,7 @@ describe("AssistantInlineEmailResponse", () => {
 
     openMoreActions();
 
-    expect((await screen.findByText("Open in email")).closest("a")?.href).toBe(
+    expect((await screen.findByText("在邮件中打开")).closest("a")?.href).toBe(
       getEmailUrlForMessage(
         "msg-thread-1",
         "thread-1",
@@ -124,7 +124,7 @@ describe("AssistantInlineEmailResponse", () => {
         "google",
       ),
     );
-    expect(screen.getByText("Archive")).toBeTruthy();
+    expect(screen.getByText("归档")).toBeTruthy();
   });
 
   it("renders inline email detail views", () => {
@@ -142,7 +142,7 @@ describe("AssistantInlineEmailResponse", () => {
         ),
       );
 
-      expect(screen.getByText("Subject")).toBeTruthy();
+      expect(screen.getByText("（无主题）")).toBeTruthy();
       expect(screen.getByText("Focus on the action item.")).toBeTruthy();
       expect(screen.getByText("Rendered detail body")).toBeTruthy();
       expect(screen.getByRole("link").getAttribute("href")).toBe(
@@ -174,7 +174,7 @@ describe("AssistantInlineEmailResponse", () => {
       ),
     );
 
-    expect(screen.getByText("Subject")).toBeTruthy();
+    expect(screen.getByText("（无主题）")).toBeTruthy();
     expect(screen.getByText("A receipt for a water bill.")).toBeTruthy();
     expect(container.textContent).not.toContain("<email-detail");
     expect(container.textContent).not.toContain("</email-detail>");
@@ -191,7 +191,7 @@ describe("AssistantInlineEmailResponse", () => {
       ),
     );
 
-    expect(screen.getByText("Subject")).toBeTruthy();
+    expect(screen.getByText("（无主题）")).toBeTruthy();
     expect(screen.getByText("A receipt.")).toBeTruthy();
     expect(container.textContent).not.toContain("<email-detail");
   });
@@ -208,7 +208,7 @@ describe("AssistantInlineEmailResponse", () => {
     );
 
     // Lookup succeeds only when the smart quotes are normalized away.
-    expect(screen.getByText("Subject")).toBeTruthy();
+    expect(screen.getByText("（无主题）")).toBeTruthy();
     expect(screen.getByText("A receipt.")).toBeTruthy();
     expect(mockUseThread).toHaveBeenCalledWith({ id: "thread-1" });
   });
@@ -224,7 +224,7 @@ describe("AssistantInlineEmailResponse", () => {
       ),
     );
 
-    expect(screen.getByText("Subject")).toBeTruthy();
+    expect(screen.getByText("（无主题）")).toBeTruthy();
     expect(mockUseThread).toHaveBeenCalledWith({ id: "thread-1" });
   });
 
@@ -236,7 +236,7 @@ describe("AssistantInlineEmailResponse", () => {
       createElement(AssistantInlineEmailResponse, null, content),
     );
 
-    expect(screen.getByText("Subject")).toBeTruthy();
+    expect(screen.getByText("（无主题）")).toBeTruthy();
     expect(container.textContent).not.toContain("<email-detail");
     expect(container.textContent).not.toContain("</email-detail>");
   });
@@ -252,7 +252,7 @@ describe("AssistantInlineEmailResponse", () => {
       ),
     );
 
-    expect(screen.getByText("Subject")).toBeTruthy();
+    expect(screen.getByText("（无主题）")).toBeTruthy();
     expect(container.textContent).not.toContain("<email-detail");
   });
 
@@ -270,7 +270,7 @@ describe("AssistantInlineEmailResponse", () => {
 
     expect(screen.getByText("Large messages")).toBeTruthy();
     expect(screen.getByText("size > 10MB")).toBeTruthy();
-    expect(screen.getByText("Archive")).toBeTruthy();
+    expect(screen.getByText("归档")).toBeTruthy();
   });
 
   it.each([
@@ -302,7 +302,7 @@ describe("AssistantInlineEmailResponse", () => {
     expect(container.querySelector("code")?.textContent).toBe(
       '<email-detail threadid="thread-1">A receipt.</email-detail>',
     );
-    expect(screen.queryByText("Subject")).toBeNull();
+    expect(screen.queryByText("（无主题）")).toBeNull();
   });
 
   it("renders inline rule suggestions and can ask chat to create one", async () => {
@@ -322,10 +322,14 @@ describe("AssistantInlineEmailResponse", () => {
     expect(
       screen.getByText("mention alerts from monitoring tools"),
     ).toBeTruthy();
-    expect(screen.getByText("Label as 'Monitoring'")).toBeTruthy();
-    expect(screen.getByText("Archive")).toBeTruthy();
+    expect(screen.getByText("Label为「Monitoring」")).toBeTruthy();
+    expect(screen.getByText("归档")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: /Approve/i }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: / 的连接缺少所需权限。请重新连接邮箱账号并批准请求的权限，以恢复自动化。/i,
+      }),
+    );
 
     await waitFor(() => {
       expect(mockSubmitTextMessage).toHaveBeenCalledWith(
@@ -333,7 +337,11 @@ describe("AssistantInlineEmailResponse", () => {
       );
     });
 
-    expect(screen.queryByRole("button", { name: /Approve/i })).toBeNull();
+    expect(
+      screen.queryByRole("button", {
+        name: / 的连接缺少所需权限。请重新连接邮箱账号并批准请求的权限，以恢复自动化。/i,
+      }),
+    ).toBeNull();
     expect(screen.getByText("Rule created")).toBeTruthy();
   });
 
@@ -371,8 +379,8 @@ describe("AssistantInlineEmailResponse", () => {
         "emails from noreply@sentry.io regarding infrastructure or load balancer changes",
       ),
     ).toBeTruthy();
-    expect(screen.getAllByText("Label as 'Notification'")).toHaveLength(2);
-    expect(screen.getAllByText("Archive")).toHaveLength(2);
+    expect(screen.getAllByText("Label为「Notification」")).toHaveLength(2);
+    expect(screen.getAllByText("归档")).toHaveLength(2);
   });
 
   it("renders free-form rule suggestion actions as plain text", () => {
@@ -387,7 +395,7 @@ describe("AssistantInlineEmailResponse", () => {
     expect(
       screen.getByText("label the email as Monitoring and archive"),
     ).toBeTruthy();
-    expect(screen.queryByText("Label as 'the email as'")).toBeNull();
+    expect(screen.queryByText("Label为「the email as」")).toBeNull();
   });
 
   it("renders specific notification destinations in rule suggestions", () => {
@@ -399,7 +407,7 @@ describe("AssistantInlineEmailResponse", () => {
       ),
     );
 
-    expect(screen.getByText("Label as 'Support'")).toBeTruthy();
+    expect(screen.getByText("Label为「Support」")).toBeTruthy();
     expect(screen.getByText("Notify on Slack")).toBeTruthy();
     expect(screen.queryByText("Notify on chat app")).toBeNull();
   });
@@ -413,13 +421,13 @@ describe("AssistantInlineEmailResponse", () => {
       ),
     );
 
-    expect(screen.getByText("Draft Reply")).toBeTruthy();
-    expect(screen.getByText("Mark Read")).toBeTruthy();
+    expect(screen.getByText("草稿回复")).toBeTruthy();
+    expect(screen.getByText("标记为已读")).toBeTruthy();
   });
 });
 
 function openMoreActions() {
-  fireEvent.pointerDown(screen.getByRole("button", { name: "More actions" }), {
+  fireEvent.pointerDown(screen.getByRole("button", { name: "更多操作" }), {
     button: 0,
     ctrlKey: false,
   });

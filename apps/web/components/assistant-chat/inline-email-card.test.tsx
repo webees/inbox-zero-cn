@@ -202,7 +202,7 @@ describe("InlineEmailCard", () => {
 
     expect(
       screen
-        .getByRole("menuitem", { name: "Open in email" })
+        .getByRole("menuitem", { name: "在邮件中打开" })
         .getAttribute("href"),
     ).toBe(
       getEmailUrlForMessage(
@@ -213,7 +213,7 @@ describe("InlineEmailCard", () => {
       ),
     );
 
-    fireEvent.click(screen.getByRole("menuitem", { name: "Archive" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "归档" }));
 
     await waitFor(() => {
       expect(mockArchiveThreadAction).toHaveBeenCalledWith("account-1", {
@@ -243,7 +243,7 @@ describe("InlineEmailCard", () => {
 
     expect(
       screen
-        .getByRole("menuitem", { name: "Open in email" })
+        .getByRole("menuitem", { name: "在邮件中打开" })
         .getAttribute("href"),
     ).toBe(
       "https://outlook.office.com/mail/deeplink/read/outlook-message-1?ispopout=0",
@@ -265,9 +265,7 @@ describe("InlineEmailCard", () => {
 
     openMoreActions();
 
-    expect(
-      screen.queryByRole("menuitem", { name: "Open in email" }),
-    ).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: "在邮件中打开" })).toBeNull();
   });
 
   it("renders the app email preview details from the menu", async () => {
@@ -306,7 +304,7 @@ describe("InlineEmailCard", () => {
     );
 
     openMoreActions();
-    fireEvent.click(await screen.findByText("Show details"));
+    fireEvent.click(await screen.findByText("显示详情"));
 
     expect(screen.getByText("From:")).toBeTruthy();
     expect(
@@ -325,7 +323,7 @@ describe("InlineEmailCard", () => {
     );
 
     expect(screen.getByText("Mistyped")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "More actions" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "更多操作" })).toBeNull();
     expect(mockUseThread).not.toHaveBeenCalledWith(
       expect.objectContaining({ id: "thread-1x" }),
     );
@@ -340,7 +338,7 @@ describe("InlineEmailCard", () => {
       </InlineEmailCard>,
     );
 
-    expect(screen.getByRole("button", { name: "More actions" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "更多操作" })).toBeTruthy();
   });
 
   it("opens the email over the mail screen instead of inline when it's mounted", () => {
@@ -353,7 +351,9 @@ describe("InlineEmailCard", () => {
         <InlineEmailCard threadid="thread-1">Summary</InlineEmailCard>
       </JotaiProvider>,
     );
-    const card = screen.getByRole("button", { name: /Summary/ });
+    const card = screen.getByRole("button", {
+      name: /将选定规则匹配的邮件汇总为定时摘要，无需逐封阅读。/,
+    });
 
     fireEvent.click(card);
     expect(store.get(mailPreviewAtom)).toEqual({
@@ -377,7 +377,7 @@ describe("InlineEmailCard", () => {
       </JotaiProvider>,
     );
     openMoreActions();
-    fireEvent.click(screen.getByRole("menuitem", { name: "Archive" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "归档" }));
 
     await waitFor(() => expect(mockArchiveThreadAction).toHaveBeenCalled());
     expect(store.get(mailPreviewAtom)).toBeNull();
@@ -411,7 +411,7 @@ describe("InlineEmailCard", () => {
 
     openMoreActions();
 
-    expect(screen.getByRole("menuitem", { name: "Archive" })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: "归档" })).toBeTruthy();
   });
 
   it("renders the preview when message headers are missing", () => {
@@ -582,9 +582,9 @@ describe("InlineEmailList", () => {
         await vi.advanceTimersByTimeAsync(800);
       });
 
-      expect(screen.getByText("Completed emails")).toBeTruthy();
-      expect(screen.getByText("2 archived")).toBeTruthy();
-      expect(screen.queryByText("First")).toBeNull();
+      expect(screen.getByText("已完成的邮件")).toBeTruthy();
+      expect(screen.getByText("2 已归档")).toBeTruthy();
+      expect(screen.queryByText("跟踪首次事件失败")).toBeNull();
       expect(screen.queryByText("Second")).toBeNull();
     } finally {
       vi.useRealTimers();
@@ -618,8 +618,8 @@ describe("InlineEmailList", () => {
         await vi.advanceTimersByTimeAsync(800);
       });
 
-      expect(screen.getByText("Completed emails")).toBeTruthy();
-      expect(screen.getByText("2 marked read")).toBeTruthy();
+      expect(screen.getByText("已完成的邮件")).toBeTruthy();
+      expect(screen.getByText("2 已标记为已读")).toBeTruthy();
     } finally {
       vi.useRealTimers();
     }
@@ -627,7 +627,7 @@ describe("InlineEmailList", () => {
 });
 
 function openMoreActions() {
-  fireEvent.pointerDown(screen.getByRole("button", { name: "More actions" }), {
+  fireEvent.pointerDown(screen.getByRole("button", { name: "更多操作" }), {
     button: 0,
     ctrlKey: false,
   });

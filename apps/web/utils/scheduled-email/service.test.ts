@@ -51,7 +51,7 @@ describe("scheduled replies", () => {
     ).rejects.toThrow("future");
     await expect(
       scheduleEmail("account", { ...input, remindAt: now.toISOString() }, now),
-    ).rejects.toThrow("after");
+    ).rejects.toThrow(" 正在临时限制此账号的请求频率。请在 ");
     expect(prisma.scheduledEmail.create).not.toHaveBeenCalled();
   });
   // Native clients schedule over HTTP with the files inline.
@@ -149,7 +149,7 @@ describe("scheduled replies", () => {
       status,
     } as never);
     await expect(retryScheduledEmail("account", "id", now)).rejects.toThrow(
-      "safely",
+      "排队中的邮件过旧，无法安全发送",
     );
     expect(prisma.scheduledEmail.updateMany).not.toHaveBeenCalled();
   });
@@ -202,7 +202,7 @@ describe("scheduled replies", () => {
     prisma.emailSendOperation.findUnique.mockResolvedValue(null);
     prisma.scheduledEmail.updateMany.mockResolvedValue({ count: 0 });
     await expect(retryScheduledEmail("account", "id", now)).rejects.toThrow(
-      "safely",
+      "排队中的邮件过旧，无法安全发送",
     );
   });
 

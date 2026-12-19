@@ -356,7 +356,7 @@ export async function confirmAssistantCreateRuleForAccount({
       logger,
     });
   } catch (error) {
-    // A retry after an earlier attempt created the rule but failed to save it.
+    // 较早的尝试已创建规则但保存失败后，会在此重试。
     if (
       output.confirmationState === "processing" &&
       isDuplicateError(error, "name")
@@ -374,13 +374,13 @@ export async function confirmAssistantCreateRuleForAccount({
       emailAccountId,
       findPart,
     }).catch((processingError) => {
-      logger.error("Failed to clear processing state for create rule", {
+      logger.error("清除创建规则的处理状态失败", {
         error: processingError,
       });
     });
-    logger.error("Failed to confirm assistant create rule", { error });
+    logger.error("确认助手创建规则失败", { error });
     throw new SafeError(
-      error instanceof Error ? error.message : "Failed to create rule",
+      error instanceof Error ? error.message : "创建规则失败",
     );
   }
 
@@ -1168,7 +1168,7 @@ async function findChatMessageForPendingAction({
 
     if (hintedChatMessage && matchParts(hintedChatMessage.parts)) {
       if (attemptCount > 1) {
-        logger.info(`${logPrefix} resolved after persistence wait`, {
+        logger.info(`${logPrefix} 在持久化等待后已找到`, {
           chatId,
           requestedChatMessageId: chatMessageId,
           resolvedChatMessageId: hintedChatMessage.id,
@@ -1199,7 +1199,7 @@ async function findChatMessageForPendingAction({
 
     if (matchingMessages.length === 1) {
       if (attemptCount > 1) {
-        logger.info(`${logPrefix} resolved after persistence wait`, {
+        logger.info(`${logPrefix} 在持久化等待后已找到`, {
           chatId,
           requestedChatMessageId: chatMessageId,
           resolvedChatMessageId: matchingMessages[0].id,
@@ -1207,7 +1207,7 @@ async function findChatMessageForPendingAction({
           lookupAttempts: attemptCount,
         });
       } else if (chatMessageId && matchingMessages[0].id !== chatMessageId) {
-        logger.warn(`${logPrefix} resolved pending action by tool lookup`, {
+        logger.warn(`${logPrefix} 通过工具查询找到了待处理操作`, {
           chatId,
           requestedChatMessageId: chatMessageId,
           resolvedChatMessageId: matchingMessages[0].id,
@@ -1217,7 +1217,7 @@ async function findChatMessageForPendingAction({
     }
 
     if (matchingMessages.length > 1) {
-      logger.warn(`${logPrefix} found multiple pending action matches`, {
+      logger.warn(`${logPrefix} 找到多个待处理操作匹配项`, {
         chatId,
         requestedChatMessageId: chatMessageId,
         matchedChatMessageIds: matchingMessages.map((message) => message.id),
@@ -1236,7 +1236,7 @@ async function findChatMessageForPendingAction({
       continue;
     }
 
-    logger.warn(`${logPrefix} pending action not found`, {
+    logger.warn(`${logPrefix} 未找到待处理操作`, {
       chatId,
       requestedChatMessageId: chatMessageId,
       hintedMessageFound: Boolean(hintedChatMessage),
@@ -1273,7 +1273,7 @@ async function dismissPendingAssistantPart({
   } | null;
   logPrefix: string;
   notFoundError: string;
-  /** Lets a start whose processing lease expired be dismissed, after undoing what it may have begun. */
+  /** 允许关闭处理租约已过期的启动操作；关闭前会撤销该操作可能已经开始的内容。 */
   cancelAbandonedStart?: (chatMessageId: string) => Promise<void>;
 }) {
   const chatMessage = await findChatMessageForPendingAction({
@@ -1295,12 +1295,11 @@ async function dismissPendingAssistantPart({
     state === "processing" &&
     hasProcessingLeaseExpired(lookup.output.confirmationProcessingAt);
   if (state !== "pending" && !isAbandonedStart) {
-    throw new SafeError("This action has already started.");
+    throw new SafeError("此操作已经开始。");
   }
   const { confirmationProcessingAt } = lookup.output;
 
-  // Saved before cancelling the job, so a confirmation that took over the
-  // expired lease in the meantime makes this dismissal fail instead.
+  // 在取消任务前保存；这样如果在此期间有确认操作接管了过期租约，本次关闭就会失败。
   await persistConfirmedAssistantPart({
     chatMessageId: chatMessage.id,
     emailAccountId,
@@ -1386,15 +1385,15 @@ async function reservePendingAssistantPart<
 
   const chatMessage = await findMessage();
   if (!chatMessage) {
-    logger.warn(`${logPrefix} failed: chat message not found`, {
+    logger.warn(`${logPrefix} 失败：未找到聊天消息`, {
       chatMessageId,
     });
-    throw new SafeError("Chat message not found");
+    throw new SafeError("未找到聊天消息");
   }
 
   const lookup = findPart(chatMessage.parts);
   if (!lookup) {
-    logger.warn(`${logPrefix} failed: pending action not found`, {
+    logger.warn(`${logPrefix} 失败：未找到待处理操作`, {
       chatMessageId: chatMessage.id,
     });
     throw new SafeError(notFoundError);
@@ -1446,10 +1445,10 @@ async function reservePendingAssistantPart<
 
   const latestMessage = await findMessage();
   if (!latestMessage) {
-    logger.warn(`${logPrefix} failed after reservation race`, {
+    logger.warn(`${logPrefix} 在预留竞争后失败`, {
       chatMessageId: chatMessage.id,
     });
-    throw new SafeError("Chat message not found");
+    throw new SafeError("未找到聊天消息");
   }
 
   const latestLookup = findPart(latestMessage.parts);
@@ -1463,7 +1462,7 @@ async function reservePendingAssistantPart<
   throw new SafeError(inProgressError);
 }
 
-/** Returns a failed confirmation to pending, unless another request has since taken over its lease. */
+/** 将失败的确认恢复为待处理状态，除非此后已有另一个请求接管其租约。 */
 async function clearPendingPartProcessing({
   chatMessageId,
   processingAt,

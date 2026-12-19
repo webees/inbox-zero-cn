@@ -25,7 +25,7 @@ vi.mock("next/dynamic", () => ({
       <div>
         <textarea aria-label="Email message" />
         <button onClick={() => onClose?.()} type="button">
-          Close
+          关闭
         </button>
       </div>
     ),
@@ -103,7 +103,7 @@ it("does not report a composer the user closed", async () => {
     <ComposeEmailFormLazy draftSessionId="message-2:reply" onClose={vi.fn()} />,
   );
   await focusEditor();
-  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  fireEvent.click(screen.getByRole("button", { name: "关闭" }));
   view.unmount();
   render(<ComposeEmailFormLazy draftSessionId="message-2:reply" />);
 

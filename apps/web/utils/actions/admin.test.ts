@@ -179,7 +179,7 @@ describe("adminSyncStripeForUserAction", () => {
       email: "user@example.com",
     });
 
-    expect(result?.serverError).toBe("Unauthorized");
+    expect(result?.serverError).toBe("未授权");
     expect(prisma.user.findUnique).not.toHaveBeenCalled();
     expect(mockSyncStripeDataToDb).not.toHaveBeenCalled();
   });

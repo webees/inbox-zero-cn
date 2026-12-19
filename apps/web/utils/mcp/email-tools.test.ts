@@ -213,7 +213,7 @@ describe("MCP email tools", () => {
     const archiveThread = vi
       .fn()
       .mockResolvedValueOnce(undefined)
-      .mockRejectedValueOnce(new Error("Thread not found"));
+      .mockRejectedValueOnce(new Error("未找到会话"));
     const getLabels = vi
       .fn()
       .mockResolvedValue([{ id: "lbl_1", name: "VIP", type: "user" }]);
@@ -248,7 +248,7 @@ describe("MCP email tools", () => {
     expect(removeThreadLabels).toHaveBeenCalledWith("thread-1", ["lbl_old"]);
     expect(result.updatedThreadIds).toEqual(["thread-1"]);
     expect(result.failed).toEqual([
-      { threadId: "thread-2", error: "Thread not found" },
+      { threadId: "thread-2", error: "未找到会话" },
     ]);
   });
 
@@ -394,6 +394,6 @@ describe("MCP email tools", () => {
         attachmentId: "att-2",
         logger,
       }),
-    ).rejects.toThrow("too large");
+    ).rejects.toThrow("邮件正文和附件合在一起太大，无法发送。");
   });
 });
