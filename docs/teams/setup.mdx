@@ -3,67 +3,67 @@ title: "Microsoft Teams Integration Setup"
 description: "Set up the Teams bot for Inbox Zero assistant chat."
 ---
 
-This guide is for self-hosted deployments that want to enable Teams chat with the Inbox Zero assistant.
+本指南适用于希望启用 Teams 与 Inbox Zero 助手聊天的自托管部署。
 
-## What Teams currently supports
+## Teams 目前支持的功能
 
-- AI assistant chat in **direct messages** with the Inbox Zero bot
-- Account linking with one-time `connect <code>` commands
+- 与 Inbox Zero 机器人在**私信**中进行 AI 助手聊天
+- 使用一次性 `connect <code>` 命令关联账号
 - Direct-message delivery for meeting briefs, follow-up reminders, email digests, filing alerts, and rule notifications configured from **Channels**
 
-Currently not supported on Teams:
+Teams 目前不支持：
 
-- Delivery into Teams channels; automated notifications are delivered in the linked bot DM
-- One-click draft editing and sending inside Teams; review or send those drafts in Inbox Zero
+- 向 Teams 频道发送消息；自动通知会发送到已关联机器人的私信
+- 在 Teams 内一键编辑和发送草稿；请在 Inbox Zero 中审阅或发送这些草稿
 
-## 1. Create an Azure Bot resource
+## 1. 创建 Azure Bot 资源
 
-1. Go to [portal.azure.com](https://portal.azure.com)
-2. Click **Create a resource**, search for **Azure Bot**, and select it
-3. Click **Create** and fill in:
-   - **Bot handle**: a unique identifier for your bot
-   - **Subscription**: your Azure subscription
-   - **Resource group**: create new or use existing
-   - **Pricing tier**: F0 (free) for testing
-   - **Type of App**: Single Tenant (recommended) or Multi Tenant
-   - **Creation type**: Use existing Microsoft App ID or create a new one
-4. Click **Review + create**, then **Create**
+1. 前往 [portal.azure.com](https://portal.azure.com)
+2. 点击 **创建资源**，搜索 **Azure Bot**并选择它
+3. 点击 **创建** 并填写：
+   - **机器人句柄**：机器人的唯一标识符
+   - **订阅**：你的 Azure 订阅
+   - **资源组**：新建或使用现有资源组
+   - **定价层**：测试可选用 F0（免费）
+   - **应用类型**：单租户（推荐）或多租户
+   - **创建类型**：使用现有的 Microsoft 应用 ID 或创建新的 ID
+4. 点击 **查看 + 创建**，然后点击 **创建**
 
-You can reuse the same Microsoft App ID you already use for Outlook OAuth. We recommend a separate app registration for Teams bot traffic so bot credentials and permissions are isolated from email OAuth.
+你可以复用已用于 Outlook OAuth 的 Microsoft 应用 ID。我们建议为 Teams 机器人流量单独注册应用，以便将机器人凭据和权限与邮件 OAuth 隔离。
 
-## 2. Get your app credentials
+## 2. 获取应用凭据
 
-From your new Bot resource:
+在你的新 Bot 资源中：
 
-1. Go to **Configuration**
-2. Copy **Microsoft App ID** — this is your `TEAMS_BOT_APP_ID`
-3. Click **Manage Password** (next to Microsoft App ID)
-4. In the App Registration page, go to **Certificates & secrets**
-5. Click **New client secret**, add a description, choose an expiry, click **Add**
-6. Copy the **Value** immediately (it's only shown once) — this is your `TEAMS_BOT_APP_PASSWORD`
-7. Go to **Overview** and copy **Directory (tenant) ID** — this is your `TEAMS_BOT_APP_TENANT_ID`
+1. 前往 **配置**
+2. 复制 **Microsoft App ID**——这是你的 `TEAMS_BOT_APP_ID`
+3. 点击 **Manage Password**（在 Microsoft App ID 旁边）
+4. 在应用注册页面中，前往 **证书和机密**
+5. 点击 **新建客户端机密**，添加描述，选择到期时间，然后点击 **添加**
+6. 立即复制 **值**（它只会显示一次）——这是你的 `TEAMS_BOT_APP_PASSWORD`
+7. 前往 **概述** 并复制 **目录（租户）ID**——这是你的 `TEAMS_BOT_APP_TENANT_ID`
 
-## 3. Set the messaging endpoint
+## 3. 设置消息传送 endpoint
 
-1. In your Azure Bot resource, go to **Configuration**
-2. Set **Messaging endpoint** to:
+1. 在你的 Azure Bot 资源中，前往 **配置**
+2. 将 **消息传送 endpoint** 设置为：
 
 ```text
 https://<your-domain>/api/teams/events
 ```
 
-3. Click **Apply**
+3. 点击 **应用**
 
-## 4. Enable the Teams channel
+## 4. 启用 Teams 频道
 
-1. In your Azure Bot resource, go to **Channels**
-2. Click **Microsoft Teams**
-3. Accept the terms of service
-4. Click **Apply**
+1. 在你的 Azure Bot 资源中，前往 **频道**
+2. 点击 **Microsoft Teams**
+3. 接受服务条款
+4. 点击 **应用**
 
-## 5. Create and upload the Teams app package
+## 5. 创建并上传 Teams 应用包
 
-Create a `manifest.json` file with your bot details:
+使用你的机器人详细信息创建 `manifest.json` 文件：
 
 ```json
 {
@@ -119,26 +119,26 @@ Create a `manifest.json` file with your bot details:
 }
 ```
 
-Replace `<your-app-id>` with your `TEAMS_BOT_APP_ID` and `your-domain.com` with your actual domain.
+将`<your-app-id>`替换为你的`TEAMS_BOT_APP_ID`，将`your-domain.com`替换为你的实际域名。
 
-You'll also need two matching icon files: a 32×32 `outline.png` and a 192×192 `color.png`. The outline icon must use a white symbol on a transparent background, contain no extra padding, and depict the same symbol as the color icon. Zip those three files together.
+你还需要两个匹配的图标文件：一个 32×32`outline.png`和一个 192×192`color.png`。轮廓图标必须在透明背景上使用白色符号，不得包含额外留白，并描绘与彩色图标相同的符号。将这三个文件一起压缩。
 
-**To install for testing (sideloading):**
+**若要安装以便测试（旁加载）：**
 
 1. In Teams, click **Apps** in the sidebar
-2. Click **Manage your apps** → **Upload an app**
-3. Click **Upload a custom app** and select your zip file
+2. 点击**Manage your apps**→**Upload an app**
+3. 点击**Upload a custom app**并选择你的 zip 文件
 
-**For organization-wide deployment:**
+**若要在整个组织内部署：**
 
-1. Go to the [Teams Admin Center](https://admin.teams.microsoft.com)
-2. Go to **Teams apps** → **Manage apps**
-3. Click **Upload new app** and select your zip file
-4. Use **Setup policies** to control who can access the app
+1. 前往[Teams Admin Center](https://admin.teams.microsoft.com)
+2. 前往**Teams apps**→**Manage apps**
+3. 点击**Upload new app**并选择你的 zip 文件
+4. 使用**Setup policies**控制谁可以访问该应用
 
-## 6. Set environment variables
+## 6. 设置环境变量
 
-Set these in `apps/web/.env` (or your deployment env):
+在 `apps/web/.env`（或你的部署环境）中设置这些内容：
 
 ```bash
 TEAMS_BOT_APP_ID=
@@ -146,38 +146,38 @@ TEAMS_BOT_APP_PASSWORD=
 TEAMS_BOT_APP_TENANT_ID=      # required for the single-tenant Teams bot
 ```
 
-If `TEAMS_BOT_APP_ID`, `TEAMS_BOT_APP_PASSWORD`, or `TEAMS_BOT_APP_TENANT_ID` is missing, the Teams connect option is hidden in the UI and `/api/teams/events` returns `503`.
+如果缺少 `TEAMS_BOT_APP_ID`、`TEAMS_BOT_APP_PASSWORD`或 `TEAMS_BOT_APP_TENANT_ID`，界面中会隐藏 Teams 连接选项，并且 `/api/teams/events` 会返回 `503`。
 
-## 7. Connect a user account from Inbox Zero
+## 7. 从 Inbox Zero 连接用户账号
 
-Each Inbox Zero email account links to a Teams user via a connect code:
+每个 Inbox Zero 邮箱账户都会通过连接码关联到一个 Teams 用户：
 
-1. In Inbox Zero, go to **Channels**
-2. Select **Connect** for **Teams**
-3. Copy the generated command: `connect <code>`
-4. Open a DM with the Inbox Zero bot in Teams
-5. Send the command
+1. 在 Inbox Zero 中，前往**Channels**
+2. 选择**Connect**，连接**Teams**
+3. 复制生成的命令：`connect <code>`
+4. 在 Teams 中打开与 Inbox Zero 机器人的 DM
+5. 发送该命令
 
-After linking, the user can chat with the assistant in that DM.
+关联后，该用户就可以在该私信中与助手聊天。
 
-## 8. Validate end-to-end
+## 8. 进行端到端验证
 
-Quick checks:
+快速检查：
 
 1. `POST /api/teams/events` returns `200` for valid bot activity
-2. Before linking, `Hello` and `connect` return setup guidance. `help` lists commands directly in the chat.
-3. Send `connect <code>` to link the account. Reusing the code should fail.
-4. Try `summary`, `cleanup`, `draftreply`, and `followups` with a populated test mailbox.
-5. Use `switch` to list accounts. With two linked accounts, `switch 2` selects the second.
-6. Send `disconnect`, then `disconnect confirm` to unlink all your accounts in this Teams organization and stop their bot notifications. You stay signed in to Teams. Sending `summary` now returns setup guidance.
+2. 关联前，`Hello`和`connect`会返回设置指引。`help`会直接在聊天中列出命令。
+3. 发送`connect <code>`以关联账户。重复使用该连接码应会失败。
+4. 使用已有测试邮件的邮箱尝试`summary`,`cleanup`,`draftreply`, 和`followups`。
+5. 使用`switch`列出 accounts。若有两个已关联的 accounts，`switch 2`会选择第二个。
+6. 发送`disconnect`，然后发送`disconnect confirm`以取消关联你在该 Teams 组织中的所有 accounts，并停止它们的机器人通知。你仍会保持登录 Teams。此时发送`summary`会返回设置指引。
 
-If linking fails, generate a new code — codes are one-time and expire after 10 minutes.
+如果关联失败，请生成一个新验证码 —— 验证码是一次性的，并在 10 分钟后过期。
 
 <Tip>
 
-You can also set up most of this integration with the Azure CLI (`az`) instead of clicking through the Azure portal. If you already have `az` installed and are logged in, an agentic coding tool like Claude Code or Codex can usually create the Entra app registration, client secret, resource group, Azure Bot resource, messaging endpoint, and Teams channel for you. You will still need to complete the browser-authenticated steps yourself, such as accepting Teams channel terms if prompted and uploading/installing the Teams app package.
+你也可以使用 Azure CLI（`az`）设置此集成的大部分内容，而不必在 Azure 门户中逐项点击。如果你已安装`az`并已登录，Claude Code 或 Codex 之类的代理式编码工具通常可以为你创建 Entra 应用注册、客户端密钥、资源组、Azure Bot 资源、messaging endpoint 以及 Teams 频道。你仍需亲自完成需要在浏览器中认证的步骤，例如在收到提示时接受 Teams 频道条款，以及 uploading/installing Teams 应用包。
 
-Example prompt:
+示例提示词：
 
 ```text
 Use Azure CLI to set up the Microsoft Teams integration for Inbox Zero. Create a single-tenant Entra app registration with a client secret, create an Azure Bot resource on the F0 tier, point it at https://<your-domain>/api/teams/events, enable the Teams channel, and then tell me exactly which environment variables and manual Azure/Teams UI steps are left for me to complete.

@@ -4,7 +4,7 @@ description: 'Automatically organize email attachments in Google Drive or OneDri
 icon: 'folder-open'
 ---
 
-Auto-File Attachments keeps your drive organized without you lifting a finger. Incoming email attachments are analyzed and saved to the right folders in Google Drive or Microsoft OneDrive automatically.
+自动归档附件无需你动手，就能让云端硬盘保持井然有序。收到的邮件附件会被分析，并自动保存到 Google Drive 或 Microsoft OneDrive 中的正确文件夹。
 
 <iframe
   src="https://player.mux.com/QwgQawZKf5eQLrZ00UiRCYS3MXrIE8TsEL7opwHmerMw?metadata-video-title=Auto-File%20Attachments%20walkthrough&accent-color=%233b82f6"
@@ -15,51 +15,51 @@ Auto-File Attachments keeps your drive organized without you lifting a finger. I
   allowFullScreen
 ></iframe>
 
-## Set Up Auto-Filing
+## 设置自动归档
 
-### Connect a Drive
+### 连接云端硬盘
 
-Open **Attachments** under Tools in the left sidebar and choose **Add Google Drive** or **Add OneDrive**.
+在左侧边栏的“工具”下打开 **附件**，然后选择 **添加 Google Drive** 或 **添加 OneDrive**。
 
-For Google Drive, choose an access level:
+对于 Google Drive，请选择访问级别：
 
-- **Standard**: You'll need to create new folders for filing.
-- **Full access**: Use your existing folders.
+- **标准**：你需要为归档创建新文件夹。
+- **完全访问权限**：使用你现有的文件夹。
 
-### Pick Your Folders
+### 选择文件夹
 
-Under **1. Pick your folders**, tick the folders in the folder tree that the assistant may file to. It only files to folders you select.
+在 **1. 选择文件夹**下，勾选文件夹树中允许 AI 助手归档到的文件夹。它只会归档到你选中的文件夹。
 
-### Describe How You Organize
+### 描述你的整理方式
 
-Under **2. Describe how you organize**, write one plain-English prompt that covers all your filing rules, including anything to skip. For example:
+在 **2. 描述你的整理方式**下，用一段自然语言说明涵盖所有归档规则，包括需要跳过的内容。例如：
 
 ```text
 Contracts go to Transactions by property address.
 Receipts go to Receipts by month.
 ```
 
-If your prompt calls for it, such as filing receipts by month or invoices by vendor, the assistant can create a new subfolder for a document when no existing folder fits.
+如果你的提示要求这样做，例如按月归档收据或按供应商归档发票，当没有合适的现有文件夹时，助手可以为文档创建新的子文件夹。
 
-### Review the Preview
+### 检查预览
 
-Choose **Preview with my recent emails**. Under **3. See it in action**, the assistant files up to three recent attachments for real, without sending notifications, and shows where each one went. If a destination is wrong, select the ✕ under **Correct?** to move the file to the right folder. When you're happy, choose **Looks good, start auto-filing**.
+选择 **使用我最近的电子邮件预览**。在 **3. 查看实际效果**下，助手会实际归档最多三个最近的附件，不发送通知，并显示每个附件的去向。如果目标位置有误，请选择 **是否正确？** 下方的 ✕，将文件移到正确的文件夹。确认无误后，选择 **没问题，开始自动归档**。
 
-## How Filing Works
+## 归档工作原理
 
-When a new attachment arrives, the assistant files it in the matching folder. Documents that don't match your prompt are skipped. If it isn't sure where a file belongs, it emails you to ask for a destination instead of filing automatically.
+当有新附件到达时，助手会将其归档到匹配的文件夹。与您的提示不匹配的文档会被跳过。如果不确定文件应归入何处，助手会通过电子邮件询问目标位置，而不会自动归档。
 
-The assistant owns the structure inside your allowed folders. When your filing rules imply a grouping (by vendor, client, project, year, or month), it creates the subfolders it needs, for example `Receipts/2026/Amazon`, and reuses them for later documents. Subfolders it creates are added to your allowed folders automatically. A new top-level folder is created only when none of your folders is a sensible parent.
+助手管理您允许的文件夹内部结构。当您的归档规则暗示某种分组（按供应商、客户、项目、年份或月份）时，它会按需创建子文件夹，例如`Receipts/2026/Amazon`，并在后续文档中复用。它创建的子文件夹会自动添加到您允许的文件夹中。A 只有在您的文件夹都不适合作为父文件夹时，才会创建新的顶级文件夹。
 
-## Corrections and Activity
+## 更正与活动
 
-Open **Attachments** to review **Recent Activity** and move a file to a different folder. You can also change your selected folders under **Allowed folders** and edit your prompt under **Filing rules**. Notification emails arrive in the source email thread, so you can also reply to approve a filing, move the file, or undo it. The assistant learns from these corrections.
+打开**附件**查看**最近活动**，并将文件移至其他文件夹。您还可以在**允许的文件夹**下更改所选文件夹，并在**归档规则**下编辑提示。通知邮件会出现在源邮件会话中，因此您也可以回复以批准归档、移动文件或撤销操作。助手会从这些更正中学到经验。
 
-## Delivery Settings
+## 投递设置
 
-Use the **Delivery** button on the Attachments page to configure updates:
+使用附件页面上的**投递**按钮配置更新：
 
-- **Email confirmations**: Receive an email when a file is sorted.
-- **Connected apps**: Enable document-filing alerts for connected Slack, Microsoft Teams, or Telegram accounts. Configure or connect them on **Channels**.
+- **邮件确认**：文件完成分类时收到一封电子邮件。
+- **已连接的应用**: 为已连接的 Slack、Microsoft Teams 或 Telegram accounts 启用文档归档提醒。请在**渠道**中配置或连接它们。
 
-For Slack, select a direct message or an allowed private channel. The selected Slack bot must already be invited to a private channel before it can post there.
+对于 Slack，请选择私信或允许的私有频道。所选 Slack 机器人必须已被邀请加入私有频道，才能在该频道中发布消息。

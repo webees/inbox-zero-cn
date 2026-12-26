@@ -1,3 +1,3 @@
-# Dependency patches
+# 依赖补丁
 
-`@sqlite.org__sqlite-wasm@3.54.1-build1.patch` aligns the legacy worker's proxy construction with the primary initializer's static proxy asset URL. Turbopack otherwise treats its dynamic URL as a worker module dependency and fails compilation even when only the package's default SQLite initializer is used. Mail search uses SAHPool; the legacy proxy is not instantiated by the application. Remove after upgrading to a release with the same bundler-compatible legacy worker implementation, and validate with the emulated local search browser suite.
+`@sqlite.org__sqlite-wasm@3.54.1-build1.patch`使旧版 worker 的代理构造与主初始化器的静态代理资源 URL 保持一致。否则，Turbopack 会将其动态 URL 视为 worker 模块依赖并导致编译失败，即使仅使用该包的默认 SQLite 初始化器。邮件搜索使用 SAHPool；应用不会实例化旧版代理。升级到包含相同 bundler 兼容旧版 worker 实现的版本后移除此项，并通过模拟本地搜索浏览器测试套件进行验证。

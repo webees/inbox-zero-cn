@@ -1,0 +1,2088 @@
+{
+  "ruleVersion": "docs-blocks-v2",
+  "upstreamSha": "f2622320f57f0d4a26a1fbadbe75790c238c94a0",
+  "sourceMainSha": "5a255b868cb035c17d1903ddb37d20059a483d6c",
+  "noProgressCalls": 0,
+  "blocks": [
+    {
+      "id": "3e9a776395c482bbd5cca398c956eea9af77eb59748fb91fa161ddb722415d06",
+      "sourceHash": "4e31207608cc8e79592985a888d9425440afa19e2a4dd093e7ac0bd9dc7b3512",
+      "candidateHash": "10ebc5011c8470ead4d14f3e86530a9f7619764eac7d8603ab18c2816816c0a8",
+      "contextHash": "020524b5d4cd84bfe93d0dd8d6fd0bb81dc182889bc92c5b73116e8605b97d94",
+      "kind": "tableCell",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": ".devcontainer/README.md",
+          "index": 11,
+          "sourceHash": "4e31207608cc8e79592985a888d9425440afa19e2a4dd093e7ac0bd9dc7b3512",
+          "contextHash": "020524b5d4cd84bfe93d0dd8d6fd0bb81dc182889bc92c5b73116e8605b97d94"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "protected_tokens_changed"
+    },
+    {
+      "id": "2752f0207139bbf223ff82acb86dbfc6e70c4847f2a3aaab511d79ef1a024d98",
+      "sourceHash": "db324637eaa26cd2ac0256543f9c7900ba9b4922ca0ed88668ea5a34fb018849",
+      "candidateHash": "5101bf3c949030bf8e88ae4a5a6b4a61229cf0d915f66d96a7b20398ee039fcc",
+      "contextHash": "f5ae607a99bca5f80773ab4ffc798319c8acebda6d01f1a5f0229c35be2e1332",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "apps/desktop/README.md",
+          "index": 21,
+          "sourceHash": "db324637eaa26cd2ac0256543f9c7900ba9b4922ca0ed88668ea5a34fb018849",
+          "contextHash": "f5ae607a99bca5f80773ab4ffc798319c8acebda6d01f1a5f0229c35be2e1332"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "protected_tokens_changed"
+    },
+    {
+      "id": "7b260a955bc770e3c0b4336529cacd4a7e65c0f13738eeaea1cde9094a775e66",
+      "sourceHash": "01584c86acf8c49d4df48cdbadaa5ab41b27084ed181082cb5aece22fa121c12",
+      "candidateHash": "8985b05119a28711f25aad44c8caf08e0b2a9e39f928c16d17f44ca93703731e",
+      "contextHash": "2de39d31f659475d2952098eac9d8f17f2f6b587fb2cecede548d73566179c3f",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "apps/web/__tests__/db/README.md",
+          "index": 5,
+          "sourceHash": "01584c86acf8c49d4df48cdbadaa5ab41b27084ed181082cb5aece22fa121c12",
+          "contextHash": "2de39d31f659475d2952098eac9d8f17f2f6b587fb2cecede548d73566179c3f"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "098505e60ca22b2ef439303d4b251cb84ad23df540492b01fd6d27aa1b1a5410",
+      "sourceHash": "a5a7849de1712f5c203b36d2d7b36f9667d1108a02a85f707bb1134960129637",
+      "candidateHash": "2da4cd198b6ca8cb149e5e12017a190bd584a0a8d23eafb89401aadcd831c7fe",
+      "contextHash": "dd8dba65160c7d48501f4fb60f49c9e97a08e19a2540b11bf8e6f787285480ec",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "apps/web/__tests__/db/README.md",
+          "index": 7,
+          "sourceHash": "a5a7849de1712f5c203b36d2d7b36f9667d1108a02a85f707bb1134960129637",
+          "contextHash": "dd8dba65160c7d48501f4fb60f49c9e97a08e19a2540b11bf8e6f787285480ec"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "5ed819c2ff0c974d3955cf47632e42ded309b0bd77458e127e1c3aa16ed63320",
+      "sourceHash": "4ac1caa209896854d096c5c4cdfdd20c8a21750b779586876125685c701cee3b",
+      "candidateHash": "b8454e252b5509a01a479d66f5554d4e296fc08b8698f4549170858aae091296",
+      "contextHash": "7d1e2e511563b863e39a297ddef727c8c530b7fcdeae4a0f4764b0d49ab01b89",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "apps/web/__tests__/e2e/flows/README.md",
+          "index": 85,
+          "sourceHash": "4ac1caa209896854d096c5c4cdfdd20c8a21750b779586876125685c701cee3b",
+          "contextHash": "7d1e2e511563b863e39a297ddef727c8c530b7fcdeae4a0f4764b0d49ab01b89"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "911421f897b0d0c1b3cc3fa7b65fba463a5d962a6bf998e8c69e021522e184da",
+      "sourceHash": "857c6a6d9e3a80632164f8d4cab7dec2d770fc60c6da51aad4e4667aa7c9c914",
+      "candidateHash": "2e311cab55b94a0c0f9e0628ea6b47b44348a35d8d4ea2b953c9b05c80c4a79a",
+      "contextHash": "c048822da92c3184e66f59bf1eb1b9418f34ac6066e18d6a367facff981f6efb",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "apps/web/__tests__/e2e/flows/README.md",
+          "index": 88,
+          "sourceHash": "857c6a6d9e3a80632164f8d4cab7dec2d770fc60c6da51aad4e4667aa7c9c914",
+          "contextHash": "c048822da92c3184e66f59bf1eb1b9418f34ac6066e18d6a367facff981f6efb"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "protected_tokens_changed"
+    },
+    {
+      "id": "a6d371fca20fd481b9c20a002916087718ea677d9b79eb41e5aeb3b64be6759d",
+      "sourceHash": "81f7c64b69297aa4998020b2bbef63fd6b609e9650b7584a3ca297826a1142ba",
+      "candidateHash": "d94e6a55602c71a68e7eb4fd89ea4776a34d727023a17c210ec019f3a3f43c30",
+      "contextHash": "e856d876b238a3a63adda5e792537a7a40ecbbf94d880d483c53a5a126e3a6dc",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "apps/web/__tests__/e2e/flows/README.md",
+          "index": 130,
+          "sourceHash": "81f7c64b69297aa4998020b2bbef63fd6b609e9650b7584a3ca297826a1142ba",
+          "contextHash": "e856d876b238a3a63adda5e792537a7a40ecbbf94d880d483c53a5a126e3a6dc"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "markdown_structure_changed"
+    },
+    {
+      "id": "ad029c441e84647afad9279790baf48a5d345d9c510c50e899cee0e30206e6ea",
+      "sourceHash": "fb6b2f116c3aa2dc9c027d4d33d9b3da8e2f3933b0a73714c45769f4bd1c3ab0",
+      "candidateHash": "3cd0a98b11de9a07fc2164163775d9d25aa07d9309a39e1193884e026c5d6231",
+      "contextHash": "e856d876b238a3a63adda5e792537a7a40ecbbf94d880d483c53a5a126e3a6dc",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "apps/web/__tests__/e2e/flows/README.md",
+          "index": 132,
+          "sourceHash": "fb6b2f116c3aa2dc9c027d4d33d9b3da8e2f3933b0a73714c45769f4bd1c3ab0",
+          "contextHash": "e856d876b238a3a63adda5e792537a7a40ecbbf94d880d483c53a5a126e3a6dc"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "markdown_structure_changed"
+    },
+    {
+      "id": "0124a7b1c7c429584ab01abc1a46ca54c5946a0efcb705b3189325078abbbfcb",
+      "sourceHash": "80738b972e1e6940ed866f1fa28ac1f51d767300f36c9354206d2cb87bb235b1",
+      "candidateHash": "cd2e8c1326de8bddc576fe8c4e68479eae9e3d0eabbc669746b36f0cd2bf0248",
+      "contextHash": "4be298dbf9819774a389cbe2dda561cc8e44b2bc348b5c8b6f610c99cb8a0f67",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "apps/web/__tests__/e2e/flows/README.md",
+          "index": 147,
+          "sourceHash": "80738b972e1e6940ed866f1fa28ac1f51d767300f36c9354206d2cb87bb235b1",
+          "contextHash": "4be298dbf9819774a389cbe2dda561cc8e44b2bc348b5c8b6f610c99cb8a0f67"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "protected_tokens_changed"
+    },
+    {
+      "id": "f6f19af857f3703858bfac00535b52cac4a1bef89aa3c1b31470b842f426b80e",
+      "sourceHash": "91cac9463de6f032724f5a45027f82578302cfeac32ebb2bf045ad370dc74804",
+      "candidateHash": "5b7b7a470e8d3ee22dcc5dac9a37b23f9c1eb8714f04ad005b7bdce8e6a867cc",
+      "contextHash": "28a39acf305fbea2cedd07fb3412555119c37732292ec34b6770b8b9ed398a80",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "apps/web/__tests__/e2e/flows/README.md",
+          "index": 148,
+          "sourceHash": "91cac9463de6f032724f5a45027f82578302cfeac32ebb2bf045ad370dc74804",
+          "contextHash": "28a39acf305fbea2cedd07fb3412555119c37732292ec34b6770b8b9ed398a80"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "markdown_structure_changed"
+    },
+    {
+      "id": "8a5b62e9a955807531212e507ae2ba67d0dcafbd385bc5153593b2e971bbe652",
+      "sourceHash": "6e188e5f1b315d1ec910030c449ae047a72dde297a6d407cadfb6dd433ad3931",
+      "candidateHash": "1eb4d09ff54ee1d77df13855b30936517ee2fc8ccbab9458fce62f17a2e51f56",
+      "contextHash": "ead5641db4fb9b5a9141dfab9b4019d53d4545e5dbd85f0b0bfc33fafbbf0175",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "apps/web/__tests__/playwright/README.md",
+          "index": 8,
+          "sourceHash": "6e188e5f1b315d1ec910030c449ae047a72dde297a6d407cadfb6dd433ad3931",
+          "contextHash": "ead5641db4fb9b5a9141dfab9b4019d53d4545e5dbd85f0b0bfc33fafbbf0175"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "invalid_response_shape"
+    },
+    {
+      "id": "7f9e41fd7c5ba7434ee0cfcbfe9555921f9e36a5547021811d9af269c22a5bff",
+      "sourceHash": "aeb48f9a0a8b88dfe9bafefc67c56fa82e2857cba876e291b778cb374a05d1eb",
+      "candidateHash": "4c35f2b01e285f967f4df4c314fc3403f0b2c257d966356b5eb10c3148b52960",
+      "contextHash": "cd372189e70a97a215362db5083ec053f3da112d5f22b0b055b46e2581391988",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "apps/web/__tests__/playwright/README.md",
+          "index": 9,
+          "sourceHash": "aeb48f9a0a8b88dfe9bafefc67c56fa82e2857cba876e291b778cb374a05d1eb",
+          "contextHash": "cd372189e70a97a215362db5083ec053f3da112d5f22b0b055b46e2581391988"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "invalid_response_shape"
+    },
+    {
+      "id": "9aedd4e14540706841ec21491936832728537f1217dd13285340b7255fa8d0aa",
+      "sourceHash": "ecd5ae446062fd5e3e5e6394aee896e9a89dae8be78242e311591f4a1217bb37",
+      "candidateHash": "881418679fab776fcace5649d55988f09530b028445eeff52fc0b0dc5fa570ed",
+      "contextHash": "8543f0a323eaac8be0c79e161eeb319ad9e15120fc1bb69fb81ddf7139650456",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "apps/web/__tests__/playwright/README.md",
+          "index": 11,
+          "sourceHash": "ecd5ae446062fd5e3e5e6394aee896e9a89dae8be78242e311591f4a1217bb37",
+          "contextHash": "8543f0a323eaac8be0c79e161eeb319ad9e15120fc1bb69fb81ddf7139650456"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "invalid_response_shape"
+    },
+    {
+      "id": "e33fcbf85c2cb5434b45fc71b258b2d707299447948e6880f98e646248d65864",
+      "sourceHash": "78e2b8fcca813d843f15920aed274b2ba2f6c8f2e4b7a298ce808bc4838db0f6",
+      "candidateHash": "7fcd29c88c09ad58d147b0039a58d37227c81e47c62f8eda61ede38e08e657f9",
+      "contextHash": "bc842eee31a0f2ab5d2ccb7e25ddf0c34124a92211ef9f0fdd90530a01f3e9b5",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "apps/web/__tests__/playwright/README.md",
+          "index": 15,
+          "sourceHash": "78e2b8fcca813d843f15920aed274b2ba2f6c8f2e4b7a298ce808bc4838db0f6",
+          "contextHash": "bc842eee31a0f2ab5d2ccb7e25ddf0c34124a92211ef9f0fdd90530a01f3e9b5"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "invalid_response_shape"
+    },
+    {
+      "id": "93c1b296827b8ee38b0138ab342b57fc295921a5fde3c888d71da7e38954b4cd",
+      "sourceHash": "106f383e96ffcfc792be4ed430ed4eb91a77858011a92636e1bb345247a908d7",
+      "candidateHash": "10f9b750d13cb12b7e01d3720b8ca9a356303d615dccbc915a35209cb5dc6228",
+      "contextHash": "8ba52bb6c80031def61e45d43d6cf0dca73aa76abfd74ef4379ae9997d1ed1bb",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "apps/web/__tests__/playwright/selection-comparison.md",
+          "index": 90,
+          "sourceHash": "106f383e96ffcfc792be4ed430ed4eb91a77858011a92636e1bb345247a908d7",
+          "contextHash": "8ba52bb6c80031def61e45d43d6cf0dca73aa76abfd74ef4379ae9997d1ed1bb"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "bceb9ef8933b41f7391dea232f9e3c12550eacabbc4429d42142158b2c789635",
+      "sourceHash": "0cb6d2328861754e233643d035092df822c0bee003d03bec2b13b15d87fc8d8e",
+      "candidateHash": "74d4636aeca70a08b83e6cf6f44f518a327cafa603696216172ea3a9e67cc382",
+      "contextHash": "8ba52bb6c80031def61e45d43d6cf0dca73aa76abfd74ef4379ae9997d1ed1bb",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "apps/web/__tests__/playwright/selection-comparison.md",
+          "index": 91,
+          "sourceHash": "0cb6d2328861754e233643d035092df822c0bee003d03bec2b13b15d87fc8d8e",
+          "contextHash": "8ba52bb6c80031def61e45d43d6cf0dca73aa76abfd74ef4379ae9997d1ed1bb"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "3b3e0e0a8bdd5fdc110604d235af04ff35b7b8e83666590dd36e876075fd8e6d",
+      "sourceHash": "c44ea8524ee37361e978d9ce4f060af1102c33ecc73300d446a29dbed5299ec1",
+      "candidateHash": "d59f9c0338d64667675e16909f6ee312b2be0f12c7ff1da250b1acde56962d0a",
+      "contextHash": "8ba52bb6c80031def61e45d43d6cf0dca73aa76abfd74ef4379ae9997d1ed1bb",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "apps/web/__tests__/playwright/selection-comparison.md",
+          "index": 93,
+          "sourceHash": "c44ea8524ee37361e978d9ce4f060af1102c33ecc73300d446a29dbed5299ec1",
+          "contextHash": "8ba52bb6c80031def61e45d43d6cf0dca73aa76abfd74ef4379ae9997d1ed1bb"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "28873e6164bd11122e2846d378cccd3a8db083682e78126087e5b742f77220a5",
+      "sourceHash": "224e012c2e1d6663e6ef6965807ae0b71987bece389eb826eecef6d295e7b423",
+      "candidateHash": "68bd69990112d8c576766cfbe991f9c6f499d7dd7dea255b6000ed640885abb7",
+      "contextHash": "2cac5b7f9208d5b98491554dd99ce2a3d1bb8f6b67abe44a6d5449acc6937443",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "apps/web/scripts/emulator/README.md",
+          "index": 20,
+          "sourceHash": "224e012c2e1d6663e6ef6965807ae0b71987bece389eb826eecef6d295e7b423",
+          "contextHash": "2cac5b7f9208d5b98491554dd99ce2a3d1bb8f6b67abe44a6d5449acc6937443"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "699c52dcd4417819e7b8fb2751e8df4f990dd0e45ccf00c43813522c179604ba",
+      "sourceHash": "656096f2f95464f4799f5ed56bf7f3761c38ca312da2955fb3bde12beaa79fbe",
+      "candidateHash": "57ae485cb9640c73c5d062df707ca96daceb61c6034e9086dce0df1bdd39fd26",
+      "contextHash": "a98ccb3ba0c117093444b116542ddd9143e1d32c5cded6079e4c3f178ff1f6c1",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "apps/web/scripts/emulator/README.md",
+          "index": 42,
+          "sourceHash": "656096f2f95464f4799f5ed56bf7f3761c38ca312da2955fb3bde12beaa79fbe",
+          "contextHash": "a98ccb3ba0c117093444b116542ddd9143e1d32c5cded6079e4c3f178ff1f6c1"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "ac4a0beb4b930375fa23a7f410b72033a6ec1a8378d6667547a0f950cab23eab",
+      "sourceHash": "c963ab30afafaa45cbbefc81b3ae8a3c509c7a6be46ecabee3c83d26d679b267",
+      "candidateHash": "1b5872b1156b2c9aa71d299a5f646c1294f3cd046a863849b51dded3dcdacd1d",
+      "contextHash": "6d3463af92295c25fab753222aabb279419fb083bb843271e3890e2d68b2e054",
+      "kind": "heading",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/api-reference/endpoint/delete-rules-id.mdx",
+          "index": 0,
+          "sourceHash": "c963ab30afafaa45cbbefc81b3ae8a3c509c7a6be46ecabee3c83d26d679b267",
+          "contextHash": "6d3463af92295c25fab753222aabb279419fb083bb843271e3890e2d68b2e054"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "b632e55c324b0a8e70b8b92f470341526e01629cf910b9de921a4e407cc67489",
+      "sourceHash": "8ae7bb660b1bb5f9c359fd64e787bb6a9340d4b07de0a5424c96cae660b0928c",
+      "candidateHash": "1898871e168b81355c27ff26b6dd76e37463a30a5df1a04114ecd148a269e054",
+      "contextHash": "c10021dd3b86a4ce7e581060e24410d28809b937b79f2ed7eb92706534799c79",
+      "kind": "heading",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/api-reference/endpoint/get-rules-id.mdx",
+          "index": 0,
+          "sourceHash": "8ae7bb660b1bb5f9c359fd64e787bb6a9340d4b07de0a5424c96cae660b0928c",
+          "contextHash": "c10021dd3b86a4ce7e581060e24410d28809b937b79f2ed7eb92706534799c79"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "3f9dad9b890615147b1a98203f24254adb0dcefcd99841b893bfe49ca52db573",
+      "sourceHash": "2679d6bcb75604abacd429d63b219dba1cf43e91c18043c1f6c991bb3b00d78a",
+      "candidateHash": "de91e98f6e06c4f50e94e009fe1186e6072c4fd75e0f7f82a9d54f9248beede6",
+      "contextHash": "9ddcd1c59295d907752075abd1e4aafbf887643a0d4b128e53e6b02180dfa63d",
+      "kind": "heading",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/api-reference/endpoint/put-rules-id.mdx",
+          "index": 0,
+          "sourceHash": "2679d6bcb75604abacd429d63b219dba1cf43e91c18043c1f6c991bb3b00d78a",
+          "contextHash": "9ddcd1c59295d907752075abd1e4aafbf887643a0d4b128e53e6b02180dfa63d"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "0b5130a9c9d582b9eef2def179d8acc9193561d044b339c1093e4848a0ea4352",
+      "sourceHash": "00c6c274b1ac5c5219cbeb6c5365953e7c3ca6f5c1199f40a0d3cb69ce93d3b5",
+      "candidateHash": "1e34a75d5a3a15cac0aa8f46fc6d2b6afe2e5198e4ab8a8ff133dd6b6bc5a43b",
+      "contextHash": "56cf58dd402312275921c6ca7eeff9da23fa529c9916cb23a5f13b2f1c145cae",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/better-auth-1.7-upgrade.md",
+          "index": 4,
+          "sourceHash": "00c6c274b1ac5c5219cbeb6c5365953e7c3ca6f5c1199f40a0d3cb69ce93d3b5",
+          "contextHash": "56cf58dd402312275921c6ca7eeff9da23fa529c9916cb23a5f13b2f1c145cae"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "0762f8c2d38222f215ea0fbe924dc7ec26d61899f271b7ba3f4bf4de53c95761",
+      "sourceHash": "fa61c9fc8aeba360c07a5d1f83b597045b75d918d639b32262e4b9c99f416c77",
+      "candidateHash": "3df9e4acf9217bd546a83b941927e01ec8468eff5c9316117c5247c320378cba",
+      "contextHash": "0ea1fcaba271e71c604ce4c9f7472743af6c97b3c92366b9d6eb8dc0de940af1",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/contributing.mdx",
+          "index": 55,
+          "sourceHash": "fa61c9fc8aeba360c07a5d1f83b597045b75d918d639b32262e4b9c99f416c77",
+          "contextHash": "0ea1fcaba271e71c604ce4c9f7472743af6c97b3c92366b9d6eb8dc0de940af1"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "9aab0ec68710f91a4060f1a3cad576c48e863e3808db4a6f8d9ab864b78c7bf9",
+      "sourceHash": "4299553dab8209c76ee750b9c9a00f9278864e2ffb6b1bff0a2e6f68143c964d",
+      "candidateHash": "20f412e81cfcf8ba279c75298a3a87cced2d3179d2c0c224c8ff5e473f24fbf4",
+      "contextHash": "4be298dbf9819774a389cbe2dda561cc8e44b2bc348b5c8b6f610c99cb8a0f67",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/essentials/bulk-email-unsubscriber.mdx",
+          "index": 3,
+          "sourceHash": "4299553dab8209c76ee750b9c9a00f9278864e2ffb6b1bff0a2e6f68143c964d",
+          "contextHash": "4be298dbf9819774a389cbe2dda561cc8e44b2bc348b5c8b6f610c99cb8a0f67"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "83e634be4c379723400cebfbdb63b643c14e5137c141a9796feba9fefef45a21",
+      "sourceHash": "22876838a44ed109a5f49f43e86b62dafff34ce70547bd4b79391d666d829eb4",
+      "candidateHash": "39d242eb24b9fc5b1c771e637118e4484821de0a0db0326f59f901be1ebdff83",
+      "contextHash": "4be298dbf9819774a389cbe2dda561cc8e44b2bc348b5c8b6f610c99cb8a0f67",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/essentials/channels.mdx",
+          "index": 0,
+          "sourceHash": "22876838a44ed109a5f49f43e86b62dafff34ce70547bd4b79391d666d829eb4",
+          "contextHash": "4be298dbf9819774a389cbe2dda561cc8e44b2bc348b5c8b6f610c99cb8a0f67"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "markdown_structure_changed"
+    },
+    {
+      "id": "94d42847e17c7889742df9dc8b8cf3bfe7d3b449ba0afa57cd30a6b408667805",
+      "sourceHash": "bb8907cde549753dace8b55fad3b14e2e9f9ad851f2d541679e82501682c7692",
+      "candidateHash": "87ad57d38a4655431d93d3fd34d02d59a7e5a9832dc6a5bb3a15e0409e75b2e1",
+      "contextHash": "82e85c74a351daee7f5d542af9c1ff47b4d538affd569023565781f46d564870",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/essentials/cold-email-blocker.mdx",
+          "index": 11,
+          "sourceHash": "bb8907cde549753dace8b55fad3b14e2e9f9ad851f2d541679e82501682c7692",
+          "contextHash": "82e85c74a351daee7f5d542af9c1ff47b4d538affd569023565781f46d564870"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "markdown_structure_changed"
+    },
+    {
+      "id": "17359a0b47267a0d0277ae1b1263036a503b457eb967d81bd274691789864730",
+      "sourceHash": "101fda4bf721b6460a659251df5fe5f69db7368c8de26490710b0bb3eb73db5e",
+      "candidateHash": "2d2d185ffb15a1dc4eadb696a7a0fa4e165a2b159f848d5379254f092e63dac9",
+      "contextHash": "7d38f95a6ac182c1412000e421c728a0cca199c166c655ac6f8141c2217070dc",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/essentials/cold-email-blocker.mdx",
+          "index": 13,
+          "sourceHash": "101fda4bf721b6460a659251df5fe5f69db7368c8de26490710b0bb3eb73db5e",
+          "contextHash": "7d38f95a6ac182c1412000e421c728a0cca199c166c655ac6f8141c2217070dc"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "markdown_structure_changed"
+    },
+    {
+      "id": "f20f780fd396f4541a9aaf5d0d24b6e0a05401b0bb08c304ec21578a61c943e4",
+      "sourceHash": "f9993165f9daeeaaa6eb3bdddbcf327475ac153f3ac6df4b29e54b140efd7998",
+      "candidateHash": "7d4e91fa83d5528fa6c4ce82e107d83684e1c671b5d850e33af254da7bd91fd7",
+      "contextHash": "26f0dc9e6f713fa82056bef502ed51b8ea09bcc33083eb7c5a66f98cfcf13341",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/essentials/faq.mdx",
+          "index": 50,
+          "sourceHash": "f9993165f9daeeaaa6eb3bdddbcf327475ac153f3ac6df4b29e54b140efd7998",
+          "contextHash": "26f0dc9e6f713fa82056bef502ed51b8ea09bcc33083eb7c5a66f98cfcf13341"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "markdown_structure_changed"
+    },
+    {
+      "id": "a11574c6e4c87afcfef232e6012ab7bfb20b504cd33b0a9785e137ebe47dd82a",
+      "sourceHash": "4921b4384aa86a5a3641eb5959ce5996884edf5120ab09e648169b102d1914a7",
+      "candidateHash": "f4044592c0a4cf16f79629b09db645a7caffd3389431e5da4f8666a3e64a873c",
+      "contextHash": "9a72519d2ad1fb2ea46c20cd7ff206b90effa885aab352450e5fab6abd5cb789",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/essentials/mcp.mdx",
+          "index": 31,
+          "sourceHash": "4921b4384aa86a5a3641eb5959ce5996884edf5120ab09e648169b102d1914a7",
+          "contextHash": "9a72519d2ad1fb2ea46c20cd7ff206b90effa885aab352450e5fab6abd5cb789"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "protected_tokens_changed"
+    },
+    {
+      "id": "e6af34c979f13a7e3c6ca7aba110fa2bc21222bba11ead0793e70430fba6d7ec",
+      "sourceHash": "a4ad87f53b4d16cbad0cfdcdb08ed44a7a6d86580b3bc6115c9a8a7c39c495c1",
+      "candidateHash": "332d64cff6fcf9525a96cce229ba92400a99e5467949baad1ca482657bd3220c",
+      "contextHash": "82e85c74a351daee7f5d542af9c1ff47b4d538affd569023565781f46d564870",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/essentials/meeting-briefs.mdx",
+          "index": 26,
+          "sourceHash": "a4ad87f53b4d16cbad0cfdcdb08ed44a7a6d86580b3bc6115c9a8a7c39c495c1",
+          "contextHash": "82e85c74a351daee7f5d542af9c1ff47b4d538affd569023565781f46d564870"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "markdown_structure_changed"
+    },
+    {
+      "id": "929cd5e812e262b2b2cefc8694440b436f6e7580d894a0c2ca8c991eb9df3d50",
+      "sourceHash": "773f5b638c85a25c0da32cc26d4ab079de41c8a731c0412e057e9dc9869a8083",
+      "candidateHash": "1d4a77a5568a136a99746e4e2542a58620366e57842cf4a1101c06f8af85d558",
+      "contextHash": "4be298dbf9819774a389cbe2dda561cc8e44b2bc348b5c8b6f610c99cb8a0f67",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/essentials/meeting-recorder.mdx",
+          "index": 15,
+          "sourceHash": "773f5b638c85a25c0da32cc26d4ab079de41c8a731c0412e057e9dc9869a8083",
+          "contextHash": "4be298dbf9819774a389cbe2dda561cc8e44b2bc348b5c8b6f610c99cb8a0f67"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "markdown_structure_changed"
+    },
+    {
+      "id": "e6b685905143608602d71b586f3c7d3a6c02332dc5f84bcf28a6380ea52a73de",
+      "sourceHash": "eb3e9989f7304da7b328467f6f466f1153d09b92fd92959de995fa64b23dc680",
+      "candidateHash": "e8ce52d208746e36843a3ef8646f06744c3af2de4e6e48b9e3678f7a8b7d97b1",
+      "contextHash": "4be298dbf9819774a389cbe2dda561cc8e44b2bc348b5c8b6f610c99cb8a0f67",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/essentials/organizations.mdx",
+          "index": 35,
+          "sourceHash": "eb3e9989f7304da7b328467f6f466f1153d09b92fd92959de995fa64b23dc680",
+          "contextHash": "4be298dbf9819774a389cbe2dda561cc8e44b2bc348b5c8b6f610c99cb8a0f67"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "markdown_structure_changed"
+    },
+    {
+      "id": "5414d11b275d6a11bae67a42e3a53fb598f5798a33dcad09a3d7d25c14e5cc26",
+      "sourceHash": "85db7a1854713efcb25d64ca4d454c74a17dec1179075f0bf686ce4dcfcd7b60",
+      "candidateHash": "17e6a0bfbdb354f9153231fbeb3ff839c740c5ce1fa4668c3904cc09be5a980c",
+      "contextHash": "8766fe7eb4f4ed2d4bfb2bea03206a6b9a8e3b04500ef497b7de7069610fc0dd",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/essentials/outlook-guide.mdx",
+          "index": 22,
+          "sourceHash": "85db7a1854713efcb25d64ca4d454c74a17dec1179075f0bf686ce4dcfcd7b60",
+          "contextHash": "8766fe7eb4f4ed2d4bfb2bea03206a6b9a8e3b04500ef497b7de7069610fc0dd"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "markdown_structure_changed"
+    },
+    {
+      "id": "f8c6acdedc1a5c2b55a98c86f015b5cc2847c01a37bc62fbfc6fb93dc17a3466",
+      "sourceHash": "a79b974b82f320a4b7dc5d08272da54501316b3e26b0056079d26d21b48ded80",
+      "candidateHash": "70526770cd0c029ccd54d331918dd2802b82d7c31980436d4ee5a65056bb287f",
+      "contextHash": "4be298dbf9819774a389cbe2dda561cc8e44b2bc348b5c8b6f610c99cb8a0f67",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/essentials/slack-integration.mdx",
+          "index": 14,
+          "sourceHash": "a79b974b82f320a4b7dc5d08272da54501316b3e26b0056079d26d21b48ded80",
+          "contextHash": "4be298dbf9819774a389cbe2dda561cc8e44b2bc348b5c8b6f610c99cb8a0f67"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "markdown_structure_changed"
+    },
+    {
+      "id": "2c374ec92ae75c5696c05f24e32cd910620903a5a4ad9af3b86bc87ca9201276",
+      "sourceHash": "ab9f0d9c3cfc7a0be3f4d0a421e3e49895658371c339a4aac9de554e5d0b128c",
+      "candidateHash": "630eceb4c0cf1b193061f2075618d5b877e502351994bcc766747cbf939f5526",
+      "contextHash": "8ba52bb6c80031def61e45d43d6cf0dca73aa76abfd74ef4379ae9997d1ed1bb",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/hosting/aws-copilot.mdx",
+          "index": 0,
+          "sourceHash": "ab9f0d9c3cfc7a0be3f4d0a421e3e49895658371c339a4aac9de554e5d0b128c",
+          "contextHash": "8ba52bb6c80031def61e45d43d6cf0dca73aa76abfd74ef4379ae9997d1ed1bb"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "protected_tokens_changed"
+    },
+    {
+      "id": "041d49398a7b9f78ab0cf926e01b9978b90f2551720d2911aff45a57845965bc",
+      "sourceHash": "8103bdcf835221dda69563780b8807b2dbae84e5ee106ca9b526755a37195659",
+      "candidateHash": "7e749788fa99c81c33d64f356d53c97f6195604be7fcd0135cef52c61763dc71",
+      "contextHash": "8ba52bb6c80031def61e45d43d6cf0dca73aa76abfd74ef4379ae9997d1ed1bb",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/hosting/aws-copilot.mdx",
+          "index": 136,
+          "sourceHash": "8103bdcf835221dda69563780b8807b2dbae84e5ee106ca9b526755a37195659",
+          "contextHash": "8ba52bb6c80031def61e45d43d6cf0dca73aa76abfd74ef4379ae9997d1ed1bb"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "protected_tokens_changed"
+    },
+    {
+      "id": "72377cbfd6ed473c9a6090adddd93097f9b4d30a9bd0410acbd39adde34ced67",
+      "sourceHash": "3b2b9b900982eda0c7f680d56b89eafda844f032f371267182244afaca017273",
+      "candidateHash": "713b9e274105f9c2769066620ee7861f36eea62353884209c9b110ef2a3425ab",
+      "contextHash": "bf3f021aecadfa4838ddff906a2b0590db7f1a735502f0f6c35154f91af05955",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/hosting/aws-copilot.mdx",
+          "index": 157,
+          "sourceHash": "3b2b9b900982eda0c7f680d56b89eafda844f032f371267182244afaca017273",
+          "contextHash": "bf3f021aecadfa4838ddff906a2b0590db7f1a735502f0f6c35154f91af05955"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "translation_missing_chinese"
+    },
+    {
+      "id": "7dad59d03cf7aa3e95c6d344c0db13e6ffb5d2a3e67378e46c6a3f6e880cb0cf",
+      "sourceHash": "ff7484bbe55e78c61414d93061a592988d5a2fffd0bbf8f4a0a8c9952d3ebec7",
+      "candidateHash": "b03c40424da58c5d2b7172db9355cc82e0fe12bc07405218dadaafe981e8c701",
+      "contextHash": "82e85c74a351daee7f5d542af9c1ff47b4d538affd569023565781f46d564870",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/hosting/ec2-deployment.mdx",
+          "index": 17,
+          "sourceHash": "ff7484bbe55e78c61414d93061a592988d5a2fffd0bbf8f4a0a8c9952d3ebec7",
+          "contextHash": "82e85c74a351daee7f5d542af9c1ff47b4d538affd569023565781f46d564870"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "protected_tokens_changed"
+    },
+    {
+      "id": "f3aadc5973b2a64ddb72441f62787df55920ddf66cee5a57845c0b544ec4a5ef",
+      "sourceHash": "fcf6900f0a7401a9e3523f02808f17734455b1e4cdbd4fc681fd28ee46cd8413",
+      "candidateHash": "f091eee5801461e25f29d2cb1bfac5841b821d919795307726be7e104385f785",
+      "contextHash": "5ad9fa1915dba0f20b697a10dcb53b73680f017b19dd2a6393aa956bbcabff3f",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/hosting/ec2-deployment.mdx",
+          "index": 72,
+          "sourceHash": "fcf6900f0a7401a9e3523f02808f17734455b1e4cdbd4fc681fd28ee46cd8413",
+          "contextHash": "5ad9fa1915dba0f20b697a10dcb53b73680f017b19dd2a6393aa956bbcabff3f"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "protected_tokens_changed"
+    },
+    {
+      "id": "ff3704ceb4325be26a69043b76b379860759193bc0d4f70b260e4b28d5129b7a",
+      "sourceHash": "78b680ff28422b9255cfd23bd7745d8d156c5b6fb55dad7ec38ed7f7f7f86d26",
+      "candidateHash": "46be9f121309b221b471b4b188986caca524ec4067f48dfa668fa7a4119645a3",
+      "contextHash": "d9d60d2163c6ec54ca18018c2c82c15ee358c0d5b1571336a2843e6bc129d23e",
+      "kind": "tableCell",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/hosting/environment-variables.mdx",
+          "index": 192,
+          "sourceHash": "78b680ff28422b9255cfd23bd7745d8d156c5b6fb55dad7ec38ed7f7f7f86d26",
+          "contextHash": "d9d60d2163c6ec54ca18018c2c82c15ee358c0d5b1571336a2843e6bc129d23e"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "protected_tokens_changed"
+    },
+    {
+      "id": "16a81342910298625ae5b6d750f1ba756716648ca7a6eccacaed17c408fa7c50",
+      "sourceHash": "092a744a239667e7c196ada3fb76f8002db8a0eea6fb0376d9639ead08826e34",
+      "candidateHash": "2b1caf78e47829ddb9508a9f63b3d787369aa56334a5c2115cd9154411f33de5",
+      "contextHash": "e2582a5973a9e17aea6d38a236248f6c875ddb2c6f3852cc7771974584843790",
+      "kind": "tableCell",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/hosting/environment-variables.mdx",
+          "index": 237,
+          "sourceHash": "092a744a239667e7c196ada3fb76f8002db8a0eea6fb0376d9639ead08826e34",
+          "contextHash": "e2582a5973a9e17aea6d38a236248f6c875ddb2c6f3852cc7771974584843790"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "protected_tokens_changed"
+    },
+    {
+      "id": "17ba09971ba3297f46895ae402e043cfaf641864cbecdeee108fa13d0638ccbb",
+      "sourceHash": "6ebcb5c657bd145ca67d19f4ce60cd0b8734f3e0cc100c8c7b435ac734495874",
+      "candidateHash": "706709ebfdca574af0d7c12d11899b6e99dd1adb47975dc695c76b22cd7bdad7",
+      "contextHash": "5e06bc3083c10069fe570a6c1bb7a81f43cc4f742e28293816d00290e732c423",
+      "kind": "tableCell",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/hosting/environment-variables.mdx",
+          "index": 248,
+          "sourceHash": "6ebcb5c657bd145ca67d19f4ce60cd0b8734f3e0cc100c8c7b435ac734495874",
+          "contextHash": "5e06bc3083c10069fe570a6c1bb7a81f43cc4f742e28293816d00290e732c423"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "protected_tokens_changed"
+    },
+    {
+      "id": "6d5838bfa35d1c6f3c400dae110f967521548abb8ed42822edb3e64fce7ed8ff",
+      "sourceHash": "70249bdb9f50e7ed81d424933b589585a0b57372bab78d37193915c6a3ff63c9",
+      "candidateHash": "38fbcf7c96c279626fabfb6ce28deb90daab3742eb0118c8e16ec40345811d24",
+      "contextHash": "b756617512fa654bdfd6e04a37c758473a903317812d1780fe6e994b077cc94d",
+      "kind": "tableCell",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/hosting/environment-variables.mdx",
+          "index": 413,
+          "sourceHash": "70249bdb9f50e7ed81d424933b589585a0b57372bab78d37193915c6a3ff63c9",
+          "contextHash": "b756617512fa654bdfd6e04a37c758473a903317812d1780fe6e994b077cc94d"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "protected_tokens_changed"
+    },
+    {
+      "id": "c16da549634510e0bb0d1bd9219f84a43ea67c805de20de51822ea49b9fc9b3d",
+      "sourceHash": "0dc5efb326decfd910abdfd6e91cf6b31fb624b8decf8513c2ad64837b3944f2",
+      "candidateHash": "afd449b7a66e519d754b8a61ec7e9d899ac2b105d10f33003e362aa84f6907ca",
+      "contextHash": "8ba52bb6c80031def61e45d43d6cf0dca73aa76abfd74ef4379ae9997d1ed1bb",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/hosting/environment-variables.mdx",
+          "index": 464,
+          "sourceHash": "0dc5efb326decfd910abdfd6e91cf6b31fb624b8decf8513c2ad64837b3944f2",
+          "contextHash": "8ba52bb6c80031def61e45d43d6cf0dca73aa76abfd74ef4379ae9997d1ed1bb"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "markdown_structure_changed"
+    },
+    {
+      "id": "f6edb2f71d33f77d6d6733e4880dc9f235d58f7b6245a6999bb29c314ce18c07",
+      "sourceHash": "3a81ca6dfcb5695cc9ee6cf6808e5514bbc652ac6d225d5ef4d5b025803993be",
+      "candidateHash": "51d1ca27091bcae338f4e1244ed38faadcb7c1b6bf3c0cdfb87ca23f1db9b482",
+      "contextHash": "cfd85a2290304d05acb6e415a94166b4a686034df5a75f3b982b7f153425ed7a",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/hosting/environment-variables.mdx",
+          "index": 465,
+          "sourceHash": "3a81ca6dfcb5695cc9ee6cf6808e5514bbc652ac6d225d5ef4d5b025803993be",
+          "contextHash": "cfd85a2290304d05acb6e415a94166b4a686034df5a75f3b982b7f153425ed7a"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "protected_tokens_changed"
+    },
+    {
+      "id": "3e802cb5594da5bf1657e957e1efd6543ad955b6a7106fc0859df8e9029c22a2",
+      "sourceHash": "637104e3dc52dc46be832c5c13fc755164c8b3d8fe5904b3bb00b966f7f78df6",
+      "candidateHash": "18188c09c090e814d00cd997aa933d0ae1b2659fd61b4cfd2b5b41ebb4f25ed4",
+      "contextHash": "c6d879d34ef166120507165c15f23f1a7f9aaf0913b1d1d00eae4653f638119c",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/hosting/environment-variables.mdx",
+          "index": 466,
+          "sourceHash": "637104e3dc52dc46be832c5c13fc755164c8b3d8fe5904b3bb00b966f7f78df6",
+          "contextHash": "c6d879d34ef166120507165c15f23f1a7f9aaf0913b1d1d00eae4653f638119c"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "protected_tokens_changed"
+    },
+    {
+      "id": "8617dbfcb84a391fc839cc7376e24150608de60c5b332a7b6ad656155e241ead",
+      "sourceHash": "d2a9e310e756ab270e9e3004e4843c8062f9aa4be62bdc8f6889f45c1b6b7071",
+      "candidateHash": "52b97c7f5614a9ac740bcbee91e96e8dedc417912e4cbd795ead48051574cead",
+      "contextHash": "8ba52bb6c80031def61e45d43d6cf0dca73aa76abfd74ef4379ae9997d1ed1bb",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/hosting/environment-variables.mdx",
+          "index": 480,
+          "sourceHash": "d2a9e310e756ab270e9e3004e4843c8062f9aa4be62bdc8f6889f45c1b6b7071",
+          "contextHash": "8ba52bb6c80031def61e45d43d6cf0dca73aa76abfd74ef4379ae9997d1ed1bb"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "protected_tokens_changed"
+    },
+    {
+      "id": "d3141c33da7bf5a68b212fbca5ee130638969d34829268357c03afe825200b1f",
+      "sourceHash": "684c803e41f1a0baba4319a2007f39e98bbfe9cdfb36c3d71da05d8327e00487",
+      "candidateHash": "e430537541fcd349efb5feb40b90f5ecbeb2adea85103d22f4c62add46614421",
+      "contextHash": "bf3f021aecadfa4838ddff906a2b0590db7f1a735502f0f6c35154f91af05955",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/hosting/gcp-cloudflare-tunnel.mdx",
+          "index": 70,
+          "sourceHash": "684c803e41f1a0baba4319a2007f39e98bbfe9cdfb36c3d71da05d8327e00487",
+          "contextHash": "bf3f021aecadfa4838ddff906a2b0590db7f1a735502f0f6c35154f91af05955"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "translation_missing_chinese"
+    },
+    {
+      "id": "d56ff3af4172a58899e35d5209beff242e7efe868f0cba7af027cf3d0de12571",
+      "sourceHash": "616f244222fa3f17deeac8b3949460a6c404193928d0382212a778d743c00c21",
+      "candidateHash": "d05410ee1c9d9ddcbe7246c67e3053bb7667fadb74c39a803a688ca05500399d",
+      "contextHash": "ea32eca0712ea79d308f2641da94f17f811e6dd5d493a4b518a256dccdc41654",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/hosting/llm-setup.mdx",
+          "index": 54,
+          "sourceHash": "616f244222fa3f17deeac8b3949460a6c404193928d0382212a778d743c00c21",
+          "contextHash": "ea32eca0712ea79d308f2641da94f17f811e6dd5d493a4b518a256dccdc41654"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "protected_tokens_changed"
+    },
+    {
+      "id": "e035ae7acae344767c9f4e071b7db7c5b9e8448451864ad5a460f41850fac391",
+      "sourceHash": "44941c6383c3e8f2bc9ee3eff7e050a85db0b7f01b6e0dd646c3e4c5f2b28857",
+      "candidateHash": "c098f7ba1ad63dbcc8d4c20f5e08e8b9d3046034ec7280c053504d8cfa198d0e",
+      "contextHash": "656bff3b8e2120609d09d256ad6466c28ced9d922e005353b07c4de7618a9bdb",
+      "kind": "tableCell",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/hosting/quick-start.mdx",
+          "index": 21,
+          "sourceHash": "44941c6383c3e8f2bc9ee3eff7e050a85db0b7f01b6e0dd646c3e4c5f2b28857",
+          "contextHash": "656bff3b8e2120609d09d256ad6466c28ced9d922e005353b07c4de7618a9bdb"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "invalid_response_shape"
+    },
+    {
+      "id": "b38e9ebdad1d2d98395990495032e54ea2ff5f43675015f0a985f4dddcfc57df",
+      "sourceHash": "9463491591d68117e15585a9bf7d35596946994c832c58f036a1acaab68e99f8",
+      "candidateHash": "b147c9610573148da33d2088c77cffcaf91e5b537769a9d6880d562f68ed51a6",
+      "contextHash": "4246bd9d1f16ed8ef7ea427d4937961d2e7c031ee209b2325261649889a52dfa",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/hosting/self-hosting.mdx",
+          "index": 16,
+          "sourceHash": "9463491591d68117e15585a9bf7d35596946994c832c58f036a1acaab68e99f8",
+          "contextHash": "4246bd9d1f16ed8ef7ea427d4937961d2e7c031ee209b2325261649889a52dfa"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "translation_missing_chinese"
+    },
+    {
+      "id": "8280dde096919f6441b847a6b72e8c3ff8c1ee22bd938c59815edaaec6dff453",
+      "sourceHash": "a2deba33742d920dd449afb8915a78001b479a26e23110477dc08788f9834f64",
+      "candidateHash": "05d52694b8cbdb06ca989525ed431d7db770871021aee2134114de05d5dbcf09",
+      "contextHash": "d7880534c26d3a09dda1cd4c2eb3bac4423a86935207a0fa561575e6b2fc493e",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/hosting/self-hosting.mdx",
+          "index": 31,
+          "sourceHash": "a2deba33742d920dd449afb8915a78001b479a26e23110477dc08788f9834f64",
+          "contextHash": "d7880534c26d3a09dda1cd4c2eb3bac4423a86935207a0fa561575e6b2fc493e"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "protected_tokens_changed"
+    },
+    {
+      "id": "f9722ad61abdf01f27578f04b5f86d59666f63d4cb3ff66d15af3f5d69add0db",
+      "sourceHash": "2b997cea20c683f7c8b56b0395c16c969455eff4174da9c3d9a3a0208569e19e",
+      "candidateHash": "0dfb004e577c939aa287a3f150a3b319cc8b62a309a42cb90d7df5927c452240",
+      "contextHash": "066c5e4f5bef4831920d37288fda83c92e91ae57939f5658debfc4ebbb0ed7c5",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/hosting/self-hosting.mdx",
+          "index": 37,
+          "sourceHash": "2b997cea20c683f7c8b56b0395c16c969455eff4174da9c3d9a3a0208569e19e",
+          "contextHash": "066c5e4f5bef4831920d37288fda83c92e91ae57939f5658debfc4ebbb0ed7c5"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "protected_tokens_changed"
+    },
+    {
+      "id": "081e5aac0b20d22d4e100571f6141e2f6cfd4d1f46f60144621900e726b34d99",
+      "sourceHash": "d3c31e38a31044db61ac567990c2fd5c540252e33a36dcc06de9b91423bafb41",
+      "candidateHash": "6b270d248e22522d78694bd221e5b1b834ba9a7e10f566180987e90d8c58f00b",
+      "contextHash": "f0be15922f75df2416ad2f6bd38cf71634fb7b8892ab0601ddae00a6085558d6",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/hosting/self-hosting.mdx",
+          "index": 146,
+          "sourceHash": "d3c31e38a31044db61ac567990c2fd5c540252e33a36dcc06de9b91423bafb41",
+          "contextHash": "f0be15922f75df2416ad2f6bd38cf71634fb7b8892ab0601ddae00a6085558d6"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "protected_tokens_changed"
+    },
+    {
+      "id": "b3014fc03b0cfb8b77359f4a0b7f613b781e76a4cf8e112ac11e7abe768c7908",
+      "sourceHash": "5ce358e5a8ebc550fe60abb2309ae9241460c4e4d5cf583c95edff0716c39514",
+      "candidateHash": "8f93a9154a18f04a77ae9fdb6312692982229f2aa925f86c73303c7780474d45",
+      "contextHash": "97c91c0ba5b5ddf0307dd3f1a42ee1b503006232291e5845516bf8a843b0c418",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/hosting/setup-guides.mdx",
+          "index": 0,
+          "sourceHash": "5ce358e5a8ebc550fe60abb2309ae9241460c4e4d5cf583c95edff0716c39514",
+          "contextHash": "97c91c0ba5b5ddf0307dd3f1a42ee1b503006232291e5845516bf8a843b0c418"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "markdown_structure_changed"
+    },
+    {
+      "id": "149b39b4853a658b0c0547e704740a0c45d54752177d909c89b2b594bf9229cb",
+      "sourceHash": "b8592b59332226fc1b0c509572dca03fb46769e81d27f6a08936945e04e6eccf",
+      "candidateHash": "4e5f6cb2b6ade20f7b46440364020ce3c268617fa1d4342748e8350374343e96",
+      "contextHash": "2e2cc21dc6d77d0c3af6e30aaf36e0da71414bd1c14d028854ce9a7dafa44d76",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/hosting/troubleshooting.mdx",
+          "index": 13,
+          "sourceHash": "b8592b59332226fc1b0c509572dca03fb46769e81d27f6a08936945e04e6eccf",
+          "contextHash": "2e2cc21dc6d77d0c3af6e30aaf36e0da71414bd1c14d028854ce9a7dafa44d76"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "markdown_structure_changed"
+    },
+    {
+      "id": "e0afccf5e25a2f24e8a96ca8d14f0f1b2e3004ae08b938bb8daa1ec08d4d8bcc",
+      "sourceHash": "aef417f049e1d950505c0b6a26b5590f749231d589f9e30a5f54ac106147058c",
+      "candidateHash": "7844be51b6644fec12d93acf318f2def148a780aab7de3b27aea4efdddd2bed6",
+      "contextHash": "7c0fa7fa9d56801f3106b7d8df1fcb307a700dd6a220ef297b83a33e9547a161",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/hosting/troubleshooting.mdx",
+          "index": 15,
+          "sourceHash": "aef417f049e1d950505c0b6a26b5590f749231d589f9e30a5f54ac106147058c",
+          "contextHash": "7c0fa7fa9d56801f3106b7d8df1fcb307a700dd6a220ef297b83a33e9547a161"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "invalid_response_shape"
+    },
+    {
+      "id": "a6201d6b9afc6657e393c49b68331068cf62782ef875e7458b47bc326f74df13",
+      "sourceHash": "c32aae6fd4726995b9bc8a4eb0a61c01a13c28699138e345e221a72cab64aa3f",
+      "candidateHash": "e039806729c81389fb01747610009542310810464d4cea2e38db1e8349773b39",
+      "contextHash": "110af01f857df03123da9432b7dd33773962bb2b584acb77c0c2a765f6d57688",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/hosting/troubleshooting.mdx",
+          "index": 16,
+          "sourceHash": "c32aae6fd4726995b9bc8a4eb0a61c01a13c28699138e345e221a72cab64aa3f",
+          "contextHash": "110af01f857df03123da9432b7dd33773962bb2b584acb77c0c2a765f6d57688"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "invalid_response_shape"
+    },
+    {
+      "id": "843b45d32485273056e3dc8ccd19e810367342072386cd82943889d7443439b0",
+      "sourceHash": "fe9943022a9f9dfb2f278bdddcdc0213c731679a4ddb4135e7c5786d91ac40f0",
+      "candidateHash": "dada62f1d70c2813405f536c10db3ee1cdbd3af0fd51548ee1eb4034f8658ec6",
+      "contextHash": "90329ceaf7b48b995219894333f04f0adec8e5424843c65439ebc961b853709a",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/hosting/troubleshooting.mdx",
+          "index": 17,
+          "sourceHash": "fe9943022a9f9dfb2f278bdddcdc0213c731679a4ddb4135e7c5786d91ac40f0",
+          "contextHash": "90329ceaf7b48b995219894333f04f0adec8e5424843c65439ebc961b853709a"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "invalid_response_shape"
+    },
+    {
+      "id": "5d89ad42991d26e49a1e0cefac71ae17b52531f16446d086ca22b0c850358e9a",
+      "sourceHash": "aefa6e19ed3ac18951b16e7d98f73803b97fc89375f76af3eb003f2d89a3d7ec",
+      "candidateHash": "6c144722be60e4bfc7b0cf1b09d52fa8732a4739c668f9095e2aec738aeae5a0",
+      "contextHash": "a6c5e869521bd401fd69fbe4e168ba625c635f1dc9863021fb141c97f1b6fb26",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/hosting/troubleshooting.mdx",
+          "index": 33,
+          "sourceHash": "aefa6e19ed3ac18951b16e7d98f73803b97fc89375f76af3eb003f2d89a3d7ec",
+          "contextHash": "a6c5e869521bd401fd69fbe4e168ba625c635f1dc9863021fb141c97f1b6fb26"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "invalid_response_shape"
+    },
+    {
+      "id": "6cbad8124dc20c61f75e8951ee2aa46c6b684be88df9b60f96242fdae329b83a",
+      "sourceHash": "45477d2bacad26641106ab513dd9c9dd178a0a75f58d4845c39ee11598b900c0",
+      "candidateHash": "fdc3db13e69ad7e95ed285063956b4f263a7e743667c7c77bde98def0f1ce739",
+      "contextHash": "f8ae4d56129876e02bc4a6ab2111474dbbb52e44665d50f1429b929d261c9d0d",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/mail-api-splits.md",
+          "index": 2,
+          "sourceHash": "45477d2bacad26641106ab513dd9c9dd178a0a75f58d4845c39ee11598b900c0",
+          "contextHash": "f8ae4d56129876e02bc4a6ab2111474dbbb52e44665d50f1429b929d261c9d0d"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "protected_tokens_changed"
+    },
+    {
+      "id": "0232cd529a097f6dedf2cb2b52c3e1a3506769ca393f167b5fcc489a3d0b0e6c",
+      "sourceHash": "6f0467b7f3d053ad90c7daa414d263dcdecd0f65f62f23be3bd57bae61d38030",
+      "candidateHash": "3104ecd78f301728974844bffde34dd617ec63b6051ca706fb5da7c5037ee2e8",
+      "contextHash": "54fb9f8e9f68d162b8e8438032c66fe1ab407ab1b97ebdb2c6016987418cee7a",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/mail-api-splits.md",
+          "index": 16,
+          "sourceHash": "6f0467b7f3d053ad90c7daa414d263dcdecd0f65f62f23be3bd57bae61d38030",
+          "contextHash": "54fb9f8e9f68d162b8e8438032c66fe1ab407ab1b97ebdb2c6016987418cee7a"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "invalid_response_shape"
+    },
+    {
+      "id": "99ce3fa1234b0c10877c96df5c27c57b633792539dd448e00ff50543589105b1",
+      "sourceHash": "2512e37c0c246aef64b523663d309929fabe3b78a3825f80237ef881af7d9462",
+      "candidateHash": "e5bba09b2b458d9d43589d66feac4509baec65599e7938a4d42f6868a0e5c749",
+      "contextHash": "835e2adcf446e6d35589eaed8f6232a7b1ebd32468718b1fda4b8766482bbda4",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/plans/mail-engine-plan.md",
+          "index": 22,
+          "sourceHash": "2512e37c0c246aef64b523663d309929fabe3b78a3825f80237ef881af7d9462",
+          "contextHash": "835e2adcf446e6d35589eaed8f6232a7b1ebd32468718b1fda4b8766482bbda4"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "invalid_response_shape"
+    },
+    {
+      "id": "5326ccf9c0a96a8c58d0a7296bb78b04094f0ef9559a3bbe2a58557cd0dac0ac",
+      "sourceHash": "ddf789b6e94facad1fe012e8cd6196c65e8d9cca7b37a9b10cca159d3510dbfd",
+      "candidateHash": "2c27e898fb805a1fd89c6029900aa3b8068500f3230184e2ba137aa3e2f92534",
+      "contextHash": "f8e2c6de85002d2e0bf58d95c8b4d707778f36b6dcb266b433afd05b2a13942a",
+      "kind": "tableCell",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/plans/mail-engine-plan.md",
+          "index": 142,
+          "sourceHash": "ddf789b6e94facad1fe012e8cd6196c65e8d9cca7b37a9b10cca159d3510dbfd",
+          "contextHash": "f8e2c6de85002d2e0bf58d95c8b4d707778f36b6dcb266b433afd05b2a13942a"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "protected_tokens_changed"
+    },
+    {
+      "id": "0099e8f303f4c9fc11a0077b4035837f6923a7bccac47237117acc32a8cb5133",
+      "sourceHash": "88ceb13cae2170562bfe379080c87a10c509d4c0741cb9fb576dac66a7cc73e9",
+      "candidateHash": "39ca384d21334975355e04c7d088dd7024bcf4bd4fb0037a17ef75f2721f093e",
+      "contextHash": "29c798796d1ec3a15753b1137fa64dafc631943ad8e59108d0e1517a3111e1e0",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/plans/mail-engine-plan.md",
+          "index": 146,
+          "sourceHash": "88ceb13cae2170562bfe379080c87a10c509d4c0741cb9fb576dac66a7cc73e9",
+          "contextHash": "29c798796d1ec3a15753b1137fa64dafc631943ad8e59108d0e1517a3111e1e0"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "protected_tokens_changed"
+    },
+    {
+      "id": "1c879ff0a97f7d068f24ede589b0e25e8ba2e9feb3aedd5c35cce42ae5c7037b",
+      "sourceHash": "f6b877dfceb3d9716a1519996a65e772e5dd605455bc6119686f064b21f5de2e",
+      "candidateHash": "14d153e666375bf552439a5f5af6fd10c0cbd5d4dd81d192b4cf4f80a6de253f",
+      "contextHash": "8ba52bb6c80031def61e45d43d6cf0dca73aa76abfd74ef4379ae9997d1ed1bb",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/plans/mail-engine-plan.md",
+          "index": 150,
+          "sourceHash": "f6b877dfceb3d9716a1519996a65e772e5dd605455bc6119686f064b21f5de2e",
+          "contextHash": "8ba52bb6c80031def61e45d43d6cf0dca73aa76abfd74ef4379ae9997d1ed1bb"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "protected_tokens_changed"
+    },
+    {
+      "id": "eb6416ee66da1196e381abd8134a7a650c0afaeca5a8a1d7fe0a633a6bb64e64",
+      "sourceHash": "d6652a05ac6ae44443f7aff4393dacc3b34ddff10eafb72c334f038d29dc1599",
+      "candidateHash": "059fafa7d435bedcdb6fcf817bdb7ae60b2a9db59476c35832a273010ea61f19",
+      "contextHash": "835e2adcf446e6d35589eaed8f6232a7b1ebd32468718b1fda4b8766482bbda4",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/plans/mail-engine-plan.md",
+          "index": 269,
+          "sourceHash": "d6652a05ac6ae44443f7aff4393dacc3b34ddff10eafb72c334f038d29dc1599",
+          "contextHash": "835e2adcf446e6d35589eaed8f6232a7b1ebd32468718b1fda4b8766482bbda4"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "invalid_response_shape"
+    },
+    {
+      "id": "9686d89ff14513f4aef79b7bfa02fd77ade97ec65cb3ded690fa2d158c7af2e0",
+      "sourceHash": "a2a6ebaa2230761fabdac20bf5d9cc6ccdb5b988ccf8304dc4f0066064ab3603",
+      "candidateHash": "8ffc1a9f4f8a961a50ac50ba3badcfda72b3e0565c7384825a56fadb7658f9d2",
+      "contextHash": "8ba52bb6c80031def61e45d43d6cf0dca73aa76abfd74ef4379ae9997d1ed1bb",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/plans/mail-engine-plan.md",
+          "index": 355,
+          "sourceHash": "a2a6ebaa2230761fabdac20bf5d9cc6ccdb5b988ccf8304dc4f0066064ab3603",
+          "contextHash": "8ba52bb6c80031def61e45d43d6cf0dca73aa76abfd74ef4379ae9997d1ed1bb"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "protected_tokens_changed"
+    },
+    {
+      "id": "482683add62631b6610e5d8e7c501eeb6bd74f8daa7f0f0aa0a6601ba6a76bed",
+      "sourceHash": "ff04d23d72906c0493879239276b1484fb167885fea0650c39952a8974ccdb64",
+      "candidateHash": "65d8af09dc3ed6f0169569a074d67378f53413d7ea839bdeeafe1ddbf7829501",
+      "contextHash": "8ba52bb6c80031def61e45d43d6cf0dca73aa76abfd74ef4379ae9997d1ed1bb",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/plans/mail-engine-plan.md",
+          "index": 371,
+          "sourceHash": "ff04d23d72906c0493879239276b1484fb167885fea0650c39952a8974ccdb64",
+          "contextHash": "8ba52bb6c80031def61e45d43d6cf0dca73aa76abfd74ef4379ae9997d1ed1bb"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "protected_tokens_changed"
+    },
+    {
+      "id": "44ac7c7bb7418301248fc458cc74aaf2c22e812af8c7f97d18ca4d8a5d9adecf",
+      "sourceHash": "840edb411cd0fc5a7d61e220cbc81a967ff9f394128a52ff22a993b1dbd046cd",
+      "candidateHash": "e5cfcf7c5baf48450afc2bf3305306af82a204c6039412b7522318908c8c9a8c",
+      "contextHash": "ddbec2dbeff19c397be8f344f8d33752d1e40cec473aff4c538143092503f26f",
+      "kind": "tableCell",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/plans/mail-engine-plan.md",
+          "index": 451,
+          "sourceHash": "840edb411cd0fc5a7d61e220cbc81a967ff9f394128a52ff22a993b1dbd046cd",
+          "contextHash": "ddbec2dbeff19c397be8f344f8d33752d1e40cec473aff4c538143092503f26f"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "protected_tokens_changed"
+    },
+    {
+      "id": "76d0d61f65a2dd98bf410e6845e6a6ec887983962e6c6ac209c04b45e2cd37d8",
+      "sourceHash": "edec818d81a299bb0d63e46a09e6a5e142e15ed31c62c0afc521f8936b0e27ab",
+      "candidateHash": "61a9854bf1f6deb405ed9a82aee7ea83c5e18bbc9db24c95a92e17b5502a9be1",
+      "contextHash": "84a306bcac712d3332fba7f8bf464869ef5b601c85eb24d6d074701e532eb616",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/plans/mail-engine-plan.md",
+          "index": 463,
+          "sourceHash": "edec818d81a299bb0d63e46a09e6a5e142e15ed31c62c0afc521f8936b0e27ab",
+          "contextHash": "84a306bcac712d3332fba7f8bf464869ef5b601c85eb24d6d074701e532eb616"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "protected_tokens_changed"
+    },
+    {
+      "id": "2edacdac9ec1c07a6e3cd70f4ecbbbe85c7808d97696ba623fb8735c54c65e97",
+      "sourceHash": "d14ac992238ed2c31c1e26e9cf0144defe0d55bb42e3c5c1b5c34e523e56b1f9",
+      "candidateHash": "86899a60582a38a70a8ff9c5eff87991cf4e6d4a35d5c9d3d017f7e288361ffe",
+      "contextHash": "8b0c50205f44f116d0cb829936af1d0a2ac8c1b8cf0ebc77b6c9bbd1a9dc5fa3",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/plans/mail-engine-plan.md",
+          "index": 488,
+          "sourceHash": "d14ac992238ed2c31c1e26e9cf0144defe0d55bb42e3c5c1b5c34e523e56b1f9",
+          "contextHash": "8b0c50205f44f116d0cb829936af1d0a2ac8c1b8cf0ebc77b6c9bbd1a9dc5fa3"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "protected_tokens_changed"
+    },
+    {
+      "id": "4f747720f3db8dbe495bc46a2173fd1ad308e9d393d810e33277516b7e160d0a",
+      "sourceHash": "edba3d542ffb80696129a56b2a41d40c8dfc118d72429e05ce13d78b88326d46",
+      "candidateHash": "d43f2bbcf0e1a09b019bfe48c827ddd9c1621dc8aecc078272c3722a9c46d5b6",
+      "contextHash": "f192a8ad3faa413ccff59fd2d69978a78af959f64707c15150c6aa13773737f5",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/plans/mail-engine-plan.md",
+          "index": 538,
+          "sourceHash": "edba3d542ffb80696129a56b2a41d40c8dfc118d72429e05ce13d78b88326d46",
+          "contextHash": "f192a8ad3faa413ccff59fd2d69978a78af959f64707c15150c6aa13773737f5"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "c74f12a46cfd7231495d4236b9e31b615fbfc0aa75b0e4f1415968ca4aa284d7",
+      "sourceHash": "516af895bdb96b380848aa7711ba13364a0b2f42abacb28d4118c6555a81058a",
+      "candidateHash": "e5d9e021fc1b22eafc543058daf2a8afd0550cfa0d3a52e94680587b217eabc3",
+      "contextHash": "845c03967fa6fd845131b65cd703a06086c6b3a43c18bdfef85494d98240e49c",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/plans/mail-engine-plan.md",
+          "index": 617,
+          "sourceHash": "516af895bdb96b380848aa7711ba13364a0b2f42abacb28d4118c6555a81058a",
+          "contextHash": "845c03967fa6fd845131b65cd703a06086c6b3a43c18bdfef85494d98240e49c"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "5cfe5ab5eb31891ff0c0bc337c7f058a178bd8db569d3b8215385f72483481dd",
+      "sourceHash": "7dbc085ba3435a288c35048db06a47687177f475b36fb5126f6654ee2d7094be",
+      "candidateHash": "5de1ee92f6b701ef3a82e613eed7dab349f0c8d1646c8960f61e308002e22610",
+      "contextHash": "e15d048d4008a415e2e3f230a964f83605c73241a69e0b869e48fa56926f5504",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/plans/mail-engine-plan.md",
+          "index": 618,
+          "sourceHash": "7dbc085ba3435a288c35048db06a47687177f475b36fb5126f6654ee2d7094be",
+          "contextHash": "e15d048d4008a415e2e3f230a964f83605c73241a69e0b869e48fa56926f5504"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "fff21992c273ab755ed49f83eee00bd6adb68f1ebdad2359a8c085d3342d149c",
+      "sourceHash": "3f605a34974ad8e0716fbd9942034e696ed2d4d4f9d1278307fcb094a49ca4ac",
+      "candidateHash": "97b4af747709e057dcd8230ab0a7277cdb5c0abc7ac75c6b30c2668a68332377",
+      "contextHash": "8ba52bb6c80031def61e45d43d6cf0dca73aa76abfd74ef4379ae9997d1ed1bb",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/plans/mail-engine-plan.md",
+          "index": 671,
+          "sourceHash": "3f605a34974ad8e0716fbd9942034e696ed2d4d4f9d1278307fcb094a49ca4ac",
+          "contextHash": "8ba52bb6c80031def61e45d43d6cf0dca73aa76abfd74ef4379ae9997d1ed1bb"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "fe6bb6c3f8f7ba8f7514f7e0e17c56381663afe384c1d1aeb4f4cda565034547",
+      "sourceHash": "000d8cf7461238f09ad2308370c5fda414b6e9b43802bceec93a5636e4f6b7a5",
+      "candidateHash": "09294aab8ce1ba3e9d4f3805a1fc712c71ca8f84fedc0c8dd9f31c9c9c52752f",
+      "contextHash": "5e06bc3083c10069fe570a6c1bb7a81f43cc4f742e28293816d00290e732c423",
+      "kind": "tableCell",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/plans/mail-engine-plan.md",
+          "index": 679,
+          "sourceHash": "000d8cf7461238f09ad2308370c5fda414b6e9b43802bceec93a5636e4f6b7a5",
+          "contextHash": "5e06bc3083c10069fe570a6c1bb7a81f43cc4f742e28293816d00290e732c423"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "e24154cec9b910014c545d0ae9856c54e358b62459e6a54b19f30f4d54289bfc",
+      "sourceHash": "8f301f00fa94e76a391ba52e3473745b3fa36fba0dfa56de4ca9ef0b96a4a9fe",
+      "candidateHash": "f2c4f424890196935e7ec99e87eb6d1812198f04b6950252c31aab346f0fba39",
+      "contextHash": "c87d1ebe6560e97437b2fd612100be43a9963f1f27117068bdb6bb6ac8643f81",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/plans/mail-engine-plan.md",
+          "index": 704,
+          "sourceHash": "8f301f00fa94e76a391ba52e3473745b3fa36fba0dfa56de4ca9ef0b96a4a9fe",
+          "contextHash": "c87d1ebe6560e97437b2fd612100be43a9963f1f27117068bdb6bb6ac8643f81"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "908caa8ef1c1a9fd4a0d0917da4568cdfdd2eaaf976b21e5bd6bcdc03848607d",
+      "sourceHash": "9e956429e5d0e3cd9bc46dadb7a79129d1d8fb269aace4889e38a82fc024f057",
+      "candidateHash": "b598e032966795250175577805925dcd5b8324c358f0ef528d6233e4ff4365dc",
+      "contextHash": "5e06bc3083c10069fe570a6c1bb7a81f43cc4f742e28293816d00290e732c423",
+      "kind": "tableCell",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/plans/mail-engine-plan.md",
+          "index": 755,
+          "sourceHash": "9e956429e5d0e3cd9bc46dadb7a79129d1d8fb269aace4889e38a82fc024f057",
+          "contextHash": "5e06bc3083c10069fe570a6c1bb7a81f43cc4f742e28293816d00290e732c423"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "95f8a98e78bdaccb485535bce3345220e52e73f7ec46638687ccfc0d0a761f6c",
+      "sourceHash": "02ef93444e9ddf5cc41ff509e128053b984ce8236a1cb0a9d78012cccdd512f4",
+      "candidateHash": "9c6e007c203089a581991f68fbd0c2afd5c9398d35640f06116c9cfe1a9ec7c1",
+      "contextHash": "8ba52bb6c80031def61e45d43d6cf0dca73aa76abfd74ef4379ae9997d1ed1bb",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/plans/mail-engine-plan.md",
+          "index": 772,
+          "sourceHash": "02ef93444e9ddf5cc41ff509e128053b984ce8236a1cb0a9d78012cccdd512f4",
+          "contextHash": "8ba52bb6c80031def61e45d43d6cf0dca73aa76abfd74ef4379ae9997d1ed1bb"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "036824198e7b61ccfb0c8c48453e8d3babd18713df9c680272e0a6b465e244d6",
+      "sourceHash": "35678d0b320474d3028910c93138dcdb1035c12e836bf57164d843f0d86fbd9e",
+      "candidateHash": "71b059be75afc2e479cfd47cdd829e677eb8bc76b36e6d4e69332bf6dfed1cba",
+      "contextHash": "4a574253ece6bb08f45ad2a3c757816f513c820e05a02e6044dddc5915eca075",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/plans/team-comments-plan.md",
+          "index": 35,
+          "sourceHash": "35678d0b320474d3028910c93138dcdb1035c12e836bf57164d843f0d86fbd9e",
+          "contextHash": "4a574253ece6bb08f45ad2a3c757816f513c820e05a02e6044dddc5915eca075"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "ee1a1d60690c1045d00a72583ee4f1bed78817507db45d4946859ab08b0161c0",
+      "sourceHash": "5223b3891e919f5dc41835a1e44decb1ddd835756be3b039d61f3e1c8446e32b",
+      "candidateHash": "9459337819f36b5d5b8dada58bb03867ee75e6911d9b81b8bbdf2b0048b08c8e",
+      "contextHash": "020524b5d4cd84bfe93d0dd8d6fd0bb81dc182889bc92c5b73116e8605b97d94",
+      "kind": "tableCell",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/plans/team-comments-plan.md",
+          "index": 58,
+          "sourceHash": "5223b3891e919f5dc41835a1e44decb1ddd835756be3b039d61f3e1c8446e32b",
+          "contextHash": "020524b5d4cd84bfe93d0dd8d6fd0bb81dc182889bc92c5b73116e8605b97d94"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "8a47427465b80325ae5715fbece6321d8f3f821084055d88392cbb7ab0eeb875",
+      "sourceHash": "2c0e5ebf853b2412b7e2ea428c921045b5212ef59197e08c92b2df5c389ccf1c",
+      "candidateHash": "a16a311e333ecf61cbd06b520f13739da2c738ceb79ac7cdf19e6cd0f8123c4d",
+      "contextHash": "020524b5d4cd84bfe93d0dd8d6fd0bb81dc182889bc92c5b73116e8605b97d94",
+      "kind": "tableCell",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/plans/team-comments-plan.md",
+          "index": 60,
+          "sourceHash": "2c0e5ebf853b2412b7e2ea428c921045b5212ef59197e08c92b2df5c389ccf1c",
+          "contextHash": "020524b5d4cd84bfe93d0dd8d6fd0bb81dc182889bc92c5b73116e8605b97d94"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "422616a103552c76ebe03651cd97f23c379efe64b0b2b5dc3cdf95abfa3b6bec",
+      "sourceHash": "380f911435064cb671468a230f21df7c18a0d68cc5e79ecdcb012bb2d5e19d76",
+      "candidateHash": "b3d112afffcafc0803a976db83dd3b48b93f21e7f9029df5913ebb341b530a9b",
+      "contextHash": "5e06bc3083c10069fe570a6c1bb7a81f43cc4f742e28293816d00290e732c423",
+      "kind": "tableCell",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/plans/team-comments-plan.md",
+          "index": 71,
+          "sourceHash": "380f911435064cb671468a230f21df7c18a0d68cc5e79ecdcb012bb2d5e19d76",
+          "contextHash": "5e06bc3083c10069fe570a6c1bb7a81f43cc4f742e28293816d00290e732c423"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "308503be82288e81272f3594695f8bcc20a5398daed815b45d11fdaf79f1212b",
+      "sourceHash": "1be5e0d62ee0b285e3190a60839b50f6403e5c51567ff2ebec0ae3081595b649",
+      "candidateHash": "087213013e367971501841167a27ce721b011cb9828e2b994f013c0b4532a09a",
+      "contextHash": "4be298dbf9819774a389cbe2dda561cc8e44b2bc348b5c8b6f610c99cb8a0f67",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/slack/setup.mdx",
+          "index": 55,
+          "sourceHash": "1be5e0d62ee0b285e3190a60839b50f6403e5c51567ff2ebec0ae3081595b649",
+          "contextHash": "4be298dbf9819774a389cbe2dda561cc8e44b2bc348b5c8b6f610c99cb8a0f67"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "8474a07771fc47afbb96a7ec98d74ac6313101b2f975e66dfc22529d2e553570",
+      "sourceHash": "dc1851bc655b7d2d96c85a17211fdf5bdb5ec9b78beceb9e6941092875dda43d",
+      "candidateHash": "ab0b553d55baabedac5e786f0a9a00db3bac7c7393db2466f0b27e1017cb1e27",
+      "contextHash": "4246bd9d1f16ed8ef7ea427d4937961d2e7c031ee209b2325261649889a52dfa",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/teams/setup.mdx",
+          "index": 4,
+          "sourceHash": "dc1851bc655b7d2d96c85a17211fdf5bdb5ec9b78beceb9e6941092875dda43d",
+          "contextHash": "4246bd9d1f16ed8ef7ea427d4937961d2e7c031ee209b2325261649889a52dfa"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "5f731999a05b59dad9fb0b501d12b0974c236243eeb49bd3b6e4517659b91ca7",
+      "sourceHash": "064fbe413bfcb27ba8800706e2dc8551c2bd2b3f5fbc88b3856b59967f27684c",
+      "candidateHash": "8b1ecf6cf7334a7ce7997838914efd9424eda8bf8245a12f5ebc0a42931f67e2",
+      "contextHash": "4be298dbf9819774a389cbe2dda561cc8e44b2bc348b5c8b6f610c99cb8a0f67",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/teams/setup.mdx",
+          "index": 43,
+          "sourceHash": "064fbe413bfcb27ba8800706e2dc8551c2bd2b3f5fbc88b3856b59967f27684c",
+          "contextHash": "4be298dbf9819774a389cbe2dda561cc8e44b2bc348b5c8b6f610c99cb8a0f67"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "3aad429b215044b6136a7cc23bff4d7e7d1cd5f3eb8641819225a2ff8c661820",
+      "sourceHash": "5a29a4e3d7553e65a1a150537236621d91be115912f082b908745299f01fb019",
+      "candidateHash": "6096148ef902f9781b025faccf7dc5010369094cae44b54b05d3e64e8ebf1da7",
+      "contextHash": "73032c74fa90d68884925214a4b3202a9c5e13752990bd629bd7735616aad702",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/teams/setup.mdx",
+          "index": 64,
+          "sourceHash": "5a29a4e3d7553e65a1a150537236621d91be115912f082b908745299f01fb019",
+          "contextHash": "73032c74fa90d68884925214a4b3202a9c5e13752990bd629bd7735616aad702"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "fafd92b1af1fd76b0feb860d60f9a5c78c7654b933f36890368c57037cd7b635",
+      "sourceHash": "49de73295508c55c4ac49ee1223223d3762afe478d4f6051f584ffc669476010",
+      "candidateHash": "47fea314b13d4ec8891f8ac1cb9a7195109e9aa5b620cc09e9ef2fe8a802c5a4",
+      "contextHash": "7a99ec0f806d556460e4e4c0c6c0c84351474b7874cdd84df9cd774ecadf171d",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/teams/store-review.md",
+          "index": 2,
+          "sourceHash": "49de73295508c55c4ac49ee1223223d3762afe478d4f6051f584ffc669476010",
+          "contextHash": "7a99ec0f806d556460e4e4c0c6c0c84351474b7874cdd84df9cd774ecadf171d"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "32a9205f417a8e7a6ab257b42661b8e3c861cb489d9fb4018332f76c556ab116",
+      "sourceHash": "fae0885cbb7a8fd9c09de8a53fe591d796f79f54c35b90e0e8dffb038cca377c",
+      "candidateHash": "41bb6c92d7f5c8dc9acf02ce93a358cca71770506aaec15dbc9da43bd773dc28",
+      "contextHash": "c25038f8dbda494e15495638a1ce9bd4bfc4984d0544d50265551f9725a9b37b",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/teams/store-review.md",
+          "index": 27,
+          "sourceHash": "fae0885cbb7a8fd9c09de8a53fe591d796f79f54c35b90e0e8dffb038cca377c",
+          "contextHash": "c25038f8dbda494e15495638a1ce9bd4bfc4984d0544d50265551f9725a9b37b"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "e39ad79c02c4cf54a9dbd573cb802babb70bc27917476691ff3ffabcd31c2aed",
+      "sourceHash": "3bb661c681d6656c9f58e00ebb4360108d65e13a4e8f9464449c291af31b37c3",
+      "candidateHash": "922716626556bb63ab5c1116cd8ef94e6119c538551667b6b546c5e9c72b8f9d",
+      "contextHash": "68818b8cedde94bca311c44ecd0b52530c8adf285590102faf5d039ff5eaaf7b",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/telegram/setup.mdx",
+          "index": 2,
+          "sourceHash": "3bb661c681d6656c9f58e00ebb4360108d65e13a4e8f9464449c291af31b37c3",
+          "contextHash": "68818b8cedde94bca311c44ecd0b52530c8adf285590102faf5d039ff5eaaf7b"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "a2e15d23d89b1347de8ba33804f493ae8d96c70f1aee93408c68b78e3d6eafc4",
+      "sourceHash": "06027ca52d323f1c832e3ae56f089c2d783432cb6fcddba72d56d27008ec39ae",
+      "candidateHash": "bb1f0ff4614c2024a1eeb599ee8ee44edd51ac77bb1d2c362e7e59fadc7aa470",
+      "contextHash": "d8ec9f915cb5d0487f300b1e1e10b509e02abd13bc7fc56d5e72ee58ab902d56",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "docs/telegram/setup.mdx",
+          "index": 28,
+          "sourceHash": "06027ca52d323f1c832e3ae56f089c2d783432cb6fcddba72d56d27008ec39ae",
+          "contextHash": "d8ec9f915cb5d0487f300b1e1e10b509e02abd13bc7fc56d5e72ee58ab902d56"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "5b5c8266bd3c7e0d6be1fd4d63f3ed1001bbf6ef86d6571d3ffd73511ea9d087",
+      "sourceHash": "b782e649894aebb635467599b6edf5c415ed688af3c50dedf298f7ce47fac84a",
+      "candidateHash": "553a23ec471f56059aaa5361efbb7eb28654f7e39a62ccc78ca8059f9c6720cd",
+      "contextHash": "97dec1097898808143d17025c231ae0f5bdc1ded7c637c2d62af28d4580d2665",
+      "kind": "heading",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "packages/api/README.md",
+          "index": 0,
+          "sourceHash": "b782e649894aebb635467599b6edf5c415ed688af3c50dedf298f7ce47fac84a",
+          "contextHash": "97dec1097898808143d17025c231ae0f5bdc1ded7c637c2d62af28d4580d2665"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "19a12f652d8ae1991fe9c5c9079bf5a8e34c16f75373fedc79ef9ebcea74a579",
+      "sourceHash": "57e692a80a431b7d348d99074044d5b5d13af78ac89ce162c717505545f9e5a2",
+      "candidateHash": "18a7852f7b415a08d03210f7824921c08d48f530af8b95179dac712c98c772b2",
+      "contextHash": "8cf3807508c34b12987c08741063efecdb44be730b75626636167a8da3d768ea",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "packages/api/README.md",
+          "index": 1,
+          "sourceHash": "57e692a80a431b7d348d99074044d5b5d13af78ac89ce162c717505545f9e5a2",
+          "contextHash": "8cf3807508c34b12987c08741063efecdb44be730b75626636167a8da3d768ea"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "4c47a8bb80eeac1c1da76f2663441f808d44851047035ee119d91b85c3757157",
+      "sourceHash": "a4ddc8a978e86d2d921694da4f906d94e26a0aed00f42e06286c3347262b97b4",
+      "candidateHash": "4a18577aa705bbf6e813454659df847c02c8485ac23787aac7706eb6b9e4981a",
+      "contextHash": "c064c842144c9cff173bea0d7ddba5fca4ad66461db7ca2bc3a03d5eab774492",
+      "kind": "heading",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "packages/cli/README.md",
+          "index": 4,
+          "sourceHash": "a4ddc8a978e86d2d921694da4f906d94e26a0aed00f42e06286c3347262b97b4",
+          "contextHash": "c064c842144c9cff173bea0d7ddba5fca4ad66461db7ca2bc3a03d5eab774492"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "model_output_validation_failed"
+    },
+    {
+      "id": "a53bd9a40303813f6ad21cf0e721de068d0f45bfbb6d3d0b27438aadd2db80e0",
+      "sourceHash": "5fc9b6012a2b9512435734744a1f735dba3d22c6d23a43fc4998e7b2460c1cc8",
+      "candidateHash": "b9aa517ae24287be9b64953398a825e0e0cacf2ad9ca781ce4a89bff73bcfbd9",
+      "contextHash": "93f631b8a0287247ed5a8a6f55f62cd46bbf5b9e75eadd15819eb98df38a0ac4",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "packages/cli/README.md",
+          "index": 16,
+          "sourceHash": "5fc9b6012a2b9512435734744a1f735dba3d22c6d23a43fc4998e7b2460c1cc8",
+          "contextHash": "93f631b8a0287247ed5a8a6f55f62cd46bbf5b9e75eadd15819eb98df38a0ac4"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "protected_tokens_changed"
+    },
+    {
+      "id": "d916d6ebdd13ff0d2405f539a8e9a0f8fb5cf150828a20e9fd2aa8441eacc712",
+      "sourceHash": "c22eeaf4ad30f1f84dc980a6f9439ddd900e71b5ed84f6397154d0380fe74b04",
+      "candidateHash": "b4b7e6ba195182b2c6d51b5a995b4d960bae7117a171d212d2bac36164b11e45",
+      "contextHash": "40d8ef61b79d4acd1eeb6c3bf5b2298f19544b5a322d5740548058bf1fa9e796",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "packages/cli/README.md",
+          "index": 18,
+          "sourceHash": "c22eeaf4ad30f1f84dc980a6f9439ddd900e71b5ed84f6397154d0380fe74b04",
+          "contextHash": "40d8ef61b79d4acd1eeb6c3bf5b2298f19544b5a322d5740548058bf1fa9e796"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "protected_tokens_changed"
+    },
+    {
+      "id": "fd37fce0a931752281f9071f023415ade2181ed4578e254e2acce267500e71b4",
+      "sourceHash": "6ddbab903f70855ef67843e231a48b30a923acbcb07ccc9695eb1b0b3a6eef0f",
+      "candidateHash": "e9682993d5a29ca07fd6eb92a594fcefb61a2d1d04d3b5d5869cdb1408980ad7",
+      "contextHash": "fab65a9b6a5cccc778ec6847ce8084fb44d42481627da79f22774d310cf5be61",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "packages/mail-sqlite/README.md",
+          "index": 5,
+          "sourceHash": "6ddbab903f70855ef67843e231a48b30a923acbcb07ccc9695eb1b0b3a6eef0f",
+          "contextHash": "fab65a9b6a5cccc778ec6847ce8084fb44d42481627da79f22774d310cf5be61"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "protected_tokens_changed"
+    },
+    {
+      "id": "0f354032fce6f30a262e8059a53c2be3097be618d9d64b482f72f9587fe62199",
+      "sourceHash": "3c4f8720ddbec7f87620ab8ac7245c57394573efeadbc3f0c3418bbd19587dcc",
+      "candidateHash": "7248b2dfc2b695e6ec0ed523aa93ac12ea665f69d57ebd425f15d5a4060d9b00",
+      "contextHash": "8ba52bb6c80031def61e45d43d6cf0dca73aa76abfd74ef4379ae9997d1ed1bb",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "packages/mail-sqlite/README.md",
+          "index": 17,
+          "sourceHash": "3c4f8720ddbec7f87620ab8ac7245c57394573efeadbc3f0c3418bbd19587dcc",
+          "contextHash": "8ba52bb6c80031def61e45d43d6cf0dca73aa76abfd74ef4379ae9997d1ed1bb"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "missing_response"
+    },
+    {
+      "id": "74675ae33d6d1507b814550ca993143d26922c29d2264fcae14f956eea53d828",
+      "sourceHash": "bfeefc504baf48d907a5421e7d5fbb40c58cc325c015e287b08fad9df36acc2c",
+      "candidateHash": "bf3e610c24bbe3f151d4364e3df2bb97e55b3d57899819b83967b127b5d2e4e7",
+      "contextHash": "97dec1097898808143d17025c231ae0f5bdc1ded7c637c2d62af28d4580d2665",
+      "kind": "heading",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "packages/mail-ui/README.md",
+          "index": 0,
+          "sourceHash": "bfeefc504baf48d907a5421e7d5fbb40c58cc325c015e287b08fad9df36acc2c",
+          "contextHash": "97dec1097898808143d17025c231ae0f5bdc1ded7c637c2d62af28d4580d2665"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "missing_response"
+    },
+    {
+      "id": "b308cd66103966f96a1de766242067d2705796d247076f736d3fbee17c0da3c3",
+      "sourceHash": "90e8e7a7f76a5d18b765e363b359f8b1ab065563d5c55c1e97ad736dd6d9be8d",
+      "candidateHash": "6c251618c57ccd2456a2f526786447808692ff504e9b96c86bb39f4e24359e9f",
+      "contextHash": "c2a0343179b7a19b877204dc0c7b81feb07cce530b3acf68ab9b6a74b53519bb",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "packages/tinybird-ai-analytics/README.md",
+          "index": 12,
+          "sourceHash": "90e8e7a7f76a5d18b765e363b359f8b1ab065563d5c55c1e97ad736dd6d9be8d",
+          "contextHash": "c2a0343179b7a19b877204dc0c7b81feb07cce530b3acf68ab9b6a74b53519bb"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "invalid_response_shape"
+    },
+    {
+      "id": "87af390435c53ce75db7a3960f215c46dde28b979ea2fae7a8a76380ac4e3de5",
+      "sourceHash": "07bf358187a5fcc957ca5f79c2d71eea0ff355fa07f2beefc7c058aab5b6aab9",
+      "candidateHash": "01dc1ff82c031d67fd10ca9c695e9ff3bae34dbcbcb673fbbd47a416e06aadd9",
+      "contextHash": "4f1aa6b8615fcfbe0722793da37bbc3b442151c4871408c850175ef0f8785b14",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "packages/tinybird/README.md",
+          "index": 1,
+          "sourceHash": "07bf358187a5fcc957ca5f79c2d71eea0ff355fa07f2beefc7c058aab5b6aab9",
+          "contextHash": "4f1aa6b8615fcfbe0722793da37bbc3b442151c4871408c850175ef0f8785b14"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "protected_tokens_changed"
+    },
+    {
+      "id": "a5733ff29d507332d899b8d9525d696d9c09fb2f484b39acc49edec6ab992385",
+      "sourceHash": "f82b5940831bf49cb6ec1003dd05ea46d9ece2c95c8cbdd1d3da19e04d0d54d1",
+      "candidateHash": "9291b8ba9725eef8fd326dc18fd01ef8e1289a0b3dc5e8de5bdc39deff39467d",
+      "contextHash": "5a4c120db8c1a9453238e8580e60516344ff0f764cf62313b42b665f4d401251",
+      "kind": "paragraph",
+      "context": "",
+      "sourceParts": [],
+      "occurrences": [
+        {
+          "path": "plugins/inbox-zero-mcp/skills/inbox-zero-mcp/SKILL.md",
+          "index": 1,
+          "sourceHash": "f82b5940831bf49cb6ec1003dd05ea46d9ece2c95c8cbdd1d3da19e04d0d54d1",
+          "contextHash": "5a4c120db8c1a9453238e8580e60516344ff0f764cf62313b42b665f4d401251"
+        }
+      ],
+      "attempts": 2,
+      "state": "needs_review",
+      "lastError": "protected_tokens_changed"
+    }
+  ]
+}

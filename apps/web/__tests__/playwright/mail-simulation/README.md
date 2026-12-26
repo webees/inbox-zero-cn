@@ -1,10 +1,9 @@
-# Mail loading simulation
+# 邮件加载模拟
 
-Runs the unchanged email client in Chromium, through the real application routes
-and Gmail provider, against emulate.dev with a local quota/latency proxy. Opt-in:
-the dedicated config is only used by `test:mail-loading` and
-`test:bulk-run-rate-limits`. Normal Playwright and
-Vitest discovery exclude these scenarios; no CI workflow invokes the command.
+通过真实的应用路由和 Gmail provider，在 Chromium 中运行未修改的邮件客户端，
+针对 emulate.dev 并使用本地 quota/latency 代理。按需启用：
+专用配置仅由`test:mail-loading`和`test:bulk-run-rate-limits`使用。常规 Playwright 和
+Vitest 发现机制会排除这些场景；没有 CI 工作流会调用该命令。
 
 ```sh
 pnpm install
@@ -17,92 +16,77 @@ DATABASE_URL="$SIMULATION_DATABASE_URL" \
 node --test apps/web/__tests__/playwright/mail-simulation/quota-proxy.test.mjs
 ```
 
-The standard Playwright harness starts its development server. Run on an idle
-machine; first-route compilation is included in cold-view measurements. Supply
-local Redis to exercise account cooldowns; without it the application's shared
-rate-limit protection is disabled. Each run has a fresh synthetic account.
+标准 Playwright 测试框架会启动开发服务器。请在空闲机器上运行；冷视图测量包含首次路由编译。提供本地 Redis 可演练账户冷却；没有它时，应用的共享速率限制保护会被禁用。每次运行都使用全新的 synthetic 账户。
 
-## Bulk run under rate limits
+## 速率限制下的批量运行
 
-Run `pnpm -F inbox-zero-ai test:bulk-run-rate-limits` with the same
-`DATABASE_URL`, `REDIS_HTTP_URL` and `REDIS_HTTP_TOKEN` as above. It seeds
-300 unread single-message threads, a trial account, and a labelling rule, then
-runs "Process Past Emails" with a per-user budget well below what the run needs.
-It checks that the run pauses with a visible notice, resumes, and runs rules
-on every thread exactly once. It takes 10 to 25 minutes, mostly waiting on the
-simulated quota.
+使用与上面相同的`pnpm -F inbox-zero-ai test:bulk-run-rate-limits`、`DATABASE_URL`和`REDIS_HTTP_URL`运行`REDIS_HTTP_TOKEN`。它会写入
+300 个未读的单邮件会话、一个试用账户和一条标记规则，然后以远低于运行所需量的每用户预算执行“Process Past Emails”。
+它会检查运行是否带着可见提示暂停、随后恢复，并且每条规则对每个会话只运行一次。耗时 10 到 25 分钟，大部分时间在等待模拟配额。
 
-## Workload and evidence
+## 工作负载与证据
 
-The seed contains 1,000 threads: short messages, eight-message conversations, a
-150-message conversation, and a roughly 850 KB HTML newsletter. All/Unread splits
-overlap. Scenarios open arbitrary visible rows immediately, revisit a thread,
-navigate J/K rapidly, switch splits twelve times, scroll in both directions,
-and open another tab in the same browser context. A constrained phase exhausts
-quota during an uncached open and then restores capacity to observe recovery.
+种子数据包含 1,000 个会话：短消息、八条消息的对话、一个
+150 条消息的对话，以及一封约 850 KB HTML 的新闻邮件。All/Unread 会拆分
+重叠部分。场景会立即打开任意可见行、重新访问某个会话、快速浏览 J/K、切换分栏十二次、双向滚动，
+并在同一个浏览器上下文中打开另一个标签页。A 受限阶段会在未缓存打开期间耗尽
+配额，然后恢复容量以观察恢复情况。
 
-Three profiles run the same baseline interactions: generous quota with latency,
-the currently published quota, and forced exhaustion after warmup. Each profile
-starts a fresh dev server, emulator, synthetic account and browser context, so
-pending requests, label mutations and Redis cooldowns do not leak between profiles.
-Artifacts for all three runs are preserved under `.tmp/mail-simulation/<run>/`.
+三个配置执行相同的 baseline 交互：带延迟的充足配额、
+当前发布的配额，以及预热后强制耗尽。每个配置都会启动全新的开发服务器、模拟器、synthetic 账户和浏览器上下文，因此挂起的请求、标记变更和 Redis 冷却不会在配置之间泄漏。
+三次运行的产物都保留在`.tmp/mail-simulation/<run>/`下。
 
-For one profile, run `pnpm -F inbox-zero-ai test:mail-loading latency`.
-The other profile names are `published-quota` and `constrained`; multiple names
-can be passed to run a subset. Reports are written directly into the simulation
-run folder, leaving normal Playwright reports untouched.
+对单个配置运行`pnpm -F inbox-zero-ai test:mail-loading latency`。
+其他配置名称为`published-quota`和`constrained`；可以传入多个名称来运行子集。报告会直接写入模拟
+运行文件夹，不影响常规 Playwright 报告。
 
-Playwright attaches `mail-loading-summary.json`, `gmail-requests.json`, a screenshot,
-and its standard browser diagnostic evidence. The summary records action-to-body
-observations, application detail-request counts, accepted quota units, rejected
-provider calls, bytes, and peak concurrency. A body is ready only when its unique
-synthetic marker is visible in the actual reader or email iframe. Timings include
-Playwright action/polling overhead and are upper bounds, not precise paint timing
-or a statistically meaningful p95. `loaded: false` means the body was not visible
-within 12 seconds; it is a finding, not a successful load. When a reader error removes navigation, an annotation records that remaining
-scenarios were blocked. Other structural failures still fail the test, while
-slow/failed loads are recorded to keep a baseline
-usable before client fixes. Inspect the JSON and annotations even when Playwright passes.
-Provider counters are snapshots at action completion; unfinished admitted requests
-are reported separately, so byte totals can still be growing.
+Playwright 会附加`mail-loading-summary.json`、`gmail-requests.json`、一个 screenshot，
+以及标准的浏览器诊断证据。摘要会记录操作到正文的观察结果、应用详情请求数、已接受的配额单位、被拒绝的
+提供商调用、字节数和峰值并发。只有当唯一的
+合成标记在实际阅读器或邮件 iframe 中可见时，A 正文才算就绪。计时包含
+Playwright action/polling 开销，属于上限，不是精确的绘制时序
+或具有统计意义的 p95。`loaded: false`表示正文在 12 秒内未可见；这属于发现的问题，不算成功加载。当阅读器错误导致导航消失时，注解会记录其余
+场景被阻塞。其他结构性故障仍会导致测试失败，而
+slow/failed 加载会被记录下来，以便在客户端修复前保持一个 baseline
+可用。即使 Playwright 通过，也要检查 JSON 和注解。
+提供商计数器是操作完成时的快照；尚未完成的已准入请求
+会单独报告，因此字节总数仍可能增长。
 
-## Quota model and limits of fidelity
+## 配额模型与保真度限制
 
-Sources, checked 2026-09-10:
+来源，核对日期：2026-09-10：
 
 - https://developers.google.com/workspace/gmail/api/reference/quota
 - https://developers.google.com/workspace/gmail/api/guides/handle-errors
 - https://developers.google.com/workspace/gmail/api/guides/batch
 
-The dedicated config requires a loopback HTTP provider URL with an explicit port;
-remote providers and HTTPS are not supported. OAuth callback URLs are normalized.
+专用配置要求使用显式端口的回环地址 HTTP provider URL；
+不支持远程提供商和 HTTPS。OAuth 回调 URL 会被规范化。
 
-The published schedule uses 6,000 units per user/project/minute and 1,200,000 per
-project/minute; `threads.get` costs 40. Existing Cloud projects can retain older
-quotas. Configure the ledger with the actual project's settings before drawing
-production capacity conclusions.
+已发布的计划为每个 user/project/minute 使用 6,000 个单位，每个
+project/minute 使用 1,200,000 个单位；`threads.get`消耗 40。现有 Cloud projects 可以保留较旧的
+配额。在得出生产容量结论之前，请根据实际项目的设置配置账本。
 
-The proxy uses a rolling 60-second window, counts every admitted attempt, and
-meters GET batch parts individually. Batches can return HTTP 200 with individual
-403/429 failures. Rejected admissions do not consume the simulated quota. This
-is an explicit model, not Google's undisclosed window/admission algorithm.
-Quota rejections return the delay until sufficient weighted capacity expires;
-concurrency rejections use a one-second backoff. A budget smaller than one request
-requires a manual reset and uses the configured window as its retry interval.
+代理使用滚动 60 秒窗口，统计每次已准入尝试，并按单项计量
+GET 批次部分。批次可能返回 HTTP 200，同时其中包含单独的
+403/429 失败。被拒绝的准入不会消耗模拟配额。这
+是一个明确的模型，并非 Google 未公开的 window/admission 算法。
+配额拒绝会返回充足加权容量过期前的延迟；
+并发拒绝使用一秒退避。小于一次请求的 A 预算
+需要手动重置，并使用已配置窗口作为重试间隔。
 
-Latency defaults to 250 ms and transfer delay to 2 MB/s per response. Concurrent
-batch parts count separately. The main profiles set the concurrency threshold to 100 to isolate quota and
-latency behavior; forced exhaustion uses 2. The threshold is a stress parameter:
-Google documents the limit without specifying a numeric threshold. Transfer delay
-is not a model of Gmail's daily bandwidth cap or aggregate connection bandwidth.
-The single seeded mailbox shares one ledger identity across tabs and OAuth tokens;
-project sharing across users is covered by the ledger test, not a multi-user
-browser workload. The app's own mailbox sync runs normally and competes with foreground requests.
-External-client load and automation are not yet replayed.
+延迟默认是 250 ms，传输延迟是每个响应 2 MB/s。并发的
+批次部分会分别计数。主要配置把并发阈值设为 100，以隔离配额和
+延迟行为；强制耗尽使用 2。该阈值是一个压力参数：
+Google 记录了限制，但没有给出数值阈值。传输延迟
+不是 Gmail 每日带宽上限或总连接带宽的模型。
+单个种子邮箱在标签页和 OAuth 令牌之间共享一个账本 identity；
+跨用户的专案共享由账本测试覆盖，不属于多用户
+浏览器工作负载。应用自身的邮箱同步会正常运行，并会与前台请求竞争。
+外部客户端负载和自动化尚未重放。
 
-Only Gmail traffic is metered; OAuth/other services pass through. Unsupported
-Gmail methods or batch writes fail explicitly. The test-only control endpoint
-`/__simulation` reads the ledger or resets it once requests finish. Resets between
-phases are artificial quota restoration; they do not clear the application's
-Redis cooldown. All fixture content is synthetic. No production client, cache,
-prefetch, prompt, or tool behavior is changed.
+仅 Gmail 流量会被计量；OAuth/other 服务直接通过。不支持的
+Gmail 方法或批量写入会明确失败。仅测试使用的控制 endpoint`/__simulation`会在请求完成后读取账本或将其重置。阶段之间的
+重置是人工恢复配额；它们不会清除应用的
+Redis 冷却。所有 fixture 内容均为 synthetic。不会更改任何生产客户端、缓存、
+预取、提示词或工具行为。

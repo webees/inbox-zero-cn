@@ -4,11 +4,16 @@ permissions:
   contents: read
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
       - "apps/web/**"
+      - "!apps/web/**/*.md"
+      - "!apps/web/**/*.mdx"
       - "packages/**"
+      - "!packages/**/*.md"
+      - "!packages/**/*.mdx"
       - "package.json"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
@@ -21,7 +26,11 @@ on:
     branches: [main]
     paths:
       - "apps/web/**"
+      - "!apps/web/**/*.md"
+      - "!apps/web/**/*.mdx"
       - "packages/**"
+      - "!packages/**/*.md"
+      - "!packages/**/*.mdx"
       - "package.json"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
@@ -76,4 +85,4 @@ jobs:
             ${{ runner.os }}-nextjs-${{ hashFiles('pnpm-lock.yaml') }}-
 
       - name: Build app
-        run: pnpm turbo run build:ci --filter=./apps/web
+        run: bash .github/scripts/ci-validation.sh build

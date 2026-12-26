@@ -3,42 +3,42 @@ title: 'EC2 Deployment'
 description: 'Deploy Inbox Zero on AWS EC2 with ALB'
 ---
 
-This guide covers setting up Inbox Zero on AWS EC2 with an Application Load Balancer.
+本指南介绍如何在 AWS EC2 上使用 Application Load Balancer 设置 Inbox Zero。
 
-**Note:** This is a reference implementation. There are many ways to deploy on AWS (ECS, EKS, Elastic Beanstalk, etc.). Use what works best for your infrastructure and expertise.
+**注意**：这是参考实现。在 AWS 上部署有多种方式（ECS、EKS、Elastic Beanstalk 等）。请根据你的基础设施和专长选择最合适的方式。
 
-## 1. Launch Instance
+## 1. 启动实例
 
-1.  **Go to EC2 Console** and click **Launch Instances**.
-2.  **Name:** `inbox-zero` (or whatever you like)
-3.  **OS / AMI:**
-    *   Select **Amazon Linux 2023** (Kernel 6.1 LTS).
-4.  **Instance Type:**
-    *   **Test:** `t2.micro` or `t3.micro` (Free Tier, 1GB RAM).
-        *   *Warning:* You **must** set up swap memory (see below) or the app will crash.
-    *   **Production:** `t3.medium` (4GB RAM) or larger is recommended to avoid OOM kills.
-5.  **Key Pair:**
-    *   Create a new key pair if you don't have one.
-    *   **Name:** e.g., `inbox-zero`.
-    *   **Type:** RSA, `.pem` format.
-    *   **Permissions:** Run `chmod 400 ~/.ssh/your-key.pem` immediately after downloading.
-6.  **Network Settings:**
+1.  **前往 EC2 控制台**并点击**启动实例**。
+2.  **名称：** `inbox-zero`（或任意你想用的名称）
+3.  **操作系统 / AMI：**
+    *   选择**Amazon Linux 2023**（内核 6.1 LTS）。
+4.  **实例类型：**
+    *   **测试：** `t2.micro`或`t3.micro`（免费套餐，1GB RAM）。
+        *   *警告：* 你 **必须** 设置交换内存（见下文），否则应用会崩溃。
+    *   **生产环境：** `t3.medium`（4GB RAM）或更大规格，建议以此避免 OOM 被杀进程。
+5.  **密钥对：**
+    *   如果没有密钥对，请创建一个新的。
+    *   **名称**：例如，`inbox-zero`。
+    *   **类型**：RSA，`.pem`格式。
+    *   **权限**：下载后立即运行`chmod 400 ~/.ssh/your-key.pem`。
+6.  **网络设置：**
     *   Allow SSH traffic from **Anywhere** (or **My IP** if you have a static IP).
-        *   *Note:* Using "Anywhere" is acceptable for test servers since you're using key-based authentication. For production, consider restricting to your office IP or VPN.
-    *   Allow HTTP/HTTPS traffic from the internet.
-7.  **Storage:** Default (8GB) is usually fine for testing, but 20GB is safer for Docker images + logs.
+        *   *注意：* 由于使用基于密钥的身份验证，测试服务器使用“任何位置”是可以接受的。生产环境建议限制为你的办公网络 IP 或 VPN。
+    *   允许来自互联网的 HTTP/HTTPS 流量。
+7.  **存储**：默认（8GB）通常足以用于测试，但 20GB 对 Docker 镜像 + 日志来说更稳妥。
 
-## 2. Post-Launch Setup
+## 2. 启动后设置
 
-### Elastic IP (Recommended)
-EC2 public IPs change if you stop/start the instance. For a stable address:
-1.  Go to **Network & Security** -> **Elastic IPs**.
-2.  Click **Allocate Elastic IP address**.
-3.  Select the IP -> **Actions** -> **Associate Elastic IP address**.
-4.  Select your instance and associate.
+### Elastic IP（推荐）
+EC2 的公网 IP 在 stop/start 实例后会发生变化。如需稳定地址：
+1.  前往**网络与安全**->**弹性 IP**。
+2.  点击**分配弹性 IP 地址**。
+3.  选择 IP ->**操作**->**关联弹性 IP 地址**。
+4.  选择你的实例并关联。
 
-### SSH Config
-Add the server to your local `~/.ssh/config` to avoid typing long IPs.
+### SSH 配置
+将服务器添加到本地`~/.ssh/config`，以免输入长 IP。
 
 ```text
 Host inbox-zero-test
@@ -47,13 +47,13 @@ Host inbox-zero-test
     IdentityFile ~/.ssh/inbox-zero.pem
 ```
 
-Connect with: `ssh inbox-zero-test`
+连接方式：`ssh inbox-zero-test`
 
-### Essential Server Setup (Amazon Linux 2023)
+### 基本服务器设置（Amazon Linux 2023）
 
-Once logged in, run these commands to prepare the server.
+登录后，运行以下命令准备服务器。
 
-#### 1. Update & Install Required Tools
+#### 1. 更新并安装所需工具
 
 ```bash
 sudo dnf update -y
@@ -64,18 +64,18 @@ sudo usermod -a -G docker ec2-user
 exit
 ```
 
-#### 2. Install Node.js (Required if using setup CLI)
+#### 2. 安装 Node.js（使用 CLI 设置时必需）
 
-After logging back in, install Node.js:
+重新登录后，安装 Node.js：
 
-**Note:** this is only needed if you want to run the setup CLI:
+**注意**：仅当您想要运行 CLI 的设置时才需要这样做：
 
 ```bash
 curl -fsSL https://rpm.nodesource.com/setup_lts.x | sudo bash -
 sudo dnf install -y nodejs
 ```
 
-#### 3. Install Docker Compose
+#### 3. 安装 Docker Compose
 
 ```bash
 mkdir -p ~/.docker/cli-plugins
@@ -85,8 +85,8 @@ chmod +x ~/.docker/cli-plugins/docker-compose
 docker compose version
 ```
 
-#### 4. Setup Swap Memory (CRITICAL for Micro Instances)
-If you are using a `t2.micro` or `t3.micro` (1GB RAM), you MUST add swap or the build/runtime will crash.
+#### 4. 设置交换内存（微型实例的关键步骤）
+如果你使用的是 `t2.micro` 或 `t3.micro`（1GB 内存），则必须添加交换内存，否则构建或运行时将会崩溃。
 
 ```bash
 # Create a 4GB swap file
@@ -97,55 +97,55 @@ sudo swapon /swapfile
 echo '/swapfile swap swap defaults 0 0' | sudo tee -a /etc/fstab
 ```
 
-## 3. SSL/HTTPS Setup
+## 3. SSL/HTTPS 设置
 
-### Application Load Balancer (ALB)
+### 应用负载均衡器（ALB）
 
-You can also use nginx or any approach of your choice.
+你也可以使用 nginx 或任何你选择的方式。
 
-1.  **Request SSL Certificate (AWS Certificate Manager):**
-    *   Go to **AWS Certificate Manager** console
-    *   Click **Request certificate** → **Request a public certificate**
-    *   Enter your domain name (e.g., `app.yourdomain.com`)
-    *   Choose **DNS validation** (easier) or **Email validation**
-    *   Follow validation steps: AWS will provide a CNAME record to add to your DNS. Once added, the certificate will be issued in 5-10 minutes.
-    *   Wait for certificate status to show **Issued**
+1.  **申请 SSL 证书（AWS Certificate Manager）：**
+    *   前往 **AWS Certificate Manager** 控制台
+    *   点击 **申请证书** → **申请公有证书**
+    *   输入你的域名（例如 `app.yourdomain.com`）
+    *   选择 **DNS 验证**（更简单）或 **电子邮件验证**
+    *   按验证步骤操作：AWS 会提供一个 CNAME 记录，你需要将其添加到 DNS 中。添加后，证书将在 5-10 分钟内签发。
+    *   等待证书状态显示为 **已签发**
 
-2.  **Create Target Group:**
-    *   Go to **EC2 Console** → **Target Groups** → **Create target group**
-    *   Name: e.g., `inbox-zero-web`
-    *   Target type: **Instances**
-    *   Protocol: **HTTP**, Port: **3000**
-    *   Health check path: `/api/health`
-    *   Click **Next**, select your EC2 instance, click **Include as pending below**, then **Next**, then **Create target group**
+2.  **创建目标组：**
+    *   前往 **EC2 控制台** → **目标组** → **创建目标组**
+    *   名称：例如 `inbox-zero-web`
+    *   目标类型：**实例**
+    *   协议：**HTTP**，端口：**3000**
+    *   运行状况检查路径：`/api/health`
+    *   点击 **下一步**，选择你的 EC2 实例，点击 **在下方包含为待处理项**，然后点击 **下一步**，再点击 **创建目标组**
 
-3.  **Create Application Load Balancer:**
-    *   Go to **EC2 Console** → **Load Balancers** → **Create load balancer**
-    *   Choose **Application Load Balancer**
-    *   Name: `inbox-zero-alb`
-    *   Scheme: **Internet-facing**
-    *   IP address type: **IPv4**
-    *   Network mapping: Select at least 2 availability zones
-    *   Security groups: Create/select one that allows HTTP (80) and HTTPS (443) from anywhere
-    *   **Listeners:**
-        *   Add listener: **HTTPS (443)** → Forward to your target group
-        *   (Optional) Add listener: **HTTP (80)** → Redirect to HTTPS
-    *   **Secure listener settings**: Select your ACM certificate
-    *   Click **Create load balancer**
+3.  **创建应用负载均衡器：**
+    *   前往 **EC2 控制台** → **负载均衡器** → **创建负载均衡器**
+    *   选择 **应用负载均衡器**
+    *   名称：`inbox-zero-alb`
+    *   方案：**面向互联网**
+    *   IP 地址类型：**IPv4**
+    *   网络映射：至少选择 2 个可用区
+    *   安全组：创建或选择一个允许从任意位置访问 HTTP (80) 和 HTTPS (443) 的安全组
+    *   **侦听器：**
+        *   添加侦听器：**HTTPS (443)** → 转发到你的目标组
+        *   （可选）添加侦听器：**HTTP (80)** → 重定向到 HTTPS
+    *   **安全侦听器设置**：选择你的 ACM 证书
+    *   点击 **创建负载均衡器**
 
-4.  **Update DNS:**
-    *   Wait for the ALB to finish provisioning (status: **Active**, takes 2-5 minutes)
+4.  **更新 DNS：**
+    *   等待 ALB 完成配置（状态：**Active**，需要 2-5 分钟）
     *   Find the ALB DNS name in **EC2 Console** → **Load Balancers** → click your ALB → copy the **DNS name**
-    *   In your DNS provider, create a CNAME record:
-        *   **Name:** Your domain/subdomain (e.g., `test` for `test.yourdomain.com` or `@` for root domain)
-        *   **Target:** `<ALB-DNS-name>` (e.g., `inbox-zero-alb-123456789.us-east-1.elb.amazonaws.com`)
-        *   **Proxy status:** DNS only (if using Cloudflare DNS)
+    *   在您的 DNS provider 中，创建一条 CNAME 记录：
+        *   **名称**：您的 domain/subdomain（例如，`test`表示`test.yourdomain.com`，或`@`表示根域名）
+        *   **目标：** `<ALB-DNS-name>`（例如，`inbox-zero-alb-123456789.us-east-1.elb.amazonaws.com`）
+        *   **代理状态**：仅限 DNS（如果使用 Cloudflare DNS）
 
-5.  **Update Security Group:**
-    *   Your EC2 instance security group should allow traffic from the ALB security group on port 3000
-    *   Add a new port 3000 rule with source set to the ALB's security group (find it in ALB → Security tab)
-    *   This allows only the ALB to access your app on port 3000, not the public internet
+5.  **更新安全组：**
+    *   您的 EC2 实例 security 组应允许来自 ALB security 组的流量访问端口 3000
+    *   添加一条新的端口 3000 规则，将来源设置为 ALB 的 security 组（可在 ALB 的“安全”选项卡中找到）
+    *   这样只允许 ALB 通过端口 3000 访问您的应用，而不是公共互联网
 
-## 4. Deployment
+## 4. 部署
 
-Once your EC2 instance is set up with Docker, swap memory, and HTTPS, follow the deployment steps in the [Docker/VPS Deployment Guide](/hosting/self-hosting).
+您的 EC2 实例配置好 Docker、交换内存和 HTTPS 后，请按照[Docker/VPS 部署指南](/hosting/self-hosting)中的步骤进行部署。

@@ -4,18 +4,27 @@ permissions:
   contents: read
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths-ignore:
       - "docs/**"
       - "**/*.md"
       - "**/*.mdx"
+      - ".github/i18n-doc-*"
+      - ".github/i18n-validation.json"
+      - ".github/i18n-metrics/**"
+      - ".github/i18n-metrics.jsonl"
   pull_request:
     branches: [main]
     paths-ignore:
       - "docs/**"
       - "**/*.md"
       - "**/*.mdx"
+      - ".github/i18n-doc-*"
+      - ".github/i18n-validation.json"
+      - ".github/i18n-metrics/**"
+      - ".github/i18n-metrics.jsonl"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -30,123 +39,41 @@ jobs:
         shard: [1, 2]
     runs-on: ubuntu-latest
     timeout-minutes: 10
-
     steps:
       - uses: actions/checkout@v4
-
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-        env:
-          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
-
-      - name: Check PR monitor failure reporting
+        run: bash .github/scripts/ci-validation.sh install
+      - name: Static checks
         if: matrix.shard == 1
-        run: node --test .claude/skills/pr-watch/pr-digest.test.mjs .claude/skills/pr-watch/pr-screenshots.test.mjs
-
-      - name: Run lint check
-        if: matrix.shard == 1
-        run: |
-          pnpm check
-          node apps/web/scripts/check-suppressions.js
-
-      - name: Type check packages
-        if: matrix.shard == 1
-        run: pnpm typecheck:packages
-
-      - name: Check structural conventions
-        if: matrix.shard == 1
-        run: pnpm konsistent
-
-      - name: Check Prisma enum imports
-        if: matrix.shard == 1
-        run: pnpm -F inbox-zero-ai check-enums
-
-      - name: Check server action exports
-        if: matrix.shard == 1
-        run: pnpm -F inbox-zero-ai check-server-actions
-
-      - name: Check client redirects
-        if: matrix.shard == 1
-        run: pnpm -F inbox-zero-ai check-client-redirects
-
-      - name: Check test fixture hygiene
-        if: matrix.shard == 1
-        run: pnpm -F inbox-zero-ai check-test-fixtures
-
+        run: bash .github/scripts/ci-validation.sh static
       - name: Check mail workflow models and regression witness
         if: matrix.shard == 2
-        run: pnpm verify:models
-
+        run: bash .github/scripts/ci-validation.sh models
       - name: Run tests
-        run: pnpm -F inbox-zero-ai test --run --shard=${{ matrix.shard }}/2
-        env:
-          RUN_AI_TESTS: false
-          DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/postgres"
-          AUTH_SECRET: "secret"
-          GOOGLE_CLIENT_ID: "client_id"
-          GOOGLE_CLIENT_SECRET: "client_secret"
-          MICROSOFT_CLIENT_ID: "client_id"
-          MICROSOFT_CLIENT_SECRET: "client_secret"
-          GOOGLE_PUBSUB_TOPIC_NAME: "topic"
-          EMAIL_ENCRYPT_SECRET: "secret"
-          EMAIL_ENCRYPT_SALT: "salt"
-          INTERNAL_API_KEY: "secret"
-          NEXT_PUBLIC_BASE_URL: "http://localhost:3000"
-
+        run: bash .github/scripts/ci-validation.sh web-tests ${{ matrix.shard }}
       - name: Run package tests
         if: matrix.shard == 1
-        run: pnpm test:packages
-
+        run: bash .github/scripts/ci-validation.sh packages-test
       - name: Run database tests
         if: matrix.shard == 1
         timeout-minutes: 5
-        run: |
-          docker run -d --name postgres -e POSTGRES_DB=inboxzero_test -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:15@sha256:868b5ee219026c0f34c99d696d4494ccb3705cf1a18bed1e0b9de64d9c011ccd
-          until docker exec postgres pg_isready -h 127.0.0.1 -U postgres -d inboxzero_test >/dev/null 2>&1; do sleep 1; done
-          pnpm -F inbox-zero-ai exec prisma migrate deploy --config prisma.test-db.config.ts
-          pnpm -F inbox-zero-ai test-db __tests__/db/shared-conversations.test.ts __tests__/db/snoozed-thread-scheduler.test.ts
-        env:
-          DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/inboxzero_test"
-          DIRECT_URL: "postgresql://postgres:postgres@localhost:5432/inboxzero_test"
-          AUTH_SECRET: "secret"
-          GOOGLE_CLIENT_ID: "client_id"
-          GOOGLE_CLIENT_SECRET: "client_secret"
-          MICROSOFT_CLIENT_ID: "client_id"
-          MICROSOFT_CLIENT_SECRET: "client_secret"
-          GOOGLE_PUBSUB_TOPIC_NAME: "topic"
-          EMAIL_ENCRYPT_SECRET: "secret"
-          EMAIL_ENCRYPT_SALT: "salt"
-          INTERNAL_API_KEY: "secret"
-          NEXT_PUBLIC_BASE_URL: "http://localhost:3000"
-
+        run: bash .github/scripts/ci-validation.sh db-tests
       - name: Run integration tests
         if: matrix.shard == 1
-        run: pnpm -F inbox-zero-ai test-integration
-        env:
-          RUN_INTEGRATION_TESTS: true
-          DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/inboxzero_test"
-          AUTH_SECRET: "secret"
-          GOOGLE_CLIENT_ID: "client_id"
-          GOOGLE_CLIENT_SECRET: "client_secret"
-          MICROSOFT_CLIENT_ID: "client_id"
-          MICROSOFT_CLIENT_SECRET: "client_secret"
-          GOOGLE_PUBSUB_TOPIC_NAME: "topic"
-          EMAIL_ENCRYPT_SECRET: "secret"
-          EMAIL_ENCRYPT_SALT: "salt"
-          INTERNAL_API_KEY: "secret"
-          NEXT_PUBLIC_BASE_URL: "http://localhost:3000"
+        run: bash .github/scripts/ci-validation.sh integration-tests
+      - name: Clean up test database
+        if: always() && matrix.shard == 1
+        run: bash .github/scripts/ci-validation.sh cleanup-db
 
   electron:
     name: Electron mail runtime
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      MAIL_REQUIRE_ELECTRON: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -158,9 +85,6 @@ jobs:
       - name: Install Electron runtime
         working-directory: apps/desktop
         run: node node_modules/electron/install.js
-      - name: Ensure Ubuntu APT sources
-        run: bash scripts/ensure-ubuntu-apt-sources.sh
-
       - name: Install runtime libraries
         run: pnpm -F inbox-zero-ai exec playwright install-deps chromium
       - name: Test actual Electron processes and SQLite

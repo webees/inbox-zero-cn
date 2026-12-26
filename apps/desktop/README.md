@@ -1,56 +1,56 @@
-# Desktop app
+# 桌面应用
 
-Electron shell for the hosted Inbox Zero web app.
+托管版 Inbox Zero Web 应用的 Electron 外壳。
 
-## Run
+## 运行
 
-Against production:
+连接生产环境：
 
 ```sh
 pnpm --filter @inboxzero/desktop dev
 ```
 
-Against a local web app:
+连接本地 Web 应用：
 
 ```sh
 INBOX_ZERO_APP_URL=http://localhost:3000 pnpm --filter @inboxzero/desktop dev
 ```
 
-Sign-in uses the system browser and returns through `inboxzero://`. The web app's `DESKTOP_AUTH_ORIGIN` defaults to this scheme.
+登录使用系统浏览器，并通过`inboxzero://`返回。Web 应用的`DESKTOP_AUTH_ORIGIN`默认使用此协议。
 
-## Multiple windows
+## 多个窗口
 
-File → New Window (⌘N / Ctrl+N) opens another mailbox window. ⌘-click or Ctrl-click an account in the switcher to open that inbox in its own window. Each window keeps its own account and size; they are restored on the next launch.
+文件 → 新建窗口（⌘N / Ctrl+N）会打开另一个邮箱窗口。按住 ⌘ 点击或按住 Ctrl 点击切换器中的某个账户，即可在独立窗口中打开该收件箱。每个窗口都会保留各自的账户和大小，并在下次启动时恢复。
 
-Clicking a new-mail notification focuses a window already showing that account, or opens one if needed.
+点击新邮件通知时，会聚焦已显示该账户的窗口；如果没有，则会打开一个窗口。
 
-## Mail badge and notifications
+## 邮件标记和通知
 
-The macOS Dock badge shows the combined unread inbox count across connected accounts, refreshed about once a minute and on focus. Linux uses the supported launcher badge; Windows does not currently display a numeric badge.
+macOS Dock 标记显示已连接 accounts 的未读收件箱总数，大约每分钟以及窗口聚焦时刷新。Linux 使用系统支持的启动器标记；Windows 目前不显示数字标记。
 
-New unread inbox mail produces a native notification while the app is in the background. It shows the sender and subject, and clicking it opens that thread. A sign-in email shows its verification code as the title, with the sender kept in the body, when the code is in the subject; clicking that notification, or its Copy code button, copies the code without opening the app. The clipboard is never written on arrival. Mail from before app startup or more than five minutes ago is suppressed, and repeated sync results do not replay alerts. Notifications follow the existing mailbox sync schedule (normally about a minute), rather than a server push channel.
+当应用处于后台时，新的未读收件箱邮件会触发原生通知。通知显示发件人和主题，点击后会打开相应邮件会话。如果 A 登录邮件的主题中包含验证码，则通知标题显示 verification 验证码，正文保留发件人；点击该通知或其“复制验证码”按钮会复制验证码，而不会打开应用。验证码到达时绝不会写入剪贴板。应用启动之前的邮件或超过五分钟前的邮件会被屏蔽，重复的同步结果也不会重播提醒。通知遵循现有的邮箱同步计划（通常约一分钟），而不是通过服务器推送通道。
 
-The app must remain running; hiding the Mac window is supported, fully quitting stops updates. macOS notifications require a signed app and notification permission in System Settings. Use the OS notification settings to disable alerts or sounds. Both the desktop release and hosted web changes are needed; older desktop versions safely ignore the new integration.
+应用必须保持运行；可以隐藏 Mac 窗口，但完全退出后更新会停止。macOS 通知需要已签名的应用，并在系统设置中授予通知权限。可以通过 OS 通知设置禁用提醒或声音。桌面版发布和托管 Web 端的更改都需要到位；旧版桌面应用会安全地忽略新的集成。
 
-## Record diagnostics
+## 记录诊断信息
 
-Help → Record Diagnostics… captures 30 seconds of performance data while the user reproduces a slowdown (clicking the progress notification stops early). It writes an `Inbox-Zero-Diagnostics-<timestamp>` folder to Downloads and reveals it:
+帮助 → 记录诊断信息…会在用户复现卡顿期间采集 30 秒的性能数据（点击进度通知可提前停止）。它会把`Inbox-Zero-Diagnostics-<timestamp>`文件夹写入“下载”并打开该文件夹：
 
-- `trace.json.gz`: a Chromium trace of the main and renderer processes (timeline, task, IPC, and sampled JS stack categories). Open it in the DevTools Performance panel or [Perfetto](https://ui.perfetto.dev). Paint, layer, and screenshot categories are excluded, and URL query strings are stripped.
-- `diagnostics.json`: app, Electron, and OS versions, per-process CPU and memory, system memory, mail database file sizes, and local mail engine sync and queue counts. It contains no messages, subjects, or addresses.
+- `trace.json.gz`：主进程和渲染进程的 Chromium 跟踪记录（时间线、任务、IPC，以及采样的 JS 堆栈类别）。可在 DevTools 性能面板或[Perfetto](https://ui.perfetto.dev)中打开。绘制、图层和 screenshot 类别会被排除，URL 查询字符串会被移除。
+- `diagnostics.json`：应用、Electron 和 OS 的版本，各进程的 CPU 与内存，系统内存，邮件数据库文件大小，以及本地邮件引擎的同步和队列计数。其中不包含邮件、主题或地址。
 
-When Sentry is configured, the app offers to send both files as attachments on a `User diagnostics` event (tag `area: diagnostics`) and shows the event ID for the user to quote to support.
+配置了 Sentry 后，应用会提出将两个文件作为附件发送到`User diagnostics`事件（标记`area: diagnostics`），并显示该事件的 ID，供用户向支持人员提供。
 
-## Package
+## 打包
 
 ```sh
 pnpm --filter @inboxzero/desktop dist:mac
 pnpm --filter @inboxzero/desktop dist:win
 ```
 
-Installers land in `apps/desktop/release/`. macOS packaging requires a Developer ID certificate and notarization credentials.
+安装程序生成在 `apps/desktop/release/`中。macOS 打包需要 Developer ID 证书和公证凭据。
 
-### Bundle the macOS menu bar helper
+### 打包 macOS 菜单栏辅助程序
 
 Obtain a signed universal `InboxZeroMenuBar.app` from the macOS app maintainer.
 The helper is built in the separate Swift client workspace, which requires
@@ -73,32 +73,30 @@ under a new secret name in the `desktop-release` environment. Update the asset n
 SHA-256, and secret reference in the workflow together. Packaging checks the
 embedded signature and production entitlements on both Mac architectures.
 
-On startup or after sign-in, the Mac desktop app checks the helper's Keychain
-session and sends it a single-use PKCE code over stdin when it needs to reconnect.
-Desktop verifies that the helper has the expected bundle identifier and a
-Developer ID signature from the desktop app's signing team. It verifies the
-running helper process again before sending the handoff through stdin.
-The helper can run after the desktop app closes. Signing out of desktop disconnects
-a session created by desktop handoff. A session created by signing in directly in
-the helper stays independent. If the backend rejects handoff for an email-code
-session, desktop offers to open the helper for Google or Microsoft sign-in.
+启动时或登录后，Mac 桌面应用会检查辅助程序的 Keychain 会话，
+并在需要重新连接时通过 stdin 向它发送一次性 PKCE 代码。
+桌面端会验证辅助程序是否具有预期的 bundle 标识符，以及是否由桌面应用的签名团队提供
+Developer ID 签名。在通过 stdin 发送交接信息之前，它会再次验证正在运行的辅助程序进程。
+辅助程序可以在桌面应用关闭后继续运行。退出桌面端登录会断开由桌面交接创建的会话。
+直接在辅助程序中登录创建的会话保持独立。如果后端拒绝电子邮件验证码会话的交接，
+桌面端会提供打开辅助程序以使用 Google 或 Microsoft 登录的选项。
 
-## Release
+## 发布
 
-Push a `desktop-v*` tag to build and publish a release, or run the [Desktop Release workflow](../../.github/workflows/desktop-release.yml) manually with optional publishing. It packages macOS (DMG/ZIP) and Windows (NSIS) for arm64 and x64.
+推送 `desktop-v*` 标签以构建并发布版本，或手动运行 [Desktop Release 工作流](../../.github/workflows/desktop-release.yml)，可选择是否发布。它会为 arm64 和 x64 打包 macOS（DMG/ZIP）和 Windows（NSIS）。
 
-The macOS release requires these GitHub secrets:
+macOS 版本需要以下 GitHub 密钥：
 
-- `MAC_CSC_LINK` / `MAC_CSC_KEY_PASSWORD` — Developer ID Application `.p12` (base64) for signed Mac builds
-- `APPLE_API_KEY_ID` / `APPLE_API_ISSUER` / `APPLE_API_KEY_P8` / `APPLE_TEAM_ID` — Apple credentials used to notarize the signed build
+- `MAC_CSC_LINK` / `MAC_CSC_KEY_PASSWORD` — 用于签名 Mac 构建的 Developer ID Application `.p12`（base64）
+- `APPLE_API_KEY_ID` / `APPLE_API_ISSUER` / `APPLE_API_KEY_P8` / `APPLE_TEAM_ID` — 用于对已签名构建进行公证的 Apple 凭据
 
-The Windows release is signed with Azure Artifact Signing and fails if signing doesn't happen. It requires:
+Windows 版本使用 Azure Artifact Signing 签名，如果未进行签名则会失败。它需要：
 
-- `AZURE_SIGNING_TENANT_ID` / `AZURE_SIGNING_CLIENT_ID` secrets: an Entra app registration with the Certificate Profile Signer role on the signing account. It has no client secret; the job logs in through GitHub OIDC, so the app needs a federated credential for subject `repo:elie222/inbox-zero:environment:desktop-release`
-- `AZURE_SIGNING_PUBLISHER_NAME` / `AZURE_SIGNING_ENDPOINT` / `AZURE_SIGNING_ACCOUNT_NAME` / `AZURE_SIGNING_CERTIFICATE_PROFILE` variables: the certificate's subject CN, the account's regional endpoint (for example `https://eus.codesigning.azure.net/`), the signing account name, and the certificate profile name
+- `AZURE_SIGNING_TENANT_ID`/`AZURE_SIGNING_CLIENT_ID`密钥：在签名账户上具有 Certificate Profile Signer 角色的 Entra 应用注册。它没有客户端密钥；该作业通过 GitHub OIDC 登录，因此应用需要为以下使用者配置联合凭据`repo:elie222/inbox-zero:environment:desktop-release`
+- `AZURE_SIGNING_PUBLISHER_NAME` / `AZURE_SIGNING_ENDPOINT` / `AZURE_SIGNING_ACCOUNT_NAME` / `AZURE_SIGNING_CERTIFICATE_PROFILE` 变量：证书的主体 CN、账户的区域终结点（例如 `https://eus.codesigning.azure.net/`）、签名账户名称以及证书配置文件名称
 
-Local `pnpm dist:win` builds stay unsigned.
+本地 `pnpm dist:win` 构建保持未签名。
 
-Error reporting from the main process (including renderer, GPU, and native crashes) uses the optional `DESKTOP_SENTRY_DSN` secret, injected at build time as `INBOX_ZERO_SENTRY_DSN`. Builds without it, including local development, don't report to Sentry.
+主进程的错误报告（包括渲染进程、GPU 和原生崩溃）使用可选的 `DESKTOP_SENTRY_DSN` 密钥，并在构建时注入为 `INBOX_ZERO_SENTRY_DSN`。没有该密钥的构建（包括本地开发）不会向 Sentry 报告。
 
-Auto-update metadata (`latest-mac.yml` / `latest.yml`) is published to the `desktop-updates` release; installers stay on `desktop-v*` releases.
+自动更新元数据（`latest-mac.yml` / `latest.yml`）发布到 `desktop-updates` 版本；安装程序仍保留在 `desktop-v*` 版本中。

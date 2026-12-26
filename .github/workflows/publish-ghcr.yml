@@ -1,0 +1,308 @@
+name: 打包镜像到 GHCR
+
+# 并行构建 linux/amd64 与 linux/arm64 生产镜像，推送到 GitHub Container Registry，
+# 合成多架构清单后用 actions/delete-package-versions 清理旧版本，只保留最近若干个。
+#
+# 触发方式：
+#   1. 每轮区域汉化流程结束都由 localize-zh 工作流自动触发；
+#   2. 手动 workflow_dispatch；
+#   3. 定时巡检（每 6 小时一次，偏移 17 分避开汉化任务）。
+# 任何触发都会先按默认分支最新提交算一份"镜像内容指纹"（apps/packages/docker 等），
+# 与 latest 镜像上的 i18n.content-hash 比对：一致就跳过构建，避免重复烧 CI。
+# 进行中的构建不会被取消（cancel-in-progress: false），排队中的重复触发会被最新一次替换。
+#
+# 两个架构跑在各自的原生 runner 上并行构建（arm64 用 ubuntu-24.04-arm），分别按 digest 推送，
+# 再由 merge 任务合成 multi-arch manifest，因此不需要 QEMU 模拟。
+#
+on:
+  workflow_dispatch:
+    inputs:
+      expected_revision:
+        description: "可选：只验证并发布这个已验收的提交"
+        type: string
+        default: ""
+  schedule:
+    - cron: "17 */6 * * *"
+
+concurrency:
+  group: publish-ghcr-${{ github.ref }}
+  # 不取消进行中的构建：汉化每轮都会触发一次打包，取消会让镜像一直打不完。
+  # 排队中的重复触发会被新的触发替换，轮到它时 check 发现内容未变会直接跳过。
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE_NAME: ghcr.io/${{ github.repository }}
+
+jobs:
+  check:
+    name: 检查是否需要构建
+    runs-on: ubuntu-latest
+    outputs:
+      needed: ${{ steps.compare.outputs.needed }}
+      revision: ${{ steps.hash.outputs.revision }}
+      content_hash: ${{ steps.hash.outputs.content_hash }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # 始终按默认分支最新提交构建/比对：排队后启动的运行也不会打包旧提交
+          ref: ${{ inputs.expected_revision || github.event.repository.default_branch }}
+          fetch-depth: 1
+
+      - name: 校验目标提交
+        env:
+          EXPECTED_REVISION: ${{ inputs.expected_revision }}
+        run: |
+          set -euo pipefail
+          actual="$(git rev-parse HEAD)"
+          if [ -n "$EXPECTED_REVISION" ]; then
+            if ! [[ "$EXPECTED_REVISION" =~ ^[0-9a-f]{40}$ ]] || [ "$EXPECTED_REVISION" != "$actual" ]; then
+              echo "::error title=目标提交不匹配::要求 ${EXPECTED_REVISION}，实际检出 ${actual}。"
+              exit 1
+            fi
+          fi
+          echo "检出提交：${actual}"
+
+      - name: 计算镜像内容指纹
+        id: hash
+        # 只对真正会进镜像的内容取指纹：翻译记账文件（.github/**、docs/**）变化不应触发重新打包。
+        run: |
+          set -euo pipefail
+          read -r hash revision < <(node .github/scripts/docker-input-hash.mjs HEAD)
+          echo "content_hash=${hash}" >> "$GITHUB_OUTPUT"
+          echo "revision=${revision}" >> "$GITHUB_OUTPUT"
+          echo "内容指纹：${hash}（revision=${revision}）"
+
+      - name: 比对 latest 镜像的内容指纹
+        id: compare
+        env:
+          CONTENT_HASH: ${{ steps.hash.outputs.content_hash }}
+        run: |
+          set -euo pipefail
+          repo_lc="$(echo "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"
+          token="$(curl -fsS --retry 3 "https://ghcr.io/token?scope=repository:${repo_lc}:pull" | jq -er .token)"
+          index_file="$(mktemp)"
+          set +e
+          status="$(curl -sS --retry 3 --retry-delay 2 -o "$index_file" \
+            -w '%{http_code}' -H "Authorization: Bearer ${token}" \
+            -H "Accept: application/vnd.oci.image.index.v1+json,application/vnd.docker.distribution.manifest.list.v2+json" \
+            "https://ghcr.io/v2/${repo_lc}/manifests/latest")"
+          curl_status=$?
+          set -e
+          if [ "$curl_status" -ne 0 ]; then
+            echo "无法读取 latest 镜像（curl=${curl_status}，http=${status}），拒绝把网络错误当成缓存未命中。"
+            exit 1
+          fi
+          if [ "$status" = "404" ]; then
+            echo "没有可用的 latest 镜像，需要构建。"
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$status" != "200" ]; then
+            echo "读取 latest 镜像失败：HTTP ${status}"
+            exit 1
+          fi
+          needed=true
+          for target in "linux/amd64" "linux/arm64"; do
+            os="${target%/*}"
+            architecture="${target#*/}"
+            digest="$(jq -r --arg os "$os" --arg architecture "$architecture" \
+              '[.manifests[]? | select(.platform.os == $os and .platform.architecture == $architecture)][0].digest // empty' \
+              "$index_file")"
+            if [ -z "$digest" ]; then
+              echo "latest 缺少 ${target}，需要重新构建双架构。"
+              break
+            fi
+            manifest_file="$(mktemp)"
+            config_file="$(mktemp)"
+            curl -fsS --retry 3 -H "Authorization: Bearer ${token}" \
+              -H "Accept: application/vnd.oci.image.manifest.v1+json,application/vnd.docker.distribution.manifest.v2+json" \
+              "https://ghcr.io/v2/${repo_lc}/manifests/${digest}" -o "$manifest_file"
+            config="$(jq -er '.config.digest' "$manifest_file")"
+            curl -fsS --retry 3 -L -H "Authorization: Bearer ${token}" \
+              "https://ghcr.io/v2/${repo_lc}/blobs/${config}" -o "$config_file"
+            revision="$(jq -r '.config.Labels["org.opencontainers.image.revision"] // empty' "$config_file")"
+            image_hash="$(jq -r '.config.Labels["i18n.content-hash"] // empty' "$config_file")"
+            echo "latest ${target} revision=${revision:-（未知）} content-hash=${image_hash:-（未知）}"
+            if [ "$image_hash" != "$CONTENT_HASH" ]; then
+              needed=true
+              break
+            fi
+            needed=false
+          done
+          echo "当前提交=$(git rev-parse HEAD) content-hash=${CONTENT_HASH}"
+          if [ "$needed" = "false" ]; then
+            echo "双架构 latest 的内容指纹一致，跳过重复构建。"
+          else
+            echo "内容指纹或架构集合不一致，需要构建双架构。"
+          fi
+          echo "needed=${needed}" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: 构建 ${{ matrix.platform }}
+    needs: check
+    if: needs.check.outputs.needed == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/amd64
+            runner: ubuntu-latest
+          - platform: linux/arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # 与 check 一致：按默认分支最新提交打包
+          ref: ${{ needs.check.outputs.revision }}
+          fetch-depth: 1
+
+      - name: 计算镜像内容指纹
+        id: hash
+        env:
+          EXPECTED_REVISION: ${{ needs.check.outputs.revision }}
+          EXPECTED_CONTENT_HASH: ${{ needs.check.outputs.content_hash }}
+        run: |
+          set -euo pipefail
+          read -r hash revision < <(node .github/scripts/docker-input-hash.mjs HEAD)
+          if [ "$revision" != "$EXPECTED_REVISION" ] || [ "$hash" != "$EXPECTED_CONTENT_HASH" ]; then
+            echo "::error title=构建输入不一致::实际 ${revision}/${hash}，检查阶段 ${EXPECTED_REVISION}/${EXPECTED_CONTENT_HASH}。"
+            exit 1
+          fi
+          echo "content_hash=${hash}" >> "$GITHUB_OUTPUT"
+          echo "revision=${revision}" >> "$GITHUB_OUTPUT"
+          echo "内容指纹：${hash}（revision=${revision}）"
+
+      - name: 确认提交已经完成同一配置的完整验证
+        run: node .github/scripts/i18n-docs.mjs verify-validation --revision HEAD
+
+      - name: 设置 Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: 登录 GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 生成镜像标签
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE_NAME }}
+
+      - name: 构建并推送单架构
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile.prod
+          platforms: ${{ matrix.platform }}
+          labels: |
+            ${{ steps.meta.outputs.labels }}
+            i18n.revision=${{ steps.hash.outputs.revision }}
+            i18n.content-hash=${{ steps.hash.outputs.content_hash }}
+          # 单架构按 digest 推送，不打标签；标签由 merge 任务统一生成
+          outputs: type=image,name=${{ env.IMAGE_NAME }},push-by-digest=true,name-canonical=true,push=true
+          cache-from: type=gha,scope=${{ matrix.platform }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.platform }}
+
+      - name: 导出 digest
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/digests
+          touch "/tmp/digests/${DIGEST#sha256:}"
+          echo "digest: ${DIGEST}"
+
+      - name: 上传 digest
+        uses: actions/upload-artifact@v4
+        with:
+          name: digests-${{ strategy.job-index }}
+          path: /tmp/digests/*
+          retention-days: 1
+
+  merge:
+    name: 合成多架构清单
+    needs: build
+    if: needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: 下载各架构 digest
+        uses: actions/download-artifact@v4
+        with:
+          path: /tmp/digests
+          pattern: digests-*
+          merge-multiple: true
+
+      - name: 设置 Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: 登录 GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 生成多架构标签
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,prefix=sha-,format=short
+            type=raw,value={{date 'YYYYMMDD-HHmmss'}}
+
+      - name: 创建并推送多架构清单
+        working-directory: /tmp/digests
+        run: |
+          set -euo pipefail
+          # 用数组传参，而不是把命令替换直接展开：文件名或标签里出现空白时不会被拆成两个参数。
+          tag_args=()
+          while IFS= read -r tag; do
+            [ -n "$tag" ] || continue
+            tag_args+=("-t" "$tag")
+          done < <(jq -r '.tags[]' <<< "$DOCKER_METADATA_OUTPUT_JSON")
+          # 每个 digest 文件以摘要命名；先展开文件名再拼前缀（前缀含 `/`，直接写成
+          # `"前缀"*` 会被当成路径模式、匹配不到而保持字面量）。
+          digest_args=()
+          for digest_file in *; do
+            [ -e "$digest_file" ] || continue
+            digest_args+=("${{ env.IMAGE_NAME }}@sha256:${digest_file}")
+          done
+          docker buildx imagetools create \
+            "${tag_args[@]}" \
+            "${digest_args[@]}"
+
+      - name: 校验清单
+        run: docker buildx imagetools inspect "${{ env.IMAGE_NAME }}:latest"
+
+  cleanup:
+    name: 清理旧镜像
+    needs: merge
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      packages: write
+    steps:
+      - name: 清理旧镜像版本
+        uses: actions/delete-package-versions@v5
+        with:
+          package-name: ${{ github.event.repository.name }}
+          package-type: container
+          # multi-arch 每次构建会产生「1 个带标签的清单 + 2 个无标签的子清单」共约 3 个版本，
+          # 默认保留 15 个版本（约 5 次构建），避免删掉仍被产物引用的子清单
+          min-versions-to-keep: ${{ vars.KEEP_VERSIONS || '15' }}
+          token: ${{ secrets.GITHUB_TOKEN }}

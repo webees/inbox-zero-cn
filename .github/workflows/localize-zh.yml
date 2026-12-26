@@ -1,0 +1,821 @@
+name: 自动汉化（简体中文）
+
+# 只汉化 Markdown/MDX 文本块；可执行源码和 Lingui locale 始终来自上游。
+# 每轮固定一个上游 SHA，进度先写 automation/i18n-work 临时分支，质量门禁
+# 全部通过后才把单提交快照以 --force-with-lease 推到 main。
+
+on:
+  schedule:
+    - cron: "23 */2 * * *"
+  workflow_dispatch:
+    inputs:
+      area:
+        description: "兼容旧调用，忽略"
+        type: string
+        default: ""
+      retry:
+        description: "兼容旧调用，忽略"
+        type: string
+        default: "0"
+      round:
+        description: "续跑轮次"
+        type: string
+        default: "0"
+      force_run:
+        description: "兼容旧调用；无变化时仍会立即退出"
+        type: string
+        default: "false"
+      scope:
+        description: "兼容旧调用，忽略"
+        type: string
+        default: ""
+      prompt_path:
+        description: "兼容旧调用，忽略"
+        type: string
+        default: ""
+      dry_run:
+        description: "只验证，不推送、不发布、不清理"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: localize-zh-pipeline
+  cancel-in-progress: false
+
+jobs:
+  localize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      UPSTREAM_REPO: ${{ vars.UPSTREAM_REPO || 'https://github.com/elie222/inbox-zero.git' }}
+      UPSTREAM_BRANCH: ${{ vars.UPSTREAM_BRANCH || 'main' }}
+      MAX_LOCALIZE_ROUNDS: ${{ vars.MAX_LOCALIZE_ROUNDS || '20' }}
+      CODEX_BATCHES: ${{ vars.CODEX_BATCHES || '6' }}
+      QUEUE_BATCH_SIZE: ${{ vars.QUEUE_BATCH_SIZE || '8' }}
+      CODEX_BATCH_SECONDS: ${{ vars.CODEX_BATCH_SECONDS || '1200' }}
+      CODEX_REASONING_EFFORT: ${{ vars.CODEX_REASONING_EFFORT || 'none' }}
+      CODEX_CLI_VERSION: ${{ vars.CODEX_CLI_VERSION || '0.151.0' }}
+      RUN_BUDGET_SECONDS: ${{ vars.RUN_BUDGET_SECONDS || '10800' }}
+      DOC_BATCH_MAX_CHARS: "6000"
+      DRY_RUN: ${{ inputs.dry_run || false }}
+      ROUND: ${{ github.event.inputs.round || '0' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 固定上游基线并恢复临时进度
+        id: prepare
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          original_main="$(git rev-parse HEAD)"
+          if [ "$(git rev-list --parents -n 1 HEAD | wc -w)" -ne 2 ]; then
+            echo "::error title=提交结构异常::main 必须保持单提交快照，不能在快照上继续叠加提交。"
+            exit 1
+          fi
+          base="$(git rev-parse HEAD^)"
+          run_started_ms="$(date +%s%3N)"
+          if git remote get-url upstream >/dev/null 2>&1; then
+            git remote set-url upstream "$UPSTREAM_REPO"
+          else
+            git remote add upstream "$UPSTREAM_REPO"
+          fi
+          git fetch --no-tags upstream "$UPSTREAM_BRANCH"
+          latest_target="$(git rev-parse FETCH_HEAD)"
+          if ! git merge-base --is-ancestor "$base" "$latest_target"; then
+            echo "::error title=基线异常::main 的父提交不是本轮上游的祖先。"
+            exit 1
+          fi
+          target="$latest_target"
+
+          temp_sha=""
+          cache_from_temp=""
+          if git fetch --no-tags origin \
+            refs/heads/automation/i18n-work:refs/remotes/origin/automation/i18n-work \
+            2>/dev/null; then
+            temp_sha="$(git rev-parse refs/remotes/origin/automation/i18n-work)"
+          fi
+
+          resumed=false
+          if [ -n "$temp_sha" ]; then
+            temp_pending="$(git show "$temp_sha:.github/i18n-doc-pending.json" 2>/dev/null || true)"
+            temp_target="$(printf '%s' "$temp_pending" \
+              | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{process.stdout.write(JSON.parse(s).upstreamSha||"")}catch{}})')"
+            temp_main="$(printf '%s' "$temp_pending" \
+              | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{process.stdout.write(JSON.parse(s).sourceMainSha||"")}catch{}})')"
+            if [ -n "$temp_target" ] \
+              && git merge-base --is-ancestor "$base" "$temp_target" \
+              && git merge-base --is-ancestor "$temp_target" "$latest_target" \
+              && { [ -z "$temp_main" ] || [ "$temp_main" = "$original_main" ]; }; then
+              target="$temp_target"
+              git switch -C automation/i18n-work "$temp_sha"
+              resumed=true
+            else
+              cache_from_temp="$temp_sha"
+            fi
+          fi
+          if [ "$resumed" != "true" ]; then
+            git switch -C automation/i18n-work "$original_main"
+            if [ -n "$cache_from_temp" ] \
+              && git cat-file -e "$cache_from_temp:.github/i18n-doc-cache.jsonl" 2>/dev/null; then
+              mkdir -p .github
+              git show "$cache_from_temp:.github/i18n-doc-cache.jsonl" \
+                > .github/i18n-doc-cache.jsonl
+            fi
+            if [ -n "$cache_from_temp" ] \
+              && git cat-file -e "$cache_from_temp:.github/i18n-validation.json" 2>/dev/null; then
+              git show "$cache_from_temp:.github/i18n-validation.json" \
+                > .github/i18n-validation.json
+            fi
+          fi
+
+          pending_before="$(node -e '
+            const fs = require("node:fs");
+            try {
+              const value = JSON.parse(fs.readFileSync(".github/i18n-doc-pending.json", "utf8"));
+              process.stdout.write(String(value.blocks?.length ?? 0));
+            } catch {
+              process.stdout.write("0");
+            }
+          ')"
+          pending_blocked=false
+          if [ "$pending_before" != "0" ]; then
+            pending_blocked="$(node -e '
+              const fs = require("node:fs");
+              try {
+                const value = JSON.parse(fs.readFileSync(".github/i18n-doc-pending.json", "utf8"));
+                const blocks = value.blocks ?? [];
+                process.stdout.write(String(
+                  blocks.length > 0 && blocks.every((block) => block.state === "needs_review"),
+                ));
+              } catch {
+                process.stdout.write("false");
+              }
+            ')"
+          fi
+          pending_present=false
+          if [ -s .github/i18n-doc-pending.json ]; then pending_present=true; fi
+          has_cache=false
+          if [ -s .github/i18n-doc-cache.jsonl ]; then has_cache=true; fi
+          scope_json="$(node .github/scripts/change-scope.mjs "$base" "$target")"
+          code_scope_json="$(node .github/scripts/change-scope.mjs "$original_main" "$target")"
+          code_changed="$(node -e 'process.stdout.write(String(JSON.parse(process.argv[1]).codeChanged))' "$code_scope_json")"
+          docs_changed="$(node -e 'process.stdout.write(String(JSON.parse(process.argv[1]).docsChanged))' "$scope_json")"
+          validation_json="$(node .github/scripts/i18n-docs.mjs validation-key --target "$target")"
+          validation_required="$(node -e 'process.stdout.write(String(Boolean(JSON.parse(process.argv[1]).required)))' "$validation_json")"
+
+          run_workflow=true
+          if [ "$target" = "$base" ] && [ "$pending_present" = "true" ] && [ "$pending_before" = "0" ] && [ "$resumed" != "true" ] && [ "$code_changed" = "false" ] && [ "$has_cache" = "true" ] && [ "$validation_required" = "false" ]; then
+            run_workflow=false
+            echo "无上游变化且无待办：不安装依赖、不调用模型、不创建提交。"
+          fi
+
+          need_docs="$docs_changed"
+          if [ "$pending_before" != "0" ]; then need_docs=true; fi
+          if [ "$pending_present" != "true" ]; then need_docs=true; fi
+          if [ "$has_cache" != "true" ]; then need_docs=true; fi
+          need_merge="$need_docs"
+          if [ "$resumed" = "true" ]; then need_merge=false; fi
+          if [ "$has_cache" = "true" ] && [ "$pending_before" != "0" ] && [ "$docs_changed" = "false" ]; then
+            need_merge=false
+          fi
+          changed_empty=false
+          if [ "$code_changed" = "false" ] && [ "$docs_changed" = "false" ]; then changed_empty=true; fi
+          blocked="$pending_blocked"
+          if [ "$docs_changed" = "true" ] || [ "$has_cache" != "true" ] || [ "$pending_present" != "true" ]; then
+            blocked=false
+          fi
+
+          {
+            echo "run_workflow=$run_workflow"
+            echo "need_docs=$need_docs"
+            echo "need_merge=$need_merge"
+            echo "code_changed=$code_changed"
+            echo "docs_changed=$docs_changed"
+            echo "changed_empty=$changed_empty"
+            echo "resumed=$resumed"
+            echo "blocked=$blocked"
+            echo "original_main=$original_main"
+            echo "base=$base"
+            echo "target=$target"
+            echo "latest_target=$latest_target"
+            echo "temp_sha=$temp_sha"
+            echo "pending_before=$pending_before"
+            echo "run_started_ms=$run_started_ms"
+            echo "prepare_ms=$(( $(date +%s%3N) - run_started_ms ))"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Setup Node
+        if: steps.prepare.outputs.run_workflow == 'true' && steps.prepare.outputs.blocked != 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: 安装仅用于 Markdown AST 的现有解析器版本
+        id: remark_install
+        if: steps.prepare.outputs.run_workflow == 'true' && steps.prepare.outputs.need_docs == 'true' && steps.prepare.outputs.blocked != 'true'
+        run: |
+          set -euo pipefail
+          started_ms="$(date +%s%3N)"
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/i18n-remark" \
+            unified@11.0.5 remark-parse@11.0.0 remark-stringify@11.0.0 \
+            remark-gfm@4.0.1 remark-mdx@3.1.1 >/dev/null
+          echo "I18N_REMARK_MODULES=$RUNNER_TEMP/i18n-remark/node_modules" >> "$GITHUB_ENV"
+          echo "elapsed_ms=$(( $(date +%s%3N) - started_ms ))" >> "$GITHUB_OUTPUT"
+
+      - name: 三方迁移 Markdown/MDX 文本块
+        id: merge
+        if: steps.prepare.outputs.need_merge == 'true' && steps.prepare.outputs.blocked != 'true'
+        env:
+          BASE_UPSTREAM: ${{ steps.prepare.outputs.base }}
+          ORIGINAL_MAIN: ${{ steps.prepare.outputs.original_main }}
+          TARGET_UPSTREAM: ${{ steps.prepare.outputs.target }}
+        run: |
+          set -euo pipefail
+          started_ms="$(date +%s%3N)"
+          merge_json="$(node .github/scripts/i18n-docs.mjs merge \
+            --base "$BASE_UPSTREAM" --upstream "$TARGET_UPSTREAM" \
+            --source-main "$ORIGINAL_MAIN")"
+          echo "$merge_json"
+          pending="$(node -e 'process.stdout.write(String(JSON.parse(process.argv[1]).pendingBlocks))' "$merge_json")"
+          pending_files="$(node -e 'process.stdout.write(String(JSON.parse(process.argv[1]).pendingFiles))' "$merge_json")"
+          reused="$(node -e 'process.stdout.write(String(JSON.parse(process.argv[1]).reusedBlocks))' "$merge_json")"
+          eligible_cache="$(node -e 'process.stdout.write(String(JSON.parse(process.argv[1]).eligibleBlocks))' "$merge_json")"
+          eligible_chars="$(node -e 'process.stdout.write(String(JSON.parse(process.argv[1]).eligibleSourceChars ?? 0))' "$merge_json")"
+          changed_docs="$(node -e 'process.stdout.write(String(JSON.parse(process.argv[1]).changedFiles))' "$merge_json")"
+          {
+            echo "pending=$pending"
+            echo "pending_files=$pending_files"
+            echo "cache_hits=$reused"
+            echo "cache_eligible=$eligible_cache"
+            echo "source_chars=$eligible_chars"
+            echo "changed_docs=$changed_docs"
+            echo "elapsed_ms=$(( $(date +%s%3N) - started_ms ))"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: 同步上游代码并保留自动化资产
+        id: sync
+        if: steps.prepare.outputs.run_workflow == 'true' && steps.prepare.outputs.blocked != 'true'
+        env:
+          TARGET_UPSTREAM: ${{ steps.prepare.outputs.target }}
+        run: |
+          set -euo pipefail
+          started_ms="$(date +%s%3N)"
+          node .github/scripts/sync-upstream-tree.mjs "$TARGET_UPSTREAM"
+          echo "elapsed_ms=$(( $(date +%s%3N) - started_ms ))" >> "$GITHUB_OUTPUT"
+
+      - name: 检查待办是否仍需模型处理
+        id: pre_status
+        if: steps.prepare.outputs.run_workflow == 'true' && steps.prepare.outputs.need_docs == 'true'
+        run: |
+          set -euo pipefail
+          started_ms="$(date +%s%3N)"
+          status_json="$(node .github/scripts/i18n-docs.mjs status)"
+          blocked="$(node -e 'process.stdout.write(String(Boolean(JSON.parse(process.argv[1]).blocked)))' "$status_json")"
+          actionable="$(node -e 'process.stdout.write(String(JSON.parse(process.argv[1]).actionableBlocks ?? 0))' "$status_json")"
+          {
+            echo "blocked=$blocked"
+            echo "actionable=$actionable"
+            echo "elapsed_ms=$(( $(date +%s%3N) - started_ms ))"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: 报告等待人工检查
+        if: steps.prepare.outputs.run_workflow == 'true' && steps.prepare.outputs.blocked == 'true'
+        run: |
+          set -euo pipefail
+          echo "::warning title=等待人工检查::待办文本块已全部进入 needs_review；本次不安装依赖、不调用模型、不重复写临时分支。"
+          {
+            echo "### 等待人工检查"
+            echo "- 待办文本块：${{ steps.prepare.outputs.pending_before }}"
+            echo "- 状态：全部已进入 needs_review，自动翻译已停止。"
+            echo "- 本轮没有模型调用、临时分支写入或发布操作。"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 检查模型配置
+        id: config
+        if: steps.prepare.outputs.run_workflow == 'true' && steps.prepare.outputs.need_docs == 'true' && steps.pre_status.outputs.actionable != '0' && steps.pre_status.outputs.blocked != 'true' && inputs.dry_run != true
+        env:
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_API_URL: ${{ secrets.AI_API_URL || vars.AI_API_URL }}
+          AI_MODEL: ${{ vars.AI_MODEL || secrets.AI_MODEL }}
+        run: |
+          set -euo pipefail
+          if [ -z "$AI_API_KEY" ] || [ -z "$AI_API_URL" ] || [ -z "$AI_MODEL" ]; then
+            echo "::error title=需要配置模型::待翻译文本块存在，但 AI_API_KEY、AI_API_URL 或 AI_MODEL 未配置。"
+            exit 1
+          fi
+          echo "configured=true" >> "$GITHUB_OUTPUT"
+
+      - name: 安装 Codex CLI
+        id: model_install
+        if: steps.config.outputs.configured == 'true'
+        run: |
+          set -euo pipefail
+          started_ms="$(date +%s%3N)"
+          npm install -g "@openai/codex@${CODEX_CLI_VERSION}" >/dev/null
+          echo "elapsed_ms=$(( $(date +%s%3N) - started_ms ))" >> "$GITHUB_OUTPUT"
+
+      - name: 按文本块增量翻译
+        id: translate
+        if: steps.config.outputs.configured == 'true'
+        env:
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_API_URL: ${{ secrets.AI_API_URL || vars.AI_API_URL }}
+          AI_MODEL: ${{ vars.AI_MODEL || secrets.AI_MODEL }}
+          BASE_UPSTREAM: ${{ steps.prepare.outputs.base }}
+          TARGET_UPSTREAM: ${{ steps.prepare.outputs.target }}
+          CODEX_HOME: ${{ runner.temp }}/i18n-codex-home
+        run: |
+          set -euo pipefail
+          mkdir -p "$CODEX_HOME" "$RUNNER_TEMP/i18n-empty-workspace"
+          cat > "$CODEX_HOME/config.toml" <<EOF
+          model = "${AI_MODEL}"
+          model_provider = "custom"
+          model_reasoning_effort = "${CODEX_REASONING_EFFORT}"
+          sandbox_mode = "read-only"
+          project_doc_max_bytes = 0
+          model_instructions_file = "$GITHUB_WORKSPACE/.github/codex/i18n-docs.system.md"
+          web_search = "disabled"
+
+          [model_providers.custom]
+          name = "Custom"
+          base_url = "${AI_API_URL}"
+          env_key = "AI_API_KEY"
+          wire_api = "responses"
+
+          [sandbox_workspace_write]
+          network_access = false
+          EOF
+          codex --version
+
+          codex_flags=(
+            --disable shell_tool
+            --disable unified_exec
+            --disable shell_snapshot
+            --disable view_image
+            --disable browser_use
+            --disable browser_use_external
+            --disable browser_use_full_cdp_access
+            --disable in_app_browser
+            --disable computer_use
+            --disable image_generation
+            --disable apps
+            --disable plugins
+            --disable skill_search
+            --disable tool_search_always_defer_mcp_tools
+            --disable tool_suggest
+            --disable workspace_dependencies
+            --disable code_mode_host
+            --disable multi_agent
+            --disable goals
+            --disable default_mode_request_user_input
+          )
+          started_ms="$(date +%s%3N)"
+          model_calls=0
+          invalid_calls=0
+          source_chars=0
+          sent_chars=0
+          selected_files=0
+          selected_blocks=0
+          duplicate_blocks=0
+
+          for index in $(seq 1 "$CODEX_BATCHES"); do
+            now_ms="$(date +%s%3N)"
+            if [ $(( (now_ms - started_ms) / 1000 )) -ge "$RUN_BUDGET_SECONDS" ]; then
+              echo "达到单轮时间预算，保留待办供下一轮继续。"
+              break
+            fi
+            batch="$RUNNER_TEMP/i18n-doc-batch-$index.json"
+            prompt_data="$RUNNER_TEMP/i18n-doc-prompt-data-$index.json"
+            prepare_json="$(node .github/scripts/i18n-docs.mjs prepare \
+              --out "$batch" \
+              --prompt-out "$prompt_data" \
+              --max-files "$QUEUE_BATCH_SIZE" \
+              --max-chars "$DOC_BATCH_MAX_CHARS")"
+            selected="$(node -e 'process.stdout.write(String(JSON.parse(process.argv[1]).selectedBlocks))' "$prepare_json")"
+            if [ "$selected" = "0" ]; then
+              break
+            fi
+            selected_blocks=$((selected_blocks + selected))
+            duplicates="$(node -e 'process.stdout.write(String(JSON.parse(process.argv[1]).duplicateSourceBlocks ?? 0))' "$prepare_json")"
+            duplicate_blocks=$((duplicate_blocks + duplicates))
+            batch_files="$(node -e 'process.stdout.write(String(JSON.parse(process.argv[1]).selectedFiles))' "$prepare_json")"
+            selected_files=$((selected_files + batch_files))
+            batch_source_chars="$(node -e '
+              const fs = require("node:fs");
+              const value = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+              const chars = (value.blocks || []).reduce(
+                (sum, block) => sum + block.sourceParts.join("").length,
+                0,
+              );
+              process.stdout.write(String(chars));
+            ' "$batch")"
+            prompt="$RUNNER_TEMP/i18n-doc-prompt-$index.txt"
+            response="$RUNNER_TEMP/i18n-doc-response-$index.json"
+            events="$RUNNER_TEMP/i18n-codex-$index.jsonl"
+            stderr="$RUNNER_TEMP/i18n-codex-$index.stderr"
+            {
+              cat "$GITHUB_WORKSPACE/.github/codex/i18n-docs.prompt.md"
+              printf '\n\n'
+              cat "$prompt_data"
+            } > "$prompt"
+            batch_sent_chars="$(wc -c < "$prompt")"
+            source_chars=$((source_chars + batch_source_chars))
+            sent_chars=$((sent_chars + batch_sent_chars))
+
+            model_calls=$((model_calls + 1))
+            set +e
+            (
+              cd "$RUNNER_TEMP/i18n-empty-workspace"
+              timeout --signal=TERM --kill-after=30 "$CODEX_BATCH_SECONDS" \
+                codex "${codex_flags[@]}" exec --json --ephemeral \
+                  --skip-git-repo-check --sandbox read-only \
+                  --output-schema "$GITHUB_WORKSPACE/.github/codex/i18n-docs-output.schema.json" \
+                  --output-last-message "$response" - < "$prompt"
+            ) > "$events" 2> "$stderr"
+            codex_status=$?
+            set -e
+
+            if [ "$codex_status" -ne 0 ] || [ ! -s "$response" ]; then
+              reason="codex_call_failed"
+              if [ "$codex_status" -eq 124 ] || [ "$codex_status" -eq 137 ]; then
+                reason="codex_timeout"
+              fi
+              invalid_calls=$((invalid_calls + 1))
+              node .github/scripts/i18n-docs.mjs failure \
+                --batch "$batch" --reason "$reason"
+              status_json="$(node .github/scripts/i18n-docs.mjs status)"
+              no_progress="$(node -e 'process.stdout.write(String(JSON.parse(process.argv[1]).noProgressCalls ?? 0))' "$status_json")"
+              if [ "${no_progress:-0}" -ge 2 ]; then
+                echo "::warning title=无有效进展::连续两次调用没有获得可用译文，停止调用模型并保留待办。"
+                break
+              fi
+              continue
+            fi
+
+            set +e
+            apply_json="$(node .github/scripts/i18n-docs.mjs apply \
+              --response "$response" \
+              --batch "$batch" \
+              --base "$BASE_UPSTREAM" --upstream "$TARGET_UPSTREAM")"
+            apply_status=$?
+            set -e
+            if [ "$apply_status" -ne 0 ]; then
+              invalid_calls=$((invalid_calls + 1))
+              node .github/scripts/i18n-docs.mjs failure \
+                --batch "$batch" --reason "model_output_validation_failed"
+              status_json="$(node .github/scripts/i18n-docs.mjs status)"
+              no_progress="$(node -e 'process.stdout.write(String(JSON.parse(process.argv[1]).noProgressCalls ?? 0))' "$status_json")"
+              if [ "${no_progress:-0}" -ge 2 ]; then
+                echo "::warning title=无有效进展::连续两次调用没有获得可用译文，停止调用模型并保留待办。"
+                break
+              fi
+              continue
+            fi
+            accepted="$(node -e '
+              try {
+                process.stdout.write(String(JSON.parse(process.argv[1]).accepted ?? 0));
+              } catch {
+                process.stdout.write("0");
+              }
+            ' "$apply_json")"
+            if [ "$accepted" = "0" ]; then
+              invalid_calls=$((invalid_calls + 1))
+              status_json="$(node .github/scripts/i18n-docs.mjs status)"
+              no_progress="$(node -e 'process.stdout.write(String(JSON.parse(process.argv[1]).noProgressCalls ?? 0))' "$status_json")"
+              if [ "${no_progress:-0}" -ge 2 ]; then
+                echo "::warning title=无有效进展::连续两次调用没有获得可用译文，停止调用模型并保留待办。"
+                break
+              fi
+              continue
+            fi
+
+            status_json="$(node .github/scripts/i18n-docs.mjs status)"
+            no_progress="$(node -e 'process.stdout.write(String(JSON.parse(process.argv[1]).noProgressCalls ?? 0))' "$status_json")"
+            if [ "${no_progress:-0}" -ge 2 ]; then
+              echo "::warning title=无有效进展::连续两次调用没有获得可用译文，停止调用模型并保留待办。"
+              break
+            fi
+          done
+
+          duration_ms=$(( $(date +%s%3N) - started_ms ))
+          {
+            echo "model_calls=$model_calls"
+            echo "invalid_calls=$invalid_calls"
+            echo "source_chars=$source_chars"
+            echo "selected_files=$selected_files"
+            echo "sent_chars=$sent_chars"
+            echo "selected_blocks=$selected_blocks"
+            echo "duplicate_blocks=$duplicate_blocks"
+            echo "elapsed_ms=$duration_ms"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: 读取剩余待办
+        id: status
+        if: steps.prepare.outputs.run_workflow == 'true'
+        run: |
+          set -euo pipefail
+          status_json="$(node .github/scripts/i18n-docs.mjs status)"
+          echo "$status_json"
+          for key in pendingBlocks pendingFiles needsReview noProgressCalls actionableBlocks blocked; do
+            value="$(node -e 'process.stdout.write(String(JSON.parse(process.argv[1])[process.argv[2]] ?? 0))' "$status_json" "$key")"
+            output_key="$key"
+            if [ "$key" = "pendingBlocks" ]; then output_key="pending"; fi
+            if [ "$key" = "pendingFiles" ]; then output_key="pending_files"; fi
+            if [ "$key" = "needsReview" ]; then output_key="needs_review"; fi
+            if [ "$key" = "noProgressCalls" ]; then output_key="no_progress"; fi
+            if [ "$key" = "actionableBlocks" ]; then output_key="actionable_blocks"; fi
+            echo "$output_key=$value" >> "$GITHUB_OUTPUT"
+          done
+
+      - name: 校验 Markdown 结构与链接目标
+        id: docs_validation
+        if: steps.prepare.outputs.run_workflow == 'true' && steps.prepare.outputs.need_docs == 'true' && steps.status.outputs.pending != '0' && steps.prepare.outputs.blocked != 'true'
+        env:
+          TARGET_UPSTREAM: ${{ steps.prepare.outputs.target }}
+        run: |
+          set -euo pipefail
+          started_ms="$(date +%s%3N)"
+          node .github/scripts/i18n-docs.mjs validate --allow-pending --upstream "$TARGET_UPSTREAM"
+          echo "elapsed_ms=$(( $(date +%s%3N) - started_ms ))" >> "$GITHUB_OUTPUT"
+
+      - name: 判断代码快照是否已完成同一配置验证
+        id: validation_gate
+        if: steps.prepare.outputs.run_workflow == 'true' && steps.status.outputs.pending == '0'
+        env:
+          TARGET_UPSTREAM: ${{ steps.prepare.outputs.target }}
+        run: |
+          set -euo pipefail
+          gate_json="$(node .github/scripts/i18n-docs.mjs validation-key --target "$TARGET_UPSTREAM")"
+          echo "$gate_json"
+          required="$(node -e 'process.stdout.write(String(Boolean(JSON.parse(process.argv[1]).required)))' "$gate_json")"
+          echo "required=$required" >> "$GITHUB_OUTPUT"
+
+      - name: 配置 pnpm
+        if: steps.validation_gate.outputs.required == 'true'
+        uses: pnpm/action-setup@v4
+
+      - name: 对代码快照执行一次完整验证
+        id: full_validation
+        if: steps.validation_gate.outputs.required == 'true'
+        run: |
+          set -euo pipefail
+          started_ms="$(date +%s%3N)"
+          bash .github/scripts/ci-validation.sh install
+          bash .github/scripts/ci-validation.sh full
+          echo "elapsed_ms=$(( $(date +%s%3N) - started_ms ))" >> "$GITHUB_OUTPUT"
+
+      - name: 记录已验证的代码快照
+        if: steps.validation_gate.outputs.required == 'true'
+        env:
+          TARGET_UPSTREAM: ${{ steps.prepare.outputs.target }}
+        run: node .github/scripts/i18n-docs.mjs mark-validation --target "$TARGET_UPSTREAM"
+
+      - name: 最终文档质量门禁
+        id: final_validation
+        if: steps.prepare.outputs.run_workflow == 'true' && steps.prepare.outputs.need_docs == 'true' && steps.status.outputs.pending == '0'
+        env:
+          TARGET_UPSTREAM: ${{ steps.prepare.outputs.target }}
+        run: |
+          set -euo pipefail
+          started_ms="$(date +%s%3N)"
+          node .github/scripts/i18n-docs.mjs validate --upstream "$TARGET_UPSTREAM"
+          echo "elapsed_ms=$(( $(date +%s%3N) - started_ms ))" >> "$GITHUB_OUTPUT"
+
+      - name: 保存可续跑进度到临时分支
+        id: persist
+        if: steps.prepare.outputs.run_workflow == 'true' && steps.status.outputs.pending != '0' && steps.prepare.outputs.blocked != 'true' && inputs.dry_run != true
+        env:
+          TARGET_UPSTREAM: ${{ steps.prepare.outputs.target }}
+          ORIGINAL_MAIN: ${{ steps.prepare.outputs.original_main }}
+          TEMP_SHA: ${{ steps.prepare.outputs.temp_sha }}
+          NO_PROGRESS: ${{ steps.status.outputs.no_progress }}
+          BLOCKED: ${{ steps.status.outputs.blocked }}
+        run: |
+          set -euo pipefail
+          node .github/scripts/i18n-docs.mjs rebind \
+            --source-main "$ORIGINAL_MAIN" --upstream "$TARGET_UPSTREAM" >/dev/null
+          git add -A
+          tree="$(git write-tree)"
+          progress="$(git commit-tree "$tree" -p "$TARGET_UPSTREAM" \
+            -m "chore(i18n): 保存待续翻译进度")"
+          git push --force-with-lease="refs/heads/automation/i18n-work:${TEMP_SHA}" \
+            origin "$progress:refs/heads/automation/i18n-work"
+          echo "progress_sha=$progress" >> "$GITHUB_OUTPUT"
+          echo "待办仍有 ${{ steps.status.outputs.pending }} 块；已保存到临时分支，不改动 main。"
+          if [ "${BLOCKED:-false}" = "true" ]; then
+            echo "::error title=需要人工检查::待翻译文本块已全部进入 needs_review，已保存进度并停止自动重试。"
+            exit 1
+          fi
+          if [ "${NO_PROGRESS:-0}" -ge 2 ]; then
+            echo "::error title=翻译已停止::连续无有效进展，进度已保存，拒绝宣告完成。"
+            exit 1
+          fi
+
+      - name: 在轮次预算内安排下一轮
+        if: steps.prepare.outputs.run_workflow == 'true' && steps.status.outputs.pending != '0' && steps.status.outputs.blocked != 'true' && inputs.dry_run != true && steps.status.outputs.no_progress < '2'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          next_round=$((ROUND + 1))
+          if [ "$next_round" -gt "$MAX_LOCALIZE_ROUNDS" ]; then
+            echo "::error title=轮次预算耗尽::仍有 ${{ steps.status.outputs.pending }} 个待办文本块，不能报告全部完成。"
+            exit 1
+          fi
+          gh workflow run localize-zh.yml --repo "$GITHUB_REPOSITORY" --ref main \
+            -f force_run=true -f round="$next_round"
+
+      - name: 发布单提交快照并校验并发安全
+        id: publish
+        if: steps.prepare.outputs.run_workflow == 'true' && steps.status.outputs.pending == '0' && inputs.dry_run != true
+        env:
+          TARGET_UPSTREAM: ${{ steps.prepare.outputs.target }}
+          ORIGINAL_MAIN: ${{ steps.prepare.outputs.original_main }}
+        run: |
+          set -euo pipefail
+          started_ms="$(date +%s%3N)"
+          git add -A
+          tree="$(git write-tree)"
+          main_tree="$(git rev-parse "$ORIGINAL_MAIN^{tree}")"
+          if [ "$tree" = "$main_tree" ]; then
+            echo "内容未变化，不创建重复提交。"
+            {
+              echo "published=false"
+              echo "elapsed_ms=$(( $(date +%s%3N) - started_ms ))"
+            } >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          snapshot="$(git commit-tree "$tree" -p "$TARGET_UPSTREAM" \
+            -m "chore(i18n): 同步上游并汉化（单提交快照）")"
+          count="$(git rev-list --count "$snapshot" "^$TARGET_UPSTREAM")"
+          if [ "$count" != "1" ]; then
+            echo "::error title=提交关系错误::快照相对上游有 $count 个提交，必须恰好 1 个。"
+            exit 1
+          fi
+          git fetch --no-tags origin main
+          current_remote="$(git rev-parse refs/remotes/origin/main)"
+          if [ "$current_remote" != "$ORIGINAL_MAIN" ]; then
+            echo "::error title=检测到并发提交::main 已从 $ORIGINAL_MAIN 变为 $current_remote，拒绝覆盖。"
+            exit 75
+          fi
+          git push --force-with-lease="refs/heads/main:${ORIGINAL_MAIN}" \
+            origin "$snapshot:refs/heads/main"
+          {
+            echo "published=true"
+            echo "snapshot_sha=$snapshot"
+            echo "elapsed_ms=$(( $(date +%s%3N) - started_ms ))"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: 清理临时分支
+        if: steps.publish.outputs.published == 'true'
+        env:
+          EXPECTED: ${{ steps.persist.outputs.progress_sha || steps.prepare.outputs.temp_sha }}
+        run: |
+          set -euo pipefail
+          if [ -n "$EXPECTED" ]; then
+            git push --force-with-lease="refs/heads/automation/i18n-work:${EXPECTED}" \
+              origin ":refs/heads/automation/i18n-work" || true
+          fi
+
+      - name: 仅在代码/镜像输入变化时触发 GHCR
+        id: ghcr_trigger
+        if: steps.publish.outputs.published == 'true' && steps.prepare.outputs.code_changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SNAPSHOT_SHA: ${{ steps.publish.outputs.snapshot_sha }}
+        run: |
+          gh workflow run publish-ghcr.yml --repo "$GITHUB_REPOSITORY" --ref main \
+            -f expected_revision="$SNAPSHOT_SHA"
+
+      - name: 记录本次运行指标
+        id: metrics
+        if: always() && steps.prepare.outputs.run_workflow != ''
+        env:
+          RUN_WORKFLOW: ${{ steps.prepare.outputs.run_workflow }}
+          CODE_CHANGED: ${{ steps.prepare.outputs.code_changed || 'false' }}
+          STARTED_MS: ${{ steps.prepare.outputs.run_started_ms }}
+          PENDING_BEFORE: ${{ steps.prepare.outputs.pending_before || '0' }}
+          PENDING_AFTER: ${{ steps.status.outputs.pending || 'unknown' }}
+          CHANGED_DOCS: ${{ steps.merge.outputs.changed_docs || '0' }}
+          SOURCE_CHARS: ${{ steps.merge.outputs.source_chars || '0' }}
+          CACHE_HITS: ${{ steps.merge.outputs.cache_hits || '0' }}
+          CACHE_ELIGIBLE: ${{ steps.merge.outputs.cache_eligible || '0' }}
+          MODEL_CALLS: ${{ steps.translate.outputs.model_calls || '0' }}
+          INVALID_CALLS: ${{ steps.translate.outputs.invalid_calls || '0' }}
+          SELECTED_FILES: ${{ steps.translate.outputs.selected_files || '0' }}
+          SELECTED_BLOCKS: ${{ steps.translate.outputs.selected_blocks || '0' }}
+          DUPLICATE_BLOCKS: ${{ steps.translate.outputs.duplicate_blocks || '0' }}
+          SELECTED_SOURCE_CHARS: ${{ steps.translate.outputs.source_chars || '0' }}
+          SENT_CHARS: ${{ steps.translate.outputs.sent_chars || '0' }}
+          ELAPSED_MS: ${{ steps.translate.outputs.elapsed_ms || '0' }}
+          GHCR_TRIGGERED: ${{ steps.ghcr_trigger.outcome || '' }}
+          PREPARE_MS: ${{ steps.prepare.outputs.prepare_ms || '0' }}
+          REMARK_INSTALL_MS: ${{ steps.remark_install.outputs.elapsed_ms || '0' }}
+          MERGE_MS: ${{ steps.merge.outputs.elapsed_ms || '0' }}
+          SYNC_MS: ${{ steps.sync.outputs.elapsed_ms || '0' }}
+          MODEL_INSTALL_MS: ${{ steps.model_install.outputs.elapsed_ms || '0' }}
+          DOCS_VALIDATION_MS: ${{ steps.docs_validation.outputs.elapsed_ms || '0' }}
+          FULL_VALIDATION_MS: ${{ steps.full_validation.outputs.elapsed_ms || '0' }}
+          FINAL_VALIDATION_MS: ${{ steps.final_validation.outputs.elapsed_ms || '0' }}
+          PUBLISH_MS: ${{ steps.publish.outputs.elapsed_ms || '0' }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          event_files=("$RUNNER_TEMP"/i18n-codex-*.jsonl)
+          metrics_file="$RUNNER_TEMP/i18n-metrics.jsonl"
+          now_ms="$(date +%s%3N)"
+          action_ms=$((now_ms - STARTED_MS))
+          pending_after="$PENDING_AFTER"
+          if [ -z "$pending_after" ] || [ "$pending_after" = "unknown" ]; then
+            pending_after="$PENDING_BEFORE"
+          fi
+
+          metrics_args=(
+            --append "$metrics_file"
+            --label "area=docs cfg=blocks-${DOC_BATCH_MAX_CHARS}"
+            --run-id "${GITHUB_RUN_ID:-local}"
+            --files "$SELECTED_FILES"
+            --changed "$CHANGED_DOCS"
+            --source-chars "$SOURCE_CHARS"
+            --selected-source-chars "$SELECTED_SOURCE_CHARS"
+            --sent-chars "$SENT_CHARS"
+            --model-calls "$MODEL_CALLS"
+            --invalid-calls "$INVALID_CALLS"
+            --elapsed-ms "$ELAPSED_MS"
+            --action-compute-ms "$action_ms"
+            --stage-ms "prepare=$PREPARE_MS"
+            --stage-ms "remark_install=$REMARK_INSTALL_MS"
+            --stage-ms "merge=$MERGE_MS"
+            --stage-ms "sync=$SYNC_MS"
+            --stage-ms "model_install=$MODEL_INSTALL_MS"
+            --stage-ms "translate=$ELAPSED_MS"
+            --stage-ms "docs_validation=$DOCS_VALIDATION_MS"
+            --stage-ms "full_validation=$FULL_VALIDATION_MS"
+            --stage-ms "final_validation=$FINAL_VALIDATION_MS"
+            --stage-ms "publish=$PUBLISH_MS"
+            --selected-blocks "$SELECTED_BLOCKS"
+            --duplicate-blocks "$DUPLICATE_BLOCKS"
+            --cache-hits "$CACHE_HITS"
+            --cache-eligible "$CACHE_ELIGIBLE"
+            --pending-before "$PENDING_BEFORE"
+            --pending-after "$pending_after"
+          )
+          if [ "$GHCR_TRIGGERED" != "success" ] \
+            && [ "$GHCR_TRIGGERED" != "failure" ]; then
+            metrics_args+=(--image-skipped true)
+          fi
+          node .github/scripts/i18n-token-metrics.mjs \
+            "${metrics_args[@]}" "${event_files[@]}"
+          echo "written=true" >> "$GITHUB_OUTPUT"
+          {
+            echo
+            echo "## Token 与效率指标"
+            echo '```json'
+            tail -n 1 "$metrics_file"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 上传 Token 与效率指标
+        if: always() && steps.metrics.outputs.written == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: i18n-metrics-${{ github.run_id }}
+          path: ${{ runner.temp }}/i18n-metrics.jsonl
+          retention-days: 30
+
+      - name: 写入运行摘要
+        if: always()
+        env:
+          RUN_WORKFLOW: ${{ steps.prepare.outputs.run_workflow || 'false' }}
+          CODE_CHANGED: ${{ steps.prepare.outputs.code_changed || 'false' }}
+          DOCS_CHANGED: ${{ steps.prepare.outputs.docs_changed || 'false' }}
+          PENDING: ${{ steps.status.outputs.pending || 'unknown' }}
+          MODEL_CALLS: ${{ steps.translate.outputs.model_calls || '0' }}
+          INVALID_CALLS: ${{ steps.translate.outputs.invalid_calls || '0' }}
+          SOURCE_CHARS: ${{ steps.translate.outputs.source_chars || '0' }}
+          SENT_CHARS: ${{ steps.translate.outputs.sent_chars || '0' }}
+          SNAPSHOT: ${{ steps.publish.outputs.snapshot_sha || '' }}
+        run: |
+          {
+            echo "## 汉化流水线结果"
+            echo "- 执行流水线：$RUN_WORKFLOW"
+            echo "- 代码变化：$CODE_CHANGED；文档变化：$DOCS_CHANGED"
+            echo "- 待办文本块：$PENDING"
+            echo "- 模型调用：$MODEL_CALLS；无效调用：$INVALID_CALLS"
+            echo "- 原文字符：$SOURCE_CHARS；发送字符：$SENT_CHARS"
+            if [ -n "$SNAPSHOT" ]; then echo "- 发布提交：$SNAPSHOT"; fi
+            if [ "$PENDING" != "0" ] && [ "$PENDING" != "unknown" ]; then
+              echo "- 结论：仍有待办，流水线未宣告全部完成。"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

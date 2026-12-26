@@ -1,20 +1,18 @@
-# Recover group item normalization
+# 恢复组项规范化
 
-The original SQL used `\v`, which PostgreSQL 15 interprets as the literal letter
-`v`. The corrected SQL uses the portable octal escape `\013` for vertical tab.
+原始的 SQL 使用了`\v`，PostgreSQL 15 将其解释为字面字母`v`。修正后的 SQL 使用可移植的八进制转义`\013`来表示垂直制表符。
 
-Changing this file does not rerun a completed migration or clear a recorded
-failure. Use this procedure for an affected database, including databases where
-the original migration completed successfully.
+修改此文件不会重新运行已完成的迁移，也不会清除已记录
+的失败。对受影响的数据库使用此步骤，包括原始迁移
+已成功完成的数据库。
 
-Run from `apps/web` with `DIRECT_URL` set to a writable, direct connection to the
-affected database. Ensure Prisma's configured migration URL points to the same
-database; preview URL variables take precedence over `DIRECT_URL`.
+从`apps/web`运行，并将`DIRECT_URL`设为可写的直连连接，指向
+受影响的数据库。确保 Prisma 配置的迁移 URL 指向同一
+数据库；预览 URL 变量优先于`DIRECT_URL`。
 
-1. Check migration history with `pnpm exec prisma migrate status`.
-2. Apply the corrected SQL atomically. The lock prevents concurrent pattern
-   writes between deduplication and normalization; a lock timeout leaves the
-   database unchanged and allows a later retry.
+1. 使用`pnpm exec prisma migrate status`检查迁移历史。
+2. 以原子方式应用修正后的 SQL。该锁可防止在去重和规范化之间发生并发的模式
+写入；锁超时会保持数据库不变，并允许稍后重试。
 
    ```sh
    (
@@ -27,20 +25,19 @@ database; preview URL variables take precedence over `DIRECT_URL`.
    )
    ```
 
-3. **Only if the SQL succeeds and Prisma recorded this migration as failed**, mark
-   it applied:
+3. **仅当 SQL succeeds 为 true，且 Prisma 将此次迁移记录为失败时**，将其
+标记为已应用：
 
    ```sh
    pnpm exec prisma migrate resolve --applied 20260728170000_normalize_group_item_values
    ```
 
-   Skip this step if the migration was already successfully applied.
-4. Run `pnpm exec prisma migrate status` again, then deploy normally to apply any
-   pending migrations.
+   如果该迁移已成功应用，请跳过此步骤。
+4. 再次运行`pnpm exec prisma migrate status`，然后正常部署以应用任何
+待处理的迁移。
 
-The corrected SQL is safe to rerun: it trims whitespace, removes empty values,
-and deduplicates normalized patterns using the migration's ownership and recency
-priorities. It cannot reconstruct letters stripped or records deleted by an
-already-successful run of the original SQL. Recover those from a backup if needed;
-do not guess original values. Do not delete migration history or mark a failed
-migration applied before its SQL completes successfully.
+修正后的 SQL 可以安全地重复运行：它会修剪空白、移除空值，
+并按照该迁移的所有权与最近性优先级，对规范化后的 patterns 去重。
+它无法重建原始 SQL 已成功运行所剥离的字母或删除的记录。如有需要，请从备份恢复这些内容；
+不要猜测原始值。不要在 SQL 成功完成之前删除迁移历史，或将失败的
+迁移标记为已应用。
