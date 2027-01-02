@@ -3,7 +3,7 @@ title: 'Contributing'
 description: 'Set up Inbox Zero for local development'
 ---
 
-This guide is for developers who want to run Inbox Zero locally and contribute to the project.
+本指南面向希望在本地运行 Inbox Zero 并为项目做贡献的开发者。
 
 <iframe
   width="560"
@@ -16,59 +16,59 @@ This guide is for developers who want to run Inbox Zero locally and contribute t
   style={{ width: '100%', borderRadius: '0.5rem' }}
 ></iframe>
 
-## Prerequisites
+## 前置条件
 
 - [Node.js](https://nodejs.org/) >= 24.0.0
 - [pnpm](https://pnpm.io/) >= 10.0.0
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (for Postgres and Redis)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/)（用于 Postgres 和 Redis）
 
-## Local Development Setup
+## 本地开发设置
 
-### Option A: Devcontainer
+### 方式 A：Devcontainer
 
-The fastest way to get started is using [devcontainers](https://containers.dev/), supported by VS Code ([Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)) and JetBrains IDEs:
+最快的上手方式是使用 [devcontainers](https://containers.dev/)，它受 VS Code（[Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)）和 JetBrains IDE 支持：
 
-1. Open the project and select "Reopen in Container" when prompted
-2. Wait for the container to build and `postCreateCommand` to complete
-3. Configure at least one OAuth provider in `apps/web/.env` (see [Setup Guides](/hosting/setup-guides))
-4. Run `pnpm dev`
+1. 打开项目，并在提示时选择 "Reopen in Container"
+2. 等待容器构建完成以及 `postCreateCommand` 执行完毕
+3. 在 `apps/web/.env` 中配置至少一个 OAuth 服务商（参见 [设置指南](/hosting/setup-guides)）
+4. 运行 `pnpm dev`
 
-### Option B: Manual Setup
+### 方式 B：手动设置
 
-1. **Start PostgreSQL and Redis:**
+1. **启动 PostgreSQL 和 Redis：**
    ```bash
    docker compose -f docker-compose.dev.yml up -d
    ```
 
-2. **Install dependencies:**
+2. **安装依赖：**
    ```bash
    pnpm install
    ```
 
-3. **Optional: start the local Google emulator** if you want to develop against emulated Google OAuth/Gmail instead of real credentials:
+3. **可选：启动本地 Google 模拟器**，如果你想使用模拟的 Google OAuth/Gmail 而不是真实凭据进行开发：
    ```bash
    docker compose -f docker-compose.dev.yml --profile google-emulator up -d
    ```
 
-4. **Optional: start the local Microsoft emulator** if you want to develop against emulated Microsoft OAuth/Graph instead of real credentials:
+4. **可选：启动本地 Microsoft 模拟器**，如果你想使用模拟的 Microsoft OAuth/Graph 而不是真实凭据进行开发：
    ```bash
    docker compose -f docker-compose.dev.yml --profile microsoft-emulator up -d
    ```
 
-5. **Set up environment variables** using one of these methods:
+5. **设置环境变量**，使用以下方法之一：
 
-   **Interactive CLI** (recommended) - guides you through each step and auto-generates secrets:
+   **交互式 CLI**（推荐）- 逐步引导你完成每个步骤并自动生成密钥：
    ```bash
    pnpm run setup
    ```
 
-   **Manual** - copy the example file and edit it yourself:
+   **手动**- 复制示例文件并自行编辑：
    ```bash
    cp apps/web/.env.example apps/web/.env
    # Generate secrets with: openssl rand -hex 32
    ```
 
-   To use the local Google emulator, set these values in `apps/web/.env`:
+   要使用本地 Google 模拟器，请在`apps/web/.env`中设置这些值：
 
    ```bash
    GOOGLE_BASE_URL=http://localhost:4002
@@ -76,7 +76,7 @@ The fastest way to get started is using [devcontainers](https://containers.dev/)
    GOOGLE_CLIENT_SECRET=emulate-google-secret
    ```
 
-   To use the local Microsoft emulator, set these values in `apps/web/.env`:
+   要使用本地 Microsoft 模拟器，请在`apps/web/.env`中设置这些值：
 
    ```bash
    MICROSOFT_BASE_URL=http://localhost:4003
@@ -84,91 +84,91 @@ The fastest way to get started is using [devcontainers](https://containers.dev/)
    MICROSOFT_CLIENT_SECRET=emulate-microsoft-secret
    ```
 
-6. **Run database migrations:**
+6. **运行数据库迁移：**
    ```bash
    cd apps/web
    pnpm prisma migrate dev
    ```
 
-7. **Start the development server:**
+7. **启动开发服务器：**
    ```bash
    pnpm dev
    ```
 
-The app will be available at [http://localhost:3000](http://localhost:3000).
+应用将在以下地址提供：[http://localhost:3000](http://localhost:3000)。
 
-## Configuration
+## 配置
 
-You'll need to configure at least one OAuth provider and an AI provider. The setup CLI handles this interactively, but for manual configuration see the [Setup Guides](/hosting/setup-guides):
+你需要至少配置一个 OAuth provider 和一个 AI provider。安装程序 CLI 会以交互方式处理这些配置，但手动配置请参阅[设置指南](/hosting/setup-guides)：
 
 - [Google OAuth](/hosting/google-oauth)
 - [Google PubSub](/hosting/google-pubsub)
 - [Microsoft OAuth](/hosting/microsoft-oauth)
 - [LLM](/hosting/llm-setup)
 
-## Parallel Branch Development
+## 并行分支开发
 
-If you regularly work in multiple Git worktrees or branch-specific local copies, use the dev setup helper instead of reusing a single shared app/database setup.
+如果你经常在多个 Git worktree 或特定分支的本地副本中工作，请使用开发环境设置辅助工具，而不要重复使用同一个共享的 app/database 设置。
 
-### Why this helps
+### 为什么这样做有帮助
 
-- Each branch gets its own local Postgres database, so schema changes on one branch do not break another branch.
-- The helper picks a branch-specific app port, which makes it easier to run multiple local copies at once.
-- It can start local Postgres and Redis automatically when they are not already running.
-- It wires emulator-based Google and Microsoft auth for local development, which is useful when you do not want to depend on real OAuth callbacks during day-to-day work.
+- 每个分支都有各自的本地 Postgres 数据库，因此一个分支上的架构更改不会破坏另一个分支。
+- 该辅助工具会选择一个特定于分支的应用端口，从而更容易同时运行多个本地副本。
+- 当本地 Postgres 和 Redis 尚未运行时，它可以自动启动它们。
+- 它为本地开发接入基于模拟器的 Google 和 Microsoft 身份验证，这在日常工作中不想依赖真实 OAuth 回调时非常有用。
 
-### Shared env files
+### 共享环境文件
 
-The helper expects shared local env files in `~/.config/inbox-zero` and symlinks them into `apps/web`:
+该辅助工具要求在`~/.config/inbox-zero`中提供共享的本地环境文件，并将它们符号链接到`apps/web`：
 
 - `~/.config/inbox-zero/.env.local`
 - `~/.config/inbox-zero/.env.test`
 - `~/.config/inbox-zero/.env.e2e`
 
-This keeps secrets in one place while still letting each branch use its own derived runtime values, such as database name and local port.
+这样既能把密钥集中保存在一处，又能让每个分支使用各自派生的运行时值，例如数据库名称和本地端口。
 
-### Common commands
+### 常用命令
 
-Initialize the current branch for local development:
+为当前分支初始化本地开发环境：
 
 ```bash
 pnpm dev-setup init
 ```
 
-Start the current branch with the saved local settings:
+使用已保存的本地设置启动当前分支：
 
 ```bash
 pnpm dev-setup dev
 ```
 
-Start with a fresh empty database instead of cloning from the main local database:
+从一个全新的空数据库启动，而不是从主本地数据库克隆：
 
 ```bash
 pnpm dev-setup init --db empty
 ```
 
-Run against Conductor's assigned port:
+使用 Conductor 分配的端口运行：
 
 ```bash
 pnpm dev-setup dev --url conductor
 ```
 
-Drop the branch-local database and remove cached state when you are done:
+完成后，删除分支本地数据库并移除缓存状态：
 
 ```bash
 pnpm dev-setup clean
 ```
 
-### Recommended usage
+### 推荐用法
 
-- Use `clone-main` mode when you want realistic local data and faster setup.
-- Use `empty` mode when you are working on schema changes or want a clean migration path.
-- Use emulator auth for most local development.
-- Reserve real OAuth flows for cases where you specifically need to test real provider behavior.
+- 当你想要逼真的本地数据并更快完成设置时，使用`clone-main`模式。
+- 当你在处理架构更改或需要清晰的迁移路径时，使用`empty`模式。
+- 大多数本地开发使用模拟器身份验证。
+- 仅在确实需要测试真实 provider 行为时，才使用真实 OAuth 流程。
 
-## Local Production Build
+## 本地生产构建
 
-To test a production build locally:
+要在本地测试生产构建：
 
 ```bash
 # Without Docker
@@ -179,10 +179,10 @@ pnpm --filter inbox-zero-ai start
 NEXT_PUBLIC_BASE_URL=http://localhost:3000 docker compose --profile all up --build
 ```
 
-## Finding Your Way Around
+## 了解代码库结构
 
 To understand the codebase, we recommend connecting the repo to an AI coding tool like [Claude Code](https://claude.ai/claude-code) or [Cursor](https://cursor.com/) and asking questions directly. Treat the code, schemas, and tests as the source of truth for how features work.
 
-For troubleshooting common issues (rate limiting, OAuth errors, etc.), see the [Troubleshooting](/hosting/troubleshooting) page.
+如需排查常见问题（速率限制、OAuth 错误等），请参阅[故障排除](/hosting/troubleshooting)页面。
 
-View open tasks in [GitHub Issues](https://github.com/elie222/inbox-zero/issues) and join the [Discord](https://www.getinboxzero.com/discord) to discuss what's being worked on.
+在[GitHub Issues](https://github.com/elie222/inbox-zero/issues)中查看开放任务，并加入[Discord](https://www.getinboxzero.com/discord)讨论正在进行的工作。

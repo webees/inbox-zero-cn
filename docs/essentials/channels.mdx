@@ -39,71 +39,71 @@ The **Channels** page is the central place to connect chat apps and route Inbox 
   </Tab>
 </Tabs>
 
-## Connect a channel
+## 连接渠道
 
-1. Open **Channels** in the left sidebar.
-2. Find **Slack**, **Microsoft Teams**, or **Telegram** and select **Connect**.
-3. Complete the provider-specific flow:
-   - **Slack:** approve the Slack OAuth request and return to Inbox Zero.
-   - **Teams:** send the generated `connect <code>` command in a personal chat with the Inbox Zero bot.
-   - **Telegram:** copy the generated `/connect` command and send it in a direct message to the Inbox Zero bot.
-4. Confirm that the provider displays a **Connected** badge.
+1. 打开左侧边栏中的**渠道**。
+2. 找到**Slack**、**Microsoft Teams**或**Telegram**，然后选择**连接**。
+3. 完成对应服务的流程：
+   - **Slack：** 批准 Slack OAuth 请求并返回 Inbox Zero。
+   - **Teams：** 在与 Inbox Zero 机器人的私聊中发送生成的 `connect <code>` 命令。
+   - **Telegram：** 复制生成的 `/connect` 命令，并在发给 Inbox Zero 机器人的私信中发送。
+4. 确认该服务显示**已连接**徽标。
 
-## Use the Microsoft Teams bot
+## 使用 Microsoft Teams 机器人
 
-In the personal chat, type `help` for commands or `connect` for setup instructions. Try `summary` to see what needs attention or `draftreply` to prepare a reply for review. Use `switch` to see linked accounts and `switch 2` to select the second one. Switching mailboxes starts a fresh assistant conversation. Earlier messages remain visible in Teams.
+在私聊中输入 `help` 查看命令，或输入 `connect` 查看设置说明。使用 `summary` 查看需要关注的内容，或使用 `draftreply` 准备一封待审核的回复。使用 `switch` 查看已关联的 accounts，使用 `switch 2` 选择第二个。切换邮箱会开启新的助手对话，之前的消息仍会保留在 Teams 中。
 
-Type `disconnect`, then `disconnect confirm` to unlink **all your Inbox Zero accounts in this Teams organization** and stop their notifications. You stay signed in to Microsoft Teams. To unlink just one account, use **Disconnect** on that account’s **Channels** page. To reconnect, generate a fresh command there.
+输入 `disconnect`，再输入 `disconnect confirm`，即可取消关联**此 Teams 组织中所有 Inbox Zero accounts** 并停止它们的通知。你仍保持登录 Microsoft Teams。如只需取消关联一个账号，请在该账号的**渠道**页面使用**断开连接**。要重新连接，请在该页面生成新的命令。
 
-## Route rule notifications
+## 配置规则通知
 
-Under a connected provider, **Rule notifications** lists your enabled assistant rules. Turn on the rules that should post to that provider.
+在已连接的渠道下，**规则通知**列出了你已启用的助手规则。打开应推送到该渠道的规则。
 
-For Slack, choose a destination in the **Rule notifications** header before turning on any rules. Otherwise, Inbox Zero shows "Please select a target channel before enabling notifications."
+对于 Slack，在开启任何规则前，需要先在**规则通知**标题处选择目标频道。否则，Inbox Zero 会显示“启用通知前请先选择目标频道。”
 
-For each enabled rule, choose one of two modes from its menu:
+对于每条已启用的规则，请从其菜单中选择两种模式之一：
 
-- **Notify only** posts a notification when the rule matches.
-- **Draft reply in chat** includes a generated draft for review.
+- **仅通知**会在规则匹配时发布通知
+- **在聊天中发送草稿回复**会包含一封待审核的生成草稿
 
-Slack lets you choose a direct message or a private Slack channel as the destination. Teams and Telegram deliver to your direct message with the bot.
+Slack 允许您选择私信或私有 Slack 频道作为目标。Teams 和 Telegram 会通过机器人向您的私信发送消息。
 
-### Provider differences
+### 服务商差异
 
-- **Slack** supports the richest interactive cards, including draft review and quick actions such as send, edit, archive, or mark as read.
-- **Teams**: Draft editing and sending are not available yet. Review or send the draft in Inbox Zero. Other quick actions are view-only.
-- **Telegram** can send a prepared draft from Telegram, but draft editing is not available there. Other quick actions such as archive and mark read are currently Slack-only.
+- **Slack** 支持最丰富的交互式卡片，包括草稿审核以及发送、编辑、归档或标记已读等快捷操作
+- **Teams**：目前还无法编辑和发送草稿。请在 Inbox Zero 中审核或发送草稿。其他快捷操作仅支持查看
+- **Telegram** 可以从 Telegram 发送准备好的草稿，但无法在那里编辑草稿。归档和标记已读等其他快捷操作目前仅适用于 Slack
 
-## Route feature updates
+## 路由功能更新
 
-Each connected provider can also show toggles for:
+每个已连接的 provider 还可以显示以下功能的开关：
 
-- **Meeting briefs**: a summary before meetings.
-- **Follow-up reminders**: nudges for messages awaiting a reply.
-- **Digests**: your scheduled newsletter digest. Digests require the **Plus plan or higher**.
-- **Document filing alerts**: updates when attachments are filed.
-- **Scheduled check-ins**: proactive assistant updates.
+- **会议简报**：在会议前提供摘要
+- **跟进提醒**：提醒等待回复的消息
+- **摘要**: 按计划接收的简报摘要。摘要功能需要**Plus 方案或更高级别的方案**。
+- **文档归档提醒**：附件归档时提供更新
+- **定时检查**：主动发送的助手更新
 
-Configure the underlying feature using the settings button or linked feature page. For Slack, choose the target destination before enabling delivery.
+使用设置按钮或链接的功能页面配置底层功能。对于 Slack，在启用推送前请先选择目标位置。
 
-## Chat with the assistant
+## 与助手聊天
 
-You can direct-message the Inbox Zero bot in a connected provider. Slack also supports @mentions in channels where the bot is present. The assistant can use your connected email and calendar context.
+你可以在已连接的 provider 中直接给 Inbox Zero 机器人发消息。Slack 还支持在机器人所在的频道中使用 @提及。助手可以使用你已连接的邮箱和日历上下文。
 
-## Disconnect a provider
+## 断开 provider
 
-Open the provider menu on **Channels** and select **Disconnect**. This stops delivery and removes that channel connection. It does not delete the underlying assistant rules, meeting-brief settings, digest schedule, or follow-up configuration.
+在**渠道**页面打开 provider 菜单并选择**断开连接**。这会停止推送并移除该渠道连接，但不会删除底层助手规则、会议简报设置、邮件摘要计划或跟进配置。
 
-## Troubleshooting
+## 故障排查
 
-### Teams or Telegram will not link
+### Teams 或 Telegram 无法关联
 
-Generate a new command from **Channels** and send it to the bot in a direct message within 10 minutes.
+在**渠道**页面生成新命令，并在 10 分钟内通过私信发送给机器人。
 
-### A Slack destination is unavailable
+### Slack 目标位置不可用
 
-Reconnect Slack if requested. Confirm that you still have access to the destination and that the Inbox Zero app is present in a private channel before selecting it.
+如被要求，请重新连接 Slack。选择前，请确认你仍有权访问该目标位置，并且 Inbox Zero 应用已存在于该私密频道中。
 
-### Notifications are missing
+### 缺少通知
 
-Check all three layers: the provider is connected, the individual rule or feature is enabled for that provider, and the feature itself is enabled. Also confirm the selected Slack destination or linked direct message still exists.
+请检查全部三个层级：provider 已连接、该 provider 已启用对应的规则或功能，以及功能本身已启用。另请确认所选 Slack 目标位置或关联的私信仍然存在。

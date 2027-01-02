@@ -1,107 +1,88 @@
-# Browser selection comparison
+# 浏览器选择对比
 
-## Latest main integration
+## 最新 main 集成
 
-Re-measured after incorporating main at `d7d998df4`, which added a mail-theme
-spec. Both selectors analyze this same updated tree, and the new theme spec has
-its feature coverage declared.
+在合并`d7d998df4`的 main 后重新测量，其中添加了一个邮件主题测试。两个选择器都分析这棵相同的更新后代码树，并且新主题测试已声明其功能覆盖范围。
 
-| Isolated change | Before: spec jobs | After: spec jobs |
+| 独立变更 | 之前：测试作业 | 之后：测试作业 |
 | --- | ---: | ---: |
-| Split tabs, nested split picker, sender profile, sender-profile hook, or label picker (each measured separately) | 17 | 1 |
-| Sidebar | 17 | 2 |
-| Split tabs and sender profile together | 17 | 2 |
-| Mail shell | 17 | 17 |
-| Shared button or lockfile (each measured separately) | 38 | 38 |
+| 拆分标签页、嵌套拆分选择器、发件人资料、发件人资料 hook 或标签选择器（分别测量） | 17 | 1 |
+| 侧边栏 | 17 | 2 |
+| 拆分标签页和发件人资料同时更改 | 17 | 2 |
+| 邮件外壳 | 17 | 17 |
+| 共享按钮或 lockfile（分别测量） | 38 | 38 |
 
-The single-feature examples now request 94.1% fewer jobs. Fresh elapsed CI
-measurements for normal feature PRs are still needed; the historical durations
-below do not include the newly added theme spec.
+单功能示例现在请求的任务减少了 94.1%。正常功能 PR 的 CI
+实际耗时测量仍有待完成；下方的历史时长不包含新增的主题规格。
 
-## Original measurement with historical durations
+## 使用历史时长的原始测量
 
-Measured on the source tree at `0a8a54d7d` (2026-09-07), comparing its original
-selector with feature coverage declarations. Both selectors received the same
-changed-file scenarios and the same application source tree. The first table
-measures isolated component or hook edits (except the explicitly combined row);
-the replay table below uses complete PR file lists. No tests or screenshot
-checkpoints were removed.
+在`0a8a54d7d`的源代码树上测量（2026-09-07），将其原始
+选择器与功能覆盖声明进行比较。两个选择器使用相同的变更文件场景和相同的应用源代码树。第一个表格测量单个组件或 hook 修改（明确合并的行除外）；
+下方的回放表使用完整的 PR 文件列表。没有移除任何测试或 screenshot
+检查点。
 
-| Change | Before: spec jobs | After: spec jobs | Fewer jobs | Historical runner-minutes: before → after |
+| 变更 | 之前：测试作业 | 之后：测试作业 | 减少的任务数 | 历史运行器分钟数：之前 → 之后 |
 | --- | ---: | ---: | ---: | ---: |
-| Split tabs | 16 | 1 | 93.8% | 61.0 → 3.5 |
-| Nested split picker | 16 | 1 | 93.8% | 61.0 → 3.5 |
-| Sender profile | 16 | 1 | 93.8% | 61.0 → 3.6 |
-| Sender profile hook | 16 | 1 | 93.8% | 61.0 → 3.6 |
-| Label picker | 16 | 1 | 93.8% | 61.0 → 3.6 |
-| Sidebar | 16 | 2 | 87.5% | 61.0 → 7.0 |
-| Split tabs and sender profile | 16 | 2 | 87.5% | 61.0 → 7.2 |
-| Mail shell | 16 | 16 | 0.0% | 61.0 → 61.0 |
-| Shared button | 37 | 37 | 0.0% | 129.7 → 129.7 |
+| 拆分标签页 | 16 | 1 | 93.8% | 61.0 → 3.5 |
+| 嵌套拆分选择器 | 16 | 1 | 93.8% | 61.0 → 3.5 |
+| 发件人资料 | 16 | 1 | 93.8% | 61.0 → 3.6 |
+| 发件人资料 hook | 16 | 1 | 93.8% | 61.0 → 3.6 |
+| 标签选择器 | 16 | 1 | 93.8% | 61.0 → 3.6 |
+| 侧边栏 | 16 | 2 | 87.5% | 61.0 → 7.0 |
+| 拆分标签页和发件人资料 | 16 | 2 | 87.5% | 61.0 → 7.2 |
+| 邮件外壳 | 16 | 16 | 0.0% | 61.0 → 61.0 |
+| 共享按钮 | 37 | 37 | 0.0% | 129.7 → 129.7 |
 | Lockfile | 37 | 37 | 0.0% | 129.7 → 129.7 |
 
-Spec counts are measured selector outputs. Runner-minutes are an estimate formed
-by summing the durations of the selected spec jobs from the same
-[successful full-suite CI run](https://github.com/elie222/inbox-zero/actions/runs/34062589569).
-Those job durations include runner setup and tests, exclude queue time, and do
-not include the shared selection/report jobs. They measure total runner work,
-not elapsed PR time: jobs execute concurrently. They are not fresh timings for
-the new selection policy.
+规格计数是测量得到的选择器输出。运行器分钟数是通过累加同一[次成功的完整套件 CI 运行](https://github.com/elie222/inbox-zero/actions/runs/34062589569)中被选中的规格任务时长得出的估算值。
+这些任务时长包括运行器设置和测试，不包含排队时间，也不包括共享的 selection/report 任务。它们衡量的是运行器总工作量，
+而非 PR 的实际耗时：任务会并发执行。它们不是新选择策略的最新计时。
 
-That reference run took 12m03s end to end, with five minutes waiting for the last
-runner. Reducing the number of requested runners should reduce contention, but
-this comparison does not establish a five- or ten-minute wall-clock guarantee.
+该参考运行端到端耗时 12m03s，其中等待最后一个运行器用了五分钟。
+减少请求的运行器数量应能降低资源争用，但这项比较无法保证五分钟或十分钟的实际耗时。
 
-The PR that changes the selector still runs the full suite intentionally, because
-selection-infrastructure changes require the broad backstop. Its own workflow
-duration therefore is not a measurement of a normal one-feature PR.
+更改选择器的 PR 会有意运行完整套件，因为选择基础设施的更改需要广泛的兜底覆盖。因此，其自身的工作流时长不能用来衡量正常的一次单功能 PR。
 
-## Reproduce the selected spec counts
+## 复现选中的规格计数
 
-From the repository root:
+从仓库根目录运行：
 
 ```sh
 node apps/web/scripts/measure-playwright-selection.mjs > after.json
 node apps/web/scripts/measure-playwright-selection.mjs /path/to/baseline/apps/web/utils/playwright/emulated-suite-selection.mjs > before.json
 ```
 
-The optional module path changes only the selector implementation. Both runs
-analyze the current application's source tree, so unrelated product changes do
-not distort the comparison. Each JSON row records the changed files and exact
-selected specs as well as the count.
+可选的模块路径仅会更改选择器实现。两次运行都会分析当前应用的源代码树，因此无关的产品变更不会扭曲比较结果。每个 JSON 行都会记录变更文件、确切选中的规格以及计数。
 
-## Coverage retained
+## 保留的覆盖范围
 
-- The existing mail specs still produce their normal PR screenshot galleries.
-- Component dependencies are traced: the nested split picker and sender-profile
-  hook inherit their feature's coverage without individual file mappings.
-- Changes spanning features select their union.
-- Mail-shell changes retain all 16 mail specs; common app dependencies and
-  lockfile changes retain all 37 specs.
+- 现有邮件规格仍会生成正常的 PR screenshot 图库。
+- 组件依赖关系会被追踪：嵌套拆分选择器和发件人资料 hook 会继承其功能的覆盖范围，而无需单独的文件映射。
+- 跨功能的变更会选择它们的并集。
+- 邮件外壳变更会保留全部 16 个邮件规格；常见的应用依赖和 lockfile 变更会保留全部 37 个规格。
 - Invalid manifests, missing feature roots, and new undeclared specs fall back
   to the full area. Other product areas retain their existing routing until
   they declare feature coverage.
 - Scheduled and main-branch runs retain the full suite.
 
-## Replay of recent merged PRs
+## 近期已合并 PR 的回放
 
 Replaying complete PR file lists against this same application tree gives:
 
-| PR | Before: spec jobs | After: spec jobs |
+| PR | 之前：测试作业 | 之后：测试作业 |
 | --- | ---: | ---: |
-| [#3558](https://github.com/elie222/inbox-zero/pull/3558) Mail: support nested sidebar labels | 16 | 2 |
-| [#3560](https://github.com/elie222/inbox-zero/pull/3560) mail: Remove redundant split shortcut hint | 16 | 1 |
-| [#3551](https://github.com/elie222/inbox-zero/pull/3551) mail: Show sender profile beside the reader | 16 | 16 |
-| [#3559](https://github.com/elie222/inbox-zero/pull/3559) Mail: preserve message keyboard interactions | 16 | 16 |
-| [#3554](https://github.com/elie222/inbox-zero/pull/3554) mail: Render compose shortcut hints as one key per block | 16 | 37 |
-| [#3548](https://github.com/elie222/inbox-zero/pull/3548) mail: Simplify label picker | 16 | 1 |
+| [#3558](https://github.com/elie222/inbox-zero/pull/3558)Mail：支持嵌套侧边栏标签 | 16 | 2 |
+| [#3560](https://github.com/elie222/inbox-zero/pull/3560)mail：移除多余的拆分快捷键提示 | 16 | 1 |
+| [#3551](https://github.com/elie222/inbox-zero/pull/3551)mail：在阅读器旁显示发件人资料 | 16 | 16 |
+| [#3559](https://github.com/elie222/inbox-zero/pull/3559)Mail：保留邮件键盘交互 | 16 | 16 |
+| [#3554](https://github.com/elie222/inbox-zero/pull/3554)mail：将撰写快捷键提示渲染为每个块一个按键 | 16 | 37 |
+| [#3548](https://github.com/elie222/inbox-zero/pull/3548)mail：简化标签选择器 | 16 | 1 |
 
-The sender-profile PR (#3551) also changed `EmailMessage.tsx`, which selects all
-16 mail specs; it did not change the mail shell. The keyboard-interaction PR
-(#3559) changed both `EmailMessage.tsx` and `MailShell.tsx`, each of which keeps
-full mail coverage. The 16 → 1 sender-profile rows above apply to isolated edits
-to `SenderContextPanel.tsx` or `use-public-contact-context.ts`, not those complete
-PRs. The shortcut PR grows because it changed the shared
-`lib/shortcuts/registry.ts`, previously ignored by the workflow trigger and
-selector. Tracking that shared dependency intentionally adds coverage. These
-are selector replays, not new CI runs of the historical commits.
+发件人资料 PR（#3551）还修改了`EmailMessage.tsx`，从而选中全部
+16 个 mail 规范；它未修改 mail 外壳。键盘交互 PR
+（#3559）同时修改了`EmailMessage.tsx`和`MailShell.tsx`，这两者都保持
+完整的 mail 覆盖范围。上方 16 → 1 的发件人资料行适用于对`SenderContextPanel.tsx`或`use-public-contact-context.ts`的孤立修改，而不是这些完整的
+PR。快捷键 PR 因修改共享的`lib/shortcuts/registry.ts`而增加，该文件此前被工作流触发条件忽略，
+选择器也忽略了它。有意跟踪该共享依赖会增加覆盖范围。这些
+是选择器重放，而不是对历史提交的新 CI 运行。

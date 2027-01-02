@@ -1,173 +1,173 @@
-# Shared mail engine: implementation plan
+# 共享邮件引擎：实施计划
 
-Build a fast, consistent web/Electron mail client around a shared SQLite engine while preserving the always-on server assistant. This is the single design and implementation reference.
+围绕共享的 SQLite 引擎构建快速、一致的 web/Electron 邮件客户端，同时保留始终在线的服务器助手。这是唯一的设计与实现参考。
 
-The design is proposed until the implementation prompt is executed. That prompt selects the initial existing-login/backend-mediated route and authorizes implementation and local verification. Material unresolved product/support decisions remain explicit gates; production rollout, merging, and AI prompt/tool changes are not implicitly authorized.
+在实现提示词执行之前，该设计仍为提案。该提示词会选择初始 existing-login/backend-mediated 路由，并授权实现和本地 verification。未解决的重要 product/support 决策仍作为明确的关卡；生产发布、合并以及 AI prompt/tool 变更均未获得隐含授权。
 
-Attachments no longer go through the engine. They are added to the provider's mailbox draft as they are attached, and a send with files goes out from that draft. The blob store, attachment staging, and `/uploads` resources described below were removed and are kept only as history.
+附件不再经过引擎。它们会在附加时加入 provider 的邮箱草稿，带文件的发送会从该草稿发出。下文所述的 blob 存储、附件暂存和`/uploads`资源已被移除，仅作为历史保留。
 
-Read in order, then refer to the relevant section during implementation:
+请按顺序阅读，然后在实现过程中参考相关章节：
 
-1. [Implementation approach](#approach): scope, simplicity, and replacement philosophy.
-2. [Architecture](#architecture): ownership, consistency, sync, storage, stages, and acceptance matrix.
-3. [Interfaces](#interfaces): typed boundaries and behavioral guarantees.
-4. [Implementation map](#implementation-map): source layout, HTTP resources, transactions, worked flows, and decision gates.
-5. [Review notes](#review-notes): independent review findings and corrections.
+1. [实现方案](#approach): 范围、简洁性和替换原则。
+2. [架构](#architecture): 所有权、一致性、同步、存储、阶段和验收矩阵。
+3. [接口](#interfaces): 类型化边界和行为保证。
+4. [实现映射](#implementation-map): 源码布局、HTTP 资源、事务、实际流程和决策关卡。
+5. [评审说明](#review-notes): 独立评审发现和修正。
 
 <a id="approach"></a>
 
-## Implementation approach
+## 实现方案
 
-Build the mail engine we would choose if the existing IndexedDB cache and mailbox synchronization code did not exist. Prioritize a small, understandable system with clear ownership, durable operations, and observable correctness. Web and Electron are the production scope. Keep portable TypeScript boundaries suitable for a later React Native/Expo inbox. Do not build speculative Swift support or migrate the current mobile app.
+在不考虑现有 IndexedDB 缓存和邮箱同步代码的情况下，构建我们会选择的邮件引擎。优先采用小而易于理解的系统，具备清晰的所有权、持久化操作和可观察的正确性。生产范围包括 Web 和 Electron。保留可移植的 TypeScript 边界，以便日后用于 React Native/Expo 收件箱。不要构建推测性的 Swift 支持，也不要迁移当前移动应用。
 
-The existing code is a source of product behavior, provider discoveries, and regression examples. It is not the target architecture. Do not translate old stores into new tables, wrap old coordinators in new interfaces, or copy a large module and rename it. Do not preserve an internal abstraction solely because callers already use it.
+现有代码是产品行为、provider 相关发现和回归示例的来源。它不是目标架构。不要将旧存储转换为新表，不要用新接口包装旧协调器，也不要复制大型模块后重命名。不要仅仅因为调用方已在使用某个内部抽象就保留它。
 
-Build a fresh engine beside the existing application, then replace complete mailbox flows. Reuse a small existing utility only when its responsibility, dependencies, semantics, and tests fit the new design better than a fresh implementation. Leave unrelated live assistant functionality operating correctly; this boundary is not a requirement to preserve defective mailbox internals.
+在现有应用旁新建一个引擎，然后替换完整的邮箱流程。仅当现有小型工具的职责、依赖、语义和测试比全新实现更契合新设计时，才复用该工具。让无关的在线助手功能继续正常运行；此边界并不意味着要保留有缺陷的邮箱内部实现。
 
-### The small system we want
+### 我们想要的小型系统
 
-The design should remain explainable through five responsibilities:
+该设计应能通过五项职责加以说明：
 
-1. **Mailbox state:** the latest accepted provider observations and the effective state shown to the user.
-2. **Commands:** durable user intent, execution outcomes, and pending effects.
-3. **Synchronization:** obtain provider changes, commit progress safely, and repair drift.
-4. **Queries:** lists, splits, counts, readers, and search derived from the same state.
-5. **Platform adapters:** database connection, transport/authentication, binary storage, and execution lifecycle.
+1. **邮箱状态**：最新的已接受 provider 观测结果，以及向用户展示的有效状态。
+2. **命令**：持久化的用户意图、执行结果和待处理效果。
+3. **同步**：获取 provider 变更、安全提交进度并修复偏差。
+4. **查询**：基于同一状态派生的列表、拆分、计数、读取和搜索。
+5. **平台适配器**：数据库连接、transport/authentication、二进制存储和执行生命周期。
 
-These are responsibilities, not a mandate to create five classes or packages. Use plain modules/functions and explicit dependencies. Introduce interfaces at real platform, provider, persistence, or UI boundaries; do not create an interface for every internal function.
+这些是职责，而不是要求创建五个类或包。使用简单的 modules/functions 和显式依赖。仅在真实的平台、provider、持久化或 UI 边界引入接口；不要为每个内部函数都创建接口。
 
 The proposed `mail-core`, `mail-sqlite`, and `mail-react` boundaries protect portability and ownership. Prove them with a working slice before expanding their APIs. Do not grow a framework around them.
 
-At UI integration, `mail-ui` shares React DOM mail presentation between the Next route and the locally packaged desktop renderer. It is not a mobile dependency or an additional state owner. Platform authentication, navigation, and settings remain host responsibilities.
+在 UI 集成中，`mail-ui`在 Next 路由和本地打包的桌面渲染器之间共享 React DOM 邮件展示层。它不是移动端依赖，也不是额外的状态所有者。平台认证、导航和设置仍由宿主负责。
 
-Core guarantees:
+核心保证：
 
-- A view cannot independently write message state. All views query the same effective model.
-- An executable command and its pending effect commit together before queued success is reported to the UI. Incomplete conversation intent is durably reported as preparing without partial command effects; target freeze and the full pending effect commit together later.
-- Sync progress and corresponding changes or required jobs commit together.
-- An operation with an unknown provider outcome cannot be mistaken for a known failure or safely retryable action.
-- Reconciliation recovers provider truth; old diagnostic history is not required for correctness.
+- A 视图不能独立写入消息状态。所有视图都查询同一个有效模型。
+- 可执行命令及其待处理效果会一起提交，然后才向 UI 报告排队成功。未完成的对话意图会被持久记录为准备中，且不产生部分命令效果；目标冻结和完整的待处理效果稍后一起提交。
+- 同步进度与相应变更或必需作业一起提交。
+- 结果未知的 provider 操作不能被误认为已知失败或可安全重试的操作。
+- 核对会恢复 provider 的真实状态；旧的诊断历史并非正确性所必需。
 
-Use types, schema constraints, uniqueness rules, and transaction boundaries to make violations difficult. Do not rely on comments telling every caller to remember extra invalidations.
+使用类型、模式 constraints、唯一性规则和事务边界，让 make 违规难以发生。不要依赖注释提醒每个调用方记得执行额外的失效处理。
 
-### Begin with a runnable model, not a complete framework
+### 从可运行的模型开始，而不是完整的框架
 
-Agree the concrete ingestion route with the product owner before broad implementation. The working proposal is existing product login and connected-account grants, with backend-mediated mail access for web and Electron. Bind the source port to fresh versioned HTTP resources and the executor to backend command handling. Demonstrate provider -> backend -> engine -> SQLite -> UI plus archive -> backend -> provider -> reconciliation against both existing provider emulators. Measure the baseline and present concerns for joint review; do not independently choose a different production route. A direct-fetch comparison is optional when a specific question warrants it, not a prerequisite.
+在全面实现之前，先与产品负责人确定具体的摄取路径。当前工作方案是沿用现有产品登录和已连接账户授权，并通过后端代理为 Web 和 Electron 提供邮件访问。将源端口绑定到新的带版本 HTTP 资源，将执行器绑定到后端命令处理。针对现有两个 provider 模拟器，演示 provider -> 后端 -> 引擎 -> SQLite -> UI，以及归档 -> 后端 -> provider -> 核对。测量 baseline，并提交问题供共同评审；不要自行选择另一条生产路径。只有当具体问题需要时，A 直接获取对比才是可选项，并非前提条件。
 
-Preserve a clean source/executor boundary so future native reads can use another adapter without rewriting mailbox state, queries, or UI. Do not build unused transports or an auth framework now. Keeping the product login does not eliminate provider-specific credential/consent work for direct access later, and changing reads does not automatically change send or assistant execution ownership. Emulators establish behavior; modeled latency and authorized live checks address performance/fidelity questions they cannot answer.
+保持干净的 source/executor 边界，以便未来原生读取可以使用另一个适配器，而无需重写邮箱状态、查询或 UI。现在不要构建未使用的传输层或认证框架。保留产品登录并不会消除未来直接访问所需的 provider 专用 credential/consent 工作；更改读取方式也不会自动改变发送或助手执行的归属。模拟器可确定行为；建模延迟和经授权进行的实机检查可解决其无法回答的 performance/fidelity 问题。
 
-First demonstrate one account, two split queries, and one archive operation using real SQLite and a deterministic provider fixture:
+首先使用真实 SQLite 和确定性的 provider 测试夹具，演示一个账户、两个拆分查询和一次归档操作：
 
-1. Ingest a conversation and render both queries.
-2. Admit archive durably and show consistent results in both queries and their counts.
-3. Resolve success, definitive failure, and an uncertain response.
-4. Restart between meaningful steps and recover without losing intent.
-5. Receive a new message and a delayed old response; preserve the correct result.
+1. 摄取一个对话并渲染两个查询。
+2. 持久地接纳归档，并展示两个查询及其计数中的一致结果。
+3. 处理成功、确定性失败和结果不确定的响应。
+4. 在关键步骤之间重启，并在不丢失意图的情况下恢复。
+5. 接收一条新消息和一条延迟的旧响应；保留正确结果。
 
-This slice must establish the state/transaction/query model. Then test ownership across tabs/windows and provider-specific behavior. Add features by extending the same model, not by creating feature-specific caches and recovery loops.
+此切片必须确立 state/transaction/query 模型。然后测试跨 tabs/windows 的归属关系以及 provider 特有行为。通过扩展同一模型来添加功能，而不是创建功能专用的缓存和恢复循环。
 
-The following sections describe requirements and candidate contracts. They are not an instruction to implement every illustrated interface, enum value, scheduler abstraction, or table in advance. If a contract becomes smaller while preserving a stated requirement, improve it and update this plan. Record material behavior/trust-boundary changes; ordinary internal simplifications do not need a new approval ceremony.
+以下各节阐述需求和候选契约。它们并非要求预先实现每个示例接口、枚举值、调度器抽象或表。若某个 contract 在保留既定需求的前提下可以更小，就改进它并更新本计划。记录重大的 behavior/trust-boundary 变更；普通的内部简化无需新的审批仪式。
 
-Keep the target design explicit, but let concrete examples disprove it early. No diagram or type signature establishes correctness on its own.
+保持目标设计明确，但尽早让具体示例证伪它。没有任何图表或类型签名能独自证明正确性。
 
-### Rules for adding complexity
+### 增加复杂度的规则
 
-For each new module, stored representation, persistent status, retry path, or public field, be able to explain:
+对于每个新模块、存储表示、持久化状态、重试路径或公共字段，都应能解释：
 
-- The required behavior or demonstrated failure it addresses.
-- Why an existing owner cannot handle that responsibility more simply.
-- Its lifecycle, including cleanup and recovery if it stores data.
+- 它要解决的必需行为或已复现的故障。
+- 现有负责人为何不能更简单地承担该职责。
+- 它的生命周期，包括存储数据时的清理与恢复。
 
-Do not maintain a bureaucracy for every line of code. Apply these questions at design reviews and whenever a change adds another source of state or coordination.
+不要为每一行代码都设立一套官僚流程。在设计评审中以及变更引入新的状态源或协调机制时，应用这些问题。
 
-Prefer one transaction or a stronger existing contract over another watcher, overlay, fallback, flag, or retry timer. If several callers need the same defensive fix, repair the shared owner or boundary. If a new exception makes a model substantially harder to explain, revise that model before piling on more exceptions.
+优先使用单个事务或更强的现有 contract，而不是再增加监听器、覆盖层、回退、标志或重试计时器。如果多个调用方需要同一个防御性修复，就修复共享的负责人或边界。如果新增异常会让模型明显更难解释，应先修改模型，而不是继续堆叠异常。
 
-Some complexity is unavoidable: providers differ, requests can succeed before responses are lost, and devices can stop running. Keep those facts contained in the responsible module. Do not make a screen or hook understand provider cursors, command settlement, and storage repair.
+有些复杂性无法避免：服务提供方各不相同，请求可能在响应丢失前已经成功，设备也可能停止运行。将这些事实封装在负责的模块中。不要让屏幕或 hook 通过 make 了解 provider 游标、命令结算和存储修复。
 
-Avoid full event sourcing, generic event buses, dependency-injection containers, provider plugin frameworks, storage engines for hypothetical platforms, and configurable strategies with only one real use. A generic abstraction must earn its cost through actual consumers or a required boundary.
+避免完整事件溯源、通用事件总线、依赖注入容器、provider 插件框架、面向假设性平台的存储引擎，以及只有一个实际用途的可配置策略。通用抽象 A 必须通过实际使用方或必需边界证明其成本合理。
 
-### How to handle AI and human review feedback
+### 如何处理 AI 和人工评审反馈
 
-Review comments are hypotheses to investigate. Do not automatically implement every suggested guard, and do not dismiss a real correctness issue merely because it makes the change larger.
+评审意见是需要调查的假设。不要自动采纳每条建议的防护措施，也不要仅仅因为某项变更会变大，就无视真实的正确性问题。
 
-For a substantive comment:
+对于实质性意见：
 
-1. State the failure sequence and the user-visible or integrity consequence. A provider guarantee, concrete code trace, or targeted failing test is useful evidence; not every rare failure can be reproduced live.
-2. Identify the invariant and module that should own the fix.
-3. Add or refine a focused behavioral test when it can catch the regression.
-4. Fix the responsible model/transaction/boundary. Delete workarounds made unnecessary by the fix.
-5. Rerun relevant tests and inspect whether the public API or number of state owners grew unnecessarily.
+1. 说明故障序列及其对用户可见行为或完整性的后果。A provider 保证、具体代码追踪或有针对性的失败测试都是有价值的证据；并非每种罕见故障都能实时复现。
+2. 确定应由哪个不变量和模块负责修复。
+3. 如果能够捕获该回归，就添加或完善一个聚焦的行为测试。
+4. 修复相应的 model/transaction/boundary。删除因该修复而不再需要的变通方案。
+5. 重新运行相关测试，并检查公共 API 或状态负责人数量是否出现了不必要的增长。
 
-If the reported state is already impossible under an enforced contract, explain that contract and its evidence rather than adding another guard. If it is a hypothetical unsupported future feature, defer it explicitly. If the concern is valid but the proposed fix is convoluted, accept the concern and choose a simpler fix.
+如果所报告的状态在已强制执行的 contract 下已经不可能发生，应解释该 contract 及其证据，而不是再增加一道防护。如果它是针对尚未支持的未来功能的假设，应明确暂缓。如果顾虑合理但拟议修复过于复杂，应接受该顾虑并选择更简单的修复。
 
-Do not optimize for a zero-comment review at the cost of clarity. Resolve high-impact correctness and data-loss issues; require concrete justification for extra machinery. This guidance concerns how to evaluate reviews, not an instruction to spawn reviewers automatically.
+不要为了追求零评审意见而牺牲清晰度。解决高影响的正确性和数据丢失问题；对额外机制要求具体依据。本指南关注如何评估评审，并不意味着要自动生成评审者。
 
-### Tests that protect the design
+### 保护设计的测试
 
-Maintain a small semantic reference model independent of production SQL/reconciliation code. Run meaningful generated command/observation sequences against both and compare effective state. Keep generation seeds so failures reproduce.
+维护一个独立于生产 SQL/reconciliation 代码的小型语义参考模型。对二者运行有意义的生成 command/observation 序列，并比较有效状态。保留生成种子，以便复现故障。
 
-Use real SQLite adapter contract tests for transaction rollback, uniqueness, restart, and query semantics. Use provider fixtures/emulators for documented provider differences and targeted live checks where emulator behavior is insufficient. Verify the whole user flow across views, not just a mocked method call.
+使用真实 SQLite 适配器 contract 测试，验证事务回滚、唯一性、重启和查询语义。对于有文档说明的 provider 差异以及模拟器行为不足时进行的有针对性实际检查，使用 provider fixtures/emulators。验证跨视图的完整用户流程，而不只是被模拟的方法调用。
 
-Test invariant families: one archive scenario should cover agreement across affected views; one stale-response rule should protect every ingestion path that shares that boundary. Add a separate case when the semantics actually differ, such as uncertain send versus safe-repeat metadata change.
+按不变量家族进行测试：一个归档场景就应覆盖相关视图之间的一致性；一条过期响应规则就应保护共享该边界的每条摄取路径。当语义确实不同时，例如发送结果不确定与元数据变更可安全重复，再添加单独的用例。
 
-Do not freeze incidental function names, module layouts, or private call order. Tests must permit simplification. Avoid exhaustive combinations of arbitrary flags that should not exist in the model at all. Follow repository testing instructions and practical TDD for correctness-sensitive work.
+不要固定附带性的函数名、模块布局或私有调用顺序。测试必须允许简化。避免穷举那些根本不应存在于模型中的任意标志组合。遵循仓库测试说明，并对正确性敏感的工作采用务实的 TDD。
 
-Self-testing is part of implementation ownership. Use the existing Gmail and Outlook emulators for the same semantic integration scenarios, real SQLite, and the actual UI/engine/provider paths. Independently inspect provider state, local committed state, and what the user sees. Extend the existing browser harness to Outlook and add desktop coverage rather than assuming Gmail browser success proves both. Inject network/crash/notification faults through test infrastructure, not production API parameters.
+自测是实施责任的一部分。使用现有的 Gmail 和 Outlook 模拟器处理相同的语义集成场景，并覆盖真实 SQLite 和实际 UI/engine/provider 路径。独立检查 provider 状态、本地已提交状态以及用户看到的内容。扩展现有浏览器测试工具以支持 Outlook，并增加桌面端覆盖，而不是假定 Gmail 浏览器测试成功就证明两者都成功。通过测试基础设施注入 network/crash/notification 故障，而不是生产环境的 API 参数。
 
-Run the scenarios, inspect screenshots/traces/console errors and structured results, fix the owning code, and rerun affected regressions. Finish with the required dual-provider matrix and publish exact commands, results, artifacts, and gaps. Writing tests or passing a suite with skipped scenarios is insufficient. Do not alter expected behavior, mock out the engine/store/provider path under test, or soften emulator semantics to obtain green results. The architecture plan's mandatory self-testing section defines the acceptance matrix and current infrastructure.
+运行这些场景，检查 screenshots/traces/console 的错误和结构化结果，修复所属代码，并重新运行受影响的回归测试。最后完成规定的双-provider 矩阵，并公布准确的命令、结果、产物和缺口。编写测试或在跳过场景的情况下让测试套件通过是不够的。不要改变预期行为，不要 mock 掉正在测试的 engine/store/provider 路径，也不要为了获得通过结果而弱化模拟器语义。架构计划中强制性的自测部分定义了验收矩阵和当前基础设施。
 
-Preserve the always-on assistant: test its affected backend flows while the client is stopped and subsequent client catch-up. Deterministic LLM emulator responses prove integration, not AI quality. Report missing emulator/live-provider coverage honestly; do not claim exhaustive proof of correctness.
+保留常驻助手：在客户端停止时测试其受影响的后端流程，以及随后的客户端追赶。确定性的 LLM 模拟器响应只能证明集成，不能证明 AI 质量。如实报告缺少的 emulator/live-provider 覆盖；不要声称已穷尽证明正确性。
 
-### Replacement and migration
+### 替换与迁移
 
-Do not ship two mailbox state owners. During development, keep the new engine isolated behind a bounded integration seam; each account/profile has exactly one active command dispatcher. Switch a complete flow to the new engine, then remove its old cache/overlay/coordination path.
+不要交付两个邮箱状态所有者。开发期间，让新引擎隔离在有限的集成接缝之后；每个 account/profile 都恰好只有一个活动命令调度器。将完整流程切换到新引擎，然后移除其旧的 cache/overlay/coordination 路径。
 
-Before building migration machinery, determine whether any existing installation has irreplaceable local drafts, pending commands, uncertain sends, or attachment files. Disposable provider caches can be discarded and resynced. If there is no user work to preserve, skip an importer. If there is user work, preserve it with a focused restartable import outside the core. Do not silently erase it because the product is in beta.
+在构建迁移机制之前，确定是否有现有安装存在不可替代的本地草稿、待处理命令、状态不确定的发送或附件文件。可丢弃的 provider 缓存可以删除并重新同步。如果没有需要保留的用户工作，则跳过错导器。如果存在用户工作，则通过一个位于核心之外、集中且可重启的导入流程来保留它。不要因为产品处于 beta 阶段就悄悄抹除它。
 
-The existing assistant and any installed-client contracts remain live product obligations where used. Internal implementations may be replaced, but do not break external behavior accidentally. A shared server helper can be reused or rewritten based on fit; its age or amount of existing code does not decide the architecture.
+现有助手以及任何已安装客户端的契约，凡在使用的，仍是当前产品义务。内部实现可以 replaced，但不要意外破坏外部行为。A 共享服务器辅助程序可根据适配情况复用或重写；其使用年限或现有代码量并不决定架构。
 
-### What completion should look like
+### 完成时应呈现什么
 
-A developer implementing a new split writes a query definition. A developer adding an archive button submits a command. Neither writes cache invalidation, optimistic rollback, provider-specific branching, or synchronization logic.
+A 开发人员在新增拆分时编写查询定义。A 开发人员在添加归档按钮时提交命令。二者都不编写缓存失效、乐观回滚、provider 特定分支或同步逻辑。
 
-A developer investigating a failure can identify the confirmed provider state, pending intent, execution evidence, and sync checkpoint in their owning modules. The system explains uncertainty rather than hiding it behind apparently successful UI.
+A 开发人员在调查故障时，可以在其所属模块中识别已确认的 provider 状态、待处理意图、执行证据和同步检查点。系统会解释不确定性，而不是将其隐藏在看似成功的 UI 之后。
 
-Each implementation milestone should report the behavior demonstrated, tests run, old mechanisms removed, and remaining design decisions. The result should contain fewer independent concepts than the system it replaces, with the complexity that remains tied to real product or provider behavior.
+每个实现里程碑都应报告所展示的行为、运行的测试、移除的旧机制以及剩余的设计决策。最终结果应包含比它所替代的系统更少的独立概念，同时让剩余的复杂性对应真实的产品或 provider 行为。
 
 <a id="architecture"></a>
 
-## Architecture
+## 架构
 
-### Design discipline
+### 设计纪律
 
-Preserve required behavior and user work, not current internal structures. Use existing code to discover provider constraints and regression scenarios; do not mechanically translate stores, wrappers, overlays, or coordinators. Build the new state/command/query model independently and replace complete flows. Reuse only code that clearly fits its new responsibility.
+保留所需行为和用户工作，而不是当前内部结构。利用现有代码发现 provider constraints 和回归场景；不要机械地迁移存储、包装器、覆盖层或协调器。独立构建新的 state/command/query 模型，并替换完整流程。只复用明确适合其新职责的代码。
 
-The detailed contracts and data concepts below are hypotheses to validate with a small runnable slice. They are not a checklist of abstractions to build upfront. Keep ownership and consistency guarantees firm while simplifying method names, statuses, tables, and layers when evidence supports a smaller model. Every material addition should address a real requirement or concrete failure sequence.
+下文中的详细契约和数据概念是需要通过一个小型可运行切片来验证的假设。它们不是预先要构建的抽象清单。在证据支持更小的模型时，保持所有权和一致性保证不变，同时简化方法名、状态、表和层。每项实质性新增都应解决真实需求或具体故障序列。
 
-### 1. Decisions and remaining experiments
+### 1. 决策与剩余实验
 
-| Area | Proposed decision |
+| 领域 | 拟定决策 |
 | --- | --- |
-| Local source for mailbox UI | One normalized SQLite mailbox database per signed-in app profile, containing all connected accounts, with account-qualified identities |
-| React state | Selection, navigation, transient editor interaction; mailbox records come from engine subscriptions |
-| Consistency | Atomic local commits; durable pending commands; provider-aware reconciliation; eventual convergence with the provider |
-| Event history | Small disposable diagnostic journal; no full event sourcing, blockchain, or historical replay requirement |
-| Shared implementation | Portable TypeScript engine, shared SQL schema/repository, thin React bindings |
-| Platform-specific implementation | Database drivers/ownership, credential handling, binary storage, lifecycle, IPC, notifications, rendering |
-| Desktop | Electron; native SQLite outside renderer and main UI thread; locally bootable mail UI |
-| Browser | SQLite WASM/OPFS behind a coordinated owner; explicit browser capability gate |
-| Mobile | Native SQLite adapter; shared engine runs within OS execution windows |
-| Assistant | Remains server-side and independent of an open client |
-| Login and provider routing | Working proposal for joint review: existing product login and connected-account grants; backend-mediated mail access for web and Electron initially |
-| Sending and scheduled work | One explicit execution authority per operation; retain durable server send/scheduling semantics unless a separately validated replacement is chosen |
+| 邮箱 UI 的本地来源 | 每个已登录应用配置文件一个规范化 SQLite 邮箱数据库，包含所有已连接的 accounts，并使用带账户限定的身份 |
+| React 状态 | 选择、导航、临时编辑器交互；邮箱记录来自引擎订阅 |
+| 一致性 | 原子本地提交；持久化待处理命令；感知 provider 的对账；最终与 provider 收敛 |
+| 事件历史 | 小型可丢弃诊断日志；不需要完整事件溯源、区块链或历史重放能力 |
+| 共享实现 | 可移植 TypeScript 引擎、共享 SQL schema/repository、轻量 React 绑定 |
+| 平台特定实现 | 数据库 drivers/ownership、凭据处理、二进制存储、生命周期、IPC、通知、渲染 |
+| 桌面端 | Electron；渲染进程和主 UI 线程外使用原生 SQLite；可本地启动的邮件 UI |
+| 浏览器 | SQLite WASM/OPFS 由统一协调的所有者托管；显式的浏览器能力校验 |
+| 移动端 | 原生 SQLite 适配器；共享引擎在 OS 执行窗口内运行 |
+| 助手 | 保留在服务端，独立于已打开的客户端 |
+| 登录与 provider 路由 | 供联合评审的工作提案：沿用现有产品登录和关联账号授权；Web 与 Electron 初期通过后端代理访问邮件 |
+| 发送与定时任务 | 每项操作只有一个明确的执行权限主体；除非选择另行验证过的替代方案，否则保留服务端 send/scheduling 的持久化语义 |
 
-SQLite is selected because it supports one relational mailbox model, indexed bounded queries, transactions, and full-text search in the same database. It is not a claim that SQLite automatically makes sync correct or that every query will be fast without indexing.
+选择 SQLite 是因为它能在同一个数据库中支持统一的关系型邮箱模型、带索引的有界查询、事务和全文搜索。这并不是说 SQLite 会自动保证同步的正确性，也不是说所有查询都无需索引就能很快。
 
-The working proposal is concrete but remains subject to agreement with the product owner: reuse existing login and backend provider credentials, with a fresh client-facing mail contract. Validate this baseline with both provider emulators and representative performance workloads. The implementing agent should present evidence and concerns, not independently choose a different production route. A competing direct-fetch prototype is optional if a concrete question warrants it. A full synchronized server mailbox replica requires a separate storage/privacy/cost decision; it is not silently introduced by this plan.
+该工作方案具体可行，但仍需与产品负责人达成一致：复用现有登录凭据和后端 provider 凭据，并使用面向客户端的新邮件 contract。请同时使用两种 provider 模拟器和具有代表性的性能工作负载来验证此 baseline。实施代理应展示证据和疑虑，而不是自行选择其他生产路径。如果存在具体问题值得探究，A 的竞争性直接获取原型是可选的。完整的 A 同步服务器邮箱副本需要单独做出 storage/privacy/cost 决策；本方案不会悄悄引入它。
 
-#### How mail enters the client
+#### 邮件如何进入客户端
 
-The engine owns fetching as well as persistence. SQLite does not populate itself, and the interface is not permission to postpone the ingestion design.
+引擎既负责抓取，也负责持久化。SQLite 不会自行填充，接口的存在并不意味着可以推迟接收设计。
 
 ```text
 Account activation / user demand / wake / notification hint
@@ -180,11 +180,11 @@ Account activation / user demand / wake / notification hint
   -> committed revision updates subscribed UI queries
 ```
 
-On account activation, discover provider capabilities/scopes and establish resumable bootstrap progress. Fetch current inbox metadata first so it becomes usable promptly, then cover other required scopes and history in the background. Request bodies for visible/selected and nearby conversations at higher priority than historical body backfill. Prioritize current changes and commands so a million-message backfill cannot delay new mail or user actions. Scope completeness remains explicit throughout.
+账号激活时，发现 provider capabilities/scopes 并建立可恢复的初始化进度。先抓取当前收件箱元数据，使其尽快可用，再在后台覆盖其他必需范围和历史记录。对 visible/selected 附近的会话及邮件正文的抓取请求，应优先于历史正文回填。优先处理当前变更和命令，避免百万封邮件的回填延迟新邮件或用户操作。整个过程始终明确各范围的完成情况。
 
-When a user opens a message whose body is not local, the reader asks the engine to ensure that content. The engine coalesces and persists/schedules the demand, fetches through the same source, and commits the result. The reader then observes the committed content. Requests do not return an independently owned message object to the component. Attachment transfers follow the corresponding blob job/reference path. Provider search discovers candidates outside local coverage and feeds them through canonical ingestion.
+当用户打开一封正文不在本地的邮件时，阅读器会要求引擎确保该内容可用。引擎会合并并 persists/schedules 这一需求，通过同一来源抓取并提交结果。随后，阅读器会观察到已提交的内容。请求不会向组件返回独立拥有所有权的邮件对象。附件传输遵循相应的 blob job/reference 路径。提供商搜索会发现本地覆盖范围之外的候选邮件，并将其送入规范化接收流程。
 
-The proposed initial network path for both providers and both launch clients is:
+拟议的初始网络路径适用于两个提供商和两个首发客户端：
 
 ```text
 engine host -> authenticated, versioned mail backend -> Gmail/Graph
@@ -192,50 +192,50 @@ engine host -> authenticated, versioned mail backend -> Gmail/Graph
             -> SQLite transaction -> subscribed UI queries
 ```
 
-Here, engine host means the browser worker or desktop engine process, not an arbitrary UI component. Its authenticated transport integrates with the existing session at the platform boundary. The backend provides bounded provider integration, not an undeclared full server mailbox replica. Synchronization is active/resumable and does not rely on assistant processing or webhook arrival to fill the client database.
+这里的引擎宿主指浏览器 worker 或桌面端引擎进程，而不是任意的 UI 组件。其经过身份验证的传输在平台边界接入现有会话。后端提供有界的 provider 集成，而不是未经说明的完整服务端邮箱副本。同步是 active/resumable，不依赖助手处理或 webhook 到达来填充客户端数据库。
 
-Metadata, bodies, provider search, and attachment transfers initially use these backend resources. Commands use the backend execution authority, retaining durable send/scheduling guarantees. The engine owns local pending intent and reconciles confirmed results. Specify bounded endpoint/IPC contracts and quotas shared with the assistant; validate recent-inbox ingestion and archive/reconciliation against both provider emulators.
+元数据、正文、provider 搜索和附件传输初期使用这些后端资源。命令使用后端的执行权限，保留持久化的 send/scheduling 保证。引擎持有本地待处理意图，并核对已确认的结果。请规定与助手共用的有界 endpoint/IPC 约定和配额；并针对两个 provider 模拟器验证近期收件箱接收和 archive/reconciliation。
 
-App login and provider access routing are separate decisions. A later native `MailboxSource` can fetch Gmail/Graph directly while preserving the same product account, engine, SQLite model, and UI contracts. Its observations must satisfy the same consistency tests. Provider registration, scopes, secure credential storage, refresh, and possibly renewed consent still require provider-specific work; the existing app session is not a provider access token. Direct reads do not automatically transfer command execution or assistant work to the device. Build no unused direct transport, automatic route fallback, or speculative auth framework now.
+应用登录与 provider 访问路由是两项独立决策。A 后续原生`MailboxSource`可以直接抓取 Gmail/Graph，同时保持相同的产品账号、引擎、SQLite 模型和 UI 约定。其观测结果必须通过同样的—致性测试。提供商注册、范围、安全的凭据存储、刷新以及可能需要重新授权，仍需要针对 provider 的专门工作；现有应用会话并不是 provider 访问令牌。直接读取不会自动将命令执行或助手工作转移到设备。现阶段不要构建未使用的直接传输、自动路由回退或猜测性的认证框架。
 
-### 2. What correctness means
+### 2. 正确性的含义
 
-Gmail/Outlook is authoritative for provider mail. The app owns unsynced user intent, local drafts, and app-specific settings. The server owns assistant state and scheduled operations. No design can provide instantaneous global knowledge across offline devices and external mail clients.
+Gmail/Outlook 是 provider 邮件的权威来源。应用负责管理尚未同步的用户意图、本地草稿和应用专属设置。服务器负责管理助手状态和计划操作。没有任何设计能跨离线设备和外部邮件客户端提供即时的全局信息。
 
-The guarantees we can implement and test are:
+我们能够实现并测试的保证如下：
 
-1. All mailbox surfaces read one effective model: latest accepted provider state plus applicable pending commands.
-2. A command is not reported as queued until its intent and local effect are durably committed.
-3. Command completion/failure, effective-state changes, and affected projections update atomically.
-4. Sync progress never advances beyond committed changes or durably recorded required work.
-5. Old responses, expired workers, and removed accounts cannot overwrite newer state.
-6. Missed/duplicate webhooks and replayed pages do not permanently lose or duplicate mailbox changes.
-7. Provider recovery and periodic reconciliation converge the local replica, provided credentials, storage, network, and provider APIs become available.
-8. Failed and uncertain commands remain inspectable and actionable; no permanent invisible optimistic success.
-9. Partial local coverage is explicit. Empty local results never prove that the provider mailbox is empty.
-10. Deleting eligible diagnostic history has no effect on any guarantee above.
+1. 所有邮箱界面都读取同一个有效模型：最新已接受的 provider 状态加上适用的待处理命令。
+2. 只有当 A 命令的意图和本地效果已持久提交后，才会报告该命令已排队。
+3. 命令 completion/failure、有效状态变更和受影响的投影会原子化更新。
+4. 同步进度绝不会超出已提交的更改或已持久记录的必要工作。
+5. 旧的响应、过期的工作进程和已移除的 hlbsogtd 都无法覆盖较新的状态。
+6. Missed/duplicate webhook 和重放的页面不会永久丢失或重复邮箱更改。
+7. 只要凭据、存储、网络和 provider API 恢复可用，提供方恢复和定期对账就会使本地副本收敛。
+8. 失败和不确定的命令仍可检查和操作；不会出现永久不可见的乐观成功。
+9. 部分本地覆盖范围会明确显示。本地结果为空绝不证明 provider 邮箱为空。
+10. 删除符合条件的诊断历史不会影响上述任何保证。
 
-Local revisions order commits on one installation. They do not order events across devices. Provider cursors and versions are interpreted only according to the relevant provider contract, never as generic sortable timestamps.
+本地修订号用于对单个安装中的提交进行排序，不能对不同设备上的事件进行排序。提供方游标和版本仅根据相关的 provider contract 来解释，绝不会被当作通用的可排序时间戳。
 
-### 3. Package boundaries
+### 3. 包边界
 
-Use these three portable engine dependency boundaries, with direct module subpath exports rather than barrel files. Establish the minimal packages needed by the first slice; grow their contents only with concrete consumers:
+使用以下三个可移植引擎依赖边界，并采用直接的模块子路径导出，而不是汇总导出文件。仅建立首个切片所需的最小包；只有在出现具体使用方时才扩充其内容：
 
-| Package | Responsibilities | Forbidden dependencies |
+| 包 | 职责 | 禁止依赖 |
 | --- | --- | --- |
-| `@inboxzero/mail-core` | Portable schemas/models, query semantics, command state machine, provider reconciliation policies, sync scheduling, engine API, adapter ports | React, DOM, IndexedDB, Electron, Expo, Next, Prisma, Redis, Node-only APIs |
-| `@inboxzero/mail-sqlite` | Schema/migrations, parameterized queries, FTS, durable command/job storage, transactional application of engine transitions, coverage/retention | React, Next, provider credentials, platform database imports in the portable entry points |
-| `@inboxzero/mail-react` | Thin `useSyncExternalStore` bindings and engine context shared by React DOM and React Native | React DOM, React Native UI components, provider calls, independent mailbox persistence |
+| `@inboxzero/mail-core` | 可移植的 schemas/models、查询语义、命令状态机、provider 对账策略、同步调度、引擎 API、适配器端口 | React、DOM、IndexedDB、Electron、Expo、Next、Prisma、Redis、仅限 Node 的 API |
+| `@inboxzero/mail-sqlite` | Schema/migrations、参数化查询、FTS、持久化 command/job 存储、引擎状态转换的事务性应用、coverage/retention | React、Next、provider 凭据、可移植入口点中的平台数据库导入 |
+| `@inboxzero/mail-react` | Thin `useSyncExternalStore` bindings and engine context shared by React DOM and React Native | React DOM、React Native UI 组件、provider 调用、独立的邮箱持久化 |
 
-Dependency direction: apps/platform adapters depend on these packages; `mail-react` and `mail-sqlite` depend on `mail-core`; `mail-core` depends on neither. Construction happens in the app composition root, which passes ports into the engine.
+依赖 direction：apps/platform 适配器依赖这些包；`mail-react`和`mail-sqlite`依赖`mail-core`；`mail-core`不依赖其中任何一个。装配发生在应用组合根中，由它向引擎传入端口。
 
-Start platform drivers and transports in their owning applications. Do not create a package for every small adapter. If future direct access creates real desktop and mobile consumers for portable provider HTTP/mapping logic, consider `@inboxzero/mail-providers` then. Credential acquisition and server Redis/Prisma policies remain outside that package.
+在各自所属的应用中启动平台驱动程序和传输层。不要为每个小型适配器都创建包。如果未来的直接访问为可移植的 provider HTTP/mapping 逻辑带来了实际的桌面端和移动端使用方，届时再考虑`@inboxzero/mail-providers`。凭据获取和服务器 Redis/Prisma 策略仍留在该包之外。
 
 Shared backend wire encoding/decoding lives in the core protocol modules behind an injected request function; actual authenticated HTTP remains in platform transports. At UI integration, add `@inboxzero/mail-ui` for the two concrete React DOM consumers: the Next mail route and the locally bootable Electron renderer. It depends on `mail-react` and the web email editor, without importing Next/server code. This presentation package is intentionally separate from the portable mobile boundaries; its proposed structure and host integration are in the implementation map.
 
-Use `@inboxzero/email-editor/core` for its existing portable draft/HTML contracts where suitable. Do not import its web UI entry point into mobile/core. The existing `packages/api` is an external API CLI, not a mail SDK; leave its responsibility intact.
+在适用处使用`@inboxzero/email-editor/core`现有的可移植 draft/HTML 约定。不要将其 Web UI 入口点导入 mobile/core。现有的`packages/api`是一个外部 API CLI，而不是邮件 SDK；保持其职责不变。
 
-Example direct imports:
+直接导入示例：
 
 ```ts
 import { createMailEngine } from "@inboxzero/mail-core/engine";
@@ -244,54 +244,54 @@ import { createSqliteMailStore } from "@inboxzero/mail-sqlite/store";
 import { useMailboxView } from "@inboxzero/mail-react/use-mailbox-view";
 ```
 
-All platforms must use the same command/reconciliation/query implementation, not copied implementations that merely share TypeScript types. Platform execution policies may differ without changing outcomes. A future Swift client could consume stable protocol contracts; TypeScript sharing does not promise zero-cost reuse in Swift.
+所有平台都必须使用同一份 command/reconciliation/query 实现，而不是仅仅共享 TypeScript 类型的复制实现。平台执行策略可以不同，但不得改变结果。A 未来的 Swift 客户端可以消费稳定的 protocol 约定；TypeScript 共享并不保证在 Swift 中零成本复用。
 
 For a future consumer outside the monorepo, build versioned JS/declaration artifacts and consume exact versions. Validate an actual package tarball in a minimal Expo/Metro harness before locking exports/build conventions; this does not require integrating the current mobile application. Do not depend on a developer-specific sibling path or import server source files. Publishing is a later authorized release step, not part of drafting this plan.
 
-Add package manifest COPY entries to both Dockerfiles when creating workspace packages. Keep native drivers out of the web/server install graph. Add import-boundary checks and portable-package test commands to CI.
+创建 workspace 包时，将软件包清单的 COPY 条目添加到两个 Dockerfile 中。让原生驱动不进入 web/server 的安装依赖图。向 CI 添加导入边界检查和可移植包测试命令。
 
-### 4. Local data model and one owner
+### 4. 本地数据模型与单一所有者
 
-Use one database per authenticated profile so unified inbox queries can read a consistent local revision across accounts. Account removal purges only that account. Cross-profile access is prohibited by database ownership and authenticated IPC/session binding, not just by caller-supplied IDs.
+为每个已认证的配置文件使用一个数据库，使统一收件箱查询能够跨 accounts 读取一致的本地修订版本。移除账户时只清除该账户的数据。跨配置文件访问必须通过数据库所有权和已认证的 IPC/session 绑定来禁止，不能只依赖调用方提供的 ID。
 
-The full product must account for these data concepts. They are not each required to become a table or subsystem. Implement the first slice's minimal schema, then add structures justified by contract fixtures or measured queries:
+完整产品必须考虑这些数据概念。但它们不一定都要成为表或子系统。先实现首个切片的精简架构，再根据 contract 测试数据或实测查询添加有充分依据的结构：
 
-| Concept | Ownership and purpose |
+| 概念 | 所有权与用途 |
 | --- | --- |
-| Accounts and provider identities | Account-qualified provider IDs, capabilities, connection generation |
-| Confirmed messages and memberships | Provider metadata, message/conversation IDs, folders/labels/categories, version evidence, deletion state |
-| Message content | Body availability/version and bounded body storage, separated from frequently queried metadata |
-| Effective message state | Engine-maintained result of confirmed state plus pending commands; the sole query source for mutable mailbox flags/membership |
-| Conversation summaries | Derived indexed aggregates; never independently edited by UI |
-| FTS index | Derived text index joined to effective membership; updated transactionally when indexed content changes |
-| Commands and per-target outcomes | Durable immutable intent, attempts, authority, dependencies, receipts, status, protected attachment/draft references |
-| Drafts and attachment references | Durable user work; drafts have revisions for compare-and-set saves |
-| Sync streams/jobs | Per-stream checkpoint, generation, ownership fence, continuation, retries, pending hydration |
-| Coverage and reconciliation scans | Exact synchronized scope and completeness, scan generations and progress |
-| App/assistant metadata | Separate authority and revision from provider mailbox facts |
-| Diagnostic history | Bounded metadata explaining transitions; deletable after operational dependencies expire |
+| 账户与 provider 身份 | 以账户限定的 provider ID、能力、连接代次 |
+| 已确认的消息与成员关系 | 提供商元数据、message/conversation ID、folders/labels/categories、版本证据、删除状态 |
+| 消息内容 | 正文 availability/version 和有界正文存储，与频繁查询的元数据分开 |
+| 有效消息状态 | 由引擎维护的已确认状态与待处理命令的结果；作为可变邮箱 flags/membership 的唯一查询来源 |
+| 会话摘要 | 派生的索引聚合结果；绝不由 UI 独立编辑 |
+| FTS 索引 | 与有效成员关系关联的派生文本索引；索引内容变化时在事务中更新 |
+| 命令与各目标的结果 | 持久且不可变的意图、attempts、权限、依赖关系、回执、状态、受保护的 attachment/draft 引用 |
+| 草稿与附件引用 | 持久保存的用户工作；草稿具有修订版本，以支持比较并设置式保存 |
+| 同步 streams/jobs | 按流的检查点、代次、所有权栅栏、continuation、重试、待处理的数据水合 |
+| 覆盖范围与协调扫描 | 精确的同步范围与完整性、扫描代次和进度 |
+| App/assistant 元数据 | 将权限和修订版本与 provider 邮箱事实分开 |
+| 诊断历史 | 解释状态转换的有界元数据；在运营依赖过期后可删除 |
 
-Confirmed and effective state are intentional representations with one owner and deterministic derivation. Mutable mailbox facts must not also live in independent thread payloads, per-split records, SWR caches, or FTS filter tokens with separate update rules.
+已确认状态和有效状态是有意设计的两类表示，各自只有一个所有者，并采用确定性派生。可变邮箱事实不得同时存在于具有独立更新规则的线程载荷、按分片记录、SWR 缓存或 FTS 筛选令牌中。
 
-A split is a persisted query definition. Queries produce conversation IDs/summaries from effective messages. Counts use the same predicate and defined message-versus-conversation counting rules. Decide and test thread matching explicitly: conditions that must apply to the same message must not accidentally match across different messages of a thread. Preserve product semantics deliberately rather than inheriting incidental implementation behavior.
+A 拆分是一种持久化的查询定义。查询从有效消息生成会话 IDs/summaries。计数使用同一谓词以及明确的“消息与会话”计数规则。明确做出定义并测试线程匹配：必须应用于同一条消息的条件，不得意外跨线程内的不同消息匹配。应有意保留产品语义，而不是继承实现中偶然产生的行为。
 
-Use indexed keyset pagination, deterministic tie breakers, and bounded result sizes. Do not load an entire account to group/filter it in JavaScript. Avoid a fixed scan cap that silently makes large-mailbox results incomplete. Joins and summaries require `EXPLAIN QUERY PLAN` and corpus benchmarks for supported queries.
+使用带索引的键集分页、确定性的并列排序规则和有界结果大小。不要在 JavaScript 中加载整个账户再对其进行 group/filter。避免使用固定的扫描上限，导致大型邮箱的结果在无提示的情况下不完整。连接和摘要需要针对受支持查询的`EXPLAIN QUERY PLAN`和语料库基准测试。
 
-One owner serializes writes per profile. Views receive changes only after commit. A combined list/count/selection query is read in one snapshot. A returning stale query cannot replace a newer delivered revision. Separate windows may render at different instants; subscriptions/focus catch-up guarantee they converge to the same committed model.
+每个配置文件由单一所有者串行化写入。视图仅在提交后接收变更。A 组合的 list/count/selection 查询在单一快照中读取。A 返回的过期查询不能替换更新的已交付修订。不同窗口可能在不同时刻渲染；subscriptions/focus 追赶保证它们最终收敛到同一已提交模型。
 
-### 5. Command execution and provider authority
+### 5. 命令执行与 provider 权限
 
-The public UI submits domain commands. It does not patch arrays or invoke provider operations directly.
+公共 UI 提交领域命令。它不会修补数组，也不会直接调用 provider 操作。
 
-Commands carry a stable client-generated ID, account identity, and immutable payload. Reusing an ID with a different payload is rejected. Bulk commands store per-target progress; one successful target must not cause failed targets to disappear. Unsent compatible metadata commands can be coalesced only if ordering, undo, and dependency semantics remain intact.
+命令携带稳定的客户端生成 ID、账户 identity 和不可变负载。使用不同负载复用 ID 会被拒绝。批量命令按目标存储进度；某个目标成功不得导致失败目标消失。尚未发送的兼容元数据命令只有在顺序、撤销和依赖语义保持不变时才能合并。
 
-A conversation action freezes its message targets in an engine transaction. The engine resolves against current known membership and reports whether the conversation is complete enough for the requested semantics. It never silently interprets a partially loaded page as every message in the conversation. If more provider resolution is required, the operation stays in a preparing state and pages `MailboxSource.readConversationMembership` through the backend. Candidate IDs/continuations are durable; a fenced transaction freezes the completed target set before execution. The proposed action boundary is this freeze commit, so arrivals observed during preparation may be included, while later messages are excluded. Confirm that timing rule during Stage 0 and expose preparation honestly in the UI. A completed provider traversal is not a promise of an instantaneous global mailbox snapshot.
+A 会话操作会在引擎事务中冻结其消息目标。引擎会针对当前已知成员关系进行解析，并报告该会话对于请求的语义是否足够完整。它绝不会将已加载的 partially 页面静默解释为会话中的全部消息。如果需要更多 provider 解析，该操作会保持准备中状态，并通过后端分页`MailboxSource.readConversationMembership`。候选 IDs/continuations 是持久化的；受防护的事务会在执行前冻结已完成的目标集合。拟定的操作边界就是这次冻结提交，因此在准备期间到达的消息 observed 可能被包含，而更晚的消息会被排除。请在 Stage 0 期间确认该时序规则，并在 UI 中如实呈现准备过程。A 完成的 provider 遍历并不保证瞬间获得全局邮箱快照。
 
-Admission of incomplete conversation intent persists its identity/hash and preparation work only. It does not hide the cached subset or create an executable payload. The freeze transaction makes the entire resolved command effect visible atomically. Exact-target/already-complete commands can freeze and derive effects during admission without a separate preparation phase.
+接纳不完整会话意图时，仅持久化其 identity/hash 和准备工作。它不会隐藏已缓存的子集，也不会创建可执行负载。冻结事务使整个已解析命令效果原子可见。Exact-target/already-complete 命令可以在接纳期间冻结并推导效果，无需单独的准备阶段。
 
-Archive targets known messages; a later incoming message can legitimately return the conversation to the inbox. Provider adapters must execute those exact semantics. No permanent thread-hide marker. A later external unarchive after successful archive is accepted as new provider truth; completed commands are not desired-state rules reapplied forever.
+归档以已知消息为目标；之后收到的消息可以合理地使会话重新回到收件箱。提供商适配器必须执行这些确切语义。不设置永久性的会话隐藏标记。成功归档后，A 后续的外部取消归档会被接受为新的 provider 事实；已完成命令不是会永远重复应用的目标状态规则。
 
-State progression:
+状态推进：
 
 ```text
 preparing -> queued -> executing -> verifying -> succeeded
@@ -302,266 +302,266 @@ preparing -> queued -> executing -> verifying -> succeeded
 queued -> cancelled or superseded (only before dispatch)
 ```
 
-State names may consolidate during implementation, but dispatch certainty must remain explicit. `retry_wait` does not mean every operation is safe to resend. Expired leases fence stale local writers; they cannot retract an HTTP request already sent. A crash after dispatch becomes verification/uncertainty unless a safe repeat is established for that operation.
+状态名称可在实现期间合并，但分发确定性必须保持明确。`retry_wait`并不表示每一项操作都可以安全重发。过期租约会围栏隔离旧的本地写入者；它们无法撤回已经发送的 HTTP 请求。分发后崩溃的 A 除非已为该操作确定安全重复方式，否则会变成 verification/uncertainty。
 
-Use provider responses, subsequent observations, and durable operation receipts as evidence. A newer external change may occur after a successful command; preserve success as an outcome without insisting its effect remain present forever. An ambiguous mismatch is not proof of failure or permission to overwrite the user's later action.
+使用 provider 响应、后续观察结果和持久化操作回执作为证据。成功命令之后可能发生 A 较新的外部变更；应将成功保留为结果，而不坚持其效果永远存在。模糊的不匹配既不是失败证明，也不是覆盖用户后续操作的许可。
 
-Safe-repeat metadata operations still need supersession checks. Sending, moving with identity changes, and draft creation need operation-specific recovery. Never claim exactly-once provider side effects where the provider offers no idempotency guarantee. Uncertain sends must not be resubmitted merely because a timer or local lease expires.
+可安全重复的元数据操作仍需要替代检查。发送、伴随 identity 变更的移动以及草稿创建需要针对具体操作的恢复方式。当 provider 不提供幂等性保证时，绝不要声称 provider 副作用恰好执行一次。不确定的发送不得仅仅因为定时器或本地租约到期就重新提交。
 
-For each command, persist its execution authority. A direct client and backend must not both execute the same operation. Local account workers serialize conflicting commands; backend durable receipts deduplicate supported server-executed commands. Cross-device conflicts with external clients resolve using provider evidence rather than device clocks. No global total order is promised.
+为每条命令持久化其执行权限。A 直接客户端和后端不得同时执行同一操作。本地账户工作进程串行执行冲突命令；后端持久化回执对受支持的服务端执行命令去重。与外部客户端的跨设备冲突依据 provider 证据解决，而不是依据设备时钟。不承诺全局全序。
 
-Undo is a new operation against current state, or cancellation before dispatch. Failure removes only the failed pending effect and recomputes from confirmed state plus remaining commands. Never restore an old whole-record snapshot over newer edits.
+撤销是基于当前状态的新操作，或是在分发前取消。失败仅移除失败的待处理效果，并根据已确认状态加剩余命令重新计算。切勿用旧的整条记录快照覆盖较新的编辑。
 
-Retain the existing server send ledger and scheduled execution while introducing the new client engine. Transfer a scheduled operation explicitly to server ownership only after a durable acknowledgement. The client then observes that operation; it does not keep another independently executable copy. Keep draft edits, pending sends, attachments, and received sent-message identities linked without overwriting a new draft after an older send settles.
+在引入新客户端引擎的同时，保留现有的服务端发送账本和定时执行。只有在获得持久化确认后，才将定时操作明确转移给服务端所有权。此后客户端观察该操作；它不再保留另一份可独立执行的副本。保持草稿编辑、待发送项、附件以及已接收的已发送消息身份之间的关联，避免在旧发送完成时覆盖新草稿。
 
-### 6. Synchronization and repair
+### 6. 同步与修复
 
-Treat push as a hint to run synchronization. The last committed checkpoint, not the newest webhook token, determines progress. Run sync on startup, reconnect, resume, notifications, and a bounded periodic fallback. Server webhook acknowledgement follows durable scheduling or committed processing. Renew subscriptions and handle missing/removed subscription events.
+将推送视为触发同步的提示。决定进度的是最后提交的检查点，而非最新的 webhook token。在启动、重新连接、恢复、收到通知以及有界的周期性兜底时运行同步。服务端 webhook 确认要在持久化调度或处理提交之后才发出。续订订阅并处理 missing/removed 订阅事件。
 
-Each sync response is tied to account generation, stream, input checkpoint, request identity, and owner fence. Apply changes and progress in one transaction after checking those values. Replayed work is harmless; a response from an obsolete sync/reset/account must be rejected. Do not swallow malformed required records and still claim complete coverage.
+每个同步响应都绑定到账户 generation、流、输入检查点、请求 identity 和所有者 fence。检查这些值后，在一个事务中应用变更和进度。重放的工作无害；来自已过期的 sync/reset/account 的响应必须被拒绝。不要吞掉格式错误的必需记录却仍声称覆盖完整。
 
-If metadata can commit before body hydration, persist hydration jobs in the same commit and keep content coverage incomplete. Advancing change discovery is allowed only because the remaining required work is durable and represented. Do not advance fully synchronized coverage until it is complete.
+如果元数据可以先于正文填充提交，则在同一提交中持久化填充任务，并保持内容覆盖不完整。只有在剩余必需工作已持久化且有记录表示时，才允许推进变更发现。在完全同步的覆盖完成之前，不要推进它。
 
-Gmail's account history and Outlook's folder deltas remain distinct provider strategies behind a normalized batch contract. Outlook folder removal is not automatically account-wide deletion. Handle moves, folder discovery, categories, immutable IDs, repeated entities, and opaque delta links explicitly. Message identity is account-qualified everywhere, including attachment and assistant metadata joins.
+Gmail 的账户历史和 Outlook 的文件夹增量仍是不同的 provider 策略，位于归一化的批量 contract 之后。Outlook 中移除文件夹不会自动删除整个账户中的内容。要显式处理移动、文件夹发现、分类、不可变 ID、重复实体和不透明的增量链接。消息 identity 在所有位置都带账户限定，包括附件和助手元数据关联。
 
-Bootstrap and rebuild use provider-specific capture/enumerate/catch-up algorithms. Enumeration can overlap incoming changes, so a pagination end alone is not a consistent snapshot. Persist scan generation and progress, reconcile changes around the scan, and only remove unseen members of a fully enumerated scope. A folder scan cannot delete mail elsewhere. Preserve local drafts and commands through all rebuilds.
+引导和重建使用 provider 专属的 capture/enumerate/catch-up 算法。枚举可能与传入的变更重叠，因此仅凭分页结束并不代表得到一致的快照。持久化扫描 generation 和进度，将扫描前后的变更进行核对，并且只移除已完整枚举范围内未见的成员。A 文件夹扫描不能删除其他位置的邮件。在每次重建过程中保留本地草稿和命令。
 
-A valid cursor resumes incremental work. Expired/invalid provider cursors cause scoped bootstrap; transient auth/network/storage failures do not. Hydration responses have their own stale-request guards: fetching a body must not overwrite newer label/folder state attached to an older response.
+A 有效游标可恢复增量工作。Expired/invalid provider 游标会触发限定范围的引导；暂时的 auth/network/storage 失败则不会。填充响应有自己的过期请求防护：获取正文时不得用较新的 label/folder 状态覆盖与旧响应关联的状态。
 
-Repair has three levels:
+修复分为三个层级：
 
-1. Read specific entities to resolve command uncertainty or suspicious local state.
-2. Reconcile active inbox and other high-value scopes periodically, within quota budgets.
-3. Rebuild an affected synchronized scope when progress/coverage is invalid or inconsistencies persist.
+1. 读取特定实体，以解决命令不确定性或可疑的本地状态。
+2. 在配额预算内定期核对活跃收件箱及其他高价值范围。
+3. 当 progress/coverage 无效或不一致持续存在时，重建受影响的同步范围。
 
-Separate provider metadata replication from body/attachment retention. Define initial coverage around current work, then progressively backfill history. Messages outside local coverage remain discoverable through provider search. Local deletion/eviction never means provider deletion.
+将 provider 元数据复制与 body/attachment 保留策略分开。先围绕当前工作定义初始覆盖范围，再逐步回填历史。本地覆盖范围之外的消息仍可通过 provider 搜索发现。本地 deletion/eviction 绝不意味着 provider 已删除。
 
-### 7. Query, search, and notification behavior
+### 7. 查询、搜索和通知行为
 
-The interface specification defines observable queries. A query snapshot carries local revision, rows, pagination, coverage, and freshness/error status. Notifications invalidate/recompute queries; they do not carry a second mutable mailbox replica.
+接口规范定义了可观察的查询。A 查询快照携带本地修订版本、行、分页、覆盖范围和 freshness/error 状态。通知使用 invalidate/recompute 查询；它们不携带第二份可变的邮箱副本。
 
-Use one portable query AST for splits, inbox filters, and supported search expressions. Parameterized SQL compilation and a simple semantic reference evaluator must agree. Preserve folder versus label/category differences without leaking provider-specific branch logic into components. Relative-date queries capture evaluation time and schedule refresh at the relevant boundary, even without a mail change.
+使用一种可移植的查询 AST 来处理拆分、收件箱过滤器和支持的搜索表达式。参数化的 SQL 编译与简单的语义参考求值器必须得到一致结果。保留文件夹与 label/category 之间的差异，同时不把 provider 专属的分支逻辑泄漏到组件中。相对日期查询会记录求值时间，并在相关边界安排刷新，即使邮箱没有发生变更。
 
-Full-text matches are joined against current effective mailbox state. New content indexing commits with its content records, or is explicitly incomplete until a bounded later commit. Search never claims complete coverage while required indexing is pending. Provider search fallback has an explicit unsupported/partial status; it must not pretend every provider query has identical local semantics.
+全文匹配结果会与当前有效邮箱状态进行关联。新内容的索引与其内容记录一同提交，或者明确标记为不完整，直到后续有界的提交完成。在必需的索引尚未完成时，搜索绝不能声称覆盖完整。提供方搜索回退具有明确的 unsupported/partial 状态；它不得假装每个 provider 查询都具有相同的本地语义。
 
-Provider search results may maintain query-scoped IDs/ranks as derived discovery evidence, but message records always enter the canonical ingestion path. Mutable local predicates such as inbox membership are rechecked against effective state. Remote search cannot resurrect an archived message in an inbox-only query.
+提供方搜索结果可以将查询作用域的 IDs/ranks 作为派生的发现证据保留，但消息记录始终进入规范的摄取路径。诸如收件箱成员资格这类可变的本地谓词会针对有效状态重新检查。远程搜索无法在仅限收件箱的查询中使已归档消息重新出现。
 
-A single query registration owns its current immutable snapshot. React bindings read that cached snapshot with `useSyncExternalStore`; they do not run asynchronous database reads during render. Navigation and selection remain UI state. Refreshing a view requests engine work; it does not refetch into an independently authoritative React cache.
+A 单一查询注册拥有其当前不可变快照。React 绑定读取该`useSyncExternalStore`缓存快照；它们不会在渲染期间执行异步数据库读取。导航和选择保持在 UI 状态中。刷新视图会请求引擎执行工作；它不会重新获取到独立的、具有权威性的 React 缓存中。
 
-### 8. Platform hosts and mobile reuse
+### 8. 平台宿主与移动端复用
 
 #### Electron
 
-- One native SQLite owner in a dedicated utility process or worker; async validated IPC to renderers.
-- No SQL, provider tokens, arbitrary filesystem access, or arbitrary network requests exposed through preload APIs.
-- All windows share ownership, revisions, and command processing. Closing a window does not destroy durable progress.
-- Mail UI/assets must boot locally after an installed launch without downloading a hosted Next document. Extract a client entry point using shared view components; do not attempt to package every Next server route into the desktop renderer.
-- Keep auth/system-browser redirects and account/session management at the host/backend boundary. Version the IPC handshake so a hosted/updated UI cannot silently call an incompatible engine.
-- Validate signed native dependencies and packaging on macOS, Windows, and Linux before selecting the final native driver.
+- 在一个专用实用进程或 worker 中有一个原生 SQLite 所有者；通过异步且经过校验的 IPC 提供给渲染进程。
+- 预加载 API 不暴露 SQL、provider token、任意文件系统访问或任意网络请求。
+- 所有窗口共享所有权、修订和命令处理。关闭窗口不会销毁持久进度。
+- Mail UI/assets 在安装后启动时必须在本地启动，不得下载托管在 Next 的文档。使用共享视图组件提取客户端入口点；不要试图把所有 Next 服务器路由打包进桌面渲染器。
+- 将 auth/system-browser 重定向和 account/session 管理保留在 host/backend 边界处。为 IPC 握手添加版本控制，使 hosted/updated UI 无法在无提示的情况下调用不兼容的引擎。
+- 在选定最终原生驱动前，在 macOS、Windows 和 Linux 上验证已签名的原生依赖和打包。
 
-#### Browser
+#### 浏览器
 
-- SQLite WASM/OPFS in a worker with exclusive owner coordination across tabs, building on validated patterns already used by search.
-- Explicit capability checks for supported browsers, persistence, private mode, storage pressure, and worker ownership. Do not introduce a second full mailbox implementation as an implicit IndexedDB fallback.
-- Owner failure/freeze has bounded timeouts; a lock is not stolen while an old writer might still run. A new owner resumes from durable fences/checkpoints.
-- Cached application assets support reopening mail offline after successful activation. Authentication, server-only features, and first-time activation have honest network requirements.
-- Browser storage can be cleared or evicted. Request persistence where available, protect user work in admission policy, and surface inability to save. No absolute guarantee can survive the user/browser deleting the entire origin.
+- 在 worker 中使用 SQLite WASM/OPFS，并跨标签页进行独占所有权协调，基于搜索已在使用的、经验证的 patterns 构建。
+- 对受支持的浏览器、持久化、无痕模式、存储压力和 worker 所有权进行明确的能力检查。不要将第二套完整邮箱实现作为隐式的 IndexedDB 回退引入。
+- 所有者 failure/freeze 设有有界超时；在旧写入者仍可能运行时，不得窃取锁。A 新所有者从持久化的 fences/checkpoints 恢复。
+- 缓存的应用程序资产支持在成功激活后离线重新打开邮件。身份验证、仅服务器端功能以及首次激活具有明确的网络要求。
+- 浏览器存储可能被清除或驱逐。在可用处请求持久化，在准入策略中保护用户工作，并明确提示无法保存。若 user/browser 删除整个源，任何绝对保证都无法维持。
 
 #### React Native
 
-- The same engine and SQL schema/repository execute through a native SQLite driver. Do not reuse the browser WASM runtime.
-- Native adapters provide credentials, filesystem streaming, wake reasons, background time budgets, and app foreground state.
-- A suspended app resumes durable jobs; correctness never depends on a JS interval running while suspended.
-- Foreground and background entry points must share an exclusive writer/worker protocol, not just an in-memory boolean.
-- Rendering, navigation, gestures, notifications, and editor integration remain native-specific. Share hooks only where their semantics are truly platform-independent.
-- Prove the dependency boundary with a minimal Expo harness, not a full mobile inbox or migration. Production mobile screens, lifecycle integration, and current-app cleanup are a later project. Mobile implementation details do not change the target contracts merely to avoid cleanup.
+- 同一个引擎和 SQL schema/repository 通过原生 SQLite 驱动执行。不要复用浏览器 WASM 运行时。
+- 原生适配器提供凭据、文件系统流、唤醒原因、后台时间预算和应用前台状态。
+- A 被挂起的应用恢复持久任务；正确性绝不依赖在挂起期间运行的 JS 间隔。
+- 前台和后台入口点必须共享独占的 writer/worker protocol，而不仅仅是一个内存中的布尔值。
+- 渲染、导航、手势、通知和编辑器集成仍保持原生平台特定。仅在其语义真正与平台无关时才共享 hooks。
+- 用一个最小的 Expo 测试装置证明依赖边界，而不是实现完整的移动端收件箱或迁移。生产环境的移动端界面、生命周期集成和当前应用清理属于后续项目。移动端实现细节不得仅为避免清理而改变目标契约。
 
-#### Backend and assistant
+#### 后端与助手
 
-- Backend boundaries validate shared wire schemas and authenticated account scope. They translate to the existing `EmailProvider` integration without exposing server-only types.
-- Introduce a versioned HTTP contract usable by installed clients. Native/shared-client mutations justify the repository's stable HTTP exception; web-only settings can remain server actions.
-- Account/session authorization, token refresh, Redis quota coordination, webhooks, scheduling, and AI execution remain server-owned where appropriate.
-- Assistant results reference account-qualified provider identities and have their own revision/cursor. A suggestion is not a confirmed mailbox mutation. The mailbox changes only through command evidence or provider observation.
-- Active user drafts are never silently replaced by a late assistant draft. Draft saves use expected revisions; assistant content arrives as a proposal until explicitly applied.
-- No AI prompt, tool, or tool-parameter changes are required by this architecture. Any later such change must be separately disclosed and follow repository requirements.
+- 后端边界会验证共享的传输模式定义和已认证的账户范围。它们会转换到现有的`EmailProvider`集成，而不暴露仅服务器端类型。
+- 引入可供已安装客户端使用的、带版本的 HTTP contract。Native/shared-client 变更证明了仓库中稳定的 HTTP 例外是合理的；仅限 Web 的设置可以继续使用服务器操作。
+- Account/session 授权、令牌刷新、Redis 配额协调、Webhook、调度以及 AI 执行仍在适当情况下由服务器端负责。
+- 助手结果引用按账户限定的 provider 身份，并拥有各自的 revision/cursor。A 建议不是已确认的邮箱 mutation。邮箱只能通过命令证据或 provider 观察结果发生变化。
+- 用户正在编辑的草稿绝不会被迟到的助手草稿静默 replaced。草稿保存使用预期修订版本；助手内容作为提案到达，直到被明确应用。
+- 此架构不要求更改 AI 提示词、工具或工具参数。任何后续此类更改必须单独披露，并遵循仓库要求。
 
-### 9. Login, transport proposal, and validation
+### 9. 登录、传输方案与验证
 
-Agree the proposed existing-login/backend-mediated baseline with the product owner before broad implementation. Inventory both provider emulators and validate this route with deterministic ingestion, command, and restart scenarios. No direct-fetch implementation is required to begin validating the baseline. Use authorized representative accounts for live-provider checks when needed; do not put credentials or private mail in artifacts.
+在大规模实施前，与产品负责人商定提议的 existing-login/backend-mediated baseline。清点双方 provider 模拟器，并用确定性的摄取、命令和重启场景验证此路线。开始验证 baseline 无需实现直接获取。需要时，使用授权的代表性 accounts 进行实时 provider 检查；不要将凭据或私人邮件放入产物中。
 
-Measure cold metadata bootstrap, incremental catch-up, body hydration, provider search, attachment transfer, multi-account activity, and a second device catching up. Include large accounts and users far from the backend region. Record p50/p95 latency, provider call/quota usage, bytes through the backend, device CPU/memory/battery impact, throttling, and recovery behavior. Evaluate both Gmail and Outlook; do not extrapolate from one.
+测量冷启动元数据引导、增量追赶、正文水合、provider 搜索、附件传输、多账户活动，以及第二台设备的追赶。包含大规模 accounts 和远离后端区域的用户。记录 p50/p95 延迟、provider call/quota 用量、经由后端的字节量、设备 CPU/memory/battery 影响、节流和恢复行为。同时评估 Gmail 和 Outlook，不要只根据其中一种推断。
 
-Use bounded batching, selective fields, and appropriate concurrency. Simulate dropped responses, revoked sessions/grants, server outages, and app restarts. Reusing login does not mean preserving old mailbox caches or exposing server-action return types as the new protocol. The desktop host must demonstrate authenticated requests from its locally bootable engine/UI arrangement; keep session handling outside the portable engine.
+使用有界批处理、选择性字段和适当的并发。模拟响应丢失、sessions/grants 被撤销、服务器中断和应用重启。复用登录并不意味着保留旧邮箱缓存，也不意味着把服务器操作的返回类型暴露为新的 protocol。桌面宿主必须证明其本地可启动的 engine/UI 安排能够发出已认证请求；将会话处理保留在可移植引擎之外。
 
-If evidence shows material latency, bandwidth, quota, or availability limitations, present the measured problem and alternatives for a joint decision. A bounded direct-native comparison may then be useful. Benchmark results inform this conversation; the agent does not independently replace the agreed production route. Keep one fixed executor for each command even if a later design routes reads directly.
+如果证据表明存在显著的延迟、带宽、配额或可用性限制，请提出实测问题及备选方案以供共同决定。届时，A 有界直连原生对比可能有用。基准测试结果用于为此次讨论提供依据；代理不会自行替换已商定的生产路由。即使后续设计将读取改为直连，每条命令仍保持单一固定的执行器。
 
-For the baseline, retain existing account identity, login, connected grants, and backend refresh ownership. Verify session expiry/reconnection, account authorization, revocation, and self-hosted behavior. A future native route must separately validate provider registration, scopes, consent, secure storage, refresh, and quota coordination. Sharing the product login does not imply provider tokens can simply be copied to the device. A server-issued short-lived provider token still depends on the backend for renewal and is not automatically read-only or outage-independent.
+对于 baseline，保留现有账户 identity、登录、已连接的授权和后端刷新所有权。验证会话 expiry/reconnection、账户授权、撤销和自托管行为。A 未来的原生路由必须分别验证 provider 注册、作用域、同意、安全存储、刷新和配额协调。共享产品登录并不意味着 provider 令牌可以直接复制到设备上。A 由服务器签发的短期 provider 令牌仍依赖后端续期，并不自动具备只读性或不受中断影响。
 
-Record the jointly agreed route and concrete contracts before the broad rewrite. Include representative requests/responses, auth and failure behavior, and the evidence available at each validation gate. Label unresolved concerns and emulator limitations explicitly. Maintain only the selected production transport; the source/executor boundaries provide the future replacement seam.
+在进行大规模重写之前，记录共同商定的路由和具体契约。包含具有代表性的 requests/responses、认证和故障行为，以及每个验证关口可获得的证据。明确标注未解决的问题和模拟器局限。只维护选定的生产传输方式；source/executor 边界提供了未来的替换接缝。
 
-Emulator latency/quota proxies test controlled assumptions and recovery, not real provider/geographic performance. Distinguish measured local behavior, modeled scenarios, and live-provider evidence in the decision. The result must also show that client backfill does not starve always-on assistant work under the chosen coordination policy.
+模拟器 latency/quota 代理测试的是受控假设和恢复行为，而不是真实的 provider/geographic 性能。在决策中区分实测的本地行为、建模场景和 provider 实测证据。结果还必须表明，在选定的协调策略下，客户端回填不会让常驻助手工作长时间得不到执行。
 
-### 10. Storage lifecycle, history, and user work
+### 10. 存储生命周期、历史与用户工作
 
-Use bounded budgets for metadata/content, downloaded attachments, and diagnostic history. An initial diagnostic proposal is at most seven days and approximately 10 MiB of eligible history per profile, whichever trims first; tune using actual encoded/index overhead. This is not a limit on pending operations or the complete database file.
+为 metadata/content、已下载附件和诊断历史设置有限预算。初始诊断方案为每个配置文件最多保留七天且大约 10 MiB 的符合条件的记录历史，以先触发者为准；再根据实际 encoded/index 开销进行调整。这不限制待处理操作或完整数据库文件。
 
-No full message bodies/attachments in routine diagnostic entries. Redact private content from exported diagnostics. Keep unresolved operations, deduplication receipts, required deletion/version fences, and referenced draft/attachment data as operational state until their explicit safety horizon ends. A time-based journal cleanup cannot expire these indirectly.
+常规诊断条目中不保留邮件 bodies/attachments 全文。导出诊断时清除私密内容。将未解决的操作、去重回执、必需的 deletion/version 防护标记以及被引用的 draft/attachment 数据作为操作状态保留，直到其明确的安全期限结束。A 基于时间的日志清理不能间接使其过期。
 
-Command admission limits and pressure handling prevent unlimited offline queues. If durable admission fails, say the command was not queued; do not pretend success. When receipts expire, reject sufficiently old replays rather than treating them as new operations. Define this horizon consistently on backend and client.
+命令准入限制和压力处理可防止无限增长的离线队列。如果持久化准入失败，要说明该命令未入队，不要假装成功。回执过期后，拒绝足够旧的重复提交，而不是将其当作新操作处理。在后端和客户端一致地定义这一期限。
 
-Delete eligible rows in small maintenance batches and reuse free pages. Configure incremental reclamation where supported; do not run full-database VACUUM on every cleanup. SQLite WAL/checkpoint files are internal crash-recovery storage, distinct from our diagnostic journal; use runtime-appropriate durability settings and measure their physical footprint.
+以小型维护批次删除符合条件的行，并复用空闲页。在支持的情况下配置增量回收；不要在每次清理时都执行整个数据库的 VACUUM。SQLite WAL/checkpoint 文件是内部的崩溃恢复存储，与我们的诊断日志不同；请使用适合运行时的持久性设置，并测量其物理占用。
 
-Attachments use a blob port, bounded chunks, durable staging, and DB references. Because filesystem and SQLite commits are not one transaction, write a durable staged file first, then commit its reference; collect unreferenced files after a grace period. Never delete a blob while a draft or pending command references it. Sending a draft freezes its content revision; later edits form a new revision.
+附件使用 blob 端口、有界分块、持久化暂存和 DB 引用。由于文件系统和 SQLite 的提交不在同一个事务中，请先写入持久化的暂存文件，再提交其引用；宽限期后清理未被引用的文件。在草稿或待处理命令仍引用某个 blob 时，绝不删除它。发送草稿会冻结其内容修订；之后的编辑会形成新修订。
 
-Database corruption recovery must distinguish replaceable provider data from irreplaceable local drafts and commands. Do not respond to every open/migration error by deleting the database. Preserve/export recoverable user work, quarantine damaged storage, and resync replaceable state. Encryption/key management is decided per threat model/platform; SQLite by itself does not provide encrypted storage.
+数据库损坏恢复必须区分可替换的 provider 数据与不可替代的本地草稿和命令。不要对每个 open/migration 错误都以删除数据库来应对。Preserve/export 可恢复的用户内容，隔离受损存储，并重新同步可替换状态。Encryption/key 管理按威胁 model/platform 决定；仅凭 SQLite 本身并不能提供加密存储。
 
-### 11. Implementation sequence and review gates
+### 11. 实施顺序与审查关口
 
-Each stage has one owner and one acceptance boundary. This sequence is not a request to start implementation while the plan is still under review.
+每个阶段只有一个负责人和一个验收边界。此顺序并非要求在该计划仍处于审查期间就开始实施。
 
-#### Stage 0 — candidate contracts, invariants, transport evidence
+#### 阶段 0 —— 候选契约、不变量、传输证据
 
-- Review the implementation approach and interfaces sections using archive/new-message, stale hydration, missed webhook, uncertain send, partial search, and concurrent draft scenarios. Treat signatures as candidates to simplify through the working slice.
-- Map existing UI behavior to explicit query and command semantics, including provider differences.
-- Agree the existing-login/backend-mediated proposal with the product owner; specify per-platform session integration and backend execution ownership, then validate the baseline with both provider emulators.
-- Select minimum SQL/FTS feature profile and driver candidates; prove transactions, cancellation behavior, migration locking, and packaged runtime loading.
-- Define reference devices, corpora, and proposed performance budgets before measuring implementations.
+- 使用 archive/new-message、过期水合、遗漏 webhook、不确定发送、部分搜索和并发草稿场景，审查实现方案与接口章节。将签名视为可在工作切片中简化的候选项。
+- 将现有的 UI 行为映射为明确的查询和命令语义，包括 provider 差异。
+- 与产品负责人就 existing-login/backend-mediated 提案达成一致；明确各平台的会话集成和后端执行归属，然后使用两个 provider 模拟器验证 baseline。
+- 选择最低限度的 SQL/FTS 功能配置和驱动候选项；验证事务、取消行为、迁移锁定和打包运行时加载。
+- 在测量实现之前，定义参考设备、语料库和拟议的性能预算。
 
-Exit: agreed invariants, candidate contracts, a recorded production ingestion/routing decision backed by a working Gmail and Outlook emulator slice, platform capability matrix, and written failure-state examples. The next slice validates the wider local contracts before their API surface expands. No unresolved decision may be hidden inside an adapter's implementation.
+退出标准：已达成一致的不变量、候选契约、由可用的 Gmail 和 Outlook 模拟器切片支撑的正式 ingestion/routing 决策记录、平台能力矩阵，以及书面的失败状态示例。下一个切片会先验证更广泛的本地契约，再扩展其 API 界面。任何未决决策都不得隐藏在适配器的实现中。
 
-#### Stage 1 — shared packages and cross-platform vertical slice
+#### 阶段 1 — 共享包和跨平台垂直切片
 
 - Scaffold `mail-core`, `mail-sqlite`, and `mail-react`; add Docker/CI/package boundaries.
-- Implement a fresh minimal normalized schema, SQL driver contracts, two observable split queries with counts, and one durable archive command with a deterministic provider fixture. Do not wrap the old mailbox/cache modules to obtain this slice.
-- Exercise success, definitive failure, uncertain outcome, restart, new incoming mail, and delayed old response. Simplify the contracts and state model before expanding features if these flows require scattered special cases.
-- Include an incompletely cached conversation: durable membership preparation, pagination, new arrival before/after target freeze, cancelled/restarted preparation, and rejection of delayed resolution results after freeze.
-- Run the exact same archive/new-message/restart contract fixtures on desktop and browser SQLite. Use a minimal Expo harness for package loading and a transaction/query/command smoke check; the future full mobile adapter must pass the complete suite before shipping.
-- Install a packed build in that harness to detect Metro/export/type incompatibilities early without integrating the current mobile app.
+- 实现一个全新的最小规范化架构、SQL 驱动契约、两个带计数且可观察的拆分查询，以及一个使用确定性 provider 测试夹具的持久归档命令。不要为了获得此切片而包装旧的 mailbox/cache 模块。
+- 演练成功、明确失败、不确定结果、重启、新邮件到达和延迟旧响应等场景。如果这些流程需要零散的特殊情况，请在扩展功能之前简化契约和状态模型。
+- 包含一个未完全缓存的会话：持久成员资格准备、分页、新到达 before/after 目标冻结、cancelled/restarted 准备，以及冻结后拒绝延迟到达的解析结果。
+- 在桌面端和浏览器 SQLite 上运行完全相同的 archive/new-message/restart contract 测试夹具。使用一个最小的 Expo 脚手架检查包加载和 transaction/query/command 冒烟检查；未来的完整移动端适配器必须在发布前通过完整测试套件。
+- 在该脚手架中安装打包构建，以便尽早发现 Metro/export/type 不兼容问题，而不集成当前移动应用。
 
-Exit: two views and two windows/tabs agree after archive; a new message returns the conversation; restart preserves pending intent; the portable packages load and run the smoke scenario in Expo without web/server dependencies.
+退出标准：归档后两个视图和两个 windows/tabs 保持一致；新消息会返回该会话；重启后保留待处理意图；便携包在 Expo 中加载并运行冒烟场景，且不依赖 web/server。
 
-#### Stage 2 — provider replication and repair
+#### 阶段 2 — provider 复制与修复
 
-- Implement Gmail/Outlook provider adapters behind the selected transport.
-- Add resumable bootstrap, durable hydration, per-stream checkpoint commits, stale-response rejection, folder/identity handling, and reset/reconciliation scans.
-- Add missed-push fallback and subscription lifecycle handling. Separate discovery progress from content/index completeness.
+- 在所选传输层之后实现 Gmail/Outlook provider 适配器。
+- 添加可恢复引导、持久水合、各流检查点提交、过期响应拒绝、folder/identity 处理和 reset/reconciliation 扫描。
+- 添加遗漏推送回退和订阅生命周期处理。将发现进度与 content/index 完整性分开。
 
-Exit: provider-emulator and live contract checks show convergence after lost/duplicate notifications, expired cursors, crashes, and concurrent mailbox changes. Old responses cannot restore deleted or archived state incorrectly.
+退出标准：provider 模拟器和实时 contract 检查表明，在 lost/duplicate 通知、游标过期、崩溃和并发邮箱变更之后仍能收敛。旧响应不能错误地恢复已删除或已归档的状态。
 
-#### Stage 3 — complete command and draft behavior
+#### 阶段 3 — 完整的命令和草稿行为
 
-- Add read/star/labels/folders, trash/spam, bulk outcomes, cancellation/undo, auth blocking, uncertain results, and per-entity serialization.
-- Integrate durable sends, drafts, attachments, snooze, and server-scheduled operations with explicit authority transfer.
-- Add assistant metadata ingestion and protect active edits.
+- 添加 read/star/labels/folders、trash/spam、批量结果、cancellation/undo、身份认证阻塞、不确定结果和按实体串行化。
+- 整合持久发送、草稿、附件、稍后提醒和服务器调度操作，并明确转移权限。
+- 添加助手元数据摄取，并保护正在进行的编辑。
 
-Exit: no lost draft, no blind duplicate-send retry, no stranded optimistic success, no rollback overwriting newer intent. Backend receipt retention and installed-client replay horizons agree.
+退出标准：不丢失草稿，不盲目重试重复发送，不遗留乐观成功状态，不让回滚覆盖较新的意图。后端回执保留期限与已安装客户端的重放时间范围必须一致。
 
-#### Stage 4 — replace UI mailbox state owners
+#### 阶段 4 — 替换 UI 邮箱状态所有者
 
-- Move list, split, combined inbox, count, reader, search, and action consumers onto the engine facade.
-- Remove per-view mutation overlays and independently persisted mailbox query payloads as each whole flow switches.
-- Keep non-mail SWR/settings flows intact; this is not a rewrite of unrelated app data fetching.
-- Document the future native integration point using the same facade and bindings; do not expand or migrate the current mobile inbox in this workstream.
+- 将列表、拆分视图、组合收件箱、计数、阅读器、搜索和操作消费者迁移到引擎外立面。
+- 在每个完整流程切换时，移除各视图的 mutation 覆盖层和独立持久化的邮箱查询载荷。
+- 保持非邮件 SWR/settings 流程不变；这不是对无关应用数据获取的重写。
+- 使用相同的门面和绑定来记录未来原生集成的接入点；在此工作流中不要扩展或迁移当前的移动收件箱。
 
-Exit: the reported class of archive-in-one-split/stale-in-another bug is covered across list, counts, search, reader, tabs, and account switches. UI components never choose between remote/cache/synced mailbox copies.
+退出标准：所报告的 archive-in-one-split/stale-in-another 类缺陷在列表、计数、搜索、阅读器、标签页和账户切换中均已覆盖。UI 组件绝不会在 remote/cache/synced 邮箱副本之间做选择。
 
-#### Stage 5 — platform completion and large-mailbox verification
+#### 阶段 5 — 平台完善与大邮箱 verification
 
-- Complete local desktop boot, process recovery, notifications, packaged dependencies, update compatibility, and browser offline assets.
-- Validate desktop process/background-window recovery and bounded engine run/resume behavior. Full mobile OS lifecycle verification is deferred until the mobile inbox project.
-- Exercise storage pressure, blob cleanup, query plans, fairness, retention, and scoped repairs under large mailboxes.
+- 完成本地桌面启动、进程恢复、通知、打包依赖、更新兼容性和浏览器离线资源。
+- 验证桌面端 process/background-window 恢复和有界引擎 run/resume 行为。完整的移动端 OS 生命周期 verification 推迟到移动收件箱项目。
+- 在大型邮箱下演练存储压力、blob 清理、查询计划、公平性、保留策略和限定范围的修复。
 
-Exit: measured performance targets and fault scenarios pass on the supported runtime matrix; background work does not starve interaction or create unbounded growth.
+退出标准：在受支持的运行时矩阵上，实测性能目标和故障场景均通过；后台工作不会挤压交互，也不会导致无界增长。
 
-#### Stage 6 — cutover and launch gate
+#### 阶段 6 — 切换与发布门槛
 
-- Inventory irreplaceable local user work before implementing migration. If none exists, skip an importer and resync disposable provider caches. Otherwise freeze old mailbox writers and preserve command IDs, draft revisions/content, uncertain-send state, and attachment references.
-- Where an importer is needed, keep it outside the core and make it durable/restartable with source identity, per-item deduplication, verification, and a cutover marker. IndexedDB and SQLite cannot share an atomic transaction, so import idempotently and never run both dispatchers.
-- Do not erase old storage until user work is verified. Do not re-enable an old dispatcher on rollback; keep recoverable data and ship a compatible fix.
-- Remove obsolete caches, code paths, and import-only logic after the supported upgrade window. No indefinite dual-write layer.
-- Use read-only shadow comparison if helpful; never shadow real writes/sends.
+- 在实施迁移前，先盘点不可替代的本地用户工作。若不存在此类工作，则跳过导入器并重新同步可丢弃的 provider 缓存。否则，冻结旧邮箱写入器，并保留命令 ID、草稿 revisions/content、发送状态不确定的情况以及附件引用。
+- 在需要导入器的地方，将其保留在核心之外，并让 make 它在 durable/restartable 中具备源 identity、逐项去重、verification 和切换标记。IndexedDB 与 SQLite 无法共享原子事务，因此要以幂等方式导入，且绝不同时运行两个调度器。
+- 在验证用户工作之前，不要清除旧存储。回滚时不要重新启用旧调度器；保留可恢复数据并发布兼容性修复。
+- 在受支持的升级窗口结束后，移除过时缓存、代码路径和仅用于导入的逻辑。不要保留无限期的双写层。
+- 如有帮助，可使用只读影子比对；绝不要对真实 writes/sends 做影子写入。
 
-Exit: web and desktop use the shared core, their migration preserves user work, their regression matrix passes, and diagnostics can explain pending/blocked/uncertain operations without private content. A production mobile migration is not a launch prerequisite.
+退出标准：Web 端和桌面端使用共享核心，其迁移保留用户工作，回归矩阵通过，诊断信息能够在无私有内容的情况下解释 pending/blocked/uncertain 操作。A 生产移动端迁移不是发布前提。
 
-### 12. Existing web/desktop code affected
+### 12. 受影响的现有 web/desktop 代码
 
-These are replacement/reference locations, not extraction targets. They identify behavior to account for and mechanisms to retire. Existing source files must not determine the new module or schema structure:
+这些是 replacement/reference 位置，而非提取目标。它们指明需要考虑的行为以及要淘汰的机制。现有源文件不得决定新模块或模式结构：
 
-| Current area | Target |
+| 当前区域 | 目标 |
 | --- | --- |
-| `apps/web/utils/email-cache/database.ts`, `local-mail-*`, `mailbox*.ts` | Shared normalized SQL schema, store, sync jobs, retention |
-| `search-query.ts`, `search-index*.ts`, split predicates | Portable query semantics; shared SQL/FTS implementation; remove separate source/index delivery protocol |
-| `mail-mutations.ts`, `mail-mutation-*.ts`, `useMailMutationOverlay.ts` | Shared command state machine and effective-state projection; remove view-specific reconciliation |
-| Mail `use-mail-threads`, combined lists, reader and count hooks | Thin engine query subscriptions |
-| `utils/email/local-mail-sync-types.ts` and action validation | Explicit portable contracts; stop inferring wire types from server implementation functions |
-| `utils/gmail/local-mail-sync.ts`, `utils/outlook/local-mail-sync.ts` | Provider semantics behind selected transport; preserve server auth/budget boundaries |
-| `utils/email/types.ts` | Keep server abstraction for server workflows; introduce narrow portable mailbox contracts rather than exporting Node/Prisma-coupled types |
-| `utils/email/durable-email-send.ts`, scheduled actions | Retain server receipt/authority semantics; expose portable operation results |
-| `apps/desktop/src/main.ts`, `preload.ts` | Host one engine process and a narrow validated facade |
-| `utils/offline/mail-cache.ts` | Browser offline shell only; desktop uses local app assets |
+| `apps/web/utils/email-cache/database.ts`, `local-mail-*`, `mailbox*.ts` | 共享的规范化 SQL 模式、存储、同步任务、保留策略 |
+| `search-query.ts`,`search-index*.ts`拆分谓词 | 可移植的查询语义；共享 SQL/FTS 实现；移除单独的 source/index 投递 protocol |
+| `mail-mutations.ts`, `mail-mutation-*.ts`, `useMailMutationOverlay.ts` | 共享的命令状态机与有效状态投影；移除特定于视图的调和逻辑 |
+| 邮件`use-mail-threads`, 组合列表、阅读器和计数钩子 | 轻量的引擎查询订阅 |
+| `utils/email/local-mail-sync-types.ts`及操作校验 | 明确的可移植契约；停止从服务端实现函数推断传输类型 |
+| `utils/gmail/local-mail-sync.ts`, `utils/outlook/local-mail-sync.ts` | 所选传输背后的提供方语义；保留服务端 auth/budget 边界 |
+| `utils/email/types.ts` | 为服务端工作流保留服务端抽象；引入窄范围的可移植邮箱契约，而不是导出 Node/Prisma-coupled 类型 |
+| `utils/email/durable-email-send.ts`, 计划操作 | 保留服务端 receipt/authority 语义；暴露可移植的操作结果 |
+| `apps/desktop/src/main.ts`, `preload.ts` | 托管一个引擎进程和一个窄范围、经验证的门面 |
+| `utils/offline/mail-cache.ts` | 仅浏览器使用离线外壳；桌面端使用本地应用资源 |
 
-Production native-consumer integration is a later workstream. Its current storage or hook structure is not a target-design requirement. Keep private consumer implementation details out of this public repository's plan and GitHub metadata.
+生产原生调用方的集成属于后续工作流。其当前的存储或钩子结构不是目标设计的约束条件。请勿在本公开仓库的计划和 GitHub 元数据中保留私有调用方的实现细节。
 
-### 13. Validation and acceptance evidence
+### 13. 验证与验收证据
 
-Review repository testing instructions before creating/updating tests. Install dependencies before tests if not already installed. Do not run dev/build or app `build:ci` without the required explicit request. Plan-only changes do not need application tests.
+运行 creating/updating 测试前，请先查阅仓库的测试说明。如果尚未安装依赖，请在测试前安装。除非有明确的请求，否则不要运行 dev/build 或应用`build:ci`。仅做计划的变更不需要应用测试。
 
-Required behavioral suites during implementation:
+实施期间必需的行为测试套件：
 
-- **Model and SQL parity:** generated sequences against a simple reference model; all views/counts agree with effective messages after each committed transition; randomized page ordering, duplicate delivery, failures, and restart points.
-- **Durability:** crash before/after command admission, dispatch, provider success, local commit, sync checkpoint, migration import, and blob reference commit. Verify every SQLite driver with real database transactions, not only mocks.
-- **Race cases:** archive while new mail arrives; external unarchive after success; stale body/list response; out-of-order read/unread; batch partial success; owner replacement; account logout during hydration; draft edit while assistant/send response arrives.
-- **Provider cases:** Gmail history gap; Graph repeated entities, folder move/removal, immutable IDs and reset; missed webhook; throttle/auth recovery; scoped scan interrupted before completion. Emulators are necessary but live provider contract checks remain required for behavior they do not model.
-- **UI cases:** two tabs/windows, split/account switches, search-to-reader, combined inbox and counts, reopening offline, and failed actions. Inspect generated browser screenshots for browser-facing changes. Native suspension and full mobile interaction checks belong to the later mobile inbox launch.
-- **Storage cases:** quota/disk full, retention changes, journal cleanup, protected drafts/commands, migration failure, unsupported FTS features, partial content, corruption quarantine.
-- **Packaging:** browser WASM asset resolution, native desktop ABI/signing, Metro dependency graph, actual package tarball consumption, old-client protocol rejection, self-hosted configuration.
+- **模型与 SQL 一致性**：针对简单参考模型生成序列；每次提交转换后，所有 views/counts 都与有效消息一致；随机页面顺序、重复投递、失败和重启点。
+- **持久性**：在 before/after 命令准入、调度、provider 成功、本地提交、同步检查点、迁移导入和 blob 引用提交过程中崩溃。使用真实数据库事务验证每个 SQLite 驱动，而不仅是模拟。
+- **竞态情形**：新邮件到达时归档；成功后外部取消归档；过期的 body/list 响应；乱序的 read/unread；批量部分成功；所有者替换； hydration 期间账户登出；assistant/send 响应到达时编辑草稿。
+- **提供商情形**：Gmail 历史记录缺口；Graph 重复实体、文件夹 move/removal、不可变 ID 与重置；遗漏 webhook；throttle/auth 恢复；范围扫描在完成前被中断。模拟器是必要的，但模拟器未建模的行为仍必须进行真实的 provider contract 检查。
+- **UI 情形**：两个 tabs/windows、split/account 开关、搜索到阅读器、合并收件箱与计数、离线重新打开以及失败操作。检查生成的浏览器截图，确认面向浏览器的变更。原生挂起和完整的移动端交互检查属于后续的移动端收件箱发布。
+- **存储情形**：quota/disk 已满、保留策略变更、日志清理、受保护的 drafts/commands、迁移失败、不支持的 FTS 功能、部分内容、损坏隔离。
+- **打包**：浏览器 WASM 资源解析、原生桌面 ABI/signing、Metro 依赖图、实际使用包 tarball、拒绝旧客户端 protocol、自托管配置。
 
-#### Mandatory agent self-testing with both provider emulators
+#### 使用两个 provider 模拟器执行强制的智能体自测
 
-The implementing agent owns running, inspecting, and repairing its tests. Writing tests, completing implementation, or reporting a green mocked unit suite is not completion. Each milestone must leave reproducible commands and evidence for the behavior it claims.
+实施智能体负责运行、检查和修复其测试。编写测试、完成实现或报告模拟单元测试全部通过，并不算完成。每个里程碑都必须留下可复现的命令和证据，证明其所声称的行为。
 
-Reuse the existing `@inbox-zero/emulate` Google/Microsoft services, integration helpers, emulated Playwright runner, and quota/latency simulation infrastructure. Do not create a competing fake Gmail/Graph implementation inside the mail engine. Keep the small deterministic provider fixture for model tests; use real HTTP provider emulators for integration acceptance.
+复用现有的`@inbox-zero/emulate`Google/Microsoft 服务、集成辅助工具、模拟 Playwright 运行器和 quota/latency 模拟基础设施。不要在邮件引擎内创建与之竞争的模拟 Gmail/Graph 实现。保留用于模型测试的小型确定性 provider 夹具；集成验收使用真实的 HTTP provider 模拟器。
 
-Existing infrastructure verified while preparing this plan:
+准备此计划时已验证的现有基础设施：
 
-| Existing entry point | What it establishes / what needs extending |
+| 现有入口点 | 它所确立的内容 / 需要扩展的内容 |
 | --- | --- |
-| `apps/web/package.json`: `emulate:google`, `emulate:microsoft` | Both provider services can be started with generated seeds |
-| `docker-compose.dev.yml`: Google and Microsoft emulator profiles | Local service wiring for both providers |
-| `apps/web/__tests__/integration/helpers.ts` | Shared Gmail and Outlook harnesses; reuse/refactor their test setup as appropriate |
-| `apps/web/__tests__/integration/outlook-mail-view-parity.test.ts` | Existing Outlook emulator/provider integration coverage |
-| `apps/web/playwright.config.mjs` | Current primary browser harness starts Google; it does not by itself demonstrate Outlook browser parity |
-| `apps/web/__tests__/playwright/mail-simulation/` | Existing Gmail quota/latency proxy and UI workload; extend provider coverage or add a small provider-specific extension within this harness |
+| `apps/web/package.json`: `emulate:google`, `emulate:microsoft` | 可以使用生成的种子启动两个 provider 服务 |
+| `docker-compose.dev.yml`: Google 和 Microsoft 模拟器配置 | 两个提供商的本地服务接线 |
+| `apps/web/__tests__/integration/helpers.ts` | 共享的 Gmail 和 Outlook 测试装置；酌情 reuse/refactor 其测试设置 |
+| `apps/web/__tests__/integration/outlook-mail-view-parity.test.ts` | 现有的 Outlook emulator/provider 集成覆盖 |
+| `apps/web/playwright.config.mjs` | 当前主要的浏览器测试装置启动 Google；它本身不能证明 Outlook 在浏览器中具有对等表现 |
+| `apps/web/__tests__/playwright/mail-simulation/` | 现有的 Gmail quota/latency 代理和 UI 工作负载；扩展 provider 覆盖范围，或在此测试装置内添加一个小型 provider 专用扩展 |
 
-Require one common semantic scenario suite parameterized for Gmail and Outlook, with explicit provider-specific expected differences. Add Outlook setup/auth/browser wiring to the existing harness; do not simply relabel Gmail fixtures. Run real SQLite and production engine/adapter code. In selected backend-mediated flows, use disposable real local DB/queue dependencies for acceptance of server receipt/webhook durability; mocked persistence cannot prove that guarantee.
+要求使用一套通用的语义场景套件，针对 Gmail 和 Outlook 参数化运行，并明确列出 provider 特有的预期差异。将 Outlook setup/auth/browser 接线添加到现有测试装置；不要只是给 Gmail 夹具换标签。运行真实的 SQLite 和生产 engine/adapter 代码。在选定的由后端介导的流程中，使用一次性真实本地 DB/queue 依赖进行验收，以验证服务器 receipt/webhook 持久性；模拟持久化无法证明这一保证。
 
-For each applicable scenario assert three independently observable results:
+对每个适用场景断言三个可独立观测的结果：
 
-1. Provider emulator state read via its provider API or documented control surface, independently of production normalization/query functions.
-2. Local committed mailbox/command/checkpoint state through a bounded read-only test inspection seam.
+1. 通过其 provider API 或文档化控制接口读取提供商模拟器状态，独立于生产 normalization/query 函数。
+2. 通过有边界的只读测试检查接口查看本地已提交的 mailbox/command/checkpoint 状态。
 3. Visible UI behavior across views/tabs, including counts, operation failures, and content rendering.
 
-Assert the intended temporary pending state before network completion and eventual provider/local/UI agreement after completion. Do not expect provider state to reflect offline intent immediately. Seed and mutate provider-side state through provider/emulator controls for incoming mail, external archive/unarchive, folder moves, and assistant-like actions; do not fake those events by editing SQLite directly.
+在网络完成前断言预期的临时待处理状态，以及完成后最终达成的 provider/local/UI 一致。不要期望 provider 状态立即反映离线意图。通过 provider/emulator 控件为 provider 侧状态预置并变更接收邮件、外部 archive/unarchive、文件夹移动和类助手操作；不要通过直接编辑 SQLite 来伪造这些事件。
 
-Required scenario matrix for both providers:
+两个提供商所需的场景矩阵：
 
-- Fresh account -> actual metadata ingestion -> list/counts -> on-demand body -> search -> reopen from persisted storage.
-- Archive from UI -> provider state -> all affected splits/counts/readers; then new mail in the same conversation.
-- Read/unread, labels/categories/folders, trash/restore, multi-account isolation, and partial bulk failures.
-- External provider change with its notification suppressed -> scheduled catch-up -> correct UI. Also duplicate/out-of-order hints and expired sync positions.
-- Slow/failed fetch, throttle, auth expiry, definitive mutation rejection, and provider success with the response deliberately lost.
-- Restart the engine/browser/desktop process with pending commands or uncommitted sync work; verify recovery and absence of blind duplicate sends.
-- Partial history/content/search coverage, interrupted backfill, storage failure, and journal cleanup while required operational state remains protected.
-- Draft edits and attachments through restart, assistant/provider updates while editing, and late send acknowledgement after a new edit.
-- Assistant coexistence: client stopped while a seeded deterministic rule is processed on the backend; confirm provider effects and later client catch-up. Exercise shared helpers/endpoints affected by the rewrite for assistant regressions.
+- 全新账户 -> 实际元数据摄入 -> list/counts -> 按需正文 -> 搜索 -> 从持久化存储重新打开。
+- 从 UI 归档 -> provider 状态 -> 所有受影响的 splits/counts/readers；然后向同一会话发送新邮件。
+- Read/unread、labels/categories/folders、trash/restore、多账户隔离，以及部分批量操作失败。
+- 外部 provider 发生变更但通知被抑制 -> 定时追赶 -> 正确更新 UI。还包括 duplicate/out-of-order 提示和已过期的同步位置。
+- Slow/failed 获取、限流、认证过期、明确的 mutation 拒绝，以及响应被故意丢失时 provider 成功的情况。
+- 在存在待处理命令或未提交同步工作时重启 engine/browser/desktop 进程；验证恢复情况以及不存在盲目重复发送。
+- history/content/search 部分覆盖、回填中断、存储故障和日志清理，同时保护必需的操作状态。
+- 草稿编辑和附件在重启后保留、编辑期间发生 assistant/provider 更新，以及新编辑之后延迟到达的发送确认。
+- 与助手共存：客户端已停止，而后端正在处理预置的确定性规则；确认 provider 效果及客户端稍后的追赶。测试重写所影响的共享 helpers/endpoints，以检查助手回归。
 
-Inventory missing emulator capabilities before using a scenario as acceptance evidence. Where needed, extend a test-only fault proxy or the existing emulator fixture/control layer. Distinguish failure before dispatch from a dropped response after the emulator applied the operation. Do not add fault flags to production domain interfaces. Do not weaken expectations or teach the emulator to accept incorrect requests merely to make a test pass. Keep tests for unsupported real-provider behavior explicitly classified and report their coverage gap.
+在将某个场景用作验收证据前，先清点模拟器缺少的能力。必要时扩展仅用于测试的故障代理或现有模拟器 fixture/control 层。区分调度前失败与模拟器已执行操作后响应丢失。不要向生产领域接口添加故障标志。不要为了 make 测试通过而削弱预期或教会模拟器接受错误请求。将针对真实 provider 不支持的测试明确分类，并报告其覆盖缺口。
 
-Use the existing local LLM emulator for deterministic assistant integration; it can exercise real request/tool plumbing without model variability. It does not establish real model quality. If implementation changes actual prompts/tool behavior, follow the separate eval requirements; those changes are not part of this plan by default.
+使用现有本地 LLM 模拟器进行确定性的助手集成测试；它可以在不引入模型随机性的情况下演练真实的 request/tool 管道。它不能确立真实模型质量。如果实现会改变实际的 prompts/tool 行为，请遵循独立的评估要求；默认情况下这些改动不属于本计划。
 
-The agent's required loop is: seed an isolated scenario, run the actual flow, inspect provider/local/UI state and artifacts, diagnose a failure, fix the owning module, and rerun that scenario plus affected regressions. Inspect screenshots, browser errors, traces, network evidence, and structured simulation findings. Once focused checks pass, run the complete required Gmail/Outlook regression matrix at the milestone boundary. A skip, timeout, blocked flow, unavailable dependency, or informational failed-load result is not a pass. Keep failed attempts in evidence instead of hiding flakiness with unlimited retries.
+智能体必须执行的循环是：预置隔离场景、运行实际流程、检查 provider/local/UI 状态和产物、诊断失败、修复所属模块，然后重新运行该场景及受影响的回归测试。检查截图、浏览器错误、跟踪记录、网络证据和结构化模拟结果。重点检查通过后，在里程碑边界运行完整且必需的 Gmail/Outlook 回归矩阵。A 跳过、超时、流程阻塞、依赖不可用或仅作提示的加载失败结果都不算通过。保留失败的 attempts 作为证据，而不是用无限重试来掩盖不稳定性。
 
-Current commands to reuse where applicable:
+适用时可复用的现有命令：
 
 ```sh
 pnpm install
@@ -573,37 +573,37 @@ pnpm -F inbox-zero-ai test:mail-loading
 
 Focused spec paths are preferred while iterating. The implementing agent must add documented provider selection and desktop engine/UI runs to the harness before claiming dual-provider/desktop coverage; the commands above do not currently prove every matrix cell. Use synthetic accounts and disposable local infrastructure. Follow repository requirements for build/dev authorization and bounded harness execution; do not start tests during plan-only work.
 
-The current loading simulation may finish successfully while recording `loaded: false` or blocked interactions. Its README explicitly distinguishes findings from passing behavior. For launch acceptance, promote required outcomes to assertions or add a result validator that fails when these outcomes are unmet. Never cite its exit status alone as product correctness/performance evidence.
+当前加载模拟可能成功结束，但同时记录`loaded: false`或受阻的交互。其 README 明确区分了发现的问题与通过的行为。对于启动验收，应将必需的结果提升为断言，或添加一个在这些结果未满足时失败的结果校验器。绝不能仅凭其退出状态就将其作为产品 correctness/performance 证据。
 
-Every milestone reports exact commands, provider/runtime, seed or scenario identity, pass/fail/skip counts, artifact paths, and remaining limitations. Large SQLite corpora test local query/storage scaling; provider emulators test ingestion and API behavior. Neither substitutes for real provider auth, geography, delivery, or undocumented semantics. Live checks are bounded to those gaps, not a reason to avoid emulator-based self-testing.
+每个里程碑都报告确切命令、provider/runtime、种子或场景 identity、pass/fail/skip 计数、产物路径和遗留限制。大型 SQLite 语料库测试本地 query/storage 扩展性；provider 模拟器测试摄入和 API 行为。两者都不能替代真实的 provider 认证、地理、投递或未文档化的语义。实时检查仅限于这些缺口，而不是避免基于模拟器自测的理由。
 
-Use corpora around 10k, 100k, and 1M message metadata rows, with realistic body/attachment distributions, long conversations, multilingual search, several accounts, and mixed Gmail/Outlook membership. Do not label a repetitive worker-only index benchmark as product acceptance.
+使用约 10k、100k 和 1M 条邮件元数据行的语料库，包含真实的 body/attachment 分布、长会话、多语言搜索、多个 accounts 和混合的 Gmail/Outlook 成员关系。不要将重复的仅 worker 索引基准标记为产品验收。
 
-Proposed targets to ratify against declared reference hardware: p95 durable metadata-action feedback within 100 ms, cached conversation navigation within 100 ms, first page of supported indexed local queries within 150 ms, and an interactive returning-user desktop inbox within 1 second. Measure end-to-end presentation, not SQL time alone. Report cold/warm runs, p99 stalls, memory, physical storage, background CPU/battery, and sync lag. New-account/provider latency has separate budgets and honest loading/coverage states. A missed target triggers profiling and an explicit tradeoff review, not silent relaxation.
+拟按已声明的参考硬件批准以下目标：持久化 metadata-action 反馈的 p95 在 100 ms 内，缓存对话导航在 100 ms 内，受支持的已索引本地查询第一页在 150 ms 内，交互式回访用户桌面收件箱在 1 秒内。衡量端到端呈现，而不只是 SQL 时间。报告 cold/warm 运行、p99 停顿、内存、物理存储、后台 CPU/battery 和同步延迟。New-account/provider 延迟有单独的预算和如实反映状态的 loading/coverage 状态。A 未达目标会触发性能剖析和明确的权衡评审，而不是悄无声息地放宽目标。
 
-Expose privacy-safe diagnostics for account generation, local revision, last completed sync, cursor age, coverage, pending jobs, command age/status, repair count, query timings, and storage pressure. Keep provider tokens, raw opaque cursors, bodies, addresses, and subjects out of ordinary diagnostic output.
+提供隐私安全的诊断信息，包括账户代次、本地修订、上次完成的同步、游标年龄、覆盖范围、待处理作业、命令 age/status、修复次数、查询耗时和存储压力。常规诊断输出中不得包含 provider 令牌、原始不透明游标、正文、地址和主题。
 
-### 14. References
+### 14. 参考资料
 
-- [SQLite atomic commit](https://www.sqlite.org/atomiccommit.html) — local transaction guarantees and assumptions.
-- [SQLite FTS5](https://www.sqlite.org/fts5.html) — content/index consistency and supported query features.
-- [SQLite browser persistence](https://www.sqlite.org/wasm/doc/trunk/persistence.md) — OPFS ownership and persistence constraints.
-- [SQLite vacuum options](https://www.sqlite.org/pragma.html#pragma_auto_vacuum) — row deletion versus physical reclamation.
-- [Gmail synchronization](https://developers.google.com/workspace/gmail/api/guides/sync) and [push reliability](https://developers.google.com/workspace/gmail/api/guides/push) — checkpoints, expired history, and missed notifications.
-- [Graph delta overview](https://learn.microsoft.com/en-us/graph/delta-query-overview), [mail folder deltas](https://learn.microsoft.com/en-us/graph/delta-query-messages), and [immutable IDs](https://learn.microsoft.com/en-us/graph/outlook-immutable-id) — provider-specific identity and change semantics.
-- [Electron utility processes](https://www.electronjs.org/docs/latest/api/utility-process) — desktop host mechanism.
-- [Expo SQLite](https://docs.expo.dev/versions/v55.0.0/sdk/sqlite/) — a native adapter candidate; validate against the consuming app's actual supported runtime.
-- [React external stores](https://react.dev/reference/react/useSyncExternalStore) — stable snapshot/subscription bindings.
+- [SQLite 原子提交](https://www.sqlite.org/atomiccommit.html)— 本地事务保证与假设。
+- [SQLite FTS5](https://www.sqlite.org/fts5.html)— content/index 一致性与受支持的查询特性。
+- [SQLite 浏览器持久化](https://www.sqlite.org/wasm/doc/trunk/persistence.md)— OPFS 所有权与持久化 constraints。
+- [SQLite 清理选项](https://www.sqlite.org/pragma.html#pragma_auto_vacuum)— 行删除与物理空间回收。
+- [Gmail 同步](https://developers.google.com/workspace/gmail/api/guides/sync)和[推送可靠性](https://developers.google.com/workspace/gmail/api/guides/push)— 检查点、过期历史与遗漏通知。
+- [Graph 增量概览](https://learn.microsoft.com/en-us/graph/delta-query-overview),[邮件文件夹增量](https://learn.microsoft.com/en-us/graph/delta-query-messages), 以及[不可变 ID](https://learn.microsoft.com/en-us/graph/outlook-immutable-id)— 针对 provider 的特定 identity 与变更语义。
+- [Electron 实用进程](https://www.electronjs.org/docs/latest/api/utility-process)— 桌面宿主机制。
+- [Expo SQLite](https://docs.expo.dev/versions/v55.0.0/sdk/sqlite/)— 原生适配器候选；需对照使用方应用实际支持的运行时进行验证。
+- [React 外部存储](https://react.dev/reference/react/useSyncExternalStore)— 稳定的 snapshot/subscription 绑定。
 
 <a id="interfaces"></a>
 
-## Interfaces
+## 接口
 
-These are candidate application contracts, not production declarations or a finished SDK. TypeScript blocks express the intended shapes. Validate and simplify them through the first working slice before expanding the API. Do not scaffold every interface/status in this document upfront, or adapt them to preserve the old cache architecture. In implementation, define serializable domain/wire payloads with Zod and infer their types; do not maintain matching handwritten interfaces and schemas. Required behavioral guarantees remain firm even when their implementation becomes smaller.
+这些是候选应用契约，并非生产声明，也不是已完成的 SDK。TypeScript 代码块表达预期结构。请通过首个可用切片进行验证和简化，再扩展 API。不要预先为本文件中的所有 interface/status 搭建脚手架，也不要为了让它们适配而保留旧的缓存架构。在实现中，使用 Zod 定义可序列化的 domain/wire 载荷并推断其类型；不要维护相互匹配的手写接口和模式。即使实现变得更小，必需的行为保证仍须保持。
 
-Web and Electron are the initial production consumers. React Native/Expo portability is a package-boundary requirement with a minimal compatibility harness. Full mobile migration is deferred; future Swift support means reusable semantics/protocols, not a promise that Swift can directly run the TypeScript core.
+Web 和 Electron 是首批生产环境使用方。React Native/Expo 的可移植性是包边界要求，并配有最小兼容性测试工具。完整的移动端迁移暂缓；未来对 Swift 的支持意味着可复用的 semantics/protocols，并不承诺 Swift 能直接运行 TypeScript 核心。
 
-### 1. Boundary map
+### 1. 边界图
 
 ```mermaid
 flowchart TD
@@ -620,11 +620,11 @@ flowchart TD
   Commands --> Authority[Explicit execution authority]
 ```
 
-The facade can be an in-process object or an IPC/worker proxy with identical observable behavior. It is never a generic SQL or HTTP tunnel. Only the engine's host can construct privileged ports.
+门面可以是一个进程内对象，也可以是具有相同可观察行为的 IPC/worker 代理。它绝不是通用的 SQL 或 HTTP 隧道。只有引擎宿主才能构造特权端口。
 
-The working proposal, pending joint agreement, binds `MailboxSource` to versioned backend mail resources authenticated through the existing product session, and `OperationExecutor` to backend command execution for both web and Electron. Existing connected-account credentials remain server-owned. Validate this concrete route with a Gmail and Outlook emulator ingestion/command slice. A future direct-native source must produce the same observations and pass the same behavioral contracts; it does not require a second engine or transfer write authority. Do not implement the unused source now.
+待共同确认的工作提案将`MailboxSource`绑定到通过现有产品会话认证的带版本后端邮件资源，并将`OperationExecutor`绑定到 Web 和 Electron 的后端命令执行。现有的已连接账户凭据仍由服务器拥有。请使用一个包含 Gmail 和 Outlook 模拟器的 ingestion/command 切片验证此具体路线。A 未来的直接原生源必须产生相同的观察结果并通过相同的行为契约；它不需要第二个引擎，也不需要转移写入权限。现在不要实现未使用的源。
 
-### 2. Identities, revisions, and domain ownership
+### 2. 身份、修订与领域所有权
 
 ```ts
 type AccountId = string;
@@ -651,14 +651,14 @@ type ProviderReference = {
 };
 ```
 
-- Database epoch changes when a database is replaced. Sequence is a monotonically increasing safe integer within an epoch. IPC/wire boundaries do not require JavaScript `bigint` or `Date` serialization.
-- Account generation changes on disconnect/reconnect or authority-changing reset. Every in-flight response is fenced by that generation.
-- Provider versions are opaque unless a provider adapter documents an ordering rule. Graph change keys/delta links are not compared lexicographically or as timestamps.
-- A raw provider ID is never used as a cross-account global key. Outlook adapters request immutable identities where supported and handle documented identity exceptions explicitly.
-- Missing metadata is distinct from known-empty metadata. A partial hydration response cannot clear a field merely because it omitted it.
-- Keep provider folders, Gmail labels, and Outlook categories distinguishable. Normalize queryable roles such as inbox/trash without pretending that all provider concepts are identical.
+- 当数据库被 replaced 时，数据库纪元会改变。序列是在一个纪元内单调递增的安全整数。IPC/wire 边界不要求 JavaScript`bigint`或`Date`序列化。
+- 账户代次会在 disconnect/reconnect 或权限变更型重置时改变。每个在途响应都会由该代次围栏保护。
+- 除非某个 provider 适配器记录了排序规则，否则提供程序版本是不透明的。Graph 变更 keys/delta 链接不按字典序或时间戳进行比较。
+- A 原始 provider ID 绝不会被用作跨账户全局键。Outlook 适配器会在支持时请求不可变身份，并明确处理已记录的 identity 例外。
+- 缺失的元数据与已知为空的元数据不同。A 部分水合响应不能仅因省略了某个字段就清除该字段。
+- 保持 provider 文件夹、Gmail 标签和 Outlook 类别可区分。规范化可查询的角色，如 inbox/trash，而不要假装所有 provider 概念都是相同的。
 
-### 3. Query contract: one effective mailbox model
+### 3. 查询 contract：统一的生效邮箱模型
 
 ```ts
 type MailPredicate =
@@ -727,19 +727,19 @@ type QueryHandle<T> = {
 };
 ```
 
-`getSnapshot` returns the same immutable object until a new snapshot is published. It performs no I/O. The engine reads SQLite asynchronously, then publishes. Bindings use `useSyncExternalStore`; an IPC proxy keeps the same bounded local snapshot behavior.
+`getSnapshot`在新快照发布前返回同一不可变对象。它不执行 I/O。引擎异步读取 SQLite，然后发布。绑定使用`useSyncExternalStore`；IPC 代理保持相同的有限本地快照行为。
 
-`observeMailbox(query)` returns `QueryHandle<MailboxView>`. Results and requested counts share one read transaction/revision. Repeated subscriptions share work by canonical query key. Unsubscription releases resources. A refresh request schedules sync; it does not introduce network result ownership in the component.
+`observeMailbox(query)`返回`QueryHandle<MailboxView>`。结果和请求的计数共享一次读取 transaction/revision。重复订阅按规范化查询键共享工作。取消订阅会释放资源。A 刷新请求会调度同步；它不会在组件中引入网络结果所有权。
 
-Keyset cursors bind query fingerprint, ordering keys, and database epoch. Live pagination is not a frozen historical snapshot: engine-managed page composition deduplicates identities, invalidates affected pages, and prevents stale page responses from replacing newer results. Changing the predicate creates a new query identity. Do not keep a read transaction open across user interaction.
+键集游标绑定查询指纹、排序键和数据库纪元。实时分页不是冻结的历史快照：引擎管理的页面组合会对身份去重、使受影响的页面失效，并防止过时的页面响应替换较新的结果。更改谓词会创建新的查询 identity。不要在用户交互期间保持读事务打开。
 
-The predicate evaluates against effective messages. Define conversation inclusion as an explicit message-match/aggregation policy; use the same semantics for counts and lists. Account-local membership IDs require account-scoped predicates when a combined inbox uses provider-specific memberships. Split definitions are compiled into this AST; unsupported search syntax returns an explicit unsupported result instead of broadening the query.
+谓词针对生效消息求值。将会话纳入定义为明确的 message-match/aggregation 策略；计数和列表使用相同的语义。当组合收件箱使用 provider 特定的成员关系时，账户本地成员关系 ID 需要账户范围的谓词。拆分定义会被编译进此 AST；不支持的搜索语法会返回明确的不支持结果，而不是扩大查询范围。
 
-Coverage is scoped, not a single account-wide boolean. A completed 30-day window does not imply the whole mailbox is local. Complete counts require complete membership coverage for the requested predicate. Text counts/search completeness also require corresponding content/index coverage.
+覆盖范围是按范围限定的，而不是整个账户的单一布尔值。A 已完成的 30 天窗口并不意味着整个邮箱都在本地。完整计数要求所请求的谓词具有完整的成员关系覆盖。文本 counts/search 完整性还要求相应的 content/index 覆盖。
 
-Reader and attachment queries follow the same snapshot envelope, returning canonical message records plus explicit content availability. A reader never accepts a separate thread-response cache as a competing truth. Query implementations select only requested fields and bounded pages.
+读取器和附件查询遵循相同的快照包络，返回规范消息记录以及明确的内容可用性。A 读取器绝不接受单独的线程响应缓存作为与之竞争的事实来源。查询实现只选择请求的字段和限定大小的页面。
 
-### 4. Public commands and drafts
+### 4. 公共命令和草稿
 
 ```ts
 type MetadataChange =
@@ -808,23 +808,23 @@ type OperationState = {
 };
 ```
 
-Public facade methods:
+公共门面方法：
 
-| Method | Contract |
+| 方法 | 约定 |
 | --- | --- |
-| `observeMailbox(query)` | Observable effective list/count snapshot |
-| `observeConversation(key, page)` | Observable bounded message/content view from the same model |
-| `observeOperation(key)` | Observable durable status; no promise that every network attempt has a knowable outcome |
-| `submitMetadata(input)` | Validates scope and commits immutable exact-target command before returning admission |
-| `submitConversations(input)` | Resolves/freezes targets centrally; explicit preparing/rejection for incomplete or stale selection |
-| `saveDraft(input)` | Compare-and-set revision; returns new revision or a conflict with current revision |
-| `submitSend(input)` | Freezes draft revision and protected blob references atomically with command admission |
-| `cancelOperation(key)` | Cancels only if not dispatched; otherwise reports too late or offers a new compensating command |
-| `requestSync(accountIds)` | Schedules/coalesces engine work; does not promise provider availability |
-| `ensureMessageContent(key)` | Coalesces/schedules bounded body hydration; content arrives through the canonical ingestion path and reader subscription, not a second returned mailbox object |
-| `getDiagnostics(accountId)` | Redacted status, coverage, counts/ages of work, local revision; no tokens or content |
+| `observeMailbox(query)` | 可观察的生效 list/count 快照 |
+| `observeConversation(key, page)` | 来自同一模型的可观察有限 message/content 视图 |
+| `observeOperation(key)` | 可观察的持久状态；不承诺每次网络尝试都有可知的结果 |
+| `submitMetadata(input)` | 验证范围，并在返回准入前提交不可变的精确定目标命令 |
+| `submitConversations(input)` | 集中确定 Resolves/freezes 目标；对不完整或过时的选择显式指定 preparing/rejection |
+| `saveDraft(input)` | 比较并设置的修订版本；返回新修订版本，或返回包含当前修订版本的冲突 |
+| `submitSend(input)` | 在命令准入时原子地冻结草稿修订版本和受保护的 blob 引用 |
+| `cancelOperation(key)` | 仅在尚未派发时取消；否则报告为时已晚，或提供一个新的补偿命令 |
+| `requestSync(accountIds)` | Schedules/coalesces 引擎工作；不承诺 provider 可用性 |
+| `ensureMessageContent(key)` | Coalesces/schedules 限定大小的正文水合；内容通过规范摄取路径和读取器订阅到达，而不是第二个返回的邮箱对象 |
+| `getDiagnostics(accountId)` | 脱敏状态、覆盖范围、工作的 counts/ages、本地修订版本；不包含令牌或内容 |
 
-Candidate typed facade for the initial read/metadata/draft/send scope:
+初始 read/metadata/draft/send 范围的候选类型化外观：
 
 ```ts
 type ConversationPageRequest = {
@@ -886,19 +886,19 @@ interface MailClient {
 }
 ```
 
-Reader metadata is effective state from the same query model, not raw provider metadata. HTML remains untrusted content and must use the existing sanitized/sandboxed rendering boundary. A content scheduling acknowledgement is not downloaded content. Requests to schedule work return only after their durable/coalesced state is recorded; `already_satisfied` requires the requested local condition to hold. Command cancellation must survive restart and, after backend admission, requires authoritative confirmation that dispatch was prevented; otherwise report `too_late`.
+读取器元数据是来自同一查询模型的生效状态，而不是原始的 provider 元数据。HTML 仍是不受信任的内容，必须使用现有的 sanitized/sandboxed 渲染边界。A 内容调度确认并不等于内容已下载。调度工作的请求只有在记录其 durable/coalesced 状态后才返回；`already_satisfied`要求所请求的本地条件成立。命令取消必须在重启后仍然有效，并且在后端准入之后，需要权威确认派发已被阻止；否则报告`too_late`。
 
-These initial reader fields are not the full attachment/calendar/compose feature inventory. Extend the relevant domain schema before replacing those product features; do not hide unsupported features behind an arbitrary record field. The host, not a screen, owns engine lifetime and profile shutdown. Closing a query handle releases that subscription only. Worker/process loss is a transport failure and cannot be represented as successful admission or cancellation.
+这些初始读取器字段并不是 attachment/calendar/compose 功能的完整清单。在替换那些产品功能之前，先扩展相关领域模式；不要将不支持的功能隐藏在任意的记录字段后面。引擎生命周期和配置文件关闭由主机而非屏幕负责。关闭查询句柄只会释放该订阅。Worker/process 丢失属于传输故障，不能表示为成功的准入或取消。
 
-Snooze, scheduling, folder/label creation, and provider draft synchronization need equally explicit contracts in the complete command inventory before Stage 3. Reuse existing product semantics; do not squeeze them into a generic arbitrary-action payload. Server-scheduled work returns a durable operation reference and transfers execution ownership.
+在 Stage 3 之前，完整的命令清单必须为延后提醒、计划发送、folder/label 创建以及 provider 草稿同步制定同样明确的契约。应复用现有产品语义，不要将它们硬塞进通用的任意操作载荷。服务端调度的工作会返回持久的操作引用，并转移执行所有权。
 
-Draft content shape is illustrative: use existing portable email-editor contracts where they express the same information. Do not duplicate sanitization/HTML rules. Draft IDs support new messages with no provider thread yet. A late save/send result cannot replace edits at a newer draft revision.
+草稿内容结构仅作示例：当现有可移植的邮件编辑器契约能表达相同信息时，应使用这些契约。不要重复 sanitization/HTML 规则。草稿 ID 支持尚无 provider 会话的新消息。A 较晚返回的 save/send 结果不得覆盖更新草稿修订版本中的编辑。
 
-UI-supplied actors, user IDs, operation authorities, retryability, or capability claims are never trusted. The authenticated host supplies actor/account scope and authority policy. Client command IDs are stable across retries; payload reuse with a different meaning is rejected at every deduplicating boundary.
+永远不要信任 UI 提供的操作者、用户 ID、操作权限、可重试性或能力声明。由经过身份验证的主机提供 actor/account 作用域与权限策略。客户端命令 ID 在重试之间保持稳定；若载荷在不同含义下被复用，则每个去重边界都应拒绝。
 
-For conversation commands, `observedRevision` is a selection guard, not a global compare-and-set against every account change. Revalidate the targeted conversation and requested semantics in the admission transaction. A stale selection can be rejected; incomplete membership enters observable `preparing` and is resolved through `readConversationMembership` below. The proposed action boundary is the atomic target-freeze commit: messages discovered during preparation can be included, but messages arriving after freeze cannot be added to the executable payload. Confirm this product-visible timing rule in Stage 0. Never present preparation as an already completed archive, and never widen targets during execution/retry.
+对于会话命令，`observedRevision`是选择守卫，而不是针对所有账户变更的全局比较并设置。应在准入事务中重新验证目标会话和所请求的语义。A 过期选择可以被拒绝；不完整的成员关系会进入可观察的`preparing`，并通过下文的`readConversationMembership`解决。拟议的操作边界是原子性的目标冻结提交：准备期间发现的消息可以纳入，但冻结之后到达的消息不能添加到可执行载荷中。请在 Stage 0 中确认这一对产品可见的时序规则。切勿将准备阶段呈现为已完成的归档，也切勿在 execution/retry 期间扩大目标。
 
-### 5. Provider observations and synchronization
+### 5. 提供方观察与同步
 
 ```ts
 type SyncPosition = {
@@ -1065,27 +1065,27 @@ interface MailboxSource {
 }
 ```
 
-This port expresses capability discovery, enumeration, incremental changes, exact-key hydration, conversation membership, search, and binary transfer separately. Each operation has one purpose; none writes the local database. Request context is applied consistently by the engine even when the concrete incremental shape lists its fields directly. The `AbortSignal` and byte iterator are runtime interfaces, not JSON wire fields; HTTP/IPC adapters implement cancellation and backpressure explicitly.
+此端口分别表达能力发现、枚举、增量变更、精确键补全、会话成员关系、搜索和二进制传输。每项操作只有一个目的；它们都不写入本地数据库。即使具体的增量结构直接列出了字段，引擎也会一致地应用请求上下文。`AbortSignal`和字节迭代器属于运行时接口，而非 JSON 线路字段；HTTP/IPC 适配器应显式实现取消与背压。
 
-`readConversationMembership` resolves a bounded page of message IDs for one account-qualified conversation, including uncached messages. `resolutionId` is generated and persisted by the engine for this preparation attempt; continuation tokens must survive process restart and bind the same account, conversation, and resolution. The backend implements provider-specific membership lookup, not mailbox text search or a provider thread mutation. `keys` can precede complete metadata; required hydration and coverage remain explicit. Every returned key must belong to that account/conversation. Observations pass through normal fenced ingestion rather than directly replacing reader records.
+`readConversationMembership`为限定到某个账户的会话解析一页有界的消息 ID，其中包括未缓存的消息。`resolutionId`由引擎为这次准备尝试生成并持久化；continuation 令牌必须能在进程重启后保留，并绑定同一账户、会话和解析过程。后端实现 provider 特定的成员关系查找，而不是邮箱文本搜索或 provider 会话 mutation。`keys`可以先于完整元数据出现；所需的补全与覆盖范围仍须明确。返回的每个键都必须属于该 account/conversation。观察结果通过正常的围栏摄取流程传递，而不是直接替换读取器记录。
 
-Persist deduplicated candidate keys, observations/required jobs, and continuation in each page commit. A non-null `nextPage` cannot authorize dispatch. A terminal page means this provider membership traversal completed under documented provider semantics; it does not assert a historical/global snapshot. The adapter must restart or report unsupported if it cannot establish the required completeness, never return a truncated response as terminal. `evidence` is optional opaque provider evidence, not a sortable universal version. `not_found` must not delete the whole conversation or silently turn an incomplete archive into success.
+在每次页面提交中持久化去重后的候选键、observations/required 作业以及 continuation。A 非空的`nextPage`不能授权分派。A 终止页表示此 provider 成员关系遍历已按文档所述的 provider 语义完成；它并不声明已获得 historical/global 快照。如果适配器无法建立所需完整性，就必须重新开始或报告不支持，绝不能将截断的响应作为终止页返回。`evidence`是可选的不透明 provider 证据，而不是可排序的通用版本。`not_found`不得删除整个会话，也不得悄悄将不完整的归档变为成功。
 
-When all targeted conversations are resolved, `finishPreparation` atomically checks account/owner/preparation fences, finalizes the exact target set and executable payload hash, and transitions to queued with its effective-state changes. Original admission intent and its deduplication hash remain immutable while candidates are collected; executable payload/hash become immutable at freeze. A stale resolution cannot append targets after that point. Unresolvable membership leaves the operation explicitly blocked/needs-attention or failed with a reason. The same membership source can discover missing reader messages without granting the reader its own cache or command authority.
+当所有目标会话都解析完成时，`finishPreparation`会原子性地检查 account/owner/preparation 围栏，最终确定准确的目标集和可执行载荷哈希，并将其连同有效状态变更转换为排队状态。候选收集期间，原始准入意图及其去重哈希保持不可变；可执行的 payload/hash 在冻结时变为不可变。A 过期解析在此之后不能追加目标。无法解析的成员关系会让操作显式保持 blocked/needs-attention，或带原因失败。同一成员关系来源可以发现读取器缺失的消息，而不会授予读取器自己的缓存或命令权限。
 
-`beginBootstrap` establishes provider-specific enumeration/catch-up state. Its tokens must be restartable without hidden server process memory. The Graph adapter may implement initial enumeration through its delta sequence; `catchUpFrom` is null until the final initial delta checkpoint is obtained. The final enumeration page supplies the usable position. Gmail captures its history baseline before enumeration and returns that same baseline for subsequent catch-up. Neither adapter may claim a consistent snapshot simply because the last enumeration page was returned; scoped reconciliation/catch-up rules still apply.
+`beginBootstrap`建立 provider 特定的 enumeration/catch-up 状态。其令牌必须能在没有隐藏服务端进程内存的情况下重启。Graph 适配器可以通过其增量序列实现初始枚举；`catchUpFrom`在获得最终的初始增量检查点之前为空。最后一个枚举页提供可用的位置。Gmail 在枚举之前捕获其历史 baseline，并在后续追赶时返回相同的 baseline。适配器不得仅因返回了最后一个枚举页就声称获得了一致快照；限定作用域的 reconciliation/catch-up 规则仍然适用。
 
-Hydration has per-key outcomes; transient absence cannot advance complete-content coverage. A `not_found` response is investigated under account/permission/provider semantics before becoming an account-wide deletion. Byte transfer failure after stream creation is still possible and must leave a resumable/retryable blob job, never a complete attachment record. Metadata and attachment-descriptor schemas must also express inline content IDs and provider references before replacing current reader/compose behavior.
+补全具有按每个键分别记录的结果；暂时缺失不能推进完整内容覆盖范围。A`not_found`响应须先依据 account/permission/provider 语义进行调查，然后才能成为账户范围的删除。流创建后仍可能发生字节传输失败，且必须留下 resumable/retryable blob 作业，绝不能留下完整的附件记录。在替换当前的 reader/compose 行为之前，元数据和附件描述符架构也必须能够表达内联内容 ID 及 provider 引用。
 
-Adapters own provider history/delta interpretation; the engine owns durable job scheduling, admission, and application. Server quota admission is a transport policy, not an import of Redis into the engine. A direct adapter must implement an agreed quota/coordination policy too.
+适配器负责 provider history/delta 的解释；引擎负责持久任务调度、准入和执行。服务器配额准入是一种传输策略，并不是把 Redis 引入引擎。A 直连适配器也必须实现约定的 quota/coordination 策略。
 
-`fields` is a patch mask: an omitted property means no observation; empty arrays/null mean explicitly known empty where allowed. Arrays replace the known set only when the provider response supplies that complete field. A body response carries body version/availability separately and cannot implicitly replace mutable mailbox metadata. The actual schema rejects invalid fields and bounds array/string/page sizes.
+`fields`是补丁掩码：省略某个属性表示无观测；在允许的情况下，空 arrays/null 表示明确已知为空。仅当 provider 响应提供完整字段时，数组才会替换已知集合。A 正文响应单独携带正文 version/availability，不能隐式替换可变邮箱元数据。实际 schema 会拒绝无效字段，并限制 array/string/page 大小。
 
-`roundComplete` means the provider change round completed; it does not mean body/index hydration or all historical coverage completed. Provider stream topology may be account history or multiple folder streams. Stream positions remain opaque and bind query/scope parameters. Folder topology changes are themselves durable work.
+`roundComplete`表示 provider 变更轮次已完成；并不意味着 body/index 水合或全部历史覆盖已完成。提供方流拓扑可能是账户历史或多个文件夹流。流位置保持不透明，并绑定 query/scope 参数。文件夹拓扑变更本身就是持久工作。
 
-Removal from a Graph folder must remain scope removal until account-wide deletion is established. A full scan only removes unseen memberships after enumeration and concurrent-change catch-up complete for that scope. Provider adapters must specify how repeated entities and ordering are resolved; arrival order and wall-clock time are not universal evidence.
+从 Graph 文件夹中移除必须保持为作用域内移除，直到确定是账户级删除为止。A 全量扫描只有在枚举和该作用域的并发变更追赶都完成后，才会移除未见到的成员关系。提供方适配器必须规定如何解析重复实体和顺序；到达顺序和挂钟时间并非通用证据。
 
-### 6. Operation execution and evidence
+### 6. 操作执行与证据
 
 ```ts
 type PreparedOperation = {
@@ -1126,36 +1126,36 @@ interface OperationExecutor {
 }
 ```
 
-`PreparedOperation` is engine-internal. It is generated from admitted durable intent; a renderer cannot fabricate one. Transport serialization resolves frozen draft references to an immutable send payload and staged/uploaded attachment references. A device-local blob/draft ID is not meaningful to the backend by itself.
+`PreparedOperation`是引擎内部的。它由已准入的持久意图生成；渲染器无法伪造。传输序列化会将冻结的草稿引用解析为不可变的发送载荷和 staged/uploaded 附件引用。A 设备本地的 blob/draft ID 本身对后端没有意义。
 
-`confirmed` is evidence of operation completion, not a claim that no later external change occurred. Partial batches settle individual targets and retain unresolved children; the parent derives its aggregate status. An observed desired state can justify settling a desired-state command without proving this particular request caused it. Do not present that as causal provider acknowledgement.
+`confirmed`是操作完成的证据，并不表示之后没有发生外部变更。部分批次会结算单个目标并保留未解决的子项；父项据此得出聚合状态。observed 期望状态可以成为结算某个期望状态命令的依据，而无需证明是此次请求导致了该状态。不要将其呈现为因果性的 provider 确认。
 
-`accepted` means a durable authority has taken responsibility, not necessarily sent the mail. `not_dispatched` requires evidence that this operation could not have reached the provider; a generic network exception after dispatch is uncertain. `inspect` can legitimately remain uncertain; lack of search results is not proof that a send never occurred.
+`accepted`表示持久权威已承担责任，并不一定表示邮件已发送。`not_dispatched`要求有证据表明此操作不可能到达 provider；派发后的通用网络异常属于不确定情况。`inspect`可以合理地保持不确定；没有搜索结果并不能证明发送从未发生。
 
-The engine records an attempt before dispatch. Restarted/expired attempts undergo operation-specific recovery. A repeat must be safe under current supersession/dependency rules and the provider's semantics. Leases prevent concurrent local execution but cannot guarantee exactly-once external effects. Never fail over an uncertain write to a different authority.
+引擎会在派发前记录一次尝试。Restarted/expired attempts 会接受针对具体操作的恢复处理。A 重复操作必须在当前 supersession/dependency 规则和 provider 的语义下是安全的。租约可防止本地并发执行，但无法保证外部效果恰好一次。切勿将不确定的写入故障转移到其他权威。
 
-Backend receipt keys include authenticated account and command ID; the server validates payload hash and rejects expired unknown commands. Older installed clients must not accidentally resend commands after receipt cleanup. Uploads, sends, scheduled sends, and notification acknowledgements need compatible retention/idempotency policies.
+后端回执键包含经过身份验证的账户和命令 ID；服务器会验证载荷哈希，并拒绝已过期但未知的命令。已安装的旧版客户端在回执清理后绝不能意外重发命令。上传、发送、定时发送和通知确认都需要兼容的 retention/idempotency 策略。
 
-### 7. Store and transaction boundary
+### 7. 存储与事务边界
 
-The engine owns policy and pure transition functions. The SQL repository owns atomic loading/application of those transitions and indexes. Do not run competing reducers in SQL triggers, React hooks, and provider adapters.
+引擎负责策略和纯转换函数。SQL 仓库负责这些转换和索引的原子 loading/application。不要在 SQL 触发器、React hooks 和 provider 适配器中运行相互竞争的 reducer。
 
-The repository exposes meaningful atomic operations rather than a public generic CRUD repository:
+该仓库公开的是有意义的原子操作，而不是通用的公共 CRUD 仓库：
 
-| Store operation | Required atomic behavior |
+| 存储操作 | 必需的原子行为 |
 | --- | --- |
 | `admitCommand` | Validate selection/draft revision and deduplicate immutable admission intent/hash. Exact-target or already-complete commands freeze executable targets/hash and derive effects immediately; incomplete conversation commands persist preparation state/references only, with no executable payload/hash or command mailbox effects until `finishPreparation`. Increment revision for committed state |
-| `applyPreparationPage` | Validate resolution/account/owner/continuation, stage exact candidate keys and observations/required jobs with progress; no executable partial target set |
-| `finishPreparation` | Require completed membership for every targeted conversation, freeze targets/executable payload hash, queue command and derive effects in the same commit |
-| `claimWork` | Claim only eligible dependency-safe work, persist attempt/owner fence, return bounded work description |
-| `applySyncPage` | Check generation/fence/input position; apply provider observations; persist required jobs and progress; recompute affected effective state |
-| `settleAttempt` | Check attempt ownership; record per-target evidence; update confirmed/pending state and projections without reverting newer intent |
-| `saveDraft` | Compare-and-set draft revision and commit durable blob references |
-| `applyAssistantPage` | Apply separately versioned assistant state; update its cursor; never mutate confirmed provider facts |
-| `readMailboxView` | List/count/coverage from one read snapshot |
-| `maintainStorage` | Bounded deletion/reclamation that preserves operational dependencies |
+| `applyPreparationPage` | 验证 resolution/account/owner/continuation，暂存精确候选键和带进度的 observations/required 任务；不允许部分目标集可执行 |
+| `finishPreparation` | 要求每个目标对话均已建立完整成员关系，冻结 targets/executable 载荷哈希，并在同一提交中排队命令、派生效果 |
+| `claimWork` | 仅认领符合条件的依赖安全工作，持久化 attempt/owner 栅栏（fence），并返回有界的工作描述 |
+| `applySyncPage` | 检查 generation/fence/input 位置；应用 provider 观测；持久化所需任务和进度；重新计算受影响的生效状态 |
+| `settleAttempt` | 检查尝试归属；记录逐目标证据；更新 confirmed/pending 状态和投影，同时不回退较新的意图 |
+| `saveDraft` | 比较并设置草稿修订版本，并提交持久化 blob 引用 |
+| `applyAssistantPage` | 应用单独进行版本管理的助手状态；更新其游标；绝不修改已确认的 provider 事实 |
+| `readMailboxView` | List/count/coverage 自同一个读取快照 |
+| `maintainStorage` | 保留操作依赖的有界 deletion/reclamation |
 
-Generation, claim fence, expected stream position, and command attempt are explicit inputs where relevant. The repository invokes shared pure transition logic on rows loaded inside the transaction. It never performs provider requests while holding a transaction. Failed preconditions return a stale/conflict result and do not partially mutate state.
+在相关情况下，生成、认领围栏、预期流位置和命令尝试都是显式输入。仓库会在事务内对加载的行调用共享的纯转换逻辑。它在持有事务时绝不执行 provider 请求。失败的前置条件会返回 stale/conflict 结果，并且不会 partially 修改状态。
 
 ```ts
 type SqlValue = null | string | number | Uint8Array;
@@ -1173,76 +1173,76 @@ interface SqliteDriver {
 }
 ```
 
-This is an internal driver port, never exposed through UI IPC. SQL is package-owned and parameterized; user input cannot provide SQL identifiers/fragments. Typed row decoders validate driver results at the repository boundary. Query results are bounded; large transfers use pages/chunks.
+这是一个内部驱动端口，绝不通过 UI IPC 暴露。SQL 由包所有并已参数化；用户输入不能提供 SQL identifiers/fragments。类型化行解码器会在仓库边界验证驱动结果。查询结果是有界的；大量传输使用 pages/chunks。
 
 `write` serializes access to one actual connection/transaction until the callback resolves. It commits only on success and rolls back on any error. Unrelated driver calls cannot accidentally join the transaction during an `await`. `read` provides a consistent read snapshot. No nested writes or provider/file I/O inside callbacks. The driver rejects use after close and finalizes statements. Native synchronous SQLite can implement this facade in a dedicated owner process; the caller-facing promises do not make synchronous main-thread work acceptable.
 
-Migrations are exclusive, ordered, restart-safe, and checked against supported schema versions. Define the common SQL/FTS/tokenizer feature set explicitly; driver compatibility means equivalent semantics, not just matching method names. Platform journal mode can differ where required by VFS support. Durability settings must protect committed user work and be tested per driver.
+迁移是独占的、有序的、支持安全重启的，并会对照受支持的架构版本进行检查。应明确定义通用的 SQL/FTS/tokenizer 功能集；驱动兼容意味着语义等价，而不仅仅是方法名相同。在 VFS 支持要求的情况下，平台日志模式可以不同。持久性设置必须保护已提交的用户工作，并针对每个驱动进行测试。
 
-### 8. Platform, assistant, and binary ports
+### 8. 平台、助手和二进制移植
 
-Keep these small and responsibility-specific:
+让这些组件保持小巧，并专司特定职责：
 
-| Port | Required contract |
+| 端口 | 必需的 contract |
 | --- | --- |
-| Host runtime | Supplies time, secure IDs, connectivity/wake hints, and a bounded run budget; engine persists remaining work before yielding |
-| Engine owner | Exclusive profile ownership plus durable fencing; replacement cannot commit stale work; wake/focus catches missed subscription notifications |
-| Credential-bound HTTP transport | Authenticated allowed endpoints, cancellation and bounded responses; provider credentials never returned by UI-facing methods |
-| Blob store | Stage/read bounded chunks/finalize/delete opaque references; declare durability; no base64 attachments in query snapshots |
-| Assistant state source | Cursor-based app metadata changes and reset semantics with separate authority; push is only a hint |
-| Diagnostics sink | Redacted timings/status/counters; failures never change correctness or leak content |
+| 宿主运行时 | 提供时间、安全 ID、connectivity/wake 提示和有界的运行预算；引擎在让出前持久化剩余工作 |
+| 引擎所有者 | 独占配置所有权和持久化隔离；替换后的所有者不能提交过期工作；wake/focus 可捕获遗漏的订阅通知 |
+| 受凭据约束的 HTTP 传输 | 经过身份验证的允许端点、取消和有界响应；面向 UI 的方法绝不返回凭据 provider |
+| Blob 存储 | Stage/read 有界 chunks/finalize/delete 不透明引用；声明持久性；查询快照中不包含 base64 附件 |
+| 助手状态源 | 基于游标的应用元数据变更和具有独立权限的重置语义；推送仅作为提示 |
+| 诊断接收端 | 已脱敏的 timings/status/counters；故障绝不会影响正确性，也不会泄露内容 |
 
-The engine offers a bounded `runUntil(deadline, signal)`/equivalent work pump to its host. It runs commands/current changes before historical backfill, yields fairly, and leaves durable retry times. The OS determines when it can run again. No portable package reads `document`, `navigator`, `window`, or native AppState directly.
+引擎向其宿主提供一个有界的`runUntil(deadline, signal)`等量工作泵。它在历史回填之前运行 commands/current 变更，公平地让出执行权，并保留持久化的重试时间。OS 决定它何时可以再次运行。没有任何可移植包会直接读取`document`、`navigator`、`window`或原生 AppState。
 
-Assistant revisions do not share provider sync cursors. A result can precede its associated message; keep the reference and join when mail arrives. Account removal fences both streams. Assistant-originated mailbox actions follow existing server execution/confirmation requirements; their confirmed effects arrive via provider synchronization or properly ordered receipts, not optimistic metadata masquerading as provider truth.
+助手的修订版本不与 provider 同步游标共享。A 结果可能早于其关联消息；保留引用，并在邮件到达时进行关联。移除账户会隔离两个流。助手发起的邮箱操作遵循现有的服务器端 execution/confirmation 要求；其确认后的影响通过 provider 同步或按正确顺序排列的回执到达，而不是通过伪装成 provider 真实状态的乐观元数据。
 
-The proposed baseline reuses existing product login and server-owned provider grants/refresh. Platform transports supply authenticated backend access without exposing credentials to engine consumers. Future direct-native access may need different provider registration, consent, and credential handling while keeping the same product identity. Sharing the engine does not require sharing refresh tokens across processes/devices. Native credential stores, browser sessions, and backend secrets remain distinct trust boundaries.
+提议的 baseline 复用现有产品登录和服务器所有的 provider grants/refresh。平台传输提供经过身份验证的后端访问，同时不向引擎消费方暴露凭据。未来的直接原生访问可能需要不同的 provider 注册、同意和凭据处理方式，同时保持相同的产品 identity。共享引擎并不意味着跨 processes/devices 共享刷新令牌。原生凭据存储、浏览器会话和后端密钥仍然是不同的信任边界。
 
-### 9. IPC and HTTP contracts
+### 9. IPC 和 HTTP 契约
 
-Define versioned, size-bounded envelopes with protocol version, request ID, method, validated payload, and structured error code. Responses echo request identity; subscription messages include query ID, database epoch, and revision. Account identity is checked against the authenticated host/session before any lookup. Raw provider errors/cursors are not forwarded as user-visible diagnostics.
+定义带版本号、大小受限的信封，包含 protocol 版本、请求 ID、方法、经校验的负载和结构化错误代码。响应会回显请求 identity；订阅消息包含查询 ID、数据库 epoch 和 revision。在任何查找之前，都会将账户 identity 与已认证的 host/session 进行核对。原始 provider errors/cursors 不会作为用户可见诊断信息转发。
 
-IPC query registration returns subscription identity and initial snapshot; subsequent snapshots are coalesced under backpressure. Reconnect obtains a fresh snapshot instead of assuming every notification was delivered. Database epoch changes invalidate all cached snapshots/cursors. Bound active subscriptions and detach them on navigation/window destruction.
+IPC 查询注册会返回订阅 identity 和初始快照；后续快照在背压下会合并。重新连接会获取新快照，而不是假定每条通知都已送达。数据库 epoch 变化会使所有缓存的 snapshots/cursors 失效。限制活动订阅数量，并在 navigation/window 被销毁时将其分离。
 
-Keep cancellation outside the JSON payload: a cancel message references a request ID. Cancellation stops waiting/work where possible; it does not prove a provider mutation was not dispatched. A UI timeout must not create a second command ID for the same pending action.
+将取消操作置于 JSON 负载之外：取消消息引用一个请求 ID。取消会尽可能停止 waiting/work；但它不能证明某个 provider mutation 未被派发。A UI 超时不得为同一个待处理操作创建第二个命令 ID。
 
 For backend mediation, implement explicit stable HTTP resources for synchronization, entity hydration/search discovery, operation admission/status, and app metadata. The implementation map proposes concrete resources under `/api/mail/v1/accounts/[accountId]`; finalize their schemas and limits in the first slice. Expose no arbitrary provider URL proxy. The same schema package defines wire payloads on both sides. Backend installed-client endpoints follow the existing native HTTP exception; avoid serializing Next server actions as a cross-platform protocol.
 
-Version wire contracts separately from database migrations. Installed clients need a declared support window, capability negotiation, and recoverable upgrade-required responses. This is necessary release compatibility, not an indefinite compatibility layer for internal code. Preserve operation identity and status lookup across supported upgrades. Do not silently reset unsent work when a protocol version becomes unsupported.
+传输契约的版本与数据库迁移分开管理。已安装客户端需要声明的支持窗口、能力协商和可恢复的需要升级响应。这是必要的发布兼容性，而不是为内部代码提供无限期的兼容层。在受支持的升级过程中保留操作 identity 和状态查询。当某个 protocol 版本不再受支持时，不得静默重置尚未发送的工作。
 
-### 10. Contract review checklist
+### 10. 契约审查清单
 
-Before implementing the full engine, review executable fixtures demonstrating:
+在实现完整引擎之前，请审查可执行测试夹具，证明：
 
-1. Archive in one split updates all inbox splits/counts/readers; unrelated archived-inclusive views remain semantically correct.
-2. A new message returns an archived conversation; delayed old responses cannot resurrect old membership.
-3. Duplicate IDs return the original admission; changed payloads are rejected; retries keep identities.
-4. A crash after provider success but before local save leads to verification, including uncertain sends.
-5. Lost webhook followed by periodic sync catches up; expired cursor rebuild preserves user work.
-6. Cursor and required changes/jobs commit together; malformed required input cannot be silently skipped.
-7. A folder move/removal is not mistaken for account-wide deletion.
-8. List/count/search predicates agree, including partial coverage, multilingual text, and relative-time boundaries.
-9. Owner replacement, account removal, stale queries, and protocol mismatch cannot expose or mutate the wrong profile/account.
-10. Journal pruning changes neither mailbox state nor retry/deduplication behavior.
-11. Draft revision conflicts and assistant updates preserve newer user edits.
-12. The same portable code works through browser and desktop drivers; the minimal Expo harness imports it without platform leaks.
-13. Production ingestion/command paths run against both provider emulators, with independently checked provider state, committed local state, and actual UI evidence; shared assistant processing still works with the client closed.
+1. 在一次拆分中归档会更新所有收件箱 splits/counts/readers；其他包含已归档内容且无关的视图在语义上仍然正确。
+2. A 返回已归档的会话；延迟到达的旧响应无法让旧成员身份复活。
+3. 重复的 ID 返回最初的准入结果；负载发生变化则会被拒绝；重试会保留标识。
+4. A 在 provider 成功后、本地保存前崩溃，会导致 verification，其中也包括状态不确定的发送。
+5. 丢失 webhook 后，周期性同步会赶上；过期游标重建会保留用户的工作。
+6. 游标与必需的 changes/jobs 会一并提交；格式错误的必需输入不能被静默跳过。
+7. A 文件夹 move/removal 不会被误认为是对整个账户的删除。
+8. List/count/search 谓词的结果一致，包括部分覆盖、多语言文本和相对时间边界。
+9. 所有者替换、账户移除、过期查询以及 protocol 不匹配，都不会暴露或修改错误的 profile/account。
+10. 日志裁剪既不改变邮箱状态，也不改变 retry/deduplication 行为。
+11. 草稿修订冲突和助手更新会保留用户较新的编辑。
+12. 同一套可移植代码可通过浏览器和桌面驱动程序运行；最小的 Expo 测试装置可以导入它，且不会泄露平台信息。
+13. 生产 ingestion/command 路径会针对两个 provider 模拟器运行，并独立校验 provider 状态、已提交的本地状态和实际的 UI 证据；即使客户端关闭，共享助手处理仍然可以工作。
 
-The final schemas should be small enough to explain every field through one of these behaviors or an existing supported mail feature. Avoid adding generic plugin systems, arbitrary command buses, global event logs, or parameters without a concrete consumer.
+最终 schema 应当足够精简，使每个字段都能通过其中一种行为或现有的受支持邮件功能来解释。避免添加通用插件系统、任意命令总线、全局事件日志，或没有具体消费者的参数。
 
 <a id="implementation-map"></a>
 
-## Implementation map
+## 实现映射
 
-### 1. How to use this plan
+### 1. 如何使用本计划
 
-The implementation approach governs simplicity and replacement philosophy. Architecture defines scope, authorities, guarantees, and milestones. Interfaces define shared types and behavior. This implementation map assigns them to files, backend resources, transactions, and acceptance scenarios. Keep these sections consistent as implementation validates the candidates.
+实现方式决定简洁性和替换理念。架构定义范围、权威、保证和里程碑。接口定义共享类型和行为。本实现映射将它们分配到文件、后端资源、事务和验收场景中。随着实现验证候选方案，请保持这些部分一致。
 
-Existing login plus backend-mediated reads/writes is the launch baseline selected when the goal prompt is executed. Direct-native reads and a full server mailbox replica are not implementation requirements. Agree material routing/authority changes with the product owner. Internal names and file splits may be simplified when boundaries and behavior remain intact.
+现有的登录方式，加上由后端中转的 reads/writes，就是执行目标提示词时选定的启动方案 baseline。直接原生读取以及完整的服务器邮箱副本都不是实现要求。凡是重大的 routing/authority 变更，都要先与产品负责人达成一致。只要边界与行为保持不变，内部命名和文件拆分可以简化。
 
-### 2. Target source layout
+### 2. 目标源码布局
 
-Paths below are proposed new locations unless explicitly described as existing. Create files as their stage requires them, not empty scaffolding for the entire tree. Colocate focused unit tests with the owning source file. Use direct subpath exports; no barrel files.
+除非明确描述为现有路径，否则以下路径均为建议的新位置。按各阶段需要创建文件，不要为整棵树创建空脚手架。将聚焦的单元测试与所属源文件放在一起。使用直接的子路径导出；不要使用汇总导出文件。
 
 ```text
 packages/
@@ -1342,15 +1342,15 @@ apps/
     __tests__/mail-engine/
 ```
 
-Each workspace package also needs its own manifest, TypeScript/build configuration, README of its public boundary, and focused test script. Follow the existing portable email-editor package's packaging conventions where suitable. Add each manifest to both Dockerfiles. Package-specific type checks are useful; root `tsc --noEmit` remains unsupported. Follow repository authorization requirements for build/dev commands.
+每个工作区包还需要自己的 manifest、TypeScript/build 配置、README 其公共边界，以及针对性的测试脚本。在合适的情况下，沿用现有的可移植 email-editor 包的打包约定。把每个 manifest 都加入两个 Dockerfile。包级类型检查有用；根目录下的`tsc --noEmit`仍不受支持。执行 build/dev 命令时，要遵循仓库的授权要求。
 
-`mail-ui` is an additional presentation package, not a fourth portable engine layer. It depends on React DOM, `mail-react`, and the existing web email editor. Mobile uses `mail-core`, `mail-sqlite`, and suitable `mail-react` hooks; it does not import `mail-ui`. Move only mail-required DOM primitives/styles into the shared package; do not create a general design-system migration. Web-only Next routing, cookies, server components, billing, and settings stay in the web app. Preserve visible functionality as these dependencies are separated.
+`mail-ui`是一个附加的展示包，而不是第四个可移植引擎层。它依赖于 React DOM、`mail-react`和现有的网页邮件编辑器。移动端使用`mail-core`、`mail-sqlite`以及合适的`mail-react`hooks；它不导入`mail-ui`。只将邮件所需的 DOM primitives/styles 移入共享包；不要进行通用的设计系统迁移。仅限 Web 的 Next 路由、cookie、服务器组件、计费和设置仍留在 Web 应用中。在分离这些依赖关系时，保留可见功能。
 
-`protocol/backend-adapter.ts` contains shared wire encoding/decoding and port mapping, with an injected authenticated request function. It does not access global fetch, cookies, token stores, Node, Electron, or Next. Application transports own actual network/session behavior. This avoids copying correctness-sensitive normalization across web and desktop without creating a speculative transport framework.
+`protocol/backend-adapter.ts`包含共享的 wire encoding/decoding 与端口映射，并注入一个已认证的请求函数。它不访问全局 fetch、cookie、令牌存储、Node、Electron 或 Next。实际的 network/session 行为由各应用传输层负责。这样既避免了在 Web 和桌面端之间复制对正确性敏感的规范化逻辑，又无需创建一个推测性的传输框架。
 
-### 3. Construction and import rules
+### 3. 构造与导入规则
 
-The browser worker and desktop engine host each construct exactly one engine/store owner per active profile. Conceptually:
+浏览器 worker 和桌面端引擎宿主都为每个活动配置文件恰好构造一个 engine/store 所有者。概念上：
 
 ```text
 application host
@@ -1362,212 +1362,212 @@ application host
   starts bounded work pump and forwards wake/connectivity events
 ```
 
-No renderer can construct a second privileged engine, open the mailbox database, call the provider, or submit a pre-authorized executor payload. React receives only the public facade. The app shell owns account identity and chooses the profile; renderer-supplied account IDs are validated against that profile and again by the backend session.
+任何渲染进程都不能构造第二个特权引擎、打开邮箱数据库、调用 provider，或提交预授权的执行器载荷。React 只接收公共门面。应用外壳拥有账号 identity 并选择配置文件；渲染进程提供的账号 ID 会先对照该配置文件校验，再由后端会话再次校验。
 
-Allowed dependency direction:
+允许的依赖 direction：
 
-| Consumer | May import | Must not import |
+| 调用方 | 可以导入 | 不得导入 |
 | --- | --- | --- |
-| `mail-core` | Its own modules, portable schema/text helpers | SQL implementation, app source, framework/platform globals |
-| `mail-sqlite` | Core domain/store contracts, SQL driver contract | Provider SDK, auth, React, platform-native driver packages |
-| `mail-react` | Core facade/query contracts, React | SQL, React DOM, Expo UI, network or auth |
-| `mail-ui` | React DOM, mail bindings, editor, mail-required UI helpers | Next server code, SQL, providers, session secrets |
-| Browser/desktop hosts | Core, SQL store, platform drivers, protocol adapter | Other application's implementation source |
-| Backend handlers | Shared wire/domain contracts, server provider/auth/receipt helpers | Client SQLite or renderer state |
+| `mail-core` | 其自身的模块、可移植的 schema/text 辅助函数 | SQL 实现、应用源代码、framework/platform 全局对象 |
+| `mail-sqlite` | 核心 domain/store 契约、SQL 驱动 contract | 提供方 SDK、认证、React、平台原生驱动包 |
+| `mail-react` | 核心 facade/query 契约、React | SQL、React DOM、Expo UI、网络或认证 |
+| `mail-ui` | React DOM、邮件绑定、编辑器、邮件必需的 UI 辅助函数 | Next 服务器代码、SQL、提供方、会话密钥 |
+| Browser/desktop 宿主 | 核心、SQL 存储、平台驱动、protocol 适配器 | 其他应用的实现源代码 |
+| 后端处理器 | 共享的 wire/domain 契约、服务器端 provider/auth/receipt 辅助函数 | 客户端 SQLite 或渲染进程状态 |
 
-Enforce these with import-boundary checks and packed-package loading tests. Keep platform entry points out of portable export dependency graphs. A comment saying a dependency is browser-safe is not evidence.
+用导入边界检查和打包后包加载测试来强制实施这些规则。让平台入口点不出现在可移植导出的依赖图中。A 注释里声称某个依赖是浏览器安全的，并不算证据。
 
-### 4. Proposed HTTP resource map
+### 4. 拟议中的 HTTP 资源映射
 
 Base path: `/api/mail/v1/accounts/[accountId]`. Each resource has its own Next `route.ts`; these are installed-client HTTP contracts under the repository's native HTTP exception. Reuse existing account/session middleware where it fits. The account path is an identifier, never authorization by itself.
 
-| Resource | Method | Port operation and response |
+| 资源 | 方法 | 端口操作与响应 |
 | --- | --- | --- |
-| `/capabilities` | GET | `describe`; supported semantics and bounded request sizes |
-| `/scopes` | GET | `discoverScopes`; paginated containers/stream scopes |
-| `/bootstrap` | POST | `beginBootstrap`; durable/resumable bootstrap descriptor |
-| `/enumeration` | POST | `enumerate`; bounded observations, continuation, catch-up position |
-| `/changes` | POST | `readChanges`; scoped page/reset/throttle/auth result |
-| `/hydration` | POST | `hydrate`; bounded exact keys, patches/bodies, per-key failures |
-| `/conversation-membership` | POST | `readConversationMembership`; bounded conversation-to-message discovery for preparing commands and incomplete readers |
-| `/search` | POST | `search`; candidates and declared query semantics |
-| `/attachment-content` | GET | `readAttachment`; streamed content for a validated message/attachment reference |
-| `/operations/[commandId]` | PUT | Idempotent durable admission by account + command ID + payload hash |
-| `/operations/[commandId]` | GET | Inspect durable status/evidence; unknown never means safe to resend |
-| `/uploads` | POST | Admit bounded account-owned attachment staging |
-| `/uploads/[uploadId]/content` | PUT | Stream bytes into staged upload under declared size/checksum constraints |
-| `/uploads/[uploadId]` | GET / DELETE | Verify readiness or cancel eligible unreferenced staging |
-| `/assistant-state` | GET | Separately versioned app metadata page/reset |
+| `/capabilities` | GET | `describe`；支持的语义和有界请求大小 |
+| `/scopes` | GET | `discoverScopes`；分页的 containers/stream 作用域 |
+| `/bootstrap` | POST | `beginBootstrap`；durable/resumable 引导描述符 |
+| `/enumeration` | POST | `enumerate`；有界观察结果、continuation、追赶位置 |
+| `/changes` | POST | `readChanges`；限定的 page/reset/throttle/auth 结果 |
+| `/hydration` | POST | `hydrate`；有界精确键、patches/bodies、逐键失败 |
+| `/conversation-membership` | POST | `readConversationMembership`；为准备命令和不完整读取器提供有界的对话到消息发现 |
+| `/search` | POST | `search`；候选对象和已声明的查询语义 |
+| `/attachment-content` | GET | `readAttachment`；已验证的 message/attachment 引用的流式内容 |
+| `/operations/[commandId]` | PUT | 按账户 + 命令 ID + 负载哈希实现幂等持久准入 |
+| `/operations/[commandId]` | GET | 检查持久化的 status/evidence；未知绝不意味着可以安全重发 |
+| `/uploads` | POST | 允许有界的账户自有附件暂存 |
+| `/uploads/[uploadId]/content` | PUT | 在声明的 size/checksum constraints 下将字节流式写入暂存上传 |
+| `/uploads/[uploadId]` | GET / DELETE | 验证就绪状态或取消符合条件的未引用暂存 |
+| `/assistant-state` | GET | 单独进行版本管理的应用元数据 page/reset |
 
-POST read resources carry bounded structured payloads and opaque positions without forcing them into URLs. They are not arbitrary RPC/provider-URL tunnels. JSON content uses shared Zod schemas. Binary resources stream with backpressure; no JSON/base64 attachment transport. Authenticate binary transfers just like mail metadata. Cookie-authenticated mutation routes must enforce the existing session/CSRF/origin policy; the local desktop origin/session bridge must be tested rather than bypassing that policy.
+POST 读取资源携带有限制的结构化负载和不透明位置，而不强制将它们放入 URL。它们不是任意的 RPC/provider-URL 隧道。JSON 内容使用共享的 Zod schema。二进制资源在背压下流式传输；不使用 JSON/base64 附件传输。二进制传输的身份验证方式与邮件元数据相同。使用 Cookie 身份验证的 mutation 路由必须执行现有的 session/CSRF/origin 策略；应对本地桌面 origin/session 桥接进行测试，而不是绕过该策略。
 
-Define exact limits, upload expiration, and installed-client version support before the first endpoint ships. Account, command and upload IDs bind all references; reject cross-account references and payload mismatch. Protocol schemas distinguish malformed requests, denied access, unsupported versions/semantics, throttling, expired positions, and provider unavailability. The adapter maps HTTP outcomes into the existing source/executor unions. Generic timeouts after mutation admission cannot become `not_dispatched`.
+在首个 endpoint 发布前，定义确切的限制、上传过期时间和已安装客户端版本支持。账户、命令和上传 ID 绑定所有引用；拒绝跨账户引用和负载不匹配。协议 schema 区分格式错误的请求、访问被拒绝、不支持的 versions/semantics、限流、位置已过期以及 provider 不可用。适配器将 HTTP 结果映射到现有的 source/executor 联合类型。在 mutation 准入之后发生的通用超时不能变成`not_dispatched`。
 
-The HTTP `PUT` admits a durable server operation. The server dispatches provider work from that authority and records outcomes. Repeating the same `PUT` cannot create a new server operation. Extend a single durable metadata-operation ledger where needed; retain the existing send ledger/executor for sending and reference its stable receipt. Do not wrap it with a second independently executable send queue. Client attempts refer to the same command identity across retries.
+HTTP`PUT`允许一项持久化的服务器操作。服务器基于该权限分派 provider 工作并记录结果。重复相同的`PUT`不能创建新的服务器操作。必要时扩展单个持久化的元数据操作账本；保留现有的发送 ledger/executor 用于发送，并引用其稳定回执。不要用第二个可独立执行的发送队列将其包装。客户端 attempts 在重试期间引用同一个命令 identity。
 
-The backend must receive an immutable send payload and verified upload references. Local draft/blob IDs are resolved by the client adapter; they are never interpreted as server file paths. Frozen send content, account ownership, and payload identity must survive a lost admission response. No client command is marked transferred merely because bytes were uploaded.
+后端必须接收到不可变的发送负载和经验证的上传引用。本地 draft/blob ID 由客户端适配器解析；它们绝不会被解释为服务器文件路径。冻结的发送内容、账户所有权和负载 identity 必须在准入响应丢失后仍然保留。客户端命令不会仅仅因为字节已上传就被标记为已传输。
 
-Initially all resources are implemented against existing connected-account grants. Source adapters may reuse correct provider helpers; their output is the new shared contract. Do not infer shared wire types from server functions or let legacy cache payloads determine the contract.
+最初，所有资源都基于现有的已连接账户授权来实现。源适配器可以复用正确的 provider 辅助函数；它们的输出是新的共享 contract。不要从服务器函数推断共享传输类型，也不要让旧版缓存负载决定 contract。
 
-### 5. SQLite model and transaction ownership
+### 5. SQLite 模型与事务所有权
 
-Use account-qualified primary/foreign keys throughout. Enable foreign-key enforcement on each connection. Boolean fields are constrained integers; timestamps are documented integer units; opaque provider versions remain text with no assumed ordering. Store queryable fields in columns/relations, not solely inside JSON blobs. JSON is appropriate for validated immutable command payloads and diagnostic detail with explicit size limits.
+始终使用带账户限定的 primary/foreign 键。在每个连接上启用外键约束。布尔字段使用受限整数；时间戳使用有明确文档说明的整数单位；不透明 provider 版本保持为文本，不假定其顺序。将可查询字段存储在 columns/relations 中，而不是仅存储在 JSON blob 内。JSON 适合存储已验证的不可变命令负载和诊断详情，但需有明确的大小限制。
 
-Proposed table groups, added only when their implementing stage needs them:
+建议的表分组，仅在实现阶段需要时添加：
 
-| Table/group | Key and purpose | Integrity rule |
+| Table/group | 键与用途 | 完整性规则 |
 | --- | --- | --- |
-| `profile_state` | Single row: database epoch, revision, schema/owner state | Revision changes only in committed domain writes |
-| `accounts` | `account_id`; provider and connection generation | Profile ownership enforced outside caller input |
-| `messages` | `(account_id, message_id)`; confirmed metadata, conversation, provider evidence | Missing fields cannot clear known values |
-| `containers`, `message_memberships` | Account + container kind + ID; message membership relation | Folder/label/category identities cannot collide |
-| `message_content` | Message key + accepted content generation/version | Body updates never overwrite newer membership |
-| `effective_messages`, `effective_memberships` | Same identities, derived from confirmed facts + pending intent | Only store transactions invoking shared derivation write these |
-| `operations`, `operation_targets` | Account + command ID; immutable payload hash, exact targets, per-target outcomes/attempts | Stable deduplication; no executable child loses its authority |
-| `sync_streams`, `sync_jobs` | Account + stream/job identity; generation, checkpoint, continuation, retry/claim | Position cannot advance past committed data or durable required work |
-| `coverage`, `scan_members` | Account + scope + scan generation | Incomplete enumeration never implies absence/deletion |
-| `drafts`, `blobs`, `draft_blobs` | Account-owned IDs and draft revisions | Live draft/pending-send references protect binary data |
-| `assistant_state` | Account + app metadata identity and revision | Separate authority; never writes provider facts |
-| FTS virtual table | Stable message-row mapping to indexed text | Membership filters join current effective state |
-| `diagnostics` | Bounded sequence/time metadata | No operational dependency on retained history |
+| `profile_state` | 单行：数据库纪元、修订号、schema/owner 状态 | 修订号仅在已提交的领域写入中更改 |
+| `accounts` | `account_id`；provider 与连接代次 | 在调用方输入之外强制执行配置所有权 |
+| `messages` | `(account_id, message_id)`；已确认的元数据、对话、provider 证据 | 缺失字段不能清除已知值 |
+| `containers`, `message_memberships` | 账户 + 容器类型 + ID；消息成员关系 | Folder/label/category 标识不能冲突 |
+| `message_content` | 消息键 + 已接受内容 generation/version | 成员关系更新绝不会覆盖较新的成员关系 |
+| `effective_messages`, `effective_memberships` | 同一组身份，由已确认事实和待处理意图推导 | 只有调用共享推导的存储事务才会写入这些内容 |
+| `operations`, `operation_targets` | 账户 + 命令 ID；不可变载荷哈希、精确目标、每个目标的 outcomes/attempts | 稳定去重；任何可执行子项都不会失去其授权 |
+| `sync_streams`, `sync_jobs` | 账户 + stream/job identity；代次、检查点、continuation、retry/claim | 位置无法越过已提交数据或持久化的必需工作 |
+| `coverage`, `scan_members` | 账户 + 范围 + 扫描代次 | 枚举不完整绝不意味着 absence/deletion |
+| `drafts`, `blobs`, `draft_blobs` | 账户所有的 ID 和草稿修订 | 有效的 draft/pending-send 引用保护二进制数据 |
+| `assistant_state` | 账户 + 应用元数据 identity 和修订 | 独立授权；绝不写入 provider 事实 |
+| FTS 虚拟表 | 消息行到索引文本的稳定映射 | 成员关系筛选联接当前有效状态 |
+| `diagnostics` | 有界的 sequence/time 元数据 | 不依赖保留的历史记录开展操作 |
 
-An indexed SQL view may replace a materialized effective table if it meets measured query budgets and keeps one derivation owner. Choose one strategy during the initial slice and document it; never maintain two independently defined effective-state rules. Persist conversation summaries only if profiling demonstrates a need; otherwise derive them through bounded indexed SQL. Any materialized summary is updated in the owning transaction and tested against the reference evaluator.
+如果带索引的 SQL 视图满足实测查询预算，并且只保留一个推导所有者，则可以替代物化的有效状态表。在初始切片阶段选择一种策略并记录该策略；绝不能维护两套独立定义的有效状态规则。只有在性能分析证明有必要时才持久化对话摘要；否则通过有界的带索引 SQL 推导摘要。任何物化摘要都应在所属事务中更新，并对照参考求值器进行测试。
 
 At minimum evaluate indexes for account/conversation/message lookups, effective inbox/read membership, conversation ordering with deterministic ties, eligible operations/jobs by account/state/retry time, and referenced blobs. Record actual `EXPLAIN QUERY PLAN` output for list/count/search queries at 10k/100k/1M metadata rows. Merely adding an index does not meet the performance gate.
 
 The `MailStore` port is declared in core and implemented by `mail-sqlite`. Its domain methods are the operations in the contracts document. Every mutating method returns a discriminated committed/stale/conflict/rejected result as appropriate. Committed results carry local revision and affected account/entity/query domains for invalidation, not another independently cached mailbox. Read methods return snapshots and revision from the same read transaction. The store never publishes before commit.
 
-Transaction boundaries:
+事务边界：
 
-| Transaction | Atomic contents | Outside transaction |
+| 事务 | 原子内容 | 事务之外 |
 | --- | --- | --- |
-| Command admission | Validate selection/deduplication and persist immutable intent/hash/references. Exact-target or complete commands freeze executable targets/hash and derive effects; incomplete conversations persist preparation only, with no executable payload/hash or command mailbox effects. Bump revision | Provider target resolution when needed |
-| Preparation page/finalization | Fence resolution/account/owner, persist candidate IDs and continuation with observations/jobs; after complete traversal freeze executable targets/hash and queue with effective changes | Conversation-membership requests; no dispatch while partial |
-| Work claim | Check eligibility/dependencies, fence owner, persist attempt/claim | Backend/provider dispatch |
-| Sync commit | Check account/stream/request fences, apply observations, persist hydration/jobs and progress, recompute affected state, bump revision | All network reads |
-| Operation settlement | Validate attempt/evidence, settle targets, remove only settled effects, recompute state, bump revision | Status inspection/provider verification |
-| Draft save/send admission | CAS draft revision, protect blobs/frozen content, persist send intent if requested | Filesystem staging and uploads |
-| Query read | Rows, counts, coverage and revision from one snapshot | React rendering/subscriber callbacks |
+| 命令接纳 | 校验 selection/deduplication 并持久化不可变的 intent/hash/references。精确目标命令或完整命令会冻结可执行的 targets/hash 并推导效果；不完整的对话只持久化准备结果，不产生可执行的 payload/hash 或命令邮箱效果。递增修订号 | 需要时解析提供方目标 |
+| 准备 page/finalization | 锁定 resolution/account/owner，将候选 ID 和 continuation 连同 observations/jobs 一起持久化；完成遍历后冻结可执行的 targets/hash，并结合有效变更将其加入队列 | 对话成员关系请求；部分完成时不派发 |
+| 工作认领 | 检查 eligibility/dependencies、隔离所有者、持久化 attempt/claim | Backend/provider 派发 |
+| 同步提交 | 检查 account/stream/request 隔离边界，应用观察结果，持久化 hydration/jobs 和进度，重新计算受影响状态，递增修订号 | 所有网络读取 |
+| 操作结算 | 校验 attempt/evidence，结算目标，仅移除已结算的效果，重新计算状态，递增修订号 | 状态 inspection/provider verification |
+| 草稿 save/send 接纳 | 提交 CAS 修订草稿，保护 blobs/frozen 内容，按需持久化发送意图 | 文件系统暂存与上传 |
+| 查询读取 | 来自同一快照的行、计数、覆盖范围和修订版本 | React rendering/subscriber 回调 |
 
-On rollback none of these effects or revisions is published. SQLite callback transactions apply only to the local driver; the repository prohibition on dynamic Prisma transactions remains in force. Backend ledger updates use supported atomic database operations/conditional updates and unique constraints, with real persistence tests.
+回滚时，这些效果或修订版本均不会发布。SQLite 回调事务仅适用于本地驱动；仓库对动态 Prisma 事务的禁令仍然有效。后端账本更新使用受支持的原子数据库 operations/conditional 更新和唯一 constraints，并配有真实持久化测试。
 
-### 6. Worked implementation flows
+### 6. 实现流程示例
 
-#### Archive from one of two inbox splits
+#### 从两个收件箱拆分中的一个归档
 
-1. UI submits conversation identity, stable command ID, and observed selection revision through the facade. It does not remove a local array item.
-2. Store admission validates the account and selection. Resolve incomplete conversation membership through a durable preparing job calling `readConversationMembership` via `/conversation-membership`; commit each page's candidate IDs and continuation. Require completed traversal of all targeted conversations, then atomically freeze exact targets/executable hash and queue. Preserve the original admission intent/hash throughout. Preparation is observable; the proposed target boundary is the freeze commit, not the initial click. Do not add messages to frozen targets on later retry.
-3. For complete/exact targets, admission stores the command and derives pending inbox membership in one transaction. For incomplete conversations, admission persists preparation only; `finishPreparation` later freezes targets and derives the full pending effect in one transaction. Never hide only the cached subset while preparation is incomplete. Failure to persist means no admitted optimistic success.
-4. Invalidate affected subscriptions after commit. Both splits and counts query effective state; an archived-inclusive view can still contain the conversation.
-5. Engine claims work durably, then executor admits it to the backend outside the transaction. Provider adapter operates on the frozen messages; it must not use a whole-thread endpoint whose semantics include newly arrived untargeted messages.
-6. Settle per-target evidence and pending effects transactionally. Rejection removes only rejected effects. Lost response leads to status inspection/verification, preserving command identity.
-7. A new incoming message has no old archive effect. Ingestion may put the conversation back in inbox. A later external unarchive also becomes provider truth; completed commands are not continuously enforced rules.
+1. UI 通过外观层提交会话 identity、稳定命令 ID 以及 observed 选择修订版本。它不会移除本地数组项。
+2. 存储准入会校验账户和选择。通过持久的准备作业解析不完整的会话成员关系，该作业调用`readConversationMembership`，经由`/conversation-membership`；提交每页的候选 ID 和 continuation。要求完成对所有目标会话的遍历，然后原子地冻结精确的 targets/executable 哈希和队列。全程保留原始准入 intent/hash。准备过程可观测；拟定的目标边界是冻结提交，而不是最初的点击。后续重试时不得向已冻结的目标添加消息。
+3. 对于 complete/exact 目标，准入会在一个事务中存储命令并推导出待处理的收件箱成员关系。对于不完整的会话，准入仅持久化准备工作；`finishPreparation`稍后在一个事务中冻结目标并推导完整的待处理效果。绝不能在准备工作尚未完成时只隐藏缓存中的子集。若无法持久化，则不存在已准入的乐观成功。
+4. 提交后使受影响的订阅失效。两个拆分视图和计数都会查询有效状态；包含已归档内容的视图仍可能包含该会话。
+5. 引擎会持久认领工作，然后执行器在事务外将其提交给后端。提供商适配器作用于已冻结的消息；它不得使用语义涵盖新到达的非目标消息的整个线程 endpoint。
+6. 以事务方式结算每个目标的证据和待处理效果。拒绝仅移除被拒绝的效果。响应丢失会导致状态变为 inspection/verification，同时保留命令 identity。
+7. A 新到达的传入消息不具有先前的归档效果。摄取可能使该会话重新回到收件箱。A 之后的外部取消归档也会成为 provider 事实；已完成的命令并不是持续执行的规则。
 
-Acceptance: both emulators, real SQLite, two views and counts, partially cached/paginated conversations, new arrivals before/after freeze, cancelled/restarted preparation, delayed resolution after freeze, rejection, response loss after application, new mail during dispatch, restart, and external unarchive after success. Independently inspect provider state. Provider adapters must never silently truncate membership or claim a cross-page snapshot guarantee they do not have.
+验收项：两个模拟器、真实 SQLite、两个视图和计数、partially cached/paginated 会话、在 before/after 冻结时新到达的消息、cancelled/restarted 准备过程、冻结后延迟解析、拒绝、应用后响应丢失、派发期间新邮件、重启，以及成功后的外部取消归档。独立检查 provider 状态。提供商适配器绝不能悄悄截断成员关系，或声称自己并不具备的跨页快照保证。
 
-#### Bootstrap and incremental catch-up
+#### 引导与增量追赶
 
-1. Load durable account generation, capabilities, scope topology and progress; create only missing jobs.
-2. Schedule current-inbox metadata and visible-reader needs ahead of historical backfill. Persist coverage separately from cursors.
-3. Gmail source captures a history baseline, enumerates the chosen scope, then catches up from that baseline. Outlook source follows each supported folder delta sequence and stores continuation/checkpoint without inventing an account-wide cursor.
-4. Apply each bounded page with its jobs/progress in one store transaction. Repeated pages are harmless. A crash before commit retries the old checkpoint; a crash after commit resumes the new checkpoint with required jobs still present.
-5. Complete scope coverage only after its provider-specific enumeration/catch-up and reconciliation conditions hold. Do not infer whole-account absence from a folder removal or limited time window.
-6. Startup, resume, hints and periodic fallback coalesce into work on the committed position. Cursor expiration starts a scoped rebuild; transient auth/network errors retain progress and pause work.
+1. 加载持久的账户代次、能力、作用域拓扑和进度；仅创建缺失的作业。
+2. 将当前收件箱元数据和可见读者需求排在历史回填之前调度。覆盖范围与游标分开持久化。
+3. Gmail 源会捕获一个历史 baseline，枚举所选作用域，然后从该 baseline 追赶。Outlook 源遵循每个受支持文件夹的增量序列，并存储 continuation/checkpoint，而不会臆造一个账户级游标。
+4. 在一个存储事务中应用每个有界页面及其 jobs/progress。重复页面无害。A 提交前崩溃会重试旧检查点；提交后崩溃则从新检查点继续，所需作业仍然存在。
+5. 只有当该作用域的 provider 特定条件 enumeration/catch-up 与对账条件均满足后，才完成作用域覆盖。不要根据文件夹移除或有限时间窗口推断整个账户中不存在某对象。
+6. 启动、恢复、提示和周期性兜底都会合并为基于已提交位置的工作。游标过期会启动限定作用域的重建；临时性 auth/network 错误会保留进度并暂停工作。
 
-Acceptance: suppressed notifications, repeated pages/entities, expired position, new mail/moves during scan, crash at commit boundaries, and no premature complete coverage. Test Outlook folder discovery/removal separately from Gmail history.
+验收项：通知被抑制、重复的 pages/entities、位置过期、扫描期间出现新的 mail/moves、提交边界处崩溃，以及不会过早标记为完全覆盖。将 Outlook 文件夹 discovery/removal 与 Gmail 历史分开测试。
 
-#### Stale response and uncertain send
+#### 过期响应与不确定的发送
 
-Read request identity alone is not enough to order provider truth. Capture local account/stream generation and the relevant entity metadata revision when starting hydration. Apply body observations independently from mutable metadata. If another accepted change superseded that metadata read, discard the conflicting patch and schedule targeted revalidation as needed. Never compare opaque provider versions or wall clocks to invent a universal order. Document provider-specific ordering evidence and test deliberately delayed responses. If an outcome cannot be known, retain explicit uncertainty and reconcile rather than claiming a globally proven state.
+仅凭读取请求 identity 不足以确定 provider 真值的顺序。开始水合时记录本地 account/stream 代次及相关实体元数据修订。独立于可变元数据应用正文观测。如果另一个已接受的变更取代了该元数据读取，则丢弃冲突补丁，并视需要安排定向重新验证。切勿比较不透明的 provider 版本或挂钟时间来臆造全局顺序。记录针对 provider 的顺序证据，并刻意测试延迟响应。如果结果无法得知，就保留明确的不确定性并进行对账，而不是声称存在全局已验证的状态。
 
-For send, freeze draft content and attachments, persist command identity, upload protected blobs, and admit to the durable server executor. If acknowledgement is lost, inspect that same operation. A lease timeout or missing sent-search result does not authorize another send. After restart, status recovery runs before considering another dispatch. A late success receipt updates the sent operation without replacing newer draft edits. Test the crash after provider acceptance and before receipt persistence; if the provider supplies no way to resolve it, an honest uncertain state is the correct result.
+发送时，冻结草稿内容与附件，持久化命令 identity，上传受保护的 blob，并提交到持久化服务器执行器。如果确认丢失，请检查同一个操作。A 租约超时或已发送搜索缺少结果都不会授权再次发送。重启后，状态恢复会先于考虑另一次派发运行。A 延迟的成功回执会更新已发送操作，而不会替换较新的草稿编辑。测试在 provider 接受之后、回执持久化之前发生崩溃的情况；如果 provider 无法提供解决该问题的方式，则如实呈现不确定状态才是正确结果。
 
-### 7. Query semantics to lock before replacing screens
+### 7. 替换界面前需锁定的查询语义
 
-Use the current product to inventory required behavior, then state the chosen rules explicitly in executable fixtures. Proposed defaults:
+使用当前产品清点必需行为，然后在可执行的测试夹具中明确陈述所选规则。建议默认值：
 
-- Conversation inclusion: at least one effective message satisfies the entire predicate. Do not satisfy `inbox AND unread` with two different messages. Conditions requiring different aggregation must be represented explicitly, not hidden in SQL.
-- Counts: count distinct account-qualified conversations satisfying the same predicate. Unread count uses matching unread messages. Combined accounts use a stable account/conversation tie breaker.
-- Ordering: newest matching message timestamp, then stable identity. Reader displays the conversation's available messages, including nonmatching ones, with explicit loading/coverage. If current product requires newest-any-message ordering, settle that before query cutover and change list/count fixtures together.
+- 会话纳入：至少一条有效消息满足整个谓词。不要让`inbox AND unread`由两条不同消息分别满足。需要不同聚合方式的条件必须明确表示，而不能隐藏在 SQL 中。
+- 计数：统计满足同一谓词的账户限定去重会话。未读计数使用匹配的未读消息。合并 accounts 时使用稳定的 account/conversation 并列决胜规则。
+- 排序：按最新匹配消息时间戳，再按稳定的 identity 排序。阅读器显示该会话的可用消息（包括不匹配的消息），并明确标出 loading/coverage。如果当前产品要求按任意消息的最新时间排序，应在查询切换前确定，并同步修改 list/count 测试夹具。
 - Account-specific membership filters stay account-scoped. A folder ID from account A never matches the same string in account B.
-- Remote search returns discovery candidates, which enter canonical ingestion and are filtered by current effective state. Unsupported query semantics remain explicit. Never label local-only results globally complete.
-- Query page cursors bind predicate/order/database epoch. Engine-owned page composition deduplicates keys and re-reads affected windows after mutations; UI does not append stale remote arrays.
-- Split definitions and UI selection are distinct from mailbox facts. Persist split settings with explicit app ownership; changing a split does not copy its messages into another store.
+- 远程搜索返回发现候选，这些候选进入规范摄取流程，并按当前有效状态进行筛选。不受支持的查询语义仍应明确表示。绝不要将仅限本地的结果标记为全局完整。
+- 查询页游标绑定 predicate/order/database epoch。引擎负责的页面组合会对键去重，并在变更后重新读取受影响窗口；UI 不会追加过期的远程数组。
+- 拆分定义和 UI 选择不同于邮箱事实。拆分设置应随明确的应用程序所有权持久化；更改拆分不会将其消息复制到另一个存储中。
 
-Archive selection semantics during concurrent arrivals, count/order rules, snooze behavior, and supported search syntax affect the product. Confirm them during Stage 0 using concrete examples; an implementing model must not quietly change them while choosing a SQL query.
+并发到达时的归档选择语义、count/order 规则、稍后提醒行为以及支持的搜索语法都会影响产品。请在 Stage 0 用具体示例确认这些内容；实现模型在选择 SQL 查询时不得悄悄改变它们。
 
-### 8. Work packages and required evidence
+### 8. 工作包与所需证据
 
-Execute in order with a working tree that remains reviewable. This sequence does not authorize spawning agents. Each package ends with focused tests and a report of changes, removed legacy paths, and outstanding gates.
+按顺序执行，并保持工作树始终可审查。此顺序并不授权派生代理。每个包都应以针对性测试结束，并报告变更、移除的旧路径和未决关卡。
 
-| Work package | Files/responsibility | Required completion evidence |
+| 工作包 | Files/responsibility | 所需完成证据 |
 | --- | --- | --- |
-| A: agreed behavior + ingestion slice | Protocol schemas, backend source/resources, minimum engine/store | Existing login -> both providers -> SQLite -> two queries; archive -> provider -> reconciliation; documented authority/session handling |
-| B: durable core | Core transitions/queries, SQL commands/observations, minimal migrations | Seeded reference-model parity, real transaction rollback/restart, uncertain outcomes, no split divergence |
-| C: hosts | Browser owner/driver and desktop utility process/driver/IPC | Same contract fixtures on both drivers; two tabs/windows, owner crash, logout fencing, packaged-driver feasibility; minimal packed Expo import smoke test |
-| D: replication and repair | Gmail/Outlook sources, jobs/coverage, body/search ingestion | Both emulator suites for missed hints, cursor reset, folder changes, stale reads, throttles and bounded backfill |
-| E: complete operations and drafts | Command inventory, server receipts, draft/blob storage, uploads | Metadata partial failure, durable sends and ambiguity, restart with drafts/attachments, active edits protected, assistant works with client closed |
-| F: product integration | `mail-ui`, Next wrapper, local desktop renderer, React hooks | Existing feature inventory accounted for; actual shared-core UI scenarios for both providers; screenshots/traces inspected; old view-specific caches removed |
-| G: performance and cutover | Query indexes, retention, offline shell, packaging, focused importer if needed | Corpus budgets, physical storage bounds, local desktop offline boot, supported platform/browser evidence, safe preservation of irreplaceable user work |
+| A：约定的行为 + 摄取切片 | 协议架构、后端 source/resources、最小 engine/store | 现有登录 -> 两个提供方 -> SQLite -> 两个查询；归档 -> provider -> 对账；记录在案的 authority/session 处理 |
+| B：持久化核心 | 核心 transitions/queries、SQL commands/observations、最小迁移 | 以种子数据验证的参考模型一致性、真实事务 rollback/restart、不确定结果、无拆分差异 |
+| C：主机 | 浏览器 owner/driver 与桌面实用工具 process/driver/IPC | 在两个驱动上使用相同的 contract 测试夹具；两个 tabs/windows、所有者崩溃、注销围栏、打包驱动可行性；最小化的打包 Expo 导入冒烟测试 |
+| D：复制与修复 | Gmail/Outlook 来源、jobs/coverage、body/search 摄入 | 两套模拟器测试均覆盖遗漏提示、游标重置、文件夹变更、陈旧读取、节流和有界回填 |
+| E：完整操作与草稿 | 命令清单、服务器回执、draft/blob 存储、上传 | 元数据部分失败、持久发送与歧义、使用 drafts/attachments 重启、保护活跃编辑、客户端关闭时助理仍可工作 |
+| F：产品集成 | `mail-ui`、Next wrapper、本地桌面渲染器、React hooks | 已清点现有功能；针对两个提供方的实际共享核心 UI 场景；已检查 screenshots/traces；已移除旧的视图专用缓存 |
+| G：性能与切换 | 查询索引、保留策略、离线外壳、打包、必要时使用专门的导入器 | 语料预算、物理存储上限、本地桌面离线启动、受支持的 platform/browser 证据、安全保留不可替代的用户工作 |
 
-These work packages refine architecture Stages 0–6; they do not create a second launch sequence. A is deliberately minimal, not a request to finish every HTTP resource before exercising one archive. C can expose driver limitations before broader feature work. Expand schemas only as the next tested behavior requires them.
+这些工作包细化了架构阶段 0–6；它们不会构成第二个启动顺序。A 刻意保持最小范围，并非要求在试运行一个归档之前完成每项 HTTP 资源。C 可以在开展更广泛的功能工作之前暴露驱动限制。只有在下一项待测行为需要时，才扩展模式。
 
-For each package retain: exact command, provider/runtime, seed, pass/fail/skip counts, artifact locations, and unresolved limitations in the implementation task’s external work log. Keep agent progress logs outside the product repository. Record proposed decisions separately from verified behavior. Do not mark blocked/skipped/platform-unavailable cells passed.
+对于每个工作包，请在实现任务的外部工作日志中保留：确切命令、provider/runtime、种子、pass/fail/skip 计数、产物位置和未解决的限制。将智能体进度日志保留在产品仓库之外。将拟议决策与已验证行为分开记录。不要将 blocked/skipped/platform-unavailable 单元格标记为通过。
 
 Before implementation writes tests, read `.claude/skills/testing/SKILL.md` and relevant integration guidance. Extend existing emulator and Playwright harnesses. Proposed new spec locations include `integration/mail-engine/replication.test.ts`, `integration/mail-engine/operations.test.ts`, `playwright/emulated/mail/engine-consistency.spec.ts`, and desktop `__tests__/mail-engine/recovery.test.ts`. These are future files, not claims of existing commands/coverage. Choose focused existing script entry points and document any new script when adding it.
 
-Use a test-only fault proxy for before-dispatch failure, response loss after application, delayed/reordered reads, throttling and notification suppression. Use actual process termination/reopen for durability cases. Do not prove crash recovery with only a thrown exception in the same still-open connection. Test inspection is read-only and unavailable through production renderer/HTTP surfaces.
+使用仅限测试的故障代理来模拟派发前失败、应用后响应丢失、delayed/reordered 读取、节流和通知抑制。对于持久性用例，使用真实的进程 termination/reopen。不要仅用同一仍然打开的连接中抛出的异常来证明崩溃恢复。测试检查为只读，且不可通过生产 renderer/HTTP 接口访问。
 
-### 9. Decisions that must not be guessed
+### 9. 不可臆测的决策
 
-The following are deliberately visible gates rather than hidden adapter TODOs:
+以下内容是刻意显现的关卡，而不是隐藏的适配器 TODO：
 
-| Decision | When resolved | Evidence/owner |
+| 决策 | 解决时机 | Evidence/owner |
 | --- | --- | --- |
-| Accept initial existing-login/backend route | Before broad implementation | Joint product/design decision; proposed here |
-| Supported browsers/OS versions and SQLite drivers | Before host commitment | Actual runtime capability/packaging tests and product support policy |
-| Conversation matching/order and action target boundary | Before query/command cutover | Explicit examples agreed with product owner and executable fixtures |
-| Full command inventory, including snooze/scheduling/provider drafts | Before complete operation implementation | Existing feature audit; exact semantics and authority per operation |
-| Opaque cursor/bootstrap representation and ordering rules | Before provider adapter acceptance | Provider-specific tests/documentation; bounded wire schemas |
-| Backend operation retention and unknown/expired command handling | Before writes ship | Existing send guarantees, durable DB tests, no unsafe replay window |
-| Mail UI host callbacks and unsupported offline destinations | Before local desktop shell cutover | Inventory current Next/server dependencies and preserve required behavior |
-| Storage/performance/support budgets | Before acceptance run | Declared reference hardware, measured corpora, explicit tradeoffs |
-| Whether beta installations contain irreplaceable local work | Before cutover implementation | Read-only inventory; focused importer only if needed |
+| 接受初始 existing-login/backend 路由 | 在广泛实现之前 | 联合 product/design 决策；在此提出 |
+| 受支持的 browsers/OS 版本和 SQLite 驱动 | 在承诺托管之前 | 实际运行时 capability/packaging 测试与产品支持策略 |
+| 对话 matching/order 与操作目标边界 | 在 query/command 切换之前 | 与产品负责人商定的明确示例和可执行夹具 |
+| 完整命令清单，包括 snooze/scheduling/provider 草稿 | 在完整实现操作之前 | 现有功能审计；每项操作的确切语义和权限 |
+| 不透明的 cursor/bootstrap 表示与排序规则 | 在 provider 适配器验收之前 | 提供方特定的 tests/documentation；有界线路协议模式 |
+| 后端操作保留与 unknown/expired 命令处理 | 在写入功能发布之前 | 现有的发送保证、持久 DB 测试、无安全隐患的重放窗口 |
+| 邮件 UI 宿主回调和不受支持的离线目标 | 切换到本地桌面外壳之前 | 清点当前 Next/server 依赖并保留必需行为 |
+| Storage/performance/support 预算 | 验收运行之前 | 声明的参考硬件、实测语料及明确的权衡 |
+| beta 安装中是否含有不可替代的本地工作 | 切换实施之前 | 只读清点；仅在需要时进行针对性导入 |
 
-Routine internal choices belong to the implementing model. Behavioral changes, security/authority changes, and failure to meet a required acceptance gate belong in a concise decision report. Do useful independent work while resolving a gate; do not build speculative compatibility layers around an unanswered question.
+常规内部选择由实施模型负责。行为变更、security/authority 变更以及未能满足必需验收门槛的情况，应写入简明决策报告。在解决门槛问题期间，应继续开展有用的独立工作；不要围绕未决问题构建推测性的兼容层。
 
-### 10. Definition of implementation-ready
+### 10. “可实施”的定义
 
-The first slice is ready to implement once its transport proposal, target semantics, provisional schemas and driver candidates are agreed. Broader stages become ready as their explicit gates close. The whole product is not declared specified merely because this tree is detailed.
+一旦传输方案、目标语义、临时 schema 和驱动候选方案达成一致，第一个切片即可开始实施。更广泛的阶段会在各自明确的准入门槛关闭后就绪。不能仅因为该树状方案足够详细，就宣称整个产品已完成规格定义。
 
-A future implementing model should be able to answer, for every user action: which facade method handles it, which module owns policy, which transaction makes it durable, which authority executes it, how a crash is recovered, how all views observe it, and which test proves the claimed behavior. If any answer is missing, fill that contract at the owning stage instead of guessing in a React hook.
+A 未来的实施模型应能针对每个用户操作回答：由哪个 facade 方法处理、哪个模块负责策略、哪个事务使其持久化、哪个权威组件执行它、崩溃后如何恢复、所有视图如何观察它，以及哪个测试能证明所声称的行为。如果缺少任何答案，应在所属阶段补齐该 contract，而不是在 React hook 中补齐 guessing。
 
 <a id="review-notes"></a>
 
-## Review notes
+## 审查记录
 
-Reviewed on 2026-09-18, before implementation. An independent reviewer subagent read the architecture, contracts, implementation map, goal prompt, and task ledger before consolidation into this plan against repository code/infrastructure. The main agent separately checked handoff orchestration and acceptance consistency. No application code was changed or application acceptance tests run.
+于 2026-09-18 实施前完成审查。一名独立审查子代理在依据仓库 code/infrastructure 整合本计划前，阅读了架构、契约、实施映射、目标提示词和任务台账。主代理另行检查了交接编排与验收一致性。未修改任何应用代码，也未运行应用验收测试。
 
-### Findings and disposition
+### 发现与处置
 
-| Finding | Correction | Review result |
+| 发现 | 纠正 | 审查结果 |
 | --- | --- | --- |
-| Incomplete conversation commands had no source method or backend resource to discover all message targets | Added `readConversationMembership`, a bounded paginated result, `/conversation-membership`, durable preparation pages and atomic `finishPreparation`; added partial-membership/race/restart acceptance cases | Independent reviewer confirmed the missing capability is addressed |
-| Older admission wording could apply partial archive effects while membership was still being resolved | Incomplete admission persists intent and preparation only; executable targets/hash and the full pending effect are committed together at freeze. Exact/complete commands can do this during initial admission | Independent follow-up reviewer confirmed the remaining contradiction is addressed |
-| Platform validation could require a PR while the prompt required validation before opening one | Allow an early reviewed draft PR for CI-only gates; retain every final acceptance requirement and repeat final full-diff review | Updated goal prompt and ledger |
-| Map could create a second progress document instead of using the ledger | Link the existing task ledger as the single resume checkpoint | Updated implementation map |
-| Planning-only wording could trigger another approval request despite executing the implementation prompt | Explicitly state that execution authorizes implementation and selects the initial existing-login/backend route; genuinely unresolved product decisions remain gates | Updated goal prompt |
-| A PR digest can be green despite skipped/neutral jobs or later actionable follow-ups | Require actual required test execution, review of follow-ups, no merge conflicts, and honest reporting of required approval/protection blockers in addition to the skill's gate | Updated goal prompt and ledger |
+| 不完整的会话命令缺少用于发现所有消息目标的来源方法或后端资源 | 添加了`readConversationMembership`，即有界的分页结果，`/conversation-membership`，持久化的准备页面和原子`finishPreparation`；并添加了 partial-membership/race/restart 验收用例 | 独立审查者确认缺失的能力已得到处理 |
+| 旧版准入措辞可能允许在成员关系仍在解析时应用部分归档效果 | 不完整的准入只会持久化意图和准备；可执行的 targets/hash 和完整的待处理效果会在冻结时一并提交。Exact/complete 命令可在初始准入期间执行此操作 | 独立后续审查者确认剩余矛盾已得到处理 |
+| 平台验证可能要求提供 PR，但提示词要求在开始前完成验证 | Allow an early reviewed draft PR for CI-only gates; retain every final acceptance requirement and repeat final full-diff review | 已更新目标提示词和台账 |
+| 映射可能创建第二份进度文档，而非使用台账 | 将现有任务台账链接为唯一的恢复检查点 | 已更新实施映射 |
+| 仅限规划的措辞可能会在执行实施提示词时再次触发审批请求 | 明确说明执行即授权实施并选定初始的 existing-login/backend 路径；真正未决的产品决策仍作为门槛 | 已更新目标提示词 |
+| A PR 摘要即使存在 skipped/neutral 任务或后续有可执行的跟进事项，也可能显示为绿色 | 除技能门槛外，还要求实际执行必需测试、审查后续事项、确保没有合并冲突，并如实报告必需的 approval/protection 阻塞项 | 已更新目标提示词和台账 |
 
-### Validation and limits
+### 验证与限制
 
-- All TypeScript examples in the interface document were combined and checked with the repository's TypeScript compiler using standalone strict/no-emit settings. This checks example consistency; it is not a repository build or proof of runtime correctness.
-- Local Markdown links, code-fence balance, and trailing whitespace were checked across the handoff documents.
-- The independent reviewer reported no additional material blocker in its document/repository pass, then confirmed both technical corrections in focused follow-ups. This is bounded review evidence, not a guarantee that every implementation issue has been anticipated.
-- The implementation ledger remains unstarted. No application, provider, packaging, performance, or CI acceptance cell is marked passed by this review.
+- 接口文档中的所有 TypeScript 示例均已汇总，并使用独立的 strict/no-emit 设置通过仓库的 TypeScript 编译器进行检查。这只会检查示例的一致性，并不代表已完成仓库构建，也不能证明运行时正确性。
+- 已检查交接文档中的本地 Markdown 链接、代码围栏是否成对以及行尾空白。
+- 独立审查员在其 document/repository 检查中未发现其他实质性阻塞问题，随后在针对性的后续确认中确认了两项技术修正。这只是有限的审查证据，不能保证已预见所有实现问题。
+- 实现记录尚未启动。本次审查未将任何应用、provider、打包、性能或 CI 验收项标记为通过。
 
-The implementation map's Stage 0 decision gates still apply. In particular, the proposed conversation-action boundary is target freeze: arrivals discovered during preparation may be included, while arrivals after freeze cannot widen the operation. Confirm that product-visible timing rule, supported runtime policy, and remaining feature semantics as instructed before committing their implementation.
+实现地图中的 Stage 0 决策关口仍然适用。特别是，拟议的会话操作边界采用目标冻结：准备期间发现的到达邮件可以纳入，而冻结后到达的邮件不得扩大操作范围。在提交实现前，请按指示确认该规则在产品层面的可见时间，以及受支持的运行时策略和其余功能语义。
 
 Use this design and the implementation task’s external work log for handoff. Record remaining work and verification evidence outside the product repository.
 
-This handoff was subsequently consolidated into this plan, the goal prompt, and the task ledger. The reviewed requirements and TypeScript contract examples were retained; the former standalone design/review files were removed.
+该交接内容随后已整合到本计划、目标提示和任务记录中。已审查的要求和 TypeScript contract 示例均予以保留；原先独立的 design/review 文件已移除。

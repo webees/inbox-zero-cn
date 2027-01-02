@@ -1,0 +1,26 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["translations"],
+  "properties": {
+    "translations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "parts", "decision"],
+        "properties": {
+          "id": { "type": "string" },
+          "parts": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "decision": {
+            "type": "string",
+            "enum": ["translated", "unchanged"]
+          }
+        }
+      }
+    }
+  }
+}

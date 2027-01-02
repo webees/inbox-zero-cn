@@ -1,20 +1,15 @@
 # @inboxzero/mail-core
 
-Portable mailbox schemas, query semantics, command state, and the shared
-engine API. This package has no React, DOM, SQL driver, or app-framework
-dependencies.
+可移植的邮箱 schema、查询语义、命令状态与共享引擎 API。该包不依赖
+React、DOM、SQL 驱动或应用框架。
 
-Web and desktop construct the engine with a `MailStore`, a `MailboxSource`,
-an `OperationExecutor`, and a `HostRuntime` (`nowMs`, `randomId`, `sha256`,
-`storagePressure`). Attachments live on the provider's mailbox draft, so the
-engine never holds their bytes.
+Web 端和桌面端使用`MailStore`、`MailboxSource`、
+一个`OperationExecutor`和一个`HostRuntime`（`nowMs`、`randomId`、`sha256`、`storagePressure`）构建引擎。附件位于 provider 的邮箱草稿中，因此
+引擎从不保存它们的字节。
 
-Screens read `observeMailbox`, `observeMailboxWindow`, `observeConversation`,
-and `observeOperation`. They save and read one draft with `saveDraft` /
-`readDraft`, and queue a send with `submitSend`. A queued send is watched with `observeOperation`.
+界面读取`observeMailbox`、`observeMailboxWindow`、`observeConversation`和`observeOperation`。它们通过`saveDraft`/`readDraft`保存和读取一份草稿，并通过`submitSend`将发送操作加入队列。A 队列中的发送操作通过`observeOperation`进行监视。
 
-Account lists, Outlook folders, and Gmail labels stay on their existing server
-APIs.
+账号列表、Outlook 文件夹和 Gmail 标签仍保留在各自现有的服务端 API 上。
 
-Forbidden imports: React, DOM globals, IndexedDB, Electron, Expo, Next, Prisma,
-Redis, and Node-only modules.
+禁止的导入：React、DOM 全局对象、IndexedDB、Electron、Expo、Next、Prisma、
+Redis 以及仅限 Node 的模块。

@@ -1,0 +1,71 @@
+name: 上游变更监听
+
+# 轻量定时检查，避免旧实现让一个 runner 常驻数小时。
+# 每分钟最多触发一次无操作检查成本很低；真正有变化时才 dispatch 汉化。
+# GitHub 的 schedule 可能延迟，因此 localize-zh 仍保留自己的长间隔兜底。
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: upstream-watch
+  cancel-in-progress: true
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      UPSTREAM_REPO: ${{ vars.UPSTREAM_REPO || 'https://github.com/elie222/inbox-zero.git' }}
+      UPSTREAM_BRANCH: ${{ vars.UPSTREAM_BRANCH || 'main' }}
+      MAIN_BRANCH: ${{ vars.MAIN_BRANCH || 'main' }}
+    steps:
+      - name: 检查上游是否落后并按需触发汉化
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          slug="$UPSTREAM_REPO"
+          slug="${slug#https://github.com/}"
+          slug="${slug#git@github.com:}"
+          slug="${slug%.git}"
+          if ! printf '%s' "$slug" | grep -Eq '^[^/]+/[^/]+$'; then
+            echo "::error title=上游仓库地址无效::$UPSTREAM_REPO"
+            exit 1
+          fi
+
+          upstream_tip="$(gh api "repos/${slug}/commits/${UPSTREAM_BRANCH}" \
+            --jq .sha 2>/dev/null || true)"
+          if [ -z "$upstream_tip" ]; then
+            echo "::warning title=读取上游失败::无法读取 ${slug}@${UPSTREAM_BRANCH}"
+            exit 0
+          fi
+
+          behind="$(gh api \
+            "repos/${GITHUB_REPOSITORY}/compare/${upstream_tip}...${MAIN_BRANCH}" \
+            --jq .behind_by 2>/dev/null || true)"
+          if [ -z "$behind" ]; then
+            echo "::warning title=比较提交失败::无法比较 ${upstream_tip:0:9} 与 ${MAIN_BRANCH}"
+            exit 0
+          fi
+          if [ "$behind" = "0" ]; then
+            echo "上游 ${upstream_tip:0:9} 已同步。"
+            exit 0
+          fi
+
+          busy="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow localize-zh.yml \
+            --limit 20 --json status \
+            --jq '[.[] | select(.status == "in_progress" or .status == "queued")] | length' \
+            2>/dev/null || echo 0)"
+          if [ "${busy:-0}" -gt 0 ]; then
+            echo "上游 ${upstream_tip:0:9} 落后 ${behind} 个提交，已有 ${busy} 个汉化运行。"
+            exit 0
+          fi
+
+          gh workflow run localize-zh.yml --repo "$GITHUB_REPOSITORY"
+          echo "已触发汉化：${slug}@${UPSTREAM_BRANCH} ${upstream_tip:0:9}（落后 ${behind} 个提交）"

@@ -4,82 +4,82 @@ description: 'Recommended steps for locking down a self-hosted Inbox Zero deploy
 icon: 'lock'
 ---
 
-This page collects the main security controls for a self-hosted deployment in one place. Each section links to the detailed setup guide.
+此页面汇集了自托管部署中 security 的主要控制项。每个部分都链接到详细的设置指南。
 
-## Restrict who can sign up
+## 限制可注册的人员
 
-By default, anyone who can reach your deployment can create an account. Restrict sign-up to your organization with either or both of these variables:
+默认情况下，任何能访问你部署的人都可以创建账户。可使用以下任一或两个变量，将注册限制为你的组织：
 
 ```env
 AUTH_ALLOWED_EMAIL_DOMAINS=company.com,subsidiary.org
 AUTH_ALLOWED_EMAILS=contractor@gmail.com
 ```
 
-These only block the creation of new accounts. Existing users keep access, so set them before you invite anyone. See [Environment Variables](/hosting/environment-variables#notes).
+这些设置仅阻止创建新的 accounts。现有用户可继续访问，因此请在邀请任何人之前进行设置。请参阅[环境变量](/hosting/environment-variables#notes)。
 
-You can also enforce this at the identity provider:
+你也可以在 identity provider 层强制执行此限制：
 
-- **Google:** set the OAuth consent screen to **Internal** so only your Google Workspace users can sign in. See [Google OAuth setup](/hosting/google-oauth).
-- **Microsoft:** register the app as **Single tenant** so only your Microsoft Entra ID tenant can sign in. See [Microsoft OAuth setup](/hosting/microsoft-oauth).
+- **Google：** 将 OAuth 同意屏幕设置为 **内部** ，这样只有你的 Google Workspace 用户可以登录。请参阅 [Google OAuth 设置](/hosting/google-oauth)。
+- **Microsoft：** 将该应用注册为 **单租户** ，这样只有你的 Microsoft Entra ID 租户可以登录。请参阅 [Microsoft OAuth 设置](/hosting/microsoft-oauth)。
 
-Inbox Zero also supports SAML SSO and SCIM provisioning. See [Enterprise SSO and SCIM](/hosting/sso).
+Inbox Zero 还支持 SAML SSO 和 SCIM 配置功能。请参阅[企业 SSO 与 SCIM](/hosting/sso)。
 
-## Keep the app on a private network
+## 让应用保持在私有网络中
 
-For the strongest setup, deploy Inbox Zero on a private network so employees can only reach it through your VPN or a zero-trust access proxy (for example Cloudflare Access or Tailscale).
+为了获得最强的安全性，请将 Inbox Zero 部署在私有网络中，使员工只能通过你的 VPN 或零信任访问代理（例如 Cloudflare Access 或 Tailscale）访问它。
 
-Sign-in still works in this setup because OAuth and SAML redirects run in the user's browser, which is already on your network. Some features, however, depend on external services calling into your deployment. Those endpoints must stay publicly reachable, or you need to route them through a relay:
+在这种设置下，登录仍然有效，因为 OAuth 和 SAML 重定向在用户浏览器中运行，而浏览器已位于你的网络中。不过，有些功能依赖外部服务调用你的部署。这些端点必须保持可公开访问，或者你需要通过中继将它们转发：
 
-| Endpoint | Needed for |
+| 端点 | 用于 |
 |----------|-----------|
-| `/api/google/webhook` | Gmail new-mail notifications via [Pub/Sub](/hosting/google-pubsub) |
-| `/api/outlook/webhook` | Outlook new-mail notifications from Microsoft Graph |
-| `/api/auth/scim/v2/*` | SCIM provisioning from a cloud identity provider |
+| `/api/google/webhook` | 通过[Pub/Sub 发送 Gmail 新邮件通知](/hosting/google-pubsub) |
+| `/api/outlook/webhook` | 来自 Microsoft Graph 的 Outlook 新邮件通知 |
+| `/api/auth/scim/v2/*` | 来自云端的 SCIM 配置 identity provider |
 | `/api/slack/events`, `/api/slack/commands` | [Slack](/slack/setup) |
 | `/api/teams/events` | [Microsoft Teams](/teams/setup) |
 | `/api/telegram/events` | [Telegram](/telegram/setup) |
-| `/api/recall/webhook` | [Meeting Recorder](/essentials/meeting-recorder) |
+| `/api/recall/webhook` | [会议录音器](/essentials/meeting-recorder) |
 
-Each of these endpoints verifies that requests come from the expected service, using a shared secret, request signature, or signed token, and rejects anything that fails. The one exception is `GOOGLE_PUBSUB_VERIFICATION_TOKEN`: setting it to an empty string turns off Gmail webhook verification, so only do that when a gateway in front of the app already authenticates those requests. If AI assistants or scripts outside your network use the [MCP server](/api-reference/mcp) or [API](/api-reference/introduction), they also need access.
+这些端点都会使用共享密钥、请求签名或签名令牌来验证请求是否来自预期的服务，并拒绝 anything 中验证失败的请求。唯一的例外是`GOOGLE_PUBSUB_VERIFICATION_TOKEN`：将其设为空字符串会关闭 Gmail webhook verification，因此只有在应用前面的网关已经验证这些请求时才这样做。如果 AI 助手或你网络外的脚本使用[MCP 服务器](/api-reference/mcp)或[API](/api-reference/introduction)，它们也需要访问权限。
 
-Only expose the endpoints for features you use. Without the mail webhooks, Inbox Zero will not process new email as it arrives.
+只公开你所使用功能对应的端点。如果没有邮件 webhook，Inbox Zero 将无法在收到新邮件时进行处理。
 
-For Gmail on AWS, the [webhook gateway](/hosting/aws-copilot#firewalled-deployments-webhook-gateway) puts a public API Gateway in front of a private load balancer and validates Google's signed tokens before forwarding requests. The same pattern works for the other endpoints with any reverse proxy or API gateway that only forwards the paths listed above.
+对于 AWS 上的 Gmail，[webhook 网关](/hosting/aws-copilot#firewalled-deployments-webhook-gateway)会在私有负载均衡器前面放置一个公用的 API 网关，并在转发请求前验证 Google 的签名令牌。同样的模式也适用于其他端点，只要使用任何仅转发上述路径的反向代理或 API 网关即可。
 
-Outbound traffic is also required: to Google or Microsoft APIs, to your AI provider, and to any integrations you enable.
+还需要出站流量：访问 Google 或 Microsoft API、你的 AI provider，以及你启用的任何集成。
 
-## Protect secrets
+## 保护密钥
 
-`EMAIL_ENCRYPT_SECRET` and `EMAIL_ENCRYPT_SALT` encrypt stored OAuth tokens, which grant access to users' mailboxes. Keep them, along with `INTERNAL_API_KEY`, `CRON_SECRET`, database credentials, and OAuth client secrets, in a secret manager, and restrict who can read them. Changing the encryption secrets without a migration forces every user to reconnect their account. See [Production Operations](/hosting/production-operations#secrets).
+`EMAIL_ENCRYPT_SECRET`和`EMAIL_ENCRYPT_SALT`会加密存储的 OAuth 令牌，这些令牌可授予对用户邮箱的访问权限。请将它们以及`INTERNAL_API_KEY`、`CRON_SECRET`、数据库凭据和 OAuth 客户端密钥保存在密钥管理器中，并限制可读取它们的人员。未经迁移而更改加密密钥会强制所有用户重新连接其账户。请参阅[生产运维](/hosting/production-operations#secrets)。
 
-## Limit admin access
+## 限制管理员访问权限
 
-Users listed in `ADMINS` can open `/admin`, which includes SSO and SCIM configuration. Keep this list short.
+列在`ADMINS`中的用户可以打开`/admin`，其中包括 SSO 和 SCIM 配置。请让此列表保持简短。
 
-## Control what reaches the AI provider
+## 控制发送到 AI provider 的内容
 
-Email content is sent to your configured AI provider. Choose a provider and account whose data retention terms fit your policy, such as your own AWS Bedrock, Azure, or Google Vertex account, or a self-hosted model. See [LLM Setup](/hosting/llm-setup).
+邮件内容会发送到你配置的 AI provider。请选择其数据保留条款符合你政策的 provider 和账户，例如你自己的 AWS Bedrock、Azure 或 Google Vertex 账户，或者自托管模型。请参阅[LLM 设置](/hosting/llm-setup)。
 
-To redact or block credentials and payment card numbers before they reach the provider, set `SENSITIVE_DATA_POLICY_DEFAULT` to `REDACT` or `BLOCK`. Set `NEXT_PUBLIC_SENSITIVE_DATA_POLICY_LOCKED=true` to stop users overriding it. See [Sensitive Data Protection](/hosting/llm-setup#sensitive-data-protection).
+如果要在凭据和支付卡号发送到 provider 之前对其进行脱敏或阻止，请将`SENSITIVE_DATA_POLICY_DEFAULT`设为`REDACT`或`BLOCK`。设置`NEXT_PUBLIC_SENSITIVE_DATA_POLICY_LOCKED=true`可阻止用户覆盖此设置。请参阅[敏感数据保护](/hosting/llm-setup#sensitive-data-protection)。
 
-## Keep rule webhooks off internal addresses
+## 禁止规则 webhook 访问内部地址
 
-Rules can call external webhooks. By default, Inbox Zero blocks webhooks to private, loopback, and link-local addresses. Leave `WEBHOOK_ALLOW_PRIVATE_IPS` unset, especially when the app runs inside your internal network, so a rule cannot be used to reach internal services.
+规则可以调用外部 webhook。默认情况下，Inbox Zero 会阻止指向私有地址、环回地址和链路本地地址的 webhook。请保持`WEBHOOK_ALLOW_PRIVATE_IPS`未设置，尤其是当应用运行在你的内部网络时，这样规则就不能被用来访问内部服务。
 
-## Keep the host patched
+## 保持主机及时打补丁
 
-Inbox Zero runs on your infrastructure, so keep the host OS and kernel updated, and reboot after kernel updates. Updating the container image does not patch the host.
+Inbox Zero 运行在你的基础设施上，因此请保持主机 OS 和内核为最新版本，并在内核更新后重新启动。更新容器镜像不会修补主机。
 
-## Use post-quantum TLS
+## 使用后量子 TLS
 
-Traffic recorded today could be decrypted once quantum computers can break current key exchange, so encrypt connections with post-quantum key exchange now.
+今天记录的流量可能会在量子计算机能够破解当前密钥交换算法后被解密，因此请立即使用后量子密钥交换来加密连接。
 
-- **Outbound:** Current Inbox Zero images run Node.js 24 with OpenSSL 3.5, which offers hybrid post-quantum key exchange (`X25519MLKEM768`) on every connection. Providers that support it, such as Google, can negotiate it, but may still select a classical group. Pull the latest image regularly.
-- **Inbound:** Your reverse proxy terminates TLS for browsers, so it decides the key exchange. Caddy 2.10+, Cloudflare, and nginx or HAProxy linked against OpenSSL 3.5+ offer `X25519MLKEM768` by default. For other proxies, run the check below. Prefer TLS 1.3, since TLS 1.2 has no post-quantum key exchange.
-- **Check it:** With OpenSSL 3.5+, `openssl s_client -connect your-domain:443 -tls1_3 -groups X25519MLKEM768 </dev/null | grep "Negotiated TLS1.3 group"` prints `Negotiated TLS1.3 group: X25519MLKEM768` when your server supports it.
+- **出站**：当前 Inbox Zero 镜像基于 OpenSSL 3.5 运行 Node.js 24，后者会在每次连接中提供混合后量子密钥交换（`X25519MLKEM768`）。支持该功能的提供商（如 Google）可以协商使用，但仍可能选择传统组。请定期拉取最新镜像。
+- **入站**：你的反向代理会为浏览器终结 TLS，因此由它决定密钥交换。Caddy 2.10+、Cloudflare，以及链接到 OpenSSL 3.5+ 的 nginx 或 HAProxy 默认提供`X25519MLKEM768`。对于其他代理，请运行下方检查。优先使用 TLS 1.3，因为 TLS 1.2 不支持后量子密钥交换。
+- **检查方法**：使用 OpenSSL 3.5+ 时，如果你的服务器支持，`openssl s_client -connect your-domain:443 -tls1_3 -groups X25519MLKEM768 </dev/null | grep "Negotiated TLS1.3 group"`会打印`Negotiated TLS1.3 group: X25519MLKEM768`。
 
-AES-256-GCM, which protects stored OAuth tokens, is not weakened in practice by quantum computers.
+AES-256-GCM 用于保护存储的 OAuth 令牌，在实践中不会被量子计算机削弱。
 
-## Database and backups
+## 数据库与备份
 
-Encrypt the database at rest and in transit, and keep tested backups outside the application host. See [Production Operations](/hosting/production-operations#database-backups).
+在静态存储和传输过程中加密数据库，并将经过测试的备份保存在应用主机之外。参见[生产运维](/hosting/production-operations#database-backups)。
